@@ -2,10 +2,20 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Share } from '@capacitor/share';
 import { ui } from './locale.js';
 const AppActions = registerPlugin('AppActions');
+const PlayReview = registerPlugin('PlayReview');
 export const APP_URL='https://spinoapp.com/';
 export const PLAY_URL='https://play.google.com/store/apps/details?id=com.miguecoll.spino';
+export function supportsNativeReview() {
+  const platform = Capacitor.getPlatform();
+  return platform === 'ios' ? Capacitor.isPluginAvailable('AppActions')
+    : platform === 'android' && Capacitor.isPluginAvailable('PlayReview');
+}
+export async function requestNativeReview() {
+  if (Capacitor.getPlatform() === 'ios') await AppActions.requestReview();
+  else await PlayReview.requestReview();
+}
 export async function rateApp() {
-  if(Capacitor.getPlatform()==='ios' && Capacitor.isPluginAvailable('AppActions')) { await AppActions.requestReview(); return; }
+  if(Capacitor.getPlatform()==='ios') { if(Capacitor.isPluginAvailable('AppActions')) await AppActions.requestReview(); return; }
   window.open(PLAY_URL,'_blank','noopener,noreferrer');
 }
 export async function shareApp() {

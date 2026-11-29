@@ -1,7 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {openBrowser} from './browser.js';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {readFile} from 'node:fs/promises';
+const stableUpdate = JSON.parse(await readFile('package.json','utf8')).version === '6.2.4';
+const simulateUpgrade = `localStorage.setItem('spino.release-notice.v1','5.9.9'); ${stableUpdate ? "localStorage.removeItem('spino.release-6.2.4')" : ''}`;
 test('update notice is once per installation, defers active practice and opens the existing store listing', {timeout:60000}, async t=>{
  const {send,evaluate,url,errors}=await openBrowser(t,{companion:true,releaseNotice:true});
  const wait=exp=>evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{if(${exp}){clearInterval(timer);resolve();}else if(++n>1000){clearInterval(timer);reject(Error('Release notice timeout'));}},20)})`);
@@ -9,9 +11,9 @@ test('update notice is once per installation, defers active practice and opens t
  await send('Page.navigate',{url});await wait(`document.querySelector('.cp-today')`);
  assert.equal(await evaluate(`!!document.querySelector('[data-release-notice]')`),false);
  const before=await data();
- await evaluate(`localStorage.setItem('spino.release-notice.v1','5.9.9')`);
+ await evaluate(simulateUpgrade);
  await send('Page.reload');await wait(`document.querySelector('[data-release-notice]')`);
- assert.match(await evaluate(`document.querySelector('[data-release-notice]').textContent`),/MusicXML/);
+ assert.match(await evaluate(`document.querySelector('[data-release-notice]').textContent`),stableUpdate ? /independiente|independently/ : /MusicXML/);
  assert.equal(await evaluate(`document.activeElement.id`),'cp-dialog-title');
  assert.equal(await evaluate(`getComputedStyle(document.querySelector('#cp-dialog-title')).outlineStyle`),'none');
  await evaluate(`document.querySelector('[data-release-notice] [data-action=close-dialog]').click()`);
@@ -21,7 +23,7 @@ test('update notice is once per installation, defers active practice and opens t
  // An upgraded installation does not interrupt an unfinished practice.
  await evaluate(`document.querySelector('[data-action=practice]').click();document.querySelector('[data-action=prepare][data-id=free]').click();document.querySelector('#prepare-form').requestSubmit()`);
  await wait(`document.querySelector('[data-action=finish-session]') || document.querySelector('[data-action=session-finish]') || document.querySelector('.cp-session')`);
- await evaluate(`localStorage.setItem('spino.release-notice.v1','5.9.9')`);await send('Page.reload');await wait(`document.querySelector('.cp-today')`);
+ await evaluate(simulateUpgrade);await send('Page.reload');await wait(`document.querySelector('.cp-today')`);
  assert.equal(await evaluate(`!!document.querySelector('[data-release-notice]')`),false);
  await evaluate(`document.querySelector('.cp-nav [data-action=practice]').click()`);
  // Discard through the ordinary recovery control, retaining a disposable notebook.

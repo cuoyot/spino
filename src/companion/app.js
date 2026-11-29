@@ -49,7 +49,7 @@ import { inspectBackup, convertBackup, backupCounts } from './backup-format.js';
 import { deviceLinkCopy, deviceLinkMarkup, deviceLinkQRMarkup, deviceLinkManualMarkup, deviceLinkConfirmMarkup, parseDeviceLink, encodeDeviceLink, startNotebookScanner } from './device-link.js';
 import { bindMidiShortcuts } from './midi-shortcuts.js';
 import { createWalkthrough } from './walkthrough.js';
-import { rateApp, shareApp } from './app-actions.js';
+import { rateApp, shareApp, supportsNativeReview, requestNativeReview } from './app-actions.js';
 import { applyTheme } from './theme.js';
 import { ui, getAppLanguage, setAppLanguage, localizeMessage, APP_LANGUAGES } from './locale.js';
 import { printActionButton, scoreIcon } from './score-controls.js';
@@ -335,8 +335,9 @@ export async function bootCompanion(reader) {
   function tryReleaseNotice() {
     if (!releaseNoticeReady || !releaseNotice.pending || data.active || dialog.open || walkthrough.open || root.hidden || scoreViewer || openingScore || view !== 'home') return;
     const copy = releaseNoticeCopy(getAppLanguage());
-    showDialog(copy.title, releaseNoticeMarkup(APP_VERSION,getAppLanguage()),null,true);
-    releaseNotice.acknowledge();
+    const nativeReview = supportsNativeReview();
+    showDialog(copy.title, releaseNoticeMarkup(APP_VERSION,getAppLanguage(),{nativeReview}),null,true);
+    releaseNotice.acknowledge(nativeReview);
   }
   function showDialog(title, body, onSubmit = null, introduction = false) {
     dialogCleanup?.(); dialogCleanup = null;
@@ -913,6 +914,9 @@ export async function bootCompanion(reader) {
         delete saved.readerSnapshot; delete saved.currentMeasurement; delete saved.blockRuntime;
       })) return;
       await reminders(); dialog.close(); root.hidden=false; go('home');
+      if (saved.elapsedMs > 0 && supportsNativeReview() && releaseNotice.takeNativeReview()) {
+        void requestNativeReview().catch(() => {});
+      }
     });
     const close = dialog.querySelector('.cp-dialog-head button');
     close.setAttribute('aria-label', close.textContent);
@@ -1771,6 +1775,7 @@ export async function bootCompanion(reader) {
     'profile-appearance':()=>showDialog(ui('Appearance','Apariencia'),appearanceMarkup(data.preferences)+'<div class="cp-actions">'+btn('close-dialog',ui('Done','Hecho'))+'</div>'),
     'set-theme':async mode=>{if(!['light','dark','system'].includes(mode))return;data.preferences.theme=mode;applyTheme(mode);await persist();dialog.querySelectorAll('[data-action=set-theme]').forEach(b=>{const selected=b.dataset.id===mode;b.setAttribute('aria-pressed',String(selected));b.classList.toggle('primary',selected);});},
     'walkthrough':()=>{if(dialog.open)dialog.close();walkthrough.start(routeSnapshot());},
+    'release-notice-feedback':()=>{ window.location.href = 'mailto:support@spinoapp.com?subject=SPino%20feedback'; },
     'release-notice-rate':()=>{releaseNotice.acknowledge();dialog.close();return rateApp().catch(()=>toast(ui('Could not open the app rating.','No se pudo abrir la valoración de la app.')));},
     'rate-app':()=>rateApp().catch(()=>toast(ui('Could not open the app rating.','No se pudo abrir la valoración de la app.'))),
     'share-app':async()=>{try{const shared=await shareApp();if(!shared)toast(ui('App link copied.','Enlace de la app copiado.'));}catch(error){if(error.name!=='AbortError')toast(ui('Could not share the app.','No se pudo compartir la app.'));}},

@@ -1,0 +1,15 @@
+<es-ES>
+Nuevo resumen al terminar una práctica: consulta el tiempo, corrige las obras y añade notas o un próximo paso. Calendario distingue los eventos sin hora de los de medianoche. Progreso tiene un inicio más sencillo y los títulos largos se leen mejor en móvil. Se ha mejorado la recuperación cuando se interrumpe la sincronización con Google Drive.
+</es-ES>
+<en-US>
+Review your time, correct pieces, and add notes or a next step in the new end-of-practice summary. Calendar distinguishes untimed events from midnight. Progress has a simpler first-use view, and long titles are easier to read on mobile. Google Drive sync can recover more reliably after an interruption.
+</en-US>
+<ca>
+El nou resum de pràctica permet revisar el temps, corregir les obres i afegir notes o un pas següent. El Calendari distingeix els esdeveniments sense hora dels de mitjanit. El Progrés té un inici més senzill i els títols llargs es llegeixen millor al mòbil. Millora la recuperació si s’interromp la sincronització amb Google Drive.
+</ca>
+<de-DE>
+Die neue Übungszusammenfassung zeigt die Übungszeit und erlaubt es, Stücke zu korrigieren, Notizen hinzuzufügen und den nächsten Schritt festzulegen. Der Kalender unterscheidet Termine ohne Uhrzeit von Mitternacht. Der Einstieg in die Fortschrittsansicht ist einfacher und lange Titel sind auf dem Handy besser lesbar. Die Google-Drive-Synchronisierung kann nach einer Unterbrechung zuverlässiger fortgesetzt werden.
+</de-DE>
+<hu-HU>
+Az új gyakorlási összefoglalóban ellenőrizheted az időt, javíthatod a darabokat, és jegyzetet vagy következő lépést adhatsz meg. A naptár megkülönbözteti az időpont nélküli és az éjféli eseményeket. A Haladás kezdőnézete egyszerűbb, a hosszú címek mobilon jobban olvashatók, a Google Drive-szinkronizálás pedig megszakítás után megbízhatóbban folytatható.
+</hu-HU>

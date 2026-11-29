@@ -1,0 +1,11 @@
+{
+  "version": "6.2.4",
+  "build": 137,
+  "webFilesMatched": 685,
+  "androidEmulatorRetainedFiles": 8,
+  "androidEmulatorForeground": true,
+  "signedArtifacts": {
+    "spino-6.2.4-137-android.aab": "7cb61fce1510e76b5e164af3f4e1914853bf1d3549dbc37ae83b0f21a415f923",
+    "spino-6.2.4-137-ios.ipa": "0baff3ca093687d7342b3abf19870fe7279e321efef76dba95d232815a5eca48"
+  }
+}
