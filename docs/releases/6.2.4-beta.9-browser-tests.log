@@ -1,0 +1,220 @@
+TAP version 13
+# Subtest: MusicXML view zoom, reversible labels, mark retention and reopening work across orientations
+ok 1 - MusicXML view zoom, reversible labels, mark retention and reopening work across orientations
+  ---
+  duration_ms: 5951.677792
+  type: 'test'
+  ...
+# Subtest: PDF mark sizing, compact palette and editing preserve IDs and undo history
+ok 2 - PDF mark sizing, compact palette and editing preserve IDs and undo history
+  ---
+  duration_ms: 5363.531958
+  type: 'test'
+  ...
+# Subtest: immersive PDF practice, pause-only tools, fingering and saved framing
+    # Subtest: MIDI feedback minimizes without blocking score reading or interrupting capture
+    ok 1 - MIDI feedback minimizes without blocking score reading or interrupting capture
+      ---
+      duration_ms: 988.782375
+      type: 'test'
+      ...
+    # Subtest: floating Record starts compact capture and stops into review over the running PDF
+    ok 2 - floating Record starts compact capture and stops into review over the running PDF
+      ---
+      duration_ms: 2455.961542
+      type: 'test'
+      ...
+    # Subtest: running practice gives the sheet the whole viewport and rejects annotation/exit until paused
+    ok 3 - running practice gives the sheet the whole viewport and rejects annotation/exit until paused
+      ---
+      duration_ms: 55.131292
+      type: 'test'
+      ...
+    # Subtest: paused tools offer direct fingering stamps, a visual palette and undo/redo
+    ok 4 - paused tools offer direct fingering stamps, a visual palette and undo/redo
+      ---
+      duration_ms: 358.269417
+      type: 'test'
+      ...
+    # Subtest: saved framing survives page turns, portrait/landscape and reopening the same work
+    ok 5 - saved framing survives page turns, portrait/landscape and reopening the same work
+      ---
+      duration_ms: 809.774625
+      type: 'test'
+      ...
+    # Subtest: one draggable widget stays inside phone/tablet screens and does not resize the score
+    ok 6 - one draggable widget stays inside phone/tablet screens and does not resize the score
+      ---
+      duration_ms: 1084.071541
+      type: 'test'
+      ...
+    # Subtest: opening tools preserves the dragged bottom anchor when collapsed or resumed
+    ok 7 - opening tools preserves the dragged bottom anchor when collapsed or resumed
+      ---
+      duration_ms: 1414.429166
+      type: 'test'
+      ...
+    # Subtest: pause and explicit editing keep one row across phone and tablet layouts
+    ok 8 - pause and explicit editing keep one row across phone and tablet layouts
+      ---
+      duration_ms: 14507.648166
+      type: 'test'
+      ...
+    # Subtest: visible finish action opens feedback without automatically saving the session
+    ok 9 - visible finish action opens feedback without automatically saving the session
+      ---
+      duration_ms: 99.621791
+      type: 'test'
+      ...
+    1..9
+ok 3 - immersive PDF practice, pause-only tools, fingering and saved framing
+  ---
+  duration_ms: 29027.788583
+  type: 'test'
+  ...
+# Subtest: PDF repertoire import, safe page gestures, annotation tools, persistence and practice timing
+    # Subtest: imports and validates a PDF without creating a partial work on invalid files
+    ok 1 - imports and validates a PDF without creating a partial work on invalid files
+      ---
+      duration_ms: 511.614209
+      type: 'test'
+      ...
+    # Subtest: turns on margin taps, never on staff taps, long holds or vertical drags
+    ok 2 - turns on margin taps, never on staff taps, long holds or vertical drags
+      ---
+      duration_ms: 633.574292
+      type: 'test'
+      ...
+    # Subtest: draws every annotation tool, escapes text and supports undo, redo and erasing
+    ok 3 - draws every annotation tool, escapes text and supports undo, redo and erasing
+      ---
+      duration_ms: 1141.156333
+      type: 'test'
+      ...
+    # Subtest: pinch and cancelled gestures never create marks or turn pages
+    ok 4 - pinch and cancelled gestures never create marks or turn pages
+      ---
+      duration_ms: 186.35
+      type: 'test'
+      ...
+    # Subtest: rotation preserves annotation coordinates and keeps controls within phone/tablet viewports
+    ok 5 - rotation preserves annotation coordinates and keeps controls within phone/tablet viewports
+      ---
+      duration_ms: 1002.383583
+      type: 'test'
+      ...
+    # Subtest: annotations survive reload and are included in the complete notebook backup
+    not ok 6 - annotations survive reload and are included in the complete notebook backup
+      ---
+      duration_ms: 328.62175
+      type: 'test'
+      location: '/Users/migue/.codex/worktrees/score-gestures-beta/spino/tests/pdf.browser.test.js:117:11'
+      failureType: 'testCodeFailure'
+      error: |-
+        {"exceptionId":1,"text":"Uncaught","lineNumber":0,"columnNumber":55,"scriptId":"90","stackTrace":{"callFrames":[{"functionName":"","scriptId":"90","url":"","lineNumber":0,"columnNumber":55}]},"exception":{"type":"object","subtype":"error","className":"TypeError","description":"TypeError: Cannot read properties of null (reading 'click')\n    at <anonymous>:1:56","objectId":"8258480388584038580.3.3"}}
+        + actual - expected
+        
+        + {
+        +   columnNumber: 55,
+        +   exception: {
+        +     className: 'TypeError',
+        +     description: "TypeError: Cannot read properties of null (reading 'click')\n" +
+        +       '    at <anonymous>:1:56',
+        +     objectId: '8258480388584038580.3.3',
+        +     subtype: 'error',
+        +     type: 'object'
+        +   },
+        +   exceptionId: 1,
+        +   lineNumber: 0,
+        +   scriptId: '90',
+        +   stackTrace: {
+        +     callFrames: [
+        +       {
+        +         columnNumber: 55,
+        +         functionName: '',
+        +         lineNumber: 0,
+        +         scriptId: '90',
+        +         url: ''
+        +       }
+        +     ]
+        +   },
+        +   text: 'Uncaught'
+        + }
+        - undefined
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      actual:
+        exceptionId: 1
+        text: 'Uncaught'
+        lineNumber: 0
+        columnNumber: 55
+        scriptId: '90'
+        stackTrace:
+          callFrames:
+            0:
+              functionName: ''
+              scriptId: '90'
+              url: ''
+              lineNumber: 0
+              columnNumber: 55
+        exception:
+          type: 'object'
+          subtype: 'error'
+          className: 'TypeError'
+          description: |-
+            TypeError: Cannot read properties of null (reading 'click')
+                at <anonymous>:1:56
+          objectId: '8258480388584038580.3.3'
+      operator: 'strictEqual'
+      stack: |-
+        evaluate (file:///Users/migue/.codex/worktrees/score-gestures-beta/spino/tests/browser.js:133:12)
+        async TestContext.<anonymous> (file:///Users/migue/.codex/worktrees/score-gestures-beta/spino/tests/pdf.browser.test.js:125:5)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async TestContext.<anonymous> (file:///Users/migue/.codex/worktrees/score-gestures-beta/spino/tests/pdf.browser.test.js:117:3)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+      ...
+    # Subtest: PDF practice keeps the running timer and exposes pause/resume inside the viewer
+    ok 7 - PDF practice keeps the running timer and exposes pause/resume inside the viewer
+      ---
+      duration_ms: 332.383292
+      type: 'test'
+      ...
+    # Subtest: save failures keep the PDF open and allow a retry without losing annotations
+    ok 8 - save failures keep the PDF open and allow a retry without losing annotations
+      ---
+      duration_ms: 201.946708
+      type: 'test'
+      ...
+    1..8
+not ok 4 - PDF repertoire import, safe page gestures, annotation tools, persistence and practice timing
+  ---
+  duration_ms: 10463.687292
+  type: 'test'
+  location: '/Users/migue/.codex/worktrees/score-gestures-beta/spino/tests/pdf.browser.test.js:12:1'
+  failureType: 'subtestsFailed'
+  error: '1 subtest failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: score reading tolerates drift, supports wide edge taps and flicks, and preserves deliberate framing
+ok 5 - score reading tolerates drift, supports wide edge taps and flicks, and preserves deliberate framing
+  ---
+  duration_ms: 15541.534125
+  type: 'test'
+  ...
+# Subtest: raised score timer advances through checkpoints, pauses and resumes in four layouts
+ok 6 - raised score timer advances through checkpoints, pauses and resumes in four layouts
+  ---
+  duration_ms: 46538.301875
+  type: 'test'
+  ...
+1..6
+# tests 23
+# suites 0
+# pass 21
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 295583.500833

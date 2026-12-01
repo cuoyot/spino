@@ -1,0 +1,109 @@
+{
+  "kind": "Responsive Chromium browser with disposable synthetic scores; not native-device acceptance",
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/158.0.8127.37",
+    "revision": "@b8c2be851f62f6a394ec57955d7f31335d7cb6d4",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "jsVersion": "15.8.62.31"
+  },
+  "sources": {
+    "src/companion/score-gestures.js": "e775a502f2d68b7d12ba3073af6036f0f15f8e5cc9b7634951902eb420477faf",
+    "src/companion/pdf-viewer.js": "70873a0ca9fab2f904734af6d1d7dbee445f69466142aa0e80a92347ddc7626b",
+    "src/companion/musicxml-viewer.js": "d92bf3efce5d99364bb860c5eb698fba643630d7c62d4152658e7c47f92cf8df",
+    "tests/score-gestures.browser.test.js": "1ec4f2b1288b033966661cc11e77e82af0c23cdb4158264dcd95049f262cc62a",
+    "tests/pdf-fixture.js": "3180304278fb628efa3bc408bb7fe66bed96ebf6c07e1c13d34794436fcffd0d",
+    "tests/musicxml-fixture.js": "ccc47afa4f90043fe6a6bec98ea74b53e67c4bdbfe6eed32b71e9a8da8641390",
+    "dist/index.html": "d50b5ffac5dd2ed80f612b9cdf9dfe54bb31e4d535cd04c98c38276d5425a587"
+  },
+  "frames": [
+    {
+      "file": "pdf-390x844.png",
+      "width": 390,
+      "height": 844,
+      "format": "pdf",
+      "page": "1 / 2",
+      "scroll": {
+        "x": 203,
+        "y": 7
+      }
+    },
+    {
+      "file": "xml-390x844.png",
+      "width": 390,
+      "height": 844,
+      "format": "xml",
+      "page": "1 / 8",
+      "scroll": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "file": "pdf-844x390.png",
+      "width": 844,
+      "height": 390,
+      "format": "pdf",
+      "page": "1 / 2",
+      "scroll": {
+        "x": 0,
+        "y": 186
+      }
+    },
+    {
+      "file": "xml-844x390.png",
+      "width": 844,
+      "height": 390,
+      "format": "xml",
+      "page": "1 / 6",
+      "scroll": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "file": "pdf-768x1024.png",
+      "width": 768,
+      "height": 1024,
+      "format": "pdf",
+      "page": "1 / 2",
+      "scroll": {
+        "x": 314,
+        "y": 328
+      }
+    },
+    {
+      "file": "xml-768x1024.png",
+      "width": 768,
+      "height": 1024,
+      "format": "xml",
+      "page": "1 / 3",
+      "scroll": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "file": "pdf-1024x768.png",
+      "width": 1024,
+      "height": 768,
+      "format": "pdf",
+      "page": "1 / 2",
+      "scroll": {
+        "x": 0,
+        "y": 347
+      }
+    },
+    {
+      "file": "xml-1024x768.png",
+      "width": 1024,
+      "height": 768,
+      "format": "xml",
+      "page": "1 / 3",
+      "scroll": {
+        "x": 0,
+        "y": 0
+      }
+    }
+  ]
+}

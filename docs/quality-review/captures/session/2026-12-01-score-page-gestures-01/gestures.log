@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: score reading tolerates drift, supports wide edge taps and flicks, and preserves deliberate framing
+ok 1 - score reading tolerates drift, supports wide edge taps and flicks, and preserves deliberate framing
+  ---
+  duration_ms: 11963.341292
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12088.617959

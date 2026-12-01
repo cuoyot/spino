@@ -1,6 +1,7 @@
 import { loadPDF, readableError } from './pdf-document.js';
 export { inspectPDF } from './pdf-document.js';
-import { validateAnnotations, MARK_COLORS, pagePoint, marginTurn, turnEdge, moveMark } from './pdf-annotations.js';
+import { validateAnnotations, MARK_COLORS, pagePoint, moveMark } from './pdf-annotations.js';
+import { marginTurn, turnEdge, swipeTurn, canPan, TAP_SLOP } from './score-gestures.js';
 import { onPedalTurn } from './pedals.js';
 import { validateScoreView, fittedFrame, sortSections, sectionLayout, snapSectionPoint } from './score-view.js';
 import { scoreControlsMarkup, scoreIcon, updateScoreTimer, enableScoreWidgetMinimize } from './score-controls.js';
@@ -287,8 +288,7 @@ export async function openScore({ asset, title, save, saveView = async () => {},
   // Shade the tap margins for a few seconds after opening and after each page turn.
   let zoneTimer = 0;
   function showTurnZones() {
-    const screen = viewport.getBoundingClientRect(), page = paper.getBoundingClientRect(), whole = !!activeSection();
-    const left = whole ? screen.left : Math.max(page.left, screen.left), right = whole ? screen.right : Math.min(page.right, screen.right);
+    const screen = viewport.getBoundingClientRect(), left = screen.left, right = screen.right;
     const edge = turnEdge(right - left), list = frames(), at = framePosition(list), base = modal.getBoundingClientRect();
     for (const zone of modal.querySelectorAll('.pdf-turn-zone')) {
       const prev = zone.dataset.side === 'prev';
@@ -450,7 +450,9 @@ export async function openScore({ asset, title, save, saveView = async () => {},
       else draft.points[1] = point;
       paintDraft();
     } else if (tool === 'read' && !activeSection()) {
-      viewport.scrollLeft -= event.clientX - gesture.lastX; viewport.scrollTop -= event.clientY - gesture.lastY;
+      if (gesture.panning) {
+        viewport.scrollLeft -= event.clientX - gesture.lastX; viewport.scrollTop -= event.clientY - gesture.lastY;
+      } else if (canPan({ dx: event.clientX - gesture.x, dy: event.clientY - gesture.y, duration: performance.now() - gesture.time })) gesture.panning = true;
     }
     gesture.lastX = event.clientX; gesture.lastY = event.clientY;
   });
@@ -469,12 +471,16 @@ export async function openScore({ asset, title, save, saveView = async () => {},
     }
     const mark = draft; draft = null;
     if (cancelled) { paint(); return; }
+    const readTool = running() ? 'read' : tool;
+    const dx = event.clientX - g.x, dy = event.clientY - g.y, distance = Math.max(g.distance, Math.hypot(dx, dy));
+    const swipe = swipeTurn({ dx, dy, distance, duration: performance.now() - g.time, pointers: g.pointers, tool: readTool, panning: g.panning });
+    if (!mark && swipe) { turn(swipe); return; }
     try {
       if (mark) {
         if (running()) { paint(); return; }
         if (g.edit) {if(g.distance>3)changed(annotations.marks.map(m=>m.id===mark.id?mark:m));else paint();}
         else if (mark.type === 'pen' || g.distance > 3) changed([...annotations.marks, mark]); else paint();
-      } else if ((g.inPage || activeSection()) && g.pointers === 1 && g.distance <= 7) {
+      } else if ((g.inPage || activeSection() || readTool === 'read') && g.pointers === 1 && distance <= (readTool === 'read' ? TAP_SLOP : 7)) {
         const point = pagePoint(event.clientX, event.clientY, g.rect);
         if (tool === 'text' && g.inPage && !running()) addText(point, hitMark(event.clientX, event.clientY, true));
         else if (tool === 'fingering' && g.inPage && !running()) {
@@ -484,10 +490,10 @@ export async function openScore({ asset, title, save, saveView = async () => {},
         }
         else if (tool === 'erase' && !running()) { const hit = hitMark(event.clientX, event.clientY); if (hit) changed(annotations.marks.filter(m => m.id !== hit.id)); }
         else {
-          // A section is padded to the whole screen, so its page edges are the screen edges.
-          const screen = viewport.getBoundingClientRect(), whole = !!activeSection(), left = whole ? screen.left : Math.max(g.rect.left, screen.left), right = whole ? screen.right : Math.min(g.rect.right, screen.right);
-          const delta = marginTurn({ x: event.clientX - left, width: right - left, duration: performance.now() - g.time,
-            distance: Math.max(g.distance, Math.hypot(event.clientX - g.x, event.clientY - g.y)), pointers: g.pointers, tool: running() ? 'read' : tool, zoom, allowZoom: true,
+          // Include the blank gutters so the screen edges always turn pages.
+          const screen = viewport.getBoundingClientRect();
+          const delta = marginTurn({ x: event.clientX - screen.left, width: screen.width, duration: performance.now() - g.time,
+            distance, pointers: g.pointers, tool: readTool, zoom, allowZoom: true,
             scrollDistance: Math.hypot(viewport.scrollLeft - g.scrollX, viewport.scrollTop - g.scrollY) });
           if (delta) turn(delta);
         }

@@ -1,0 +1,15 @@
+<es-ES>
+Partituras más estables al tocar: bordes más amplios para pasar página y deslizamiento rápido para avanzar o retroceder. Se conserva el zoom y el arrastre deliberado.
+</es-ES>
+<en-US>
+Steadier scores when tapping: wider page-turn edges and quick swipes to move forward or back. Zoom and deliberate dragging remain available.
+</en-US>
+<ca>
+Partitures més estables en tocar: vores més amples per passar pàgina i lliscaments ràpids per avançar o retrocedir. Es mantenen el zoom i l’arrossegament deliberat.
+</ca>
+<de-DE>
+Stabilere Noten beim Antippen: breitere Seitenränder und schnelles Wischen zum Vor- oder Zurückblättern. Zoom und bewusstes Verschieben bleiben verfügbar.
+</de-DE>
+<hu-HU>
+Stabilabb kotta érintéskor: szélesebb lapozási szélek és gyors húzás az előre- vagy visszalapozáshoz. A nagyítás és a tudatos mozgatás továbbra is elérhető.
+</hu-HU>

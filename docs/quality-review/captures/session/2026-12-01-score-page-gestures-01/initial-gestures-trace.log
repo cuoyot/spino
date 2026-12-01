@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: score reading tolerates drift, supports wide edge taps and flicks, and preserves deliberate framing
+not ok 1 - score reading tolerates drift, supports wide edge taps and flicks, and preserves deliberate framing
+  ---
+  duration_ms: 1275.556042
+  type: 'test'
+  location: '/Users/migue/Source/spino/tests/score-gestures.browser.test.js:9:1'
+  failureType: 'testCodeFailure'
+  error: 'pdf: flick left advances: [{"type":"pointerdown","x":195,"y":337.6000061035156,"t":403.20000000298023},{"type":"pointermove","x":197.25,"y":339.1000061035156,"t":428.1000000014901},{"type":"pointermove","x":199.5,"y":340.6000061035156,"t":445.80000000447035},{"type":"pointermove","x":201.75,"y":342.1000061035156,"t":462.1000000014901},{"type":"pointermove","x":204,"y":343.6000061035156,"t":478.80000000447035},{"type":"pointerup","x":204,"y":343.6000061035156,"t":479.6000000014901},{"type":"pointerdown","x":234,"y":337.6000061035156,"t":494.6000000014901},{"type":"pointermove","x":209,"y":338.6000061035156,"t":510.6000000014901},{"type":"pointercancel","x":0,"y":0,"t":510.80000000447035}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: '1 / 2'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/migue/Source/spino/tests/score-gestures.browser.test.js:53:29)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1403.385959

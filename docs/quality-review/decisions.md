@@ -1,3 +1,7 @@
+## 2026-12-01 — Easier score paging and deliberate framing
+
+Accepted owner objective: prevent accidental score movement while turning pages, enlarge both edge targets and support quick directional swipes. Local implementation uses a shared PDF/MusicXML gesture policy: approximately 24% screen-edge targets (64–220 CSS px, capped at one third), 14 px tap drift, and quick left/right swipes. PDF panning starts after 20 px, with a 350 ms horizontal flick window and no jump when dragging starts. Annotation, pinch and cancelled gestures cannot turn pages. [Responsive evidence](captures/session/2026-12-01-score-page-gestures-01/README.md) covers four phone/tablet orientations and existing annotation/framing/clock behavior. These exact thresholds await owner feedback; native acceptance, release integration and packaging remain open.
+
 2026-11-27 PRACTICE-06: owner accepted the visual summary. Heading receives initial focus; keyboard focus on Close is retained. Responsive checks and saved corrections verified in [the current review](practice-finish-summary-2026-11-27.md). Website beta135 requested.
 
 2026-11-27 LOCAL FINISH FOLLOW-UP (PRACTICE-06): owner requests contextual edits, suggested name with day period, searchable piece selection, click-to-edit notes and next steps, and rating directly above Save. Implemented in the local summary. Earlier finish screenshots represent prior layouts. Browser and native acceptance remain open.

@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-01",
+  "workspace": "/Users/migue/Source/spino",
+  "baseCommit": "902f0e7ee5ab6933e36421b17631d5fe61dad894",
+  "scope": "Existing dirty main workspace preserved. Task-only patch is relative to the pre-task file snapshots. No release, APK, native acceptance or website publication.",
+  "fixtures": [
+    "tests/pdf-fixture.js",
+    "tests/musicxml-fixture.js",
+    "tests/score-gestures.browser.test.js"
+  ],
+  "preview": "http://127.0.0.1:5297/"
+}

@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/Users/migue/.codex/worktrees/score-gestures-beta/spino/scripts/review/install-beta-preserving-notebook.py", line 33, in <module>
+    installed = run('install', '-r', str(pathlib.Path(apk).resolve()), timeout=180)
+  File "/Users/migue/.codex/worktrees/score-gestures-beta/spino/scripts/review/install-beta-preserving-notebook.py", line 19, in run
+    return subprocess.check_output([adb, *args], timeout=timeout).decode().strip()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 424, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 507, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 1134, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 1980, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 1178, in _check_timeout
+    raise TimeoutExpired(
+subprocess.TimeoutExpired: Command '['/Users/migue/Library/Android/sdk/platform-tools/adb', 'install', '-r', '/Users/migue/.codex/worktrees/score-gestures-beta/spino/output/release624beta9/spino-6.2.4-beta.9-137-beta-android.apk']' timed out after 180 seconds

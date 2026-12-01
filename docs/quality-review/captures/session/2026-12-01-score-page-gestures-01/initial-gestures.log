@@ -1,0 +1,26 @@
+TAP version 13
+# Subtest: score reading tolerates drift, supports wide edge taps and flicks, and preserves deliberate framing
+not ok 1 - score reading tolerates drift, supports wide edge taps and flicks, and preserves deliberate framing
+  ---
+  duration_ms: 1121.181584
+  location: '/Users/migue/Source/spino/tests/score-gestures.browser.test.js:9:1'
+  failureType: 'testCodeFailure'
+  error: 'WebSocket is not defined'
+  code: 'ERR_TEST_FAILURE'
+  name: 'ReferenceError'
+  stack: |-
+    openBrowser (file:///Users/migue/Source/spino/tests/browser.js:82:3)
+    process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    async TestContext.<anonymous> (file:///Users/migue/Source/spino/tests/score-gestures.browser.test.js:10:43)
+    async Test.run (node:internal/test_runner/test:797:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1180.681792

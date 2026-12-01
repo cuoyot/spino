@@ -51,7 +51,7 @@ test('PDF repertoire import, safe page gestures, annotation tools, persistence a
     await action('open-pdf'); await ready();
     assert.equal(await evaluate(`document.querySelector('.pdf-page-count').textContent`), '1 / 2');
   });
-  await t.test('turns only on margin taps, never on staff taps, long holds or swipes', async () => {
+  await t.test('turns on margin taps, never on staff taps, long holds or vertical drags', async () => {
     let r = await rect();
     await tap(r.x + r.width * .6, r.y + r.height / 2);
     await tap(r.x + r.width - 3, r.y + r.height / 2, 370);

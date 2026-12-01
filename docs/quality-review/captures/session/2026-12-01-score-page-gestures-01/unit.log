@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: optional text size preserves old annotations and bounds whole-mark movement
+ok 1 - optional text size preserves old annotations and bounds whole-mark movement
+  ---
+  duration_ms: 1.126625
+  ...
+# Subtest: annotations round-trip through backups while older unannotated PDFs remain valid
+ok 2 - annotations round-trip through backups while older unannotated PDFs remain valid
+  ---
+  duration_ms: 1.857875
+  ...
+# Subtest: normalized annotation coordinates are stable across screen sizes and zoom
+ok 3 - normalized annotation coordinates are stable across screen sizes and zoom
+  ---
+  duration_ms: 0.112208
+  ...
+# Subtest: fingering and orientation-specific framing survive validated notebook backups
+ok 4 - fingering and orientation-specific framing survive validated notebook backups
+  ---
+  duration_ms: 0.493167
+  ...
+# Subtest: page turning uses wide margins and rejects pointing, holds, drags, annotation and pinch gestures
+ok 5 - page turning uses wide margins and rejects pointing, holds, drags, annotation and pinch gestures
+  ---
+  duration_ms: 0.253583
+  ...
+# Subtest: quick horizontal swipes turn once in the reading direction
+ok 6 - quick horizontal swipes turn once in the reading direction
+  ---
+  duration_ms: 0.765959
+  ...
+# Subtest: finger drift does not pan and a horizontal flick has time to finish
+ok 7 - finger drift does not pan and a horizontal flick has time to finish
+  ---
+  duration_ms: 0.088375
+  ...
+# Subtest: expanded margins leave the centre available for pointing
+ok 8 - expanded margins leave the centre available for pointing
+  ---
+  duration_ms: 0.185792
+  ...
+# Subtest: section snapping aligns edges and repeats dimensions with a screen-pixel tolerance
+ok 9 - section snapping aligns edges and repeats dimensions with a screen-pixel tolerance
+  ---
+  duration_ms: 1.670584
+  ...
+# Subtest: score views keep valid page sections and reject malformed ones
+ok 10 - score views keep valid page sections and reject malformed ones
+  ---
+  duration_ms: 0.458167
+  ...
+# Subtest: sections read top to bottom and left to right within a row
+ok 11 - sections read top to bottom and left to right within a row
+  ---
+  duration_ms: 0.109542
+  ...
+# Subtest: a section fills the landscape frame and pads the rest
+ok 12 - a section fills the landscape frame and pads the rest
+  ---
+  duration_ms: 0.146292
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 151.456

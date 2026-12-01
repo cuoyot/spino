@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: beta recovery APK is offered in all languages while stable remains Google Play
+ok 1 - beta recovery APK is offered in all languages while stable remains Google Play
+  ---
+  duration_ms: 1554.031292
+  type: 'test'
+  ...
+# Subtest: release notes show current and historical versions in a responsive accessible dialog
+ok 2 - release notes show current and historical versions in a responsive accessible dialog
+  ---
+  duration_ms: 2953.750833
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3071.487041

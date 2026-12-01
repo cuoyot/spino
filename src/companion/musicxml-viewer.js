@@ -8,7 +8,7 @@ import { digest } from './library.js';
 import { ui, localizeMessage } from './locale.js';
 import { watchPracticeClock, practiceTotalMarkup, updatePracticeTotal } from './practice-clock.js';
 import { standardizePracticeWidget } from './practice-widget.js';
-import { marginTurn, turnEdge } from './pdf-annotations.js';
+import { marginTurn, turnEdge, swipeTurn } from './score-gestures.js';
 import { MARK_COLORS } from './pdf-annotations.js';
 import { onPedalTurn } from './pedals.js';
 import * as midi from '../midi.js';
@@ -246,15 +246,33 @@ export async function openMusicScore({ asset, selection, start = 0, end, session
     clearTimeout(zoneTimer);
     zoneTimer = setTimeout(() => modal.querySelectorAll('.pdf-turn-zone').forEach(zone => zone.classList.remove('visible')), 2500);
   }
-  // Short taps at the left or right margin turn the page, like the PDF viewer.
+  // Use the same margins and quick horizontal swipes as PDF reading.
   let tap = null;
-  scroll.addEventListener('pointerdown', e => { tap = { x: e.clientX, y: e.clientY, t: performance.now(), pointers: (tap?.pointers || 0) + 1 }; });
-  scroll.addEventListener('pointerup', e => {
-    const start = tap; tap = null; if (!start) return;
-    const r = scroll.getBoundingClientRect();
-    const delta = marginTurn({ x: e.clientX - r.left, width: r.width, duration: performance.now() - start.t, distance: Math.hypot(e.clientX - start.x, e.clientY - start.y), pointers: start.pointers, tool: 'read', zoom: 1 });
-    if (delta) turn(delta);
+  const pagePointers = new Set();
+  scroll.addEventListener('pointerdown', e => {
+    if (e.button > 0) return;
+    scroll.setPointerCapture(e.pointerId);
+    pagePointers.add(e.pointerId);
+    if (tap) { tap.pointers = Math.max(tap.pointers, pagePointers.size); return; }
+    tap = { x: e.clientX, y: e.clientY, t: performance.now(), pointers: pagePointers.size, distance: 0 };
   });
+  scroll.addEventListener('pointermove', e => {
+    if (tap && pagePointers.has(e.pointerId)) tap.distance = Math.max(tap.distance, Math.hypot(e.clientX - tap.x, e.clientY - tap.y));
+  });
+  const endPagePointer = (e, cancelled = false) => {
+    if (!pagePointers.delete(e.pointerId)) return;
+    if (cancelled && tap) tap.cancelled = true;
+    if (pagePointers.size) return;
+    const start = tap; tap = null; if (!start || start.cancelled) return;
+    const r = scroll.getBoundingClientRect();
+    const dx = e.clientX - start.x, dy = e.clientY - start.y, duration = performance.now() - start.t, distance = Math.max(start.distance, Math.hypot(dx, dy));
+    const tool = !running() && annotationTool !== 'read' ? annotationTool : 'read';
+    const delta = swipeTurn({ dx, dy, duration, distance, pointers: start.pointers, tool }) || marginTurn({ x: e.clientX - r.left, width: r.width, duration, distance, pointers: start.pointers, tool, zoom: 1 });
+    if (delta) turn(delta);
+  };
+  scroll.addEventListener('pointerup', e => endPagePointer(e));
+  scroll.addEventListener('pointercancel', e => endPagePointer(e, true));
+  scroll.addEventListener('lostpointercapture', e => endPagePointer(e, true));
   scroll.addEventListener('wheel', e => { e.preventDefault(); if (Math.abs(e.deltaY) > 20 && !scroll.dataset.wheel) { turn(e.deltaY > 0 ? 1 : -1); scroll.dataset.wheel = '1'; setTimeout(() => delete scroll.dataset.wheel, 350); } }, { passive: false });
   modal.addEventListener('keydown', e => { if (!e.target.closest('input,select,textarea,button') && ['ArrowRight', 'PageDown', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); turn(['ArrowRight', 'PageDown'].includes(e.key) ? 1 : -1); } });
   const stopPedals = onPedalTurn(turn);

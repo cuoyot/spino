@@ -1,0 +1,415 @@
+TAP version 13
+# Subtest: incremental notebook preserves stable IDs, PDF bytes and annotations, with separate bounded objects
+ok 1 - incremental notebook preserves stable IDs, PDF bytes and annotations, with separate bounded objects
+  ---
+  duration_ms: 25.535958
+  type: 'test'
+  ...
+# Subtest: unchanged warm and restarted polls transfer only the changes cursor and never objects or uploads
+ok 2 - unchanged warm and restarted polls transfer only the changes cursor and never objects or uploads
+  ---
+  duration_ms: 7.163583
+  type: 'test'
+  ...
+# Subtest: one note uploads a small record change and never retransfers unchanged score content
+ok 3 - one note uploads a small record change and never retransfers unchanged score content
+  ---
+  duration_ms: 117.129791
+  type: 'test'
+  ...
+# Subtest: lost upload responses reuse their allocated ID after restart and do not duplicate a commit
+ok 4 - lost upload responses reuse their allocated ID after restart and do not duplicate a commit
+  ---
+  duration_ms: 6.340208
+  type: 'test'
+  ...
+# Subtest: two simultaneous writers retain independent fields without a shared mutable manifest
+ok 5 - two simultaneous writers retain independent fields without a shared mutable manifest
+  ---
+  duration_ms: 16.237916
+  type: 'test'
+  ...
+# Subtest: concurrent overlapping edits require review and a resolution commit is idempotent
+ok 6 - concurrent overlapping edits require review and a resolution commit is idempotent
+  ---
+  duration_ms: 9.426458
+  type: 'test'
+  ...
+# Subtest: migration preserves the entire old file, pauses old clients and redirects a second old-format device
+ok 7 - migration preserves the entire old file, pauses old clients and redirects a second old-format device
+  ---
+  duration_ms: 8.816916
+  type: 'test'
+  ...
+# Subtest: an interrupted migration retries existing objects and never activates a stale legacy snapshot
+ok 8 - an interrupted migration retries existing objects and never activates a stale legacy snapshot
+  ---
+  duration_ms: 6.029
+  type: 'test'
+  ...
+# Subtest: offline and rejected access leave local linkage and recovery intact
+ok 9 - offline and rejected access leave local linkage and recovery intact
+  ---
+  duration_ms: 3007.589958
+  type: 'test'
+  ...
+# Subtest: cloud engine exposes and resolves remote graph conflicts through the existing review flow
+ok 10 - cloud engine exposes and resolves remote graph conflicts through the existing review flow
+  ---
+  duration_ms: 19.094
+  type: 'test'
+  ...
+# Subtest: interrupted migration reuses its verified old snapshot and score pieces when the old revision is unchanged
+ok 11 - interrupted migration reuses its verified old snapshot and score pieces when the old revision is unchanged
+  ---
+  duration_ms: 5.909875
+  type: 'test'
+  ...
+# Subtest: an archive acknowledgement lost after migration is recoverable without new uploads
+ok 12 - an archive acknowledgement lost after migration is recoverable without new uploads
+  ---
+  duration_ms: 5.194459
+  type: 'test'
+  ...
+# Subtest: delete versus edit is an explicit conflict and choosing the edit keeps the original identity
+ok 13 - delete versus edit is an explicit conflict and choosing the edit keeps the original identity
+  ---
+  duration_ms: 8.887375
+  type: 'test'
+  ...
+# Subtest: changed or missing immutable remote objects fail integrity/discovery without adopting partial data
+ok 14 - changed or missing immutable remote objects fail integrity/discovery without adopting partial data
+  ---
+  duration_ms: 6.702709
+  type: 'test'
+  ...
+# Subtest: large records remain unchanged across restart and do not create repeated change batches
+ok 15 - large records remain unchanged across restart and do not create repeated change batches
+  ---
+  duration_ms: 20.567334
+  type: 'test'
+  ...
+# Subtest: quiet polling does not rewrite the durable catalog or cached objects
+ok 16 - quiet polling does not rewrite the durable catalog or cached objects
+  ---
+  duration_ms: 3.894917
+  type: 'test'
+  ...
+# Subtest: first setup retains a notebook identity before any transfer and automatic migration preserves the merge baseline
+ok 17 - first setup retains a notebook identity before any transfer and automatic migration preserves the merge baseline
+  ---
+  duration_ms: 4.766583
+  type: 'test'
+  ...
+# Subtest: server checksums avoid downloading our own uploaded score pieces; absent checksums use verified readback
+ok 18 - server checksums avoid downloading our own uploaded score pieces; absent checksums use verified readback
+  ---
+  duration_ms: 3.391208
+  type: 'test'
+  ...
+# Subtest: quiet automatic polling avoids serializing the full unchanged local notebook
+ok 19 - quiet automatic polling avoids serializing the full unchanged local notebook
+  ---
+  duration_ms: 89.904125
+  type: 'test'
+  ...
+# Subtest: ordinary disconnect retains retry/cache data and explicit notebook erasure clears it
+ok 20 - ordinary disconnect retains retry/cache data and explicit notebook erasure clears it
+  ---
+  duration_ms: 3.582667
+  type: 'test'
+  ...
+# Subtest: duplicate and out-of-order discovery replays the same graph once; missing dependencies block adoption
+ok 21 - duplicate and out-of-order discovery replays the same graph once; missing dependencies block adoption
+  ---
+  duration_ms: 7.313
+  type: 'test'
+  ...
+# Subtest: choosing local conflicting notes retains an independent remote tempo in that same piece
+ok 22 - choosing local conflicting notes retains an independent remote tempo in that same piece
+  ---
+  duration_ms: 7.212208
+  type: 'test'
+  ...
+# Subtest: both fully saved offline practices survive either conflict choice on the same shared plan
+ok 23 - both fully saved offline practices survive either conflict choice on the same shared plan
+  ---
+  duration_ms: 25.955167
+  type: 'test'
+  ...
+# Subtest: a reviewed original local field can win without reverting another remote field
+ok 24 - a reviewed original local field can win without reverting another remote field
+  ---
+  duration_ms: 8.322042
+  type: 'test'
+  ...
+# Subtest: choosing one conflicting annotation retains an independently added annotation and original score bytes
+ok 25 - choosing one conflicting annotation retains an independently added annotation and original score bytes
+  ---
+  duration_ms: 6.469916
+  type: 'test'
+  ...
+# Subtest: a tablet practice retries uncertain incremental uploads and reaches the phone once without changing scores
+ok 26 - a tablet practice retries uncertain incremental uploads and reaches the phone once without changing scores
+  ---
+  duration_ms: 86.000208
+  type: 'test'
+  ...
+# Subtest: pause releases a stalled incremental read and an uncached late response cannot overwrite newer practice
+ok 27 - pause releases a stalled incremental read and an uncached late response cannot overwrite newer practice
+  ---
+  duration_ms: 7.047875
+  type: 'test'
+  ...
+# Subtest: legacy current-practice conflicts cannot block completed history or erase the phone in-progress session
+ok 28 - legacy current-practice conflicts cannot block completed history or erase the phone in-progress session
+  ---
+  duration_ms: 14.13775
+  type: 'test'
+  ...
+# Subtest: joining and explicit refresh discover saved history absent from the changes feed
+ok 29 - joining and explicit refresh discover saved history absent from the changes feed
+  ---
+  duration_ms: 3010.39925
+  type: 'test'
+  ...
+# Subtest: rename changes only the selected descriptor and previews never connect or mutate notebooks
+ok 30 - rename changes only the selected descriptor and previews never connect or mutate notebooks
+  ---
+  duration_ms: 3009.005042
+  type: 'test'
+  ...
+# Subtest: fast checkpoint joins keep history visible without fetching any score bytes and accept old-client edits
+ok 31 - fast checkpoint joins keep history visible without fetching any score bytes and accept old-client edits
+  ---
+  duration_ms: 25.93275
+  type: 'test'
+  ...
+# Subtest: protected legacy connection never archives, renames or writes the stable file
+ok 32 - protected legacy connection never archives, renames or writes the stable file
+  ---
+  duration_ms: 1.297041
+  type: 'test'
+  ...
+# Subtest: legacy conversion requires consent for this exact file; modern client follows verified redirect
+ok 33 - legacy conversion requires consent for this exact file; modern client follows verified redirect
+  ---
+  duration_ms: 4.702042
+  type: 'test'
+  ...
+# Subtest: renaming on one device updates the other through its changes feed without changing notebook identity
+ok 34 - renaming on one device updates the other through its changes feed without changing notebook identity
+  ---
+  duration_ms: 4.069042
+  type: 'test'
+  ...
+# Subtest: connected presentation and QR use the verified descriptor name even if engine settings retain an old name
+ok 35 - connected presentation and QR use the verified descriptor name even if engine settings retain an old name
+  ---
+  duration_ms: 4.927916
+  type: 'test'
+  ...
+# Subtest: packs interoperate with the frozen stable 6.1.5 adapter in both directions
+ok 36 - packs interoperate with the frozen stable 6.1.5 adapter in both directions
+  ---
+  duration_ms: 26.508291
+  type: 'test'
+  ...
+# Subtest: warm polling and ordinary incoming edits never download packs or add polling requests
+ok 37 - warm polling and ordinary incoming edits never download packs or add polling requests
+  ---
+  duration_ms: 22.989084
+  type: 'test'
+  ...
+# Subtest: new pack generations reuse verified segments and retain all original Drive identities
+ok 38 - new pack generations reuse verified segments and retain all original Drive identities
+  ---
+  duration_ms: 52.730542
+  type: 'test'
+  ...
+# Subtest: lost segment or index responses retry the same IDs without duplicating acceleration files
+    # Subtest: segment
+    ok 1 - segment
+      ---
+      duration_ms: 20.218583
+      type: 'test'
+      ...
+    # Subtest: index
+    ok 2 - index
+      ---
+      duration_ms: 17.55075
+      type: 'test'
+      ...
+    1..2
+ok 39 - lost segment or index responses retry the same IDs without duplicating acceleration files
+  ---
+  duration_ms: 38.116041
+  type: 'test'
+  ...
+# Subtest: corrupt or missing optional packs fall back; changed or missing originals still reject adoption
+    # Subtest: corrupt-pack
+    ok 1 - corrupt-pack
+      ---
+      duration_ms: 14.57
+      type: 'test'
+      ...
+    # Subtest: corrupt-pack-metadata
+    ok 2 - corrupt-pack-metadata
+      ---
+      duration_ms: 17.3685
+      type: 'test'
+      ...
+    # Subtest: missing-pack
+    ok 3 - missing-pack
+      ---
+      duration_ms: 13.124584
+      type: 'test'
+      ...
+    # Subtest: changed-original
+    ok 4 - changed-original
+      ---
+      duration_ms: 15.624542
+      type: 'test'
+      ...
+    # Subtest: missing-original
+    ok 5 - missing-original
+      ---
+      duration_ms: 14.396458
+      type: 'test'
+      ...
+    1..5
+ok 40 - corrupt or missing optional packs fall back; changed or missing originals still reject adoption
+  ---
+  duration_ms: 75.572458
+  type: 'test'
+  ...
+# Subtest: removing an accelerator after discovery never makes the retained original notebook unavailable
+ok 41 - removing an accelerator after discovery never makes the retained original notebook unavailable
+  ---
+  duration_ms: 15.181958
+  type: 'test'
+  ...
+# Subtest: cyclic listing and changes pages stop without losing linkage or notebook data
+    # Subtest: listing
+    ok 1 - listing
+      ---
+      duration_ms: 3.085292
+      type: 'test'
+      ...
+    # Subtest: changes
+    ok 2 - changes
+      ---
+      duration_ms: 2.555792
+      type: 'test'
+      ...
+    1..2
+ok 42 - cyclic listing and changes pages stop without losing linkage or notebook data
+  ---
+  duration_ms: 5.863833
+  type: 'test'
+  ...
+# Subtest: a stalled local cache releases synchronization without dispatching late remote work
+ok 43 - a stalled local cache releases synchronization without dispatching late remote work
+  ---
+  duration_ms: 36.591792
+  type: 'test'
+  ...
+# Subtest: an expired synchronization stops automatic retries, keeps pending edits and recovers manually
+ok 44 - an expired synchronization stops automatic retries, keeps pending edits and recovers manually
+  ---
+  duration_ms: 245.35975
+  type: 'test'
+  ...
+# Subtest: a timed-out accepted commit keeps its allocated ID and manual retry never duplicates it
+ok 45 - a timed-out accepted commit keeps its allocated ID and manual retry never duplicates it
+  ---
+  duration_ms: 205.752292
+  type: 'test'
+  ...
+# Subtest: completed discovery pages survive an interruption and restart without adopting partial history
+ok 46 - completed discovery pages survive an interruption and restart without adopting partial history
+  ---
+  duration_ms: 5.166167
+  type: 'test'
+  ...
+# Subtest: optional text size preserves old annotations and bounds whole-mark movement
+ok 47 - optional text size preserves old annotations and bounds whole-mark movement
+  ---
+  duration_ms: 1.651416
+  type: 'test'
+  ...
+# Subtest: annotations round-trip through backups while older unannotated PDFs remain valid
+ok 48 - annotations round-trip through backups while older unannotated PDFs remain valid
+  ---
+  duration_ms: 2.62825
+  type: 'test'
+  ...
+# Subtest: normalized annotation coordinates are stable across screen sizes and zoom
+ok 49 - normalized annotation coordinates are stable across screen sizes and zoom
+  ---
+  duration_ms: 0.216625
+  type: 'test'
+  ...
+# Subtest: fingering and orientation-specific framing survive validated notebook backups
+ok 50 - fingering and orientation-specific framing survive validated notebook backups
+  ---
+  duration_ms: 0.422708
+  type: 'test'
+  ...
+# Subtest: page turning uses wide margins and rejects pointing, holds, drags, annotation and pinch gestures
+ok 51 - page turning uses wide margins and rejects pointing, holds, drags, annotation and pinch gestures
+  ---
+  duration_ms: 0.372125
+  type: 'test'
+  ...
+# Subtest: quick horizontal swipes turn once in the reading direction
+ok 52 - quick horizontal swipes turn once in the reading direction
+  ---
+  duration_ms: 1.016709
+  type: 'test'
+  ...
+# Subtest: finger drift does not pan and a horizontal flick has time to finish
+ok 53 - finger drift does not pan and a horizontal flick has time to finish
+  ---
+  duration_ms: 0.156417
+  type: 'test'
+  ...
+# Subtest: expanded margins leave the centre available for pointing
+ok 54 - expanded margins leave the centre available for pointing
+  ---
+  duration_ms: 0.113708
+  type: 'test'
+  ...
+# Subtest: section snapping aligns edges and repeats dimensions with a screen-pixel tolerance
+ok 55 - section snapping aligns edges and repeats dimensions with a screen-pixel tolerance
+  ---
+  duration_ms: 1.783042
+  type: 'test'
+  ...
+# Subtest: score views keep valid page sections and reject malformed ones
+ok 56 - score views keep valid page sections and reject malformed ones
+  ---
+  duration_ms: 0.652042
+  type: 'test'
+  ...
+# Subtest: sections read top to bottom and left to right within a row
+ok 57 - sections read top to bottom and left to right within a row
+  ---
+  duration_ms: 0.171125
+  type: 'test'
+  ...
+# Subtest: a section fills the landscape frame and pads the rest
+ok 58 - a section fills the landscape frame and pads the rest
+  ---
+  duration_ms: 0.133458
+  type: 'test'
+  ...
+1..58
+# tests 67
+# suites 0
+# pass 67
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10537.7785

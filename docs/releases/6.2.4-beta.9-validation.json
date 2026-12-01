@@ -1,0 +1,123 @@
+{
+  "version": "6.2.4-beta.9",
+  "versionCode": 137,
+  "base": "1a48599872ab6a8e56bcbc66632e899d860fd435",
+  "webAssetParity": [
+    {
+      "file": "spino-6.2.4-beta.9-137-android.aab",
+      "webFiles": 685,
+      "capacitorGeneratedFiles": 2,
+      "allMatchBuild": true
+    },
+    {
+      "file": "spino-6.2.4-beta.9-137-beta-android.apk",
+      "webFiles": 685,
+      "capacitorGeneratedFiles": 2,
+      "allMatchBuild": true
+    },
+    {
+      "file": "spino-6.2.4-beta.9-137-android.apk",
+      "webFiles": 685,
+      "capacitorGeneratedFiles": 2,
+      "allMatchBuild": true
+    }
+  ],
+  "androidTests": [
+    {
+      "name": "com.getcapacitor.myapp.ExampleUnitTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.miguecoll.spino.DocumentExportTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.miguecoll.spino.DriveMediaAuthorizationTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.miguecoll.spino.DriveNotebookRequestTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.miguecoll.spino.DriveAuthorizationDiagnosticTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "nativeEvidence": {
+    "date": "2026-12-01T21:20:09.046938+00:00",
+    "version": "6.2.4-beta.9",
+    "build": 137,
+    "applicationId": "com.miguecoll.spino.beta",
+    "replacementInstall": "Performing Push Install\n/Users/migue/.codex/worktrees/score-gestures-beta/spino/output/release624beta9/spino-6.2.4-beta.9-137-beta-android.apk: 1 file pushed, 0 skipped. 18.5 MB/s (77033428 bytes in 3.976s)\nSuccess",
+    "applicationStorageCleared": false,
+    "retainedFiles": 8,
+    "allOriginalIndexedDBFilesUnchangedBeforeLaunch": true,
+    "originalIndexedDBFileHashes": {
+      "app_webview/Default/IndexedDB/https_localhost_0.indexeddb.blob/1/00/1f": "457c58f0f94f1ff168969cfa56caf49c9e2b432a82327fdad0b102d95b2413f0",
+      "app_webview/Default/IndexedDB/https_localhost_0.indexeddb.blob/3/00/f": "77895ec34fa219add49d984b7226785fcada5a4b95f8320bbf6ea8fc1b9b79ad",
+      "app_webview/Default/IndexedDB/https_localhost_0.indexeddb.leveldb/000003.log": "57a4b05d76f62d16f9f0f34c9b9716fb6ce2c817957019cee9a40290f5357aad",
+      "app_webview/Default/IndexedDB/https_localhost_0.indexeddb.leveldb/CURRENT": "0f1bad70c7bd1e0a69562853ec529355462fcd0423263a3d39d6d0d70b780443",
+      "app_webview/Default/IndexedDB/https_localhost_0.indexeddb.leveldb/LOCK": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "app_webview/Default/IndexedDB/https_localhost_0.indexeddb.leveldb/LOG": "cb7e1a73b0d69a288f18af656778aa28d6f883a301fe39c3613dab6becdc4570",
+      "app_webview/Default/IndexedDB/https_localhost_0.indexeddb.leveldb/LOG.old": "119d020077ca469b0faeb8fc5ddb04f42769adb294ed72df1440e68c759c1913",
+      "app_webview/Default/IndexedDB/https_localhost_0.indexeddb.leveldb/MANIFEST-000001": "720a78803b84cbcc8eb204d5cf8ea6ee2f693be0ab2124ddf2b81455de02a3ed"
+    },
+    "privateBackup": "output/native-review-backups/com.miguecoll.spino.beta-e6351b1a-fbc7-4feb-bbfa-1d5524644618.tar",
+    "privateBackupSHA256": "83bb6cc05387b4a40cb2d2c2d0274c66fab983cbabdcc358ae38ddaf588f4db5",
+    "apkSHA256": "327c2e0367494f233b869b51fff62f3cc684d225acb86f66d00af3df6ae27419",
+    "launch": "Starting: Intent { cmp=com.miguecoll.spino.beta/com.miguecoll.spino.MainActivity (has extras) }\nStatus: ok\nLaunchState: COLD\nActivity: com.miguecoll.spino.beta/com.miguecoll.spino.MainActivity\nTotalTime: 7851\nWaitTime: 7942\nComplete",
+    "foreground": [
+      "topResumedActivity=ActivityRecord{922cccc u0 com.miguecoll.spino.beta/com.miguecoll.spino.MainActivity t225}"
+    ],
+    "physicalDeviceAcceptance": false,
+    "originalFilesRetainedAcrossInitialStreamingTimeoutAndRetry": true,
+    "successfulInstallationMethod": "adb install --no-streaming -r"
+  },
+  "packageSignatures": {
+    "betaAPK": "apksigner verified",
+    "releaseAPK": "apksigner verified",
+    "AAB": "jarsigner verified with existing upload certificate"
+  },
+  "combinedTaggedNotesIdenticalInHandoff": true,
+  "applicationChecks": {
+    "passed": 67,
+    "failed": 0
+  },
+  "focusedBrowserChecks": {
+    "passed": 21,
+    "failed": 2,
+    "knownBaselineFailure": "One PDF backup subtest and its enclosing test expect export-backup, removed from the unlinked backup page before beta136. app.js is byte-identical to base commit; all preceding annotation/reload assertions passed.",
+    "gestureCheckPassed": true,
+    "savedFramingCheckPassed": true,
+    "musicxmlViewCheckPassed": true,
+    "isolatedScoreTimerRecheckPassed": true
+  },
+  "websiteChecks": {
+    "passed": 9,
+    "failed": 0
+  },
+  "websiteBrowserChecks": {
+    "passed": 2,
+    "failed": 0,
+    "releaseDialogFrames": 15
+  },
+  "distribution": "website-beta",
+  "physicalDeviceGestureAcceptance": false,
+  "playConsoleSubmitted": false
+}

@@ -121,6 +121,8 @@ Double-tap the six-dot grip to minimize the floating practice bar to just the gr
 
 ## Direct score practice and editing return (local source follow-up)
 
+The December 2026 score-gesture update widens the left/right page-turn edges in PDF and MusicXML, including blank gutters. Small finger movements are tolerated. Swipe quickly left to advance or right to go back. Reposition an enlarged PDF with a deliberate drag; horizontal dragging begins after a brief hold or slower movement. Pinch zoom and annotation tools remain available. Responsive browser verification is separate from physical-device gesture acceptance.
+
 Starting practice opens the score automatically when the current block is repertoire with an attached score. If you have a configured warm-up, it runs before that repertoire block. The overview offers one **Start practice / Continue practice** button to open the score and start or resume timing.
 
 **Edit score** and **Finish practice** stay visible in the expanded PDF and MusicXML floating controls. Edit pauses timing automatically and opens the annotation/framing tools. **Done editing** or Back returns to running score practice after pending changes are saved. Finish stops timing, saves pending annotations/views and opens feedback; it does not save the practice history automatically. A failed write leaves editing paused for retry. This 2026-10-14 behavior is included in published beta 5/build44 and browser-verified. Android replacement installation/version/foreground are confirmed; native PDF timing acceptance remains open.
