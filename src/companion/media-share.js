@@ -5,6 +5,7 @@ import {exportChoice,exportProgress,waitForExportVisibility} from './media-expor
 import {waitForMediaOperation,assertMediaOperationActive} from './media-operation.js';
 import {openMediaStore} from './media-store.js';
 import {exportMidiAudio} from './midi-export.js';
+import {nativeVideoToken} from './media-camera-native.js';
 const MediaShare=registerPlugin('MediaShare');
 const CHUNK=256*1024;
 export function recordingFile(record) {
@@ -15,13 +16,14 @@ export function recordingFile(record) {
   const date=/^\d{4}-\d{2}-\d{2}/.exec(record.createdAt||'')?.[0];
   return new File([record.blob],title+(date?' · '+date:'')+'.'+extension,{type});
 }
-async function transferNativeFile(file,plugin,finish,onProgress=()=>{},signal) {
+async function transferNativeFile(file,plugin,finish,onProgress=()=>{},signal,nativeToken) {
   assertMediaOperationActive(signal);
-  const started=plugin.begin({name:file.name,mimeType:file.type,size:file.size});
+  const started=plugin.begin({name:file.name,mimeType:file.type,size:file.size,...(nativeToken?{nativeVideoToken:nativeToken}:{})});
   if(signal)void started.then(({token})=>{if(signal.aborted)void plugin.abort({token}).catch(()=>{});}).catch(()=>{});
-  const {token}=await waitForMediaOperation(started,signal);
+  const {token,ready}=await waitForMediaOperation(started,signal);
   try {
-    for(let offset=0;offset<file.size;offset+=CHUNK){
+    if(ready)onProgress(file.size,file.size);
+    for(let offset=0;!ready&&offset<file.size;offset+=CHUNK){
       if(signal?.aborted)throw new DOMException('Export cancelled.','AbortError');
       const bytes=new Uint8Array(await file.slice(offset,offset+CHUNK).arrayBuffer());
       let binary='';for(let n=0;n<bytes.length;n+=8192)binary+=String.fromCharCode(...bytes.subarray(n,n+8192));
@@ -31,7 +33,7 @@ async function transferNativeFile(file,plugin,finish,onProgress=()=>{},signal) {
     return await waitForMediaOperation(finish(token),signal);
   }catch(error){void plugin.abort({token}).catch(()=>{});throw error;}
 }
-export const shareNativeRecording=(file,plugin,{title,dialogTitle,onProgress,signal,beforeShare=async()=>{}})=>transferNativeFile(file,plugin,async token=>{await beforeShare();assertMediaOperationActive(signal);return plugin.share({token,title,dialogTitle});},onProgress,signal);
+export const shareNativeRecording=(file,plugin,{title,dialogTitle,onProgress,signal,nativeToken,beforeShare=async()=>{}})=>transferNativeFile(file,plugin,async token=>{await beforeShare();assertMediaOperationActive(signal);return plugin.share({token,title,dialogTitle});},onProgress,signal,nativeToken);
 export const saveNativeFile=(file,plugin)=>transferNativeFile(file,plugin,token=>plugin.save({token}));
 export const saveAutomaticLocalBackup=(file,plugin,notebookId,onProgress=()=>{})=>transferNativeFile(file,plugin,token=>{onProgress({stage:'saving',completed:0,total:0});return plugin.saveAutomatic({token,notebookId});},(completed,total)=>onProgress({stage:'staging',completed,total}));
 async function chooseMidiFormat(signal) {
@@ -123,7 +125,7 @@ export async function shareRecording(record,options={}) {
       if(!Capacitor.isPluginAvailable('MediaShare'))throw Error('Native recording sharing unavailable');
       const status=exportProgress(ui('Opening sharing for saved file…','Abriendo Compartir para el archivo guardado…'),options.signal);
       try {
-        const result=await waitForMediaOperation(shareNativeRecording(file,MediaShare,{title:record.title||record.workTitle||'SPino',dialogTitle:ui('Share recording','Compartir grabación'),signal:status.signal,onProgress:(completed,total)=>{status.progress.value=Math.floor(completed/total*100);},beforeShare:async()=>{await waitForExportVisibility(status.signal);status.close();}}),options.signal);
+        const result=await waitForMediaOperation(shareNativeRecording(file,MediaShare,{title:record.title||record.workTitle||'SPino',dialogTitle:ui('Share recording','Compartir grabación'),signal:status.signal,nativeToken:video?nativeVideoToken(video,video===record?'original':'decorated'):undefined,onProgress:(completed,total)=>{status.progress.value=Math.floor(completed/total*100);},beforeShare:async()=>{await waitForExportVisibility(status.signal);status.close();}}),options.signal);
         return result.cancelled?'cancelled':'shared';
       }finally{status.close();}
     }

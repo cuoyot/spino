@@ -56,7 +56,7 @@ test('local audio/video capture, playback, restart, quota retry, device isolatio
  // Controls stay usable in the score viewers' modal top layer.
  await evaluate(`window.syntheticScore=document.createElement('dialog');syntheticScore.className='synthetic-score';document.body.append(syntheticScore);syntheticScore.showModal();`);
  await evaluate(until("document.querySelector('.synthetic-score #cp-media-capture')"));
- await click('[data-media=minimize]');assert.equal(await evaluate(`getComputedStyle(document.querySelector('.cp-media-live')).display`),'none');
+ await click('[data-media=minimize]');assert.equal(await evaluate(`(()=>{const preview=document.querySelector('.cp-camera-preview');return !preview||getComputedStyle(preview).display==='none';})()`),true);
  await click('[data-media=stop]');await evaluate(until("document.querySelector('#media-title')&&!document.querySelector('[data-media=save]').disabled"));
  await evaluate(`syntheticScore.close();syntheticScore.remove();`);await evaluate(until("document.body===document.querySelector('#cp-media-capture').parentElement"));
  await evaluate(`document.querySelector('#media-title').value='Video progress take'`);await click('[data-media=save]');await evaluate(until("document.querySelector('[data-media=share]')&&!document.querySelector('[data-media=share]').disabled"));await click('[data-media=close]');await evaluate(until("document.querySelector('#cp-media-capture').hidden"));

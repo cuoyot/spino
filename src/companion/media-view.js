@@ -13,6 +13,7 @@ import {audioVisualizerMarkup,createAudioVisualizer} from './audio-visualizer.js
 import {shareRecording,prepareSavedVideo} from './media-share.js';
 import {waitForMediaOperation} from './media-operation.js';
 import {cameraVideoConstraints,createCameraControls,cameraFrameRect} from './camera-controls.js';
+import {createNativeCamera,hasNativeCamera,readNativeVideo} from './media-camera-native.js';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const time = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2,'0')}`;
 export const recordingKindLabel=kind=>kind==='midi'?'MIDI':kind==='video'?ui('Video','Vídeo'):ui('Audio','Audio');
@@ -53,6 +54,15 @@ export function createMediaCapture({store, changed, report, getWork, getWorks = 
   let choosingOther = false, pieceSearch = '', cameras = [], selectedCamera = '', pausedAt = 0, pausedMs = 0;
   let studio = null, standalone = false, audioContext = null, audioSource = null, audioAnalyser = null, audioFeedback = null, encodedStream = null, frameVideo = null, frameCanvas = null, videoFrame = null, renderCameraFrame = null;
   let standaloneOptions = {};
+  let nativeCamera=null,nativeInfo=null,nativeTake=null,nativeGrid=false,nativeLevel=0;
+  const cameraStartError=()=>ui('Could not start recording. Check the microphone/camera and try again.','No se ha podido empezar a grabar. Comprueba el micrófono/cámara y vuelve a intentarlo.');
+  const deniedCamera=()=>ui('Microphone/camera permission was denied. Allow access in device settings and try again.','Se ha denegado el permiso de micrófono/cámara. Permite el acceso en los ajustes y vuelve a intentarlo.');
+  const interruptedCamera=()=>ui('Recording was interrupted. Review the captured part.','Se ha interrumpido la grabación. Revisa la parte capturada.');
+  const setNativeLevel=level=>{
+    nativeLevel=level;
+    const meter=panel.querySelector('[data-native-level]');
+    if(meter){meter.value=level;meter.classList.toggle('is-loud',level>=.95);}
+  };
   const draftFor = (work,sessionId=null) => {titleSuggestionActive=true;takeRetained=false;return ({id:crypto.randomUUID(),workId:work?.id||'',workTitle:work?.title||'',title:work?.title||ui('Free recording','Grabación libre'),sessionId,createdAt:new Date().toISOString(),draft:true});};
 
   const elapsedTime = () => record?.kind==='midi'?(midiWaiting?0:Math.max(0,Math.min(900000,performance.now()-midiStarted))):Math.max(0,Date.now()-startingAt-pausedMs-(pausedAt?Date.now()-pausedAt:0));
@@ -90,7 +100,12 @@ export function createMediaCapture({store, changed, report, getWork, getWorks = 
   const releaseURL = () => { midiPlayer?.dispose();midiPlayer=null; if (url) URL.revokeObjectURL(url); url = ''; };
   const stopAudioFeedback = () => { audioFeedback?.dispose();audioFeedback=null;audioSource?.disconnect();audioSource=null;audioAnalyser=null;if(audioContext){void audioContext.close().catch(()=>{});audioContext=null;} };
   const releaseVideoFrames = () => {cancelAnimationFrame(videoFrame);videoFrame=null;renderCameraFrame=null;frameCanvas=null;if(frameVideo){frameVideo.pause();frameVideo.srcObject=null;frameVideo=null;}encodedStream?.getVideoTracks().forEach(t=>t.stop());encodedStream=null;};
-  const releaseTracks = () => { stopAudioFeedback();releaseVideoFrames();cameraControls=null;stream?.getTracks().forEach(t=>t.stop());stream=null; };
+  const releaseTracks = () => {
+    stopAudioFeedback();releaseVideoFrames();cameraControls=null;stream?.getTracks().forEach(t=>t.stop());stream=null;
+    if(nativeInfo||nativeTake||nativeCamera&&stage==='requesting'){
+      nativeInfo=null;nativeTake=null;void nativeCamera?.close().catch(()=>{});
+    }
+  };
   function startAudioFeedback() {
     if(!standalone||record.kind!=='audio')return;
     const element=panel.querySelector('.cp-media-audio-feedback'),meter=element.querySelector('[data-audio-level]'),label=element.querySelector('[data-audio-signal]');
@@ -164,14 +179,63 @@ export function createMediaCapture({store, changed, report, getWork, getWorks = 
     const normalize=text=>String(text||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
     return getWorks().filter(w=>normalize(w.title+' '+(w.composer||'')).includes(normalize(pieceSearch.trim()))).map(workChoice).join('')||`<p class="muted">${ui('No matching pieces in your repertoire.','No hay coincidencias en tu repertorio.')}</p>`;
   }
-  const cameraIcon = kind => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${kind==='rotate'?'<path d="M20 8V3l-3 3a8 8 0 1 0 3 8"/><path d="M20 3h-5"/>':'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="8" cy="18" r="2" fill="currentColor"/>'}</svg>`;
+  const cameraIcons={
+    rotate:'<path d="M20 8V3l-3 3a8 8 0 1 0 3 8M20 3h-5"/>',
+    flip:'<path d="m3 10 3-3 3 3m6 4 3 3 3-3M6 7v7a4 4 0 0 0 4 4h3m5-1v-7a4 4 0 0 0-4-4h-3"/>',
+    grid:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18m6-18v18M3 9h18M3 15h18"/>',
+    settings:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="#191c24"/><circle cx="15" cy="12" r="2" fill="#191c24"/><circle cx="8" cy="18" r="2" fill="#191c24"/>',
+    close:'<path d="m6 6 12 12M18 6 6 18"/>',
+    minimize:'<path d="m6 9 6 6 6-6"/>',
+    pause:'<path d="M9 5v14m6-14v14" stroke-width="2.8"/>',
+    resume:'<path d="m9 5 10 7-10 7z" fill="currentColor" stroke="none"/>'
+  };
+  const cameraIcon=kind=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${cameraIcons[kind]}</svg>`;
   const portraitOutput = () => cameraFormat===null?matchMedia('(orientation: portrait)').matches:cameraFormat==='portrait';
   function videoCaptureMarkup(button) {
-    const format=portraitOutput()?'9:16':'16:9',rotate=ui('Rotate image 90°','Girar imagen 90°'),settings=ui('Camera settings','Ajustes de cámara');
-    return `<div class="cp-camera-stage"><div class="cp-camera-heading"><p class="${stage==='recording'?'cp-recording-status':''}" role="status">${stage==='recording'?`${pausedAt?ui('Paused','En pausa'):'● '+ui('Recording','Grabando')} <span data-media-clock>${time(elapsedTime())}</span>`:ui('Ready','Preparada')}</p><div class="cp-camera-toolbar">${stage==='preview'?`<button type="button" class="quiet" data-media="camera-format" aria-label="${ui('Switch video format','Cambiar formato de vídeo')} · ${format}" title="${ui('Switch video format','Cambiar formato de vídeo')}"><span data-camera-format>${format}</span></button>`:''}<button type="button" class="quiet" data-media="rotate-camera" aria-label="${rotate}" title="${rotate}">${cameraIcon('rotate')}</button><button type="button" class="quiet" data-media="camera-settings" aria-label="${settings}" title="${settings}" aria-expanded="${cameraSettingsOpen}" aria-controls="cp-camera-adjustments">${cameraIcon('settings')}</button></div></div>
-      <div class="cp-camera-preview"><video class="cp-media-live" muted autoplay playsinline></video></div>
-      <div id="cp-camera-adjustments" class="cp-camera-adjustments" ${cameraSettingsOpen?'':'hidden'}>${cameraControlsMarkup()}${stage==='preview'&&cameras.length>1?`<label>${ui('Camera','Cámara')}<select data-media-camera ${busy?'disabled':''}>${cameras.map((camera,index)=>`<option value="${esc(camera.deviceId)}" ${camera.deviceId===selectedCamera?'selected':''}>${esc(camera.label||ui('Camera','Cámara')+' '+(index+1))}</option>`).join('')}</select></label>`:''}</div>
-      <div class="cp-actions cp-media-capture-actions">${stage==='preview'?`${button('start-video',ui('Start recording','Empezar a grabar'),'primary')}${button('close',ui('Cancel','Cancelar'),'quiet')}`:`${button('pause-video',pausedAt?ui('Resume recording','Reanudar grabación'):ui('Pause recording','Pausar grabación'))}${button('stop',ui('Stop recording','Detener grabación'),'primary')}`}</div></div>`;
+    const active=stage==='recording',native=!!nativeInfo;
+    const stopLabel=ui('Stop recording','Detener grabación');
+    const pauseLabel=pausedAt?ui('Resume recording','Reanudar grabación'):ui('Pause recording','Pausar grabación');
+    const status=active?(pausedAt?ui('Paused','En pausa'):ui('Recording','Grabando')):'';
+    const clock=`<span data-media-clock>${time(elapsedTime())}</span>`;
+    if(active&&minimized)return `<div class="cp-camera-stage"><div class="cp-camera-heading">
+      <p class="cp-recording-status" role="status">${status} ${clock}</p>
+      </div><div class="cp-actions cp-media-capture-actions">${button('stop',stopLabel,'primary')}</div></div>`;
+
+    const settings=ui('Camera settings','Ajustes de cámara');
+    const format=portraitOutput()?'9:16':'16:9';
+    const shutterLabel=active?stopLabel:ui('Start recording','Empezar a grabar');
+    const iconButton=(id,label,icon,attributes='')=>
+      `<button type="button" class="cp-viewfinder-icon" data-media="${id}" data-camera-overlay="pill" aria-label="${label}" title="${label}" ${busy?'disabled':''} ${attributes}>${icon}</button>`;
+    const tools=native
+      ?`${!active&&nativeInfo.canSwitch?iconButton('native-flip',ui('Flip camera','Cambiar cámara'),cameraIcon('flip')):''}
+        ${iconButton('native-grid',ui('Framing grid','Cuadrícula de encuadre'),cameraIcon('grid'),`aria-pressed="${nativeGrid}"`)}`
+      :`${!active?iconButton('camera-format',ui('Switch video format','Cambiar formato de vídeo')+' · '+format,`<span data-camera-format>${format}</span>`):''}
+        ${iconButton('rotate-camera',ui('Rotate image 90°','Girar imagen 90°'),cameraIcon('rotate'))}`;
+    const adjustments=native
+      ?`${nativeInfo.maxZoom>nativeInfo.minZoom?`<label>${ui('Zoom','Zoom')} <output data-native-zoom-value>${nativeInfo.zoom.toFixed(1)}×</output><input type="range" data-native-zoom min="${nativeInfo.minZoom}" max="${nativeInfo.maxZoom}" step=".1" value="${nativeInfo.zoom}"></label>`:''}
+        ${!active?button('native-compatibility',ui('Manual rotation, format and brightness','Giro manual, formato y brillo'),'quiet'):''}
+        <p data-camera-error role="alert"></p>`
+      :`${cameraControlsMarkup()}${!active&&cameras.length>1?`<label>${ui('Camera','Cámara')}<select data-media-camera ${busy?'disabled':''}>${cameras.map((camera,index)=>`<option value="${esc(camera.deviceId)}" ${camera.deviceId===selectedCamera?'selected':''}>${esc(camera.label||ui('Camera','Cámara')+' '+(index+1))}</option>`).join('')}</select></label>`:''}`;
+    return `<div class="cp-camera-stage cp-camera-viewfinder" ${native?'data-native-preview':''}>
+      <div class="cp-camera-preview" aria-hidden="true">${native?'':'<video class="cp-media-live" muted autoplay playsinline></video>'}</div>
+      <header class="cp-viewfinder-bar">
+        ${!active?iconButton('close',ui('Close','Cerrar'),cameraIcon('close')):!standalone?iconButton('minimize',ui('Minimize','Minimizar'),cameraIcon('minimize')):''}
+        ${!active?`<b class="cp-viewfinder-title" data-camera-overlay="pill">${esc(record.workTitle||ui('Free recording','Grabación libre'))}</b>`:
+          `<div class="cp-viewfinder-status" data-camera-overlay="pill">
+            <p class="cp-recording-status" role="status"><span class="cp-viewfinder-dot ${pausedAt?'is-paused':''}" aria-hidden="true"></span>${status} ${clock}</p>
+            ${native&&!pausedAt?`<meter class="cp-native-level ${nativeLevel>=.95?'is-loud':''}" data-native-level min="0" max="1" value="${nativeLevel}" aria-label="${ui('Microphone level','Nivel de micrófono')}"></meter>`:''}
+          </div>`}
+        <div class="cp-camera-toolbar">${tools}
+          ${iconButton('camera-settings',settings,cameraIcon('settings'),`aria-expanded="${cameraSettingsOpen}" aria-controls="cp-camera-adjustments"`)}
+        </div>
+      </header>
+      <div id="cp-camera-adjustments" class="cp-camera-adjustments" data-camera-overlay="panel" ${cameraSettingsOpen?'':'hidden'}>${adjustments}</div>
+      <div class="cp-media-capture-actions cp-viewfinder-actions">
+        ${active?iconButton('pause-video',pauseLabel,cameraIcon(pausedAt?'resume':'pause')):''}
+        <button type="button" class="cp-viewfinder-shutter ${active?'is-active':''}" data-camera-overlay="pill" data-media="${active?'stop':'start-video'}"
+          aria-label="${shutterLabel}" title="${shutterLabel}" ${busy?'disabled':''}><span aria-hidden="true"></span></button>
+      </div>
+    </div>`;
   }
   function setCameraSettings(open) {
     cameraSettingsOpen=open;panel.querySelector('#cp-camera-adjustments')?.toggleAttribute('hidden',!open);
@@ -212,12 +276,16 @@ export function createMediaCapture({store, changed, report, getWork, getWorks = 
     const pieceOptions=standalone&&stage==='choose'?getWorks().slice().sort((a,b)=>a.title.localeCompare(b.title,getAppLanguage())):[];
     const button = (id,label,css='') => `<button type="button" data-media="${id}" class="${css}" ${busy||(id==='midi'&&!connectedDevices().length)||(standalone&&stage==='choose'&&!record&&['audio','video','midi'].includes(id))?'disabled':''}>${label}</button>`;
     const canClose = ['choose','preview','review'].includes(stage);
-    panel.innerHTML = `<header><b>${esc(stage==='review'?ui('Recording','Grabación'):standalone&&stage==='choose'?ui('Record','Grabar'):record?.workTitle||ui('Free recording','Grabación libre'))}</b>${canClose?button('close',ui('Close','Cerrar'),'quiet'):''}${stage==='recording'&&!standalone?button('minimize',minimized?ui('Expand','Ampliar'):ui('Minimize','Minimizar'),'quiet'):''}</header>${stage==='choose'?`${standalone?choosingOther?`<h2>${ui('Other pieces','Otras piezas')}</h2><label>${ui('Search your repertoire','Buscar en tu repertorio')}<input type="search" data-media-search value="${esc(pieceSearch)}" placeholder="${ui('Title or composer','Título o compositor')}" /></label><div class="cp-media-other-results" data-media-results>${otherResults()}</div><div class="cp-actions">${button('back-pieces',ui('Back','Volver'),'quiet')}</div>`:`<div class="cp-practice-piece-heading"><p>${ui('On your stand','En tu atril')}</p>${button('other-pieces',ui('Other pieces','Otras piezas'),'quiet cp-media-other-link')}</div><div class="cp-practice-stand cp-media-work-strip" data-media-picker role="group" aria-label="${ui('On your stand','En tu atril')}" tabindex="0">${workChoice({id:'',title:ui('Free recording','Grabación libre'),composer:ui('No piece assigned','Sin pieza asignada')})}${pieceOptions.filter(isOnStand).map(workChoice).join('')}</div><p class="cp-media-selected-piece" aria-live="polite">${esc(record?.workTitle||ui('No piece assigned','Sin pieza asignada'))}</p>`:`<p class="cp-media-choice-heading">${ui('Choose a recording format','Elige el tipo de grabación')}</p>`}${!standalone||!choosingOther?`<div class="cp-actions cp-media-choose-actions">${button('audio',activityIcon('audio')+'<span>'+ui('Record audio','Grabar audio')+'</span>','cp-media-mode')}${button('video',activityIcon('video')+'<span>'+ui('Record video','Grabar vídeo')+'</span>','cp-media-mode')}${button('midi',activityIcon('midi')+'<span>'+ui('Record MIDI','Grabar MIDI')+'</span>','cp-media-mode')}</div><p class="muted cp-media-limits">${ui('Saved locally · up to 15 minutes or 250 MB per take.','Guardado local · hasta 15 minutos o 250 MB por toma.')}</p>${connectedDevices().length?'':`<p class="muted" data-midi-connection-hint role="status">${ui('To record MIDI, connect your keyboard using the piano icon at the top of the screen.','Para grabar MIDI, conecta tu teclado desde el icono de piano de la parte superior de la pantalla.')}</p>`}`:''}`:stage==='requesting'?`<p role="status">${ui('Waiting for microphone/camera permission…','Esperando permiso de micrófono/cámara…')}</p>${button('cancel-request',ui('Cancel','Cancelar'))}`:stage==='preview'?videoCaptureMarkup(button):stage==='recording'?record.kind==='video'?videoCaptureMarkup(button):`<p class="cp-recording-status" role="status">${midiWaiting&&record.kind==='midi'?ui('Waiting for first note…','Esperando la primera nota…'):'● '+ui('Recording','Grabando')} <span data-media-clock>${time(elapsedTime())}</span></p>${record.kind==='midi'?midiFeedbackMarkup(ui('Pedal','Pedal'))+'<p class="cp-midi-note-count">MIDI · <span data-midi-count>'+midiEvents.filter(e=>(e.data[0]&240)===144).length+'</span> '+ui('notes','notas')+'</p>':standalone?audioVisualizerMarkup():''}<div class="cp-actions cp-media-capture-actions">${button('stop',midiWaiting&&record.kind==='midi'?ui('Cancel','Cancelar'):ui('Stop recording','Detener grabación'),'primary')}</div>`:stage==='stopping'?`<p role="status">${ui('Preparing recording…','Preparando grabación…')}</p>`:`${stopReason?`<p role="status">${esc(stopReason)}</p>`:''}${record.kind==='midi'?'<div data-midi-player></div>':`<${record.kind==='video'?'video':'audio'} controls playsinline src="${url}"></${record.kind==='video'?'video':'audio'}>`}${record.draft?`<label>${ui('Title','Título')}<input id="media-title" maxlength="200" ${busy?'disabled':''} value="${esc(record.title)}" /></label>`:`<div class="cp-media-title">${titleMarkup()}</div>`}<p data-media-error role="alert"></p><div class="cp-actions ${record.draft?'':'cp-media-viewer-actions'}">${record.draft?button('save',ui('Save','Guardar'),'primary'):(shareButton('data-media="share"',busy)+(record.kind==='midi'?'':button('trim',ui('Trim','Recortar'),'quiet')))}${button('delete',record.draft?ui('Discard','Descartar'):ui('Delete','Eliminar'),record.draft?'danger quiet':'cp-media-delete')}</div>`}`;
+    const viewfinder=panel.classList.contains('is-video-stage')&&!panel.classList.contains('is-minimized');
+    panel.innerHTML = `${viewfinder?'':`<header><b>${esc(stage==='review'?ui('Recording','Grabación'):standalone&&stage==='choose'?ui('Record','Grabar'):record?.workTitle||ui('Free recording','Grabación libre'))}</b>${canClose?button('close',ui('Close','Cerrar'),'quiet'):''}${stage==='recording'&&!standalone?button('minimize',minimized?ui('Expand','Ampliar'):ui('Minimize','Minimizar'),'quiet'):''}</header>`}${stage==='choose'?`${standalone?choosingOther?`<h2>${ui('Other pieces','Otras piezas')}</h2><label>${ui('Search your repertoire','Buscar en tu repertorio')}<input type="search" data-media-search value="${esc(pieceSearch)}" placeholder="${ui('Title or composer','Título o compositor')}" /></label><div class="cp-media-other-results" data-media-results>${otherResults()}</div><div class="cp-actions">${button('back-pieces',ui('Back','Volver'),'quiet')}</div>`:`<div class="cp-practice-piece-heading"><p>${ui('On your stand','En tu atril')}</p>${button('other-pieces',ui('Other pieces','Otras piezas'),'quiet cp-media-other-link')}</div><div class="cp-practice-stand cp-media-work-strip" data-media-picker role="group" aria-label="${ui('On your stand','En tu atril')}" tabindex="0">${workChoice({id:'',title:ui('Free recording','Grabación libre'),composer:ui('No piece assigned','Sin pieza asignada')})}${pieceOptions.filter(isOnStand).map(workChoice).join('')}</div><p class="cp-media-selected-piece" aria-live="polite">${esc(record?.workTitle||ui('No piece assigned','Sin pieza asignada'))}</p>`:`<p class="cp-media-choice-heading">${ui('Choose a recording format','Elige el tipo de grabación')}</p>`}${!standalone||!choosingOther?`<div class="cp-actions cp-media-choose-actions">${button('audio',activityIcon('audio')+'<span>'+ui('Record audio','Grabar audio')+'</span>','cp-media-mode')}${button('video',activityIcon('video')+'<span>'+ui('Record video','Grabar vídeo')+'</span>','cp-media-mode')}${button('midi',activityIcon('midi')+'<span>'+ui('Record MIDI','Grabar MIDI')+'</span>','cp-media-mode')}</div><p class="muted cp-media-limits">${ui('Saved locally · up to 15 minutes or 250 MB per take.','Guardado local · hasta 15 minutos o 250 MB por toma.')}</p>${connectedDevices().length?'':`<p class="muted" data-midi-connection-hint role="status">${ui('To record MIDI, connect your keyboard using the piano icon at the top of the screen.','Para grabar MIDI, conecta tu teclado desde el icono de piano de la parte superior de la pantalla.')}</p>`}`:''}`:stage==='requesting'?`<p role="status">${ui('Waiting for microphone/camera permission…','Esperando permiso de micrófono/cámara…')}</p>${button('cancel-request',ui('Cancel','Cancelar'))}`:stage==='preview'?videoCaptureMarkup(button):stage==='recording'?record.kind==='video'?videoCaptureMarkup(button):`<p class="cp-recording-status" role="status">${midiWaiting&&record.kind==='midi'?ui('Waiting for first note…','Esperando la primera nota…'):'● '+ui('Recording','Grabando')} <span data-media-clock>${time(elapsedTime())}</span></p>${record.kind==='midi'?midiFeedbackMarkup(ui('Pedal','Pedal'))+'<p class="cp-midi-note-count">MIDI · <span data-midi-count>'+midiEvents.filter(e=>(e.data[0]&240)===144).length+'</span> '+ui('notes','notas')+'</p>':standalone?audioVisualizerMarkup():''}<div class="cp-actions cp-media-capture-actions">${button('stop',midiWaiting&&record.kind==='midi'?ui('Cancel','Cancelar'):ui('Stop recording','Detener grabación'),'primary')}</div>`:stage==='stopping'?`<p role="status">${ui('Preparing recording…','Preparando grabación…')}</p>`:`${stopReason?`<p role="status">${esc(stopReason)}</p>`:''}${record.kind==='midi'?'<div data-midi-player></div>':`<${record.kind==='video'?'video':'audio'} controls playsinline src="${url}"></${record.kind==='video'?'video':'audio'}>`}${record.draft?`<label>${ui('Title','Título')}<input id="media-title" maxlength="200" ${busy?'disabled':''} value="${esc(record.title)}" /></label>`:`<div class="cp-media-title">${titleMarkup()}</div>`}<p data-media-error role="alert"></p><div class="cp-actions ${record.draft?'':'cp-media-viewer-actions'}">${record.draft?button('save',ui('Save','Guardar'),'primary'):(shareButton('data-media="share"',busy)+(record.kind==='midi'?'':button('trim',ui('Trim','Recortar'),'quiet')))}${button('delete',record.draft?ui('Discard','Descartar'):ui('Delete','Eliminar'),record.draft?'danger quiet':'cp-media-delete')}</div>`}`;
     if(stage==='recording'&&record.kind==='midi')midiFeedback?.paint(panel.querySelector('.cp-midi-feedback'));
     if(stage==='review'&&record.kind==='midi')midiPlayer=mountMidiPlayer(panel.querySelector('[data-midi-player]'),record.blob,record.durationMs);
     if (captureError) { const error=document.createElement('p');error.setAttribute('role','alert');error.textContent=captureError;panel.append(error); }
-    if (['preview','recording'].includes(stage) && stream && record.kind==='video') panel.querySelector('video').srcObject = encodedStream||stream;
+    if(stage==='choose'&&pendingNativeFile)panel.insertAdjacentHTML('beforeend',button('native-retry',ui('Open captured video','Abrir vídeo capturado')));
+    const liveVideo=panel.querySelector('.cp-media-live');
+    if(liveVideo&&stream)liveVideo.srcObject=encodedStream||stream;
     placePanel();
+    if(nativeInfo)nativeCamera.place(panel.querySelector('[data-native-preview]'),nativeGrid);
     if(standalone&&stage==='choose'){const row=panel.querySelector('[data-media-picker]'),selected=row?.querySelector('[aria-pressed=true]');if(selected){const bounds=row.getBoundingClientRect(),card=selected.getBoundingClientRect();if(card.left<bounds.left)row.scrollLeft-=bounds.left-card.left+3;else if(card.right>bounds.right)row.scrollLeft+=card.right-bounds.right+3;}}
   }
   let reviewPending = null, stopPending = null, resolveStop = null;
@@ -232,6 +300,9 @@ export function createMediaCapture({store, changed, report, getWork, getWorks = 
     else record.blob = new Blob(chunks,{type:recorder.mimeType || chunks.find(c=>c.type)?.type || (record.kind==='video'?'video/webm':'audio/webm')}); chunks = []; recorder = null;
     if (!record.blob.size) { stage='choose'; draw(); report(ui('No media was captured. Try again.','No se ha capturado contenido. Vuelve a intentarlo.')); return; }
     record.blob = await finalizeMediaDuration(record.blob, record.durationMs);
+    await showCapturedTake();
+  }
+  async function showCapturedTake() {
     releaseURL(); url = URL.createObjectURL(record.blob); stage='review'; busy=true; draw();
     try { await store.put(record);takeRetained=true; await changed(); }
     catch { stopReason=ui('Could not store this take. Free space and try Save again before closing.','No se ha podido almacenar esta toma. Libera espacio y pulsa Guardar antes de cerrar.'); }
@@ -244,6 +315,10 @@ export function createMediaCapture({store, changed, report, getWork, getWorks = 
     if(record.kind==='midi'){releaseMidi();return review();}
     stopPending = new Promise(resolve => { resolveStop = resolve; });
     const pending = stopPending;
+    if(nativeTake){
+      void nativeCamera.stop().catch(()=>{void finishNativeTake({token:nativeTake?.token});});
+      return pending;
+    }
     try { if (recorder.state !== 'inactive') recorder.stop(); } catch { void review(); }
     releaseTracks();
     return pending;
@@ -261,6 +336,83 @@ export function createMediaCapture({store, changed, report, getWork, getWorks = 
     await closeReview();
     if (stage !== 'closed') throw new Error(ui('Finish saving the recording before ending practice.','Termina de guardar la grabación antes de finalizar la práctica.'));
   }
+  async function openNativeCamera(attempt) {
+    nativeCamera??=createNativeCamera({
+      onFinalized:file=>void finishNativeTake(file),
+      onLevel:status=>{if(nativeTake?.token===status.token)setNativeLevel(status.level);},
+      onError:()=>{
+        if(stage==='recording')stop(interruptedCamera());
+        else if(stage==='preview'){
+          captureError=ui('Native camera effects failed. Try the manual camera from Settings.','Han fallado los efectos de la cámara nativa. Prueba la cámara manual en Ajustes.');
+          draw();
+        }
+      }
+    });
+    try {
+      const info=await nativeCamera.open();
+      if(attempt!==requestId||stage!=='requesting')return;
+      nativeInfo={...info,zoom:Math.max(info.minZoom,Math.min(1,info.maxZoom))};
+      nativeGrid=false;nativeLevel=0;record.kind='video';stage='preview';draw();
+    }catch(error){
+      if(attempt!==requestId)return;
+      if(error.code==='PERMISSION'){captureError=deniedCamera();stage='choose';draw();}
+      else {stage='choose';await start('video',true);}
+    }
+  }
+  async function beginNativeVideo() {
+    if(busy||cameraBusy||!nativeInfo)return;
+    busy=true;
+    const token=record.mediaTakeId||record.id;
+    nativeTake={token};
+    record.createdAt=new Date().toISOString();
+    const date=new Intl.DateTimeFormat(getAppLanguage(),{dateStyle:'medium'}).format(new Date(record.createdAt));
+    try {
+      await nativeCamera.start({token,title:record.workTitle,date});
+      if(nativeTake?.token!==token)return;
+      pausedAt=0;pausedMs=0;stopReason='';minimized=!standalone&&scoreButtons().length>0;
+      startingAt=Date.now();stage='recording';
+      timer=setInterval(updateCaptureClock,500);
+    }catch {
+      releaseTracks();stage='choose';captureError=cameraStartError();
+    }finally{
+      if(['choose','preview','recording'].includes(stage)){busy=false;draw();}
+      if(document.hidden&&stage==='recording')stop();
+    }
+  }
+  function updateCaptureClock() {
+    const elapsed=elapsedTime();
+    syncScoreControls();
+    const clock=panel.querySelector('[data-media-clock]');
+    if(clock)clock.textContent=time(elapsed);
+    if(elapsed>=15*60000)stop(ui('Time limit reached. Review and save your take.','Límite de tiempo alcanzado. Revisa y guarda la toma.'));
+  }
+  async function finishNativeTake(file) {
+    if(!nativeTake||nativeTake.token!==file.token)return;
+    nativeTake=null;
+    if(nativeInfo){nativeCamera.place(null,false);nativeInfo=null;}
+    clearInterval(timer);timer=null;
+    stage='stopping';busy=true;draw();
+    if(file.limited)stopReason=ui('Size limit reached. Review and save your take.','Límite de tamaño alcanzado. Revisa y guarda la toma.');
+    else if(file.timedOut)stopReason=ui('Time limit reached. Review and save your take.','Límite de tiempo alcanzado. Revisa y guarda la toma.');
+    else if(file.interrupted&&!stopReason)stopReason=interruptedCamera();
+    const captured=async()=>{
+      try{
+        if(!file.path)throw Error('No media was captured.');
+        record.blob=await readNativeVideo(file);
+        record.durationMs=file.durationMs;
+        await showCapturedTake();
+      }catch{
+        const retry=!!file.path;
+        captureError=retry?ui('Could not open the captured video. Try opening it again.','No se ha podido abrir el vídeo capturado. Intenta abrirlo de nuevo.'):ui('No media was captured. Try again.','No se ha capturado contenido. Vuelve a intentarlo.');
+        pendingNativeFile=retry?file:null;
+        busy=false;stage='choose';draw();
+      }
+    };
+    reviewPending=captured();
+    try {await reviewPending;}
+    finally {reviewPending=null;resolveStop?.();resolveStop=null;stopPending=null;}
+  }
+  let pendingNativeFile=null;
   async function prepareVideoFrames(attempt) {
     releaseVideoFrames();
     // Normalize the encoded frame rather than relying on camera sensor metadata.
@@ -296,7 +448,7 @@ export function createMediaCapture({store, changed, report, getWork, getWorks = 
       context.drawImage(source,...cameraFrameRect(source.videoWidth,source.videoHeight,localWidth,localHeight,controls&&!controls.hardwareZoom?controls.zoom:1));
       context.restore();
       context.filter='none';
-      if(caption||stage==='recording'){if(!caption)createCaption();context.drawImage(caption,canvas.width-margin-caption.width,margin);}
+      if(caption||stage==='recording'){if(!caption)createCaption();context.drawImage(caption,margin,canvas.height-Math.round(canvas.height*.10)-caption.height);}
       lastFrame=timestamp;
     };
     const tick=timestamp=>{if(frameVideo!==source)return;paint(timestamp);videoFrame=requestAnimationFrame(tick);};
@@ -370,10 +522,15 @@ export function createMediaCapture({store, changed, report, getWork, getWorks = 
     midiUnsubscribe=[onMidi('note',e=>append([144|(e.channel||0),e.midi,e.velocity],e.timestamp)),onMidi('noteOff',e=>append([128|(e.channel||0),e.midi,0],e.timestamp)),onMidi('control',e=>append([176|(e.channel||0),e.controller,e.value],e.timestamp))];
     draw();timer=setInterval(()=>{syncScoreControls();const clock=panel.querySelector('[data-media-clock]');if(clock)clock.textContent=time(elapsedTime());if(elapsedTime()>=900000)stop(ui('Time limit reached. Review and save your take.','Límite de tiempo alcanzado. Revisa y guarda la toma.'));},500);
   }
-  async function start(kind) {
+  async function start(kind,compatibility=false) {
     if (stage!=='choose'||!record) return;
     if(!(standalone&&record.workId==='')&&!getWork(record.workId)){captureError=ui('Choose a repertoire work.','Elige una obra del repertorio.');draw();return;}
     if(kind==='midi'){startMidi();return;}
+    pendingNativeFile=null;
+    if(kind==='video'&&!compatibility&&hasNativeCamera()){
+      captureError='';cameraSettingsOpen=false;stage='requesting';draw();
+      return openNativeCamera(++requestId);
+    }
     captureError='';cameraRotation=0;cameraFormat=null;cameraSettingsOpen=false;
     if (!navigator.mediaDevices?.getUserMedia || !globalThis.MediaRecorder) { captureError=ui('Recording is not supported on this device.','Este dispositivo no admite la grabación.');draw(); return; }
     const attempt = ++requestId;
@@ -416,6 +573,13 @@ export function createMediaCapture({store, changed, report, getWork, getWorks = 
     if(stage==='requesting'){requestId++;releaseTracks();resumeRequest?.();stage='choose';}
     void closeReview();return true;
   }
+  panel.addEventListener('change',async event=>{
+    if(!event.target.matches('[data-native-zoom]')||!nativeInfo)return;
+    const info=nativeInfo,ratio=Number(event.target.value);
+    try{await nativeCamera.zoom(ratio);info.zoom=ratio;}
+    catch{if(info===nativeInfo)panel.querySelector('[data-camera-error]').textContent=ui('Could not apply zoom.','No se ha podido aplicar el zoom.');}
+    if(info===nativeInfo){event.target.value=info.zoom;panel.querySelector('[data-native-zoom-value]').textContent=info.zoom.toFixed(1)+'×';}
+  });
   panel.addEventListener('keydown',event=>{
     event.stopPropagation();
     if(event.key==='Escape'&&trimEditor?.active){event.preventDefault();if(busy)trimEditor.cancel();else{trimEditor.dispose();trimEditor=null;}return;}
@@ -436,7 +600,41 @@ export function createMediaCapture({store, changed, report, getWork, getWorks = 
     if(action==='rotate-camera'){cameraRotation=(cameraRotation+90)%360;renderCameraFrame?.();return;}
     if(action==='camera-format'&&stage==='preview'){cameraFormat=portraitOutput()?'landscape':'portrait';renderCameraFrame?.();panel.querySelector('[data-camera-format]').textContent=portraitOutput()?'9:16':'16:9';return;}
     if(action==='exposure-lock'){void updateCameraSetting('lock',!cameraControls?.state.locked);return;}
-    if(action==='start-video'&&stage==='preview'&&stream?.getVideoTracks().some(track=>track.readyState==='live'))return beginRecording('video');
+    if(action==='native-retry'&&stage==='choose'&&pendingNativeFile){
+      const file=pendingNativeFile;pendingNativeFile=null;nativeTake={token:file.token};captureError='';return finishNativeTake(file);
+    }
+    if(action==='native-grid'&&nativeInfo){
+      nativeGrid=!nativeGrid;
+      panel.querySelector('[data-media=native-grid]').setAttribute('aria-pressed',String(nativeGrid));
+      nativeCamera.place(panel.querySelector('[data-native-preview]'),nativeGrid);return;
+    }
+    if(action==='native-flip'&&nativeInfo&&stage==='preview'){
+      busy=true;draw();
+      try{const info=await nativeCamera.flip();if(nativeInfo)nativeInfo={...info,zoom:Math.max(info.minZoom,Math.min(1,info.maxZoom))};}
+      catch{captureError=ui('Could not switch cameras.','No se ha podido cambiar de cámara.');}
+      finally{busy=false;draw();}
+      return;
+    }
+    if(action==='native-compatibility'&&nativeInfo&&stage==='preview'){
+      busy=true;
+      try{await nativeCamera.close();}catch{}
+      nativeInfo=null;busy=false;stage='choose';return start('video',true);
+    }
+    if(action==='start-video'&&stage==='preview'){
+      if(nativeInfo)return beginNativeVideo();
+      if(stream?.getVideoTracks().some(track=>track.readyState==='live'))return beginRecording('video');
+    }
+    if(action==='pause-video'&&stage==='recording'&&nativeTake){
+      const shouldPause=!pausedAt,take=nativeTake;
+      busy=true;
+      try{
+        await nativeCamera.pause(shouldPause);
+        if(nativeTake!==take||stage!=='recording')return;
+        if(shouldPause){pausedAt=Date.now();setNativeLevel(0);}else{pausedMs+=Date.now()-pausedAt;pausedAt=0;}
+      }catch{if(nativeTake===take)stop(interruptedCamera());}
+      finally{if(stage==='recording'){busy=false;draw();}}
+      return;
+    }
     if(action==='pause-video'&&stage==='recording'&&record.kind==='video'){if(pausedAt){recorder.resume();pausedMs+=Date.now()-pausedAt;pausedAt=0;}else{recorder.pause();pausedAt=Date.now();}draw();return;}
     if(action==='audio'||action==='video'||action==='midi')return start(action);
     if(action==='cancel-request'){requestId++;releaseTracks();resumeRequest?.();stage='choose';draw();return;}
@@ -457,8 +655,8 @@ export function createMediaCapture({store, changed, report, getWork, getWorks = 
       try{await store.remove(record.id);await changed();busy=false;close();}catch{busy=false;report(ui('Could not delete the recording.','No se ha podido eliminar la grabación.'));}
     }
   });
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)trimEditor?.cancel();if(!document.hidden)resumeRequest?.();if(document.hidden&&stage==='preview'){requestId++;releaseTracks();stage='choose';draw();}if(document.hidden)stop(ui('Recording stopped when the app went into the background.','La grabación se ha detenido al pasar la app a segundo plano.'));});
-  window.addEventListener('pagehide',()=>{trimEditor?.cancel();if(stage==='preview'){requestId++;releaseTracks();stage='choose';draw();}if(stage==='requesting'){requestId++;releaseTracks();resumeRequest?.();stage='choose';draw();}stop();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)trimEditor?.cancel();if(!document.hidden)resumeRequest?.();if(document.hidden&&stage==='preview'&&!nativeTake){requestId++;releaseTracks();stage='choose';draw();}if(document.hidden)stop(ui('Recording stopped when the app went into the background.','La grabación se ha detenido al pasar la app a segundo plano.'));});
+  window.addEventListener('pagehide',()=>{trimEditor?.cancel();if(stage==='preview'&&!nativeTake){requestId++;releaseTracks();stage='choose';draw();}if(stage==='requesting'){requestId++;releaseTracks();resumeRequest?.();stage='choose';draw();}stop();});
   window.addEventListener('beforeunload',event=>{if(stage!=='closed'&&stage!=='choose'){event.preventDefault();event.returnValue='';}});
   return {
     get busy(){return stage!=='closed'||sharePending;},
@@ -468,8 +666,8 @@ export function createMediaCapture({store, changed, report, getWork, getWorks = 
     back,
     finishPractice,
     share:shareSaved,
-    open(workId,sessionId=null){if(stage!=='closed'||sharePending){panel.hidden=false;report(ui('Finish the current recording first.','Termina primero la grabación actual.'));return;}const work=getWork(workId);if(!work)return;returnFocus=document.activeElement;standalone=false;standaloneOptions={};record=draftFor(work,sessionId);stage='choose';stopReason='';captureError='';draw();panel.querySelector('button')?.focus();},
-    openStandalone(workId='',options={}){if(stage!=='closed'||sharePending){report(ui('Finish the current recording first.','Termina primero la grabación actual.'));return;}returnFocus=document.querySelector('.cp-page [data-action=record-media]')||document.activeElement;standalone=true;standaloneOptions=options;choosingOther=false;pieceSearch='';const work=getWork(workId);record=draftFor(work);stage='choose';stopReason='';captureError='';minimized=false;openStudio();draw();panel.querySelector('[data-media-work][aria-pressed=true],[data-media-picker]')?.focus();},
+    open(workId,sessionId=null){if(stage!=='closed'||sharePending){panel.hidden=false;report(ui('Finish the current recording first.','Termina primero la grabación actual.'));return;}const work=getWork(workId);if(!work)return;returnFocus=document.activeElement;standalone=false;standaloneOptions={};record=draftFor(work,sessionId);stage='choose';stopReason='';captureError='';pendingNativeFile=null;draw();panel.querySelector('button')?.focus();},
+    openStandalone(workId='',options={}){if(stage!=='closed'||sharePending){report(ui('Finish the current recording first.','Termina primero la grabación actual.'));return;}returnFocus=document.querySelector('.cp-page [data-action=record-media]')||document.activeElement;standalone=true;standaloneOptions=options;choosingOther=false;pieceSearch='';const work=getWork(workId);record=draftFor(work);stage='choose';stopReason='';captureError='';pendingNativeFile=null;minimized=false;openStudio();draw();panel.querySelector('[data-media-work][aria-pressed=true],[data-media-picker]')?.focus();},
     async play(id){if(stage!=='closed'||sharePending){report(ui('Finish the current recording first.','Termina primero la grabación actual.'));return;}returnFocus=document.activeElement;standaloneOptions={};stage='loading';busy=true;try{const found=await store.get(id);if(!found){await changed();report(ui('This recording is not available on this device.','Esta grabación no está disponible en este dispositivo.'));stage='closed';return;}record=found;titleSuggestionActive=!!record.draft&&(record.title===record.workTitle||record.title===ui('Free recording','Grabación libre'));editingTitle=false;record.blob=await finalizeMediaDuration(record.blob,record.durationMs);releaseURL();url=URL.createObjectURL(record.blob);stage='review';stopReason='';busy=false;draw();panel.querySelector(record.draft?'[data-media=save]':'[data-media=edit-title]')?.focus();}catch(error){stage='closed';report(ui('Could not open the recording.','No se ha podido abrir la grabación.'));}finally{busy=false;}},
   };
 }

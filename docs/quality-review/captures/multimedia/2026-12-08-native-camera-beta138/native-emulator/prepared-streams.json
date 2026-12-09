@@ -1,0 +1,29 @@
+{
+    "programs": [
+
+    ],
+    "stream_groups": [
+
+    ],
+    "streams": [
+        {
+            "codec_name": "aac",
+            "sample_rate": "44100",
+            "channels": 2,
+            "avg_frame_rate": "0/0",
+            "duration": "7.742404"
+        },
+        {
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 720,
+            "avg_frame_rate": "232000/7779",
+            "duration": "7.779000",
+            "side_data_list": [
+                {
+                    "rotation": -90
+                }
+            ]
+        }
+    ]
+}

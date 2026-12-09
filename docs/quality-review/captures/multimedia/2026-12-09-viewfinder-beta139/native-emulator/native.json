@@ -1,0 +1,197 @@
+{
+  "platform": "Android emulator, simulated camera",
+  "version": "6.2.4-beta.11",
+  "versionCode": 139,
+  "video": {
+    "width": 720,
+    "height": 1280,
+    "duration": 4.8778,
+    "paused": true
+  },
+  "playbackMs": 1667,
+  "preparedMs": 5479,
+  "chooserMs": 352,
+  "saved": [
+    {
+      "id": "655a5f2f-c702-4efd-b10e-fe907cc5d6a4",
+      "workId": "",
+      "sessionId": null,
+      "draft": false,
+      "bytes": 4047760,
+      "mime": "video/mp4"
+    }
+  ],
+  "processed": {
+    "duration": 9844,
+    "bytes": 4459399
+  },
+  "foreground": "    topResumedActivity=ActivityRecord{1cc8cde u12 com.android.intentresolver/.ChooserActivity t1200006}",
+  "calls": [
+    {
+      "plugin": "MediaCamera",
+      "method": "open",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaCamera",
+      "method": "flip",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaCamera",
+      "method": "start",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaCamera",
+      "method": "pause",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaCamera",
+      "method": "pause",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaCamera",
+      "method": "stop",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaTrim",
+      "method": "begin",
+      "ready": true,
+      "tokenUsed": true
+    },
+    {
+      "plugin": "MediaTrim",
+      "method": "progress",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaTrim",
+      "method": "progress",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaTrim",
+      "method": "progress",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaTrim",
+      "method": "progress",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaTrim",
+      "method": "progress",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaTrim",
+      "method": "progress",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaTrim",
+      "method": "progress",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaTrim",
+      "method": "progress",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaTrim",
+      "method": "progress",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaTrim",
+      "method": "progress",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaTrim",
+      "method": "progress",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaTrim",
+      "method": "progress",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaTrim",
+      "method": "trim",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaTrim",
+      "method": "cancel",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaShare",
+      "method": "begin",
+      "ready": true,
+      "tokenUsed": true
+    },
+    {
+      "plugin": "MediaShare",
+      "method": "share",
+      "tokenUsed": false
+    }
+  ],
+  "touch": [
+    {
+      "action": "native-grid",
+      "x": 855,
+      "y": 154
+    },
+    {
+      "action": "native-flip",
+      "x": 718,
+      "y": 154
+    },
+    {
+      "action": "camera-settings",
+      "x": 992,
+      "y": 154
+    },
+    {
+      "action": "camera-settings",
+      "x": 992,
+      "y": 154
+    },
+    {
+      "action": "start-video",
+      "x": 540,
+      "y": 1856
+    },
+    {
+      "action": "pause-video",
+      "x": 356,
+      "y": 1856
+    },
+    {
+      "action": "pause-video",
+      "x": 356,
+      "y": 1856
+    },
+    {
+      "action": "stop",
+      "x": 540,
+      "y": 1856
+    }
+  ],
+  "webBounds": [
+    0,
+    66,
+    1080,
+    2088
+  ],
+  "errors": []
+}

@@ -1,0 +1,15 @@
+<es-ES>
+Cámara nativa en Android con grabación MP4 y audio AAC. Graba con el botón rojo dentro del visor. Durante la toma aparecen Detener, Pausar y un cronómetro. Los ajustes y la cuadrícula están sobre la imagen. Guardar y compartir reutilizan el archivo nativo cuando está disponible.
+</es-ES>
+<en-US>
+Native Android camera with MP4 recording and AAC audio. Start with the red button inside the viewfinder. Stop, Pause and the timer appear during recording. Settings and the framing grid sit over the image. Saving and sharing reuse the native file when available.
+</en-US>
+<ca>
+Càmera nativa a Android amb gravació en MP4 i àudio AAC. Inicia la presa amb el botó vermell dins del visor. Durant la gravació hi apareixen Atura, Pausa i el cronòmetre. Els ajustos i la quadrícula són sobre la imatge. En desar o compartir es reutilitza el fitxer natiu si està disponible.
+</ca>
+<de-DE>
+Native Android-Kamera mit MP4-Video und AAC-Ton. Der rote Knopf im Sucher startet die Aufnahme. Beim Aufnehmen erscheinen Stopp, Pause und die Zeitanzeige. Einstellungen und Raster liegen über dem Bild. Beim Speichern und Teilen wird die native Datei verwendet, sofern sie verfügbar ist.
+</de-DE>
+<hu-HU>
+Natív Android-kamera MP4-videóval és AAC-hanggal. A felvétel a kereső piros gombjával indul. Felvétel közben megjelenik a Leállítás, a Szünet és az időmérő. A beállítások és a segédrács a képen látszanak. Mentéskor és megosztáskor az alkalmazás az elérhető natív fájlt használja.
+</hu-HU>

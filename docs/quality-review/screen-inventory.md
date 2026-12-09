@@ -555,3 +555,9 @@ Accepted owner objective: a visible floating exit when opening a work for annota
 
 
 2026-11-10 MEDIA-02/C-DIALOG/C-TRANSFER/C-NAV reopened for a frozen saved-recording viewer after sharing. Saved Close, Back layer priority, never-settling OS waits, late callbacks and draft-save retry are verified in [responsive/simulated evidence](captures/multimedia/2026-11-10-share-close-back-04/README.md). Native chooser launch completion compiles and passes 15 Android unit checks. Shared saved-session cards and notebook/recording identities are unchanged. No new APK or physical acceptance.
+
+
+2026-12-08 — MEDIA-02, TODAY-01, MEDIA-01 and the shared practice/score and transfer flows are reopened for the CameraX test beta. [Recording review](recording.md#2026-12-08--native-android-camera-test-beta) records the current implementation and validation.
+
+
+2026-12-09 — MEDIA-02, TODAY-01, MEDIA-01 and the practice/score recording entry are reopened for controls inside the live viewfinder. Phone and simulated tablet portrait and landscape are documented in the [recording review](recording.md#2026-12-09--controls-inside-the-camera-viewfinder).

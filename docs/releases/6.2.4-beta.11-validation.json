@@ -1,0 +1,54 @@
+{
+  "version": "6.2.4-beta.11",
+  "versionCode": 139,
+  "base": "f39323056bb60579870ffee983a2b1bb4edffc96",
+  "webAssetParity": [
+    {
+      "file": "spino-6.2.4-beta.11-139-beta-android.apk",
+      "webFiles": 687,
+      "allMatchReviewedBuild": true
+    },
+    {
+      "file": "spino-6.2.4-beta.11-139-android.apk",
+      "webFiles": 687,
+      "allMatchReviewedBuild": true
+    },
+    {
+      "file": "spino-6.2.4-beta.11-139-android.aab",
+      "webFiles": 687,
+      "allMatchReviewedBuild": true
+    }
+  ],
+  "androidUnitTests": {
+    "tests": 15,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "browserTests": {
+    "passed": 23,
+    "failed": 1,
+    "baselineFailure": "The recording list retains its two takes after moving back a week. Reproduced with web assets taken from the beta138 APK."
+  },
+  "nativeEvidence": {
+    "apkSha256": "a720a62a7a9ad49ec7428dfcd1f6fe6d4865ae47f404cb687646eea5e46ee471",
+    "replacement": true,
+    "existingIndexedDbPathsRetained": 8,
+    "applicationStorageCleared": false,
+    "foreground": "topResumedActivity=ActivityRecord{56cdeec u0 com.miguecoll.spino.beta/com.miguecoll.spino.MainActivity t1200007}",
+    "platform": "Android API 34 emulator",
+    "camera": "Synthetic",
+    "physicalDeviceAcceptance": false
+  },
+  "packageSignatures": {
+    "betaAPK": "apksigner verified",
+    "releaseAPK": "apksigner verified",
+    "AAB": "jarsigner verified with the existing upload key"
+  },
+  "combinedTaggedNotesIdenticalInHandoff": true,
+  "websiteChecks": {
+    "passed": 13,
+    "failed": 0,
+    "responsiveDownloadCardCaptures": 12
+  }
+}

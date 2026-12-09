@@ -144,28 +144,16 @@
 #cp-media-capture .cp-camera-controls [role=alert]:empty { display:none; }
 #cp-media-capture.is-minimized .cp-camera-controls { display:none; }
 
-/* Keep capture actions visible while the camera uses the remaining screen. */
-.cp-media-studio:has(.is-video-stage) { padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left)); place-items:stretch; overflow:hidden; }
-.cp-media-studio #cp-media-capture.is-video-stage { display:flex; flex-direction:column; width:100%; height:100%; max-height:100%; padding:8px; overflow:hidden; border-radius:12px; }
-.cp-media-studio #cp-media-capture.is-video-stage header { flex:none; min-height:24px; font-size:14px; line-height:1.3; }
-.cp-media-studio #cp-media-capture.is-video-stage header b { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-.cp-camera-stage { position:relative; display:grid; grid-template-rows:auto minmax(0,1fr) auto; gap:6px; min-height:0; flex:1; }
-.cp-camera-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; }
+/* The compact practice status remains usable with the live view closed. */
+.cp-camera-stage { min-width:0; }
+.cp-camera-stage:not(.cp-camera-viewfinder) { display:flex; align-items:center; gap:8px; }
+.cp-camera-heading { display:flex; align-items:center; gap:8px; min-width:0; }
 #cp-media-capture .cp-camera-heading p { margin:0; font-size:13px; }
-.cp-camera-toolbar { display:flex; gap:4px; flex:none; }
-#cp-media-capture .cp-camera-toolbar button { display:grid; place-items:center; min-width:44px; min-height:44px; padding:6px; font-size:13px; }
-.cp-camera-toolbar svg { width:21px; height:21px; }
-.cp-camera-preview { display:flex; align-items:center; justify-content:center; min-height:0; min-width:0; overflow:hidden; border-radius:8px; background:#000; }
-.cp-media-studio #cp-media-capture.is-video-stage .cp-media-live { width:100%; height:100%; max-height:none; margin:0; aspect-ratio:auto; object-fit:contain; border-radius:0; }
-.cp-media-studio #cp-media-capture.is-video-stage .cp-media-capture-actions { margin:0; gap:8px; }
-.cp-media-studio #cp-media-capture.is-video-stage .cp-media-capture-actions button { min-height:44px; padding:6px 8px; font-size:14px; }
-.cp-camera-adjustments { position:absolute; z-index:2; top:48px; right:0; width:min(340px,100%); max-height:calc(100% - 102px); overflow:auto; box-sizing:border-box; padding:10px 12px; border:1px solid var(--theme-border); border-radius:12px; background:var(--theme-panel); box-shadow:0 8px 25px #0005; }
+.cp-camera-toolbar { display:flex; gap:6px; flex:none; margin-inline-start:auto; }
 .cp-camera-adjustments[hidden] { display:none; }
 #cp-media-capture .cp-camera-adjustments label { margin:4px 0; font-size:13px; }
 .cp-camera-adjustments .cp-camera-controls { margin:0; gap:4px 12px; }
 #cp-media-capture .cp-camera-adjustments select { margin-top:2px; font-size:13px; }
-#cp-media-capture:not(.is-minimized):not(.is-recording).is-video-stage:not(.cp-media-studio *) .cp-camera-preview { height:180px; }
-#cp-media-capture.is-minimized .cp-camera-preview,#cp-media-capture.is-minimized .cp-camera-toolbar,#cp-media-capture.is-minimized .cp-camera-adjustments { display:none; }
 
 #app-shell .cp-media [data-action="media-date"] { padding:4px; min-width:32px; min-height:32px; border:0; background:transparent; color:inherit; }
 #app-shell .cp-media [data-action="media-date"][aria-pressed="true"] { background:var(--theme-text); color:var(--theme-panel); border-radius:50%; }
@@ -256,12 +244,9 @@
 .pdf-widget #cp-media-capture.is-score-docked.is-recording > header { display:contents; }
 .pdf-widget #cp-media-capture.is-score-docked.is-recording > header b { display:none; }
 .pdf-widget #cp-media-capture.is-score-docked.is-recording [data-media=minimize] { grid-column:1/-1; grid-row:2; justify-self:end; min-height:28px; padding:2px 6px; border:0; background:transparent; font-size:12px; }
-.pdf-widget #cp-media-capture.is-score-docked.is-video-stage.is-recording > .cp-camera-stage { display:contents; }
+.pdf-widget #cp-media-capture.is-score-docked.is-video-stage.is-recording.is-minimized > .cp-camera-stage { display:contents; }
 .pdf-widget #cp-media-capture.is-score-docked.is-recording .cp-camera-heading { min-width:0; margin:0; }
 .pdf-widget #cp-media-capture.is-score-docked.is-minimized [data-media=pause-video] { display:none; }
-.pdf-widget #cp-media-capture.is-score-docked.is-recording:not(.is-minimized) .cp-camera-preview,
-.pdf-widget #cp-media-capture.is-score-docked.is-recording:not(.is-minimized) .cp-camera-adjustments,
-.pdf-widget #cp-media-capture.is-score-docked.is-recording:not(.is-minimized) .cp-camera-heading { grid-column:1/-1; }
 .pdf-widget #cp-media-capture.is-score-docked.is-recording .cp-recording-status { grid-column:1; margin:0; white-space:normal; }
 #cp-media-capture.is-recording [data-media=stop] { background:var(--theme-control); color:var(--theme-danger,#b72d3b); border:1px solid currentColor; font-weight:700; white-space:normal; min-height:44px; }
 .pdf-widget.has-active-recording :is([data-pdf=record],[data-xml=record]) { display:none !important; }
@@ -280,3 +265,153 @@
 .pdf-widget.score-widget-minimized #cp-media-capture.is-recording [data-media=minimize] { display:none; }
 .pdf-widget #cp-media-capture.is-score-docked.is-minimized .cp-media-capture-actions { grid-column:2; grid-row:1; margin:0; gap:0; }
 .pdf-widget #cp-media-capture.is-score-docked.is-minimized .cp-camera-heading { grid-column:1; grid-row:1; }
+
+/* Position capture controls over the same viewfinder on both camera backends. */
+.cp-media-studio:has(.is-video-stage) {
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  place-items:stretch;
+  overflow:hidden;
+  background:#08090c;
+}
+.cp-media-studio #cp-media-capture.is-video-stage {
+  display:flex;
+  width:100%;
+  height:100%;
+  max-height:100%;
+  padding:0;
+  overflow:hidden;
+  border-radius:0;
+  background:#08090c;
+}
+.cp-camera-viewfinder {
+  position:relative;
+  flex:1;
+  min-height:clamp(170px,42dvh,360px);
+  overflow:hidden;
+  border-radius:12px;
+  background:#08090c;
+  color:#fff;
+}
+.cp-media-studio .cp-camera-viewfinder { min-height:0; }
+.pdf-widget #cp-media-capture.is-score-docked.is-video-stage.is-recording:not(.is-minimized) { display:block; }
+.cp-camera-viewfinder .cp-camera-preview { position:absolute; inset:0; }
+#cp-media-capture.is-video-stage .cp-camera-viewfinder .cp-media-live {
+  width:100%;
+  height:100%;
+  max-height:none;
+  margin:0;
+  border-radius:0;
+  object-fit:contain;
+}
+#cp-media-capture.is-video-stage .cp-camera-viewfinder .cp-viewfinder-bar {
+  position:absolute;
+  z-index:2;
+  inset:10px 10px auto;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:0;
+  background:transparent;
+}
+#cp-media-capture .cp-viewfinder-title,
+#cp-media-capture .cp-viewfinder-status {
+  min-width:0;
+  max-width:max-content;
+  min-height:36px;
+  padding:6px 10px;
+  box-sizing:border-box;
+  border:1px solid #ffffff36;
+  border-radius:999px;
+  background:#191c24;
+  color:#fff;
+  font:600 13px/1.2 system-ui,sans-serif;
+}
+#cp-media-capture .cp-viewfinder-title {
+  display:block;
+  align-content:center;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+  max-height:none;
+}
+.cp-viewfinder-status { display:flex; align-items:center; gap:6px; font-variant-numeric:tabular-nums; }
+#cp-media-capture .cp-viewfinder-status p { margin:0; color:inherit; white-space:nowrap; }
+.cp-viewfinder-status [data-media-clock] { margin-inline-start:3px; }
+.cp-viewfinder-dot { display:inline-block; width:8px; height:8px; margin-inline-end:5px; border-radius:50%; background:#ff5969; }
+.cp-viewfinder-dot.is-paused { background:#ffc662; }
+.cp-native-level { width:clamp(25px,6vw,72px); height:11px; }
+.cp-native-level::-webkit-meter-optimum-value { background:#91e9bd; }
+.cp-native-level.is-loud::-webkit-meter-optimum-value { background:#ff5969; }
+
+#cp-media-capture.is-video-stage .cp-camera-viewfinder :is(.cp-viewfinder-icon,.cp-viewfinder-shutter) {
+  display:grid;
+  place-items:center;
+  min-width:44px;
+  min-height:44px;
+  padding:0;
+  border:1px solid #ffffff48;
+  border-radius:999px;
+  background:#191c24;
+  color:#fff;
+  font-size:13px;
+}
+#cp-media-capture .cp-viewfinder-icon { width:44px; height:44px; }
+#cp-media-capture .cp-viewfinder-icon svg { width:22px; height:22px; pointer-events:none; }
+#cp-media-capture .cp-viewfinder-icon[aria-pressed=true],
+#cp-media-capture .cp-viewfinder-icon[aria-expanded=true] { box-shadow:inset 0 0 0 2px #a9bbff; }
+#cp-media-capture .cp-camera-viewfinder button:focus-visible { outline:2px solid #b6c6ff; outline-offset:-4px; }
+
+#cp-media-capture.is-video-stage .cp-viewfinder-actions {
+  display:block;
+  position:absolute;
+  z-index:2;
+  left:50%;
+  bottom:clamp(10px,7%,60px);
+  transform:translateX(-50%);
+}
+#cp-media-capture.is-video-stage .cp-camera-viewfinder .cp-viewfinder-shutter {
+  width:clamp(58px,9dvh,76px);
+  height:clamp(58px,9dvh,76px);
+  border:2px solid #fff;
+}
+.cp-viewfinder-shutter span { width:75%; height:75%; border-radius:50%; background:#ff475a; }
+.cp-viewfinder-shutter.is-active span { width:43%; height:43%; border-radius:5px; }
+.cp-viewfinder-actions .cp-viewfinder-icon { position:absolute; top:50%; inset-inline-end:calc(100% + 12px); transform:translateY(-50%); }
+
+.cp-camera-viewfinder .cp-camera-adjustments {
+  position:absolute;
+  z-index:3;
+  inset:60px 10px auto auto;
+  width:min(310px,calc(100% - 20px));
+  max-height:calc(100% - 138px);
+  overflow:auto;
+  padding:10px 12px;
+  border:1px solid #ffffff48;
+  border-radius:14px;
+  background:#191c24;
+  color:#fff;
+}
+#cp-media-capture .cp-camera-viewfinder .cp-camera-adjustments :is(button,input,select) {
+  border-color:#606b80;
+  background:#292d39;
+  color:#fff;
+}
+#cp-media-capture .cp-camera-viewfinder .cp-camera-adjustments input[type=range] { padding:0; accent-color:#a9bbff; }
+#cp-media-capture .cp-viewfinder-status .cp-native-level { flex:none; }
+#cp-media-capture .cp-camera-adjustments [data-native-zoom-value] { float:right; }
+
+@media (orientation:landscape) {
+  .cp-media-studio #cp-media-capture.is-video-stage .cp-viewfinder-actions {
+    left:auto;
+    right:clamp(12px,7vw,72px);
+    bottom:auto;
+    top:50%;
+    transform:translateY(-50%);
+  }
+  .cp-media-studio .cp-viewfinder-actions .cp-viewfinder-icon {
+    top:calc(100% + 10px);
+    inset-inline-end:50%;
+    transform:translateX(50%);
+  }
+  .cp-media-studio .cp-camera-viewfinder .cp-camera-adjustments { right:calc(clamp(12px,7vw,72px) + 72px); max-height:calc(100% - 72px); }
+}

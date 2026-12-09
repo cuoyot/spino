@@ -28,9 +28,10 @@ export async function exportRecording(record,options={}){
   if(record.kind!=='video')return record;
   if(!Number.isFinite(record.durationMs)||record.durationMs<200)throw Error('Invalid recording duration.');
   const range={startMs:0,endMs:record.durationMs,durationMs:record.durationMs};
-  const opts={...options,bookends:bookendLabels(record)};
+  let nativeToken;
+  const opts={...options,bookends:bookendLabels(record),onNativeOutput:token=>{nativeToken=token;}};
   const blob=Capacitor.getPlatform()==='android'&&Capacitor.isPluginAvailable('MediaTrim')
     ?await trimNativeRecording(record,range,opts)
     :await (await import('./media-trim-browser.js')).trimBrowserRecording(record,range,opts);
-  return {...record,blob,durationMs:record.durationMs+BOOKENDS.introMs+BOOKENDS.outroMs};
+  return {...record,blob,durationMs:record.durationMs+BOOKENDS.introMs+BOOKENDS.outroMs,...(nativeToken?{nativeVideoToken:nativeToken}:{})};
 }

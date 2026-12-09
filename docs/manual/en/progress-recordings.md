@@ -103,3 +103,11 @@ Release follow-up: the verified source refinements above are packaged in Android
 ## Current source review: repertoire dates and counts
 
 Repertoire progress uses the selected interface language for the latest-practice date and the appropriate singular or plural practice count. Saved calendar dates keep the same day across device time zones. Synthetic responsive-browser and focused unit verification: 27 November 2026. Local source only; no new beta or native acceptance.
+
+
+## Android camera test beta
+
+In the Android test build 6.2.4-beta.10 (138), **Record video** opens the live native camera. Toggle **Framing grid** to help position your hands and keyboard. The grid appears only in the viewfinder. Before starting, select **Flip camera** where a second lens is available. During recording, the elapsed time and microphone level are visible. **Pause recording** and **Resume recording** continue the same take, and **Stop recording** opens the review. To set the output format, rotate the image manually or adjust brightness, open **Camera settings** and choose **Manual rotation, format and brightness**.
+
+
+In test build 6.2.4-beta.11 (139), use the red circle inside the live viewfinder to start video. During recording, the square in the same position stops the take and opens review. Use the adjacent Pause or Resume control to continue the same take. The timer and camera tools are inside the viewfinder, with the capture controls on the side in standalone landscape view. In score practice, the minimized panel keeps the labeled **Stop recording** action.

@@ -1,0 +1,48 @@
+{
+  "kind": "Responsive browser with simulated Android bridge",
+  "frames": [
+    {
+      "filename": "preview-390x844.png",
+      "width": 390,
+      "height": 844,
+      "geometry": {
+        "previewHeight": 636,
+        "buttonBottom": 822
+      }
+    },
+    {
+      "filename": "preview-844x390.png",
+      "width": 844,
+      "height": 390,
+      "geometry": {
+        "previewHeight": 242,
+        "buttonBottom": 374
+      }
+    },
+    {
+      "filename": "preview-768x1024.png",
+      "width": 768,
+      "height": 1024,
+      "geometry": {
+        "previewHeight": 816,
+        "buttonBottom": 1002
+      }
+    },
+    {
+      "filename": "preview-1024x768.png",
+      "width": 1024,
+      "height": 768,
+      "geometry": {
+        "previewHeight": 560,
+        "buttonBottom": 746
+      }
+    }
+  ],
+  "take": {
+    "draft": true,
+    "durationMs": 2500,
+    "bytes": 52946,
+    "workId": "",
+    "sessionId": null
+  }
+}

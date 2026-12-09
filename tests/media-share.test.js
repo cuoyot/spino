@@ -41,3 +41,24 @@ test('native staging cancels safely and waits before presenting the chooser',asy
  const pending=shareNativeRecording(new File(['file'],'take.webm',{type:'video/webm'}),plugin,{beforeShare:()=>ready});
  await new Promise(resolve=>setTimeout(resolve,5));assert.equal(presented,false);resume();await pending;assert.equal(presented,true);
 });
+
+test('sharing a cached native video skips bridge chunks and preserves the chooser sequence',async()=>{
+  const file=new File(['native bytes'],'take.mp4',{type:'video/mp4'});
+  const calls=[];
+  const plugin={
+    begin:async request=>{
+      assert.equal(request.nativeVideoToken,'cached-video');
+      assert.equal(request.size,file.size);
+      return {token:'native-link',ready:true};
+    },
+    writeChunk:async()=>assert.fail('Cached native files must not cross the bridge'),
+    share:async ({token})=>{assert.equal(token,'native-link');calls.push('share');return {launched:true};},
+    abort:async()=>assert.fail('Successful sharing must retain its file for the receiver')
+  };
+  await shareNativeRecording(file,plugin,{
+    nativeToken:'cached-video',
+    onProgress:(sent,total)=>assert.deepEqual([sent,total],[file.size,file.size]),
+    beforeShare:async()=>calls.push('visible')
+  });
+  assert.deepEqual(calls,['visible','share']);
+});

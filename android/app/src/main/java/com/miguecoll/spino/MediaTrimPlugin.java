@@ -30,9 +30,12 @@ public class MediaTrimPlugin extends Plugin {
     private Transformer transformer;
     private PluginCall exportCall;
     private static class Job {
-        final String token,kind; final File source,output; final long size;
+        final String token,kind; final File source,output; final boolean borrowed; final long size;
         volatile boolean exporting=false; volatile int percent=0;
-        Job(File dir,String token,long size,String kind){this.token=token;this.size=size;this.kind=kind;source=new File(dir,token+".source");output=new File(dir,token+".mp4");}
+        Job(File dir,String token,long size,String kind,File cached){
+            this.token=token;this.size=size;this.kind=kind;borrowed=cached!=null;
+            source=borrowed?cached:new File(dir,token+".source");output=new File(dir,token+".mp4");
+        }
     }
     private static long integer(PluginCall call,String name)throws IOException{
         Object value=call.getData().opt(name);if(!(value instanceof Number))throw new IOException("Invalid trim value.");
@@ -47,15 +50,17 @@ public class MediaTrimPlugin extends Plugin {
             if(job!=null||size<1||size>LIMIT||!(kind.equals("audio")||kind.equals("video")))throw new IOException("Invalid recording trim.");
             File dir=new File(getContext().getCacheDir(),"spino-trim");if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException("Trim cache unavailable.");
             File[] old=dir.listFiles();if(old!=null)for(File file:old)file.delete();
-            if(dir.getUsableSpace()<size*2+16L*1024*1024)throw new IOException("Not enough space to trim this recording.");
-            Job value=new Job(dir,UUID.randomUUID().toString(),size,kind);if(!value.source.createNewFile())throw new IOException("Trim cache unavailable.");
-            job=value;call.resolve(new JSObject().put("token",value.token));
+            File cached=kind.equals("video")?NativeVideoFiles.find(getContext(),call.getString("nativeVideoToken"),size):null;
+            if(dir.getUsableSpace()<(cached==null?2:1)*size+16L*1024*1024)throw new IOException("Not enough space to trim this recording.");
+            Job value=new Job(dir,UUID.randomUUID().toString(),size,kind,cached);
+            if(!value.borrowed&&!value.source.createNewFile())throw new IOException("Trim cache unavailable.");
+            job=value;call.resolve(new JSObject().put("token",value.token).put("ready",value.borrowed));
         }catch(Exception e){call.reject(e.getMessage(),"TRIM");}
     });}
     @PluginMethod public void writeChunk(PluginCall call){worker.execute(()->{
         try{
             Job value=selected(call);long offset=integer(call,"offset");String encoded=call.getString("base64","");
-            if(value.exporting||encoded.length()>4*((CHUNK+2)/3))throw new IOException("Invalid trim chunk.");
+            if(value.borrowed||value.exporting||encoded.length()>4*((CHUNK+2)/3))throw new IOException("Invalid trim chunk.");
             byte[] bytes=Base64.decode(encoded,Base64.NO_WRAP);
             if(bytes.length<1||bytes.length>CHUNK||offset!=value.source.length()||offset+bytes.length>value.size)throw new IOException("Invalid trim offset.");
             try(FileOutputStream out=new FileOutputStream(value.source,true)){out.write(bytes);}call.resolve();
@@ -77,7 +82,15 @@ public class MediaTrimPlugin extends Plugin {
                             if(job!=value||exportCall==null)return;
                             PluginCall pending=exportCall;exportCall=null;transformer=null;value.percent=100;
                             if(value.output.length()<1||value.output.length()>LIMIT){pending.reject("The trimmed recording is empty or too large.","TRIM");return;}
-                            pending.resolve(new JSObject().put("path",value.output.getAbsolutePath()).put("bytes",value.output.length()).put("mimeType",value.kind+"/mp4"));
+                            File output=value.output;
+                            JSObject reply=new JSObject();
+                            if(value.borrowed&&Boolean.TRUE.equals(call.getBoolean("bookends",false))){
+                                try{
+                                    File retained=NativeVideoFiles.newOutput(getContext(),value.token);
+                                    if(output.renameTo(retained)){output=retained;reply.put("nativeVideoToken",value.token);}
+                                }catch(IOException ignored){/* IndexedDB still keeps the prepared copy. */}
+                            }
+                            pending.resolve(reply.put("path",output.getAbsolutePath()).put("bytes",output.length()).put("mimeType",value.kind+"/mp4"));
                         }
                         @Override public void onError(Composition composition,ExportResult result,ExportException exception){
                             if(job!=value||exportCall==null)return;
@@ -137,11 +150,11 @@ public class MediaTrimPlugin extends Plugin {
                 for(String text:lines){float fit=Math.min(1,(w-80)/Math.max(1,paint.measureText(text)));canvas.save();canvas.scale(fit,1,w/2,top);canvas.drawText(text,w/2,top,paint);canvas.restore();top+=lineHeight;}
                 paint.setTypeface(Typeface.create("sans-serif",Typeface.NORMAL));paint.setTextSize(25);paint.setColor(Color.rgb(168,181,201));canvas.drawText(date,w/2,top+32,paint);canvas.restore();
             }
-            File file=new File(job.source.getParentFile(),job.token+(intro?"-intro.png":"-outro.png"));try(FileOutputStream out=new FileOutputStream(file)){bitmap.compress(Bitmap.CompressFormat.PNG,100,out);}
+            File file=new File(job.output.getParentFile(),job.token+(intro?"-intro.png":"-outro.png"));try(FileOutputStream out=new FileOutputStream(file)){bitmap.compress(Bitmap.CompressFormat.PNG,100,out);}
             return new EditedMediaItem.Builder(new MediaItem.Builder().setUri(Uri.fromFile(file)).setImageDurationMs(duration).build()).setFrameRate(30).setEffects(new Effects(Collections.emptyList(),Collections.singletonList(presentation))).build();
         }finally{bitmap.recycle();}
     }
-    private void deleteFiles(Job value){value.source.delete();value.output.delete();new File(value.source.getParentFile(),value.token+"-intro.png").delete();new File(value.source.getParentFile(),value.token+"-outro.png").delete();}
+    private void deleteFiles(Job value){if(!value.borrowed)value.source.delete();value.output.delete();new File(value.source.getParentFile(),value.token+"-intro.png").delete();new File(value.source.getParentFile(),value.token+"-outro.png").delete();}
     @PluginMethod public void progress(PluginCall call){main.post(()->{
         try{Job value=selected(call);if(transformer!=null){ProgressHolder holder=new ProgressHolder();if(transformer.getProgress(holder)==Transformer.PROGRESS_STATE_AVAILABLE)value.percent=holder.progress;}call.resolve(new JSObject().put("percent",value.percent));}
         catch(Exception e){call.reject(e.getMessage(),"TRIM");}

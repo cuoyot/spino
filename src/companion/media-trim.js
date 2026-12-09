@@ -1,4 +1,5 @@
 import {Capacitor,registerPlugin} from '@capacitor/core';
+import {nativeVideoToken} from './media-camera-native.js';
 const native=registerPlugin('MediaTrim');
 const LIMIT=250*1024*1024,CHUNK=256*1024;
 export function trimRange(durationMs,startMs,endMs){
@@ -10,7 +11,7 @@ export function trimmedRecording(record,blob,range,title){
   const {cloud,installation,...original}=record;
   return {...original,mediaTakeId:crypto.randomUUID(),title,blob,durationMs:range.durationMs,draft:false,trimmedFrom:record.id};
 }
-export async function trimNativeRecording(record,range,{signal,onProgress=()=>{},bookends},plugin=native,read=async path=>{
+export async function trimNativeRecording(record,range,{signal,onProgress=()=>{},bookends,onNativeOutput},plugin=native,read=async path=>{
   const response=await fetch(Capacitor.convertFileSrc(path));if(!response.ok)throw Error('Could not read the trimmed recording.');return response.blob();
 }){
   let token,poll;
@@ -18,8 +19,12 @@ export async function trimNativeRecording(record,range,{signal,onProgress=()=>{}
   const cancel=()=>{if(token)void plugin.cancel({token}).catch(()=>{});};
   signal?.addEventListener('abort',cancel,{once:true});
   try{
-    cancelled();({token}=await plugin.begin({size:record.blob.size,kind:record.kind}));cancelled();
-    for(let offset=0;offset<record.blob.size;offset+=CHUNK){
+    const nativeToken=nativeVideoToken(record);
+    cancelled();
+    const started=await plugin.begin({size:record.blob.size,kind:record.kind,...(nativeToken?{nativeVideoToken:nativeToken}:{})});
+    token=started.token;cancelled();
+    if(started.ready)onProgress(10);
+    for(let offset=0;!started.ready&&offset<record.blob.size;offset+=CHUNK){
       cancelled();const bytes=new Uint8Array(await record.blob.slice(offset,offset+CHUNK).arrayBuffer());let binary='';
       for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
       await plugin.writeChunk({token,offset,base64:btoa(binary)});onProgress(Math.floor((offset+bytes.length)/record.blob.size*10));
@@ -28,6 +33,7 @@ export async function trimNativeRecording(record,range,{signal,onProgress=()=>{}
     const result=await plugin.trim({token,startMs:range.startMs,endMs:range.endMs,...(bookends?{bookends:true,title:bookends.title,date:bookends.date}:{})});cancelled();
     const blob=new Blob([await read(result.path)],{type:result.mimeType});cancelled();
     if(blob.size!==result.bytes||blob.size>LIMIT||!blob.size)throw Error('Could not verify the trimmed recording.');
+    if(result.nativeVideoToken)onNativeOutput?.(result.nativeVideoToken);
     onProgress(100);return blob;
   }catch(error){cancelled();throw error;}finally{clearInterval(poll);signal?.removeEventListener('abort',cancel);if(token)await plugin.cancel({token}).catch(()=>{});}
 }

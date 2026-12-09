@@ -1043,3 +1043,13 @@ Preview: http://127.0.0.1:5342/?review=share reproduces a nonresponding share wi
 
 
 2026-11-10 owner clarification: the installed viewer eventually became responsive, but the share did not complete. The exact native cause remains unverified; recovery of the panel is not evidence of delivery. Pending source now adds explicit retry guidance and verifies a failed decorated-video sharing attempt followed by reuse of the identical prepared file, without another conversion. [Failure/retry evidence](captures/multimedia/2026-11-10-share-failed-retry-01/README.md) retains an initial known progress-dialog timeout and the passing isolated retry. Existing Close/Back/native-launch changes remain; no APK or physical-device fix is claimed yet.
+
+
+## 2026-12-08 — Native Android camera test beta
+
+The owner approved an Android beta for testing a clearer camera workflow and improving the quality and speed of video production. The native CameraX visor, grid, recording control and microphone meter are implemented for the test beta. The specific visual design and performance on physical cameras remain pending owner review. CameraX writes MP4 to the local cache, while the existing recording store retains the original take and its prepared copy. Media3 and Android sharing reuse the native files when available. The compatible camera remains available from Camera settings for manual output format, rotation and brightness. [Implementation and evidence](recording.md#2026-12-08--native-android-camera-test-beta).
+
+
+## 2026-12-09 — Controls inside the camera viewfinder
+
+The owner approves the integrated viewfinder proposal and specifies a red Record control before capture and Stop and Pause once capture begins. The live image fills the available viewfinder. Camera tools and the settings panel sit over the image. Active capture keeps the shutter position while adding the chronometer and, in native Android when recording, the microphone meter. [Review and evidence](recording.md#2026-12-09--controls-inside-the-camera-viewfinder).

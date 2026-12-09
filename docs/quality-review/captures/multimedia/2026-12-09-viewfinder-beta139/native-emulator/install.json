@@ -1,0 +1,7 @@
+{
+  "apkSha256": "a720a62a7a9ad49ec7428dfcd1f6fe6d4865ae47f404cb687646eea5e46ee471",
+  "replacement": true,
+  "existingIndexedDbPathsRetained": 8,
+  "applicationStorageCleared": false,
+  "foreground": "topResumedActivity=ActivityRecord{56cdeec u0 com.miguecoll.spino.beta/com.miguecoll.spino.MainActivity t1200007}"
+}

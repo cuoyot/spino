@@ -1,0 +1,70 @@
+{
+  "platform": "Android emulator, simulated camera and tablet display",
+  "layouts": [
+    {
+      "label": "phone-landscape",
+      "landscape": true,
+      "width": 808,
+      "height": 321,
+      "previewWidth": 808,
+      "previewHeight": 321.0909118652344,
+      "buttonBottom": 189.5454559326172,
+      "touch": [
+        {
+          "action": "native-grid",
+          "x": 1995,
+          "y": 154
+        },
+        {
+          "action": "native-flip",
+          "x": 1857,
+          "y": 154
+        }
+      ]
+    },
+    {
+      "label": "tablet-portrait",
+      "landscape": false,
+      "tablet": true,
+      "width": 873,
+      "height": 1325,
+      "previewWidth": 873.45458984375,
+      "previewHeight": 1325.0909423828125,
+      "buttonBottom": 1265.0909423828125,
+      "touch": [
+        {
+          "action": "native-grid",
+          "x": 1088,
+          "y": 77
+        },
+        {
+          "action": "native-flip",
+          "x": 1019,
+          "y": 77
+        }
+      ]
+    },
+    {
+      "label": "tablet-landscape",
+      "landscape": true,
+      "tablet": true,
+      "width": 1397,
+      "height": 825,
+      "previewWidth": 1397.0909423828125,
+      "previewHeight": 825.45458984375,
+      "buttonBottom": 449.8693313598633,
+      "touch": [
+        {
+          "action": "native-grid",
+          "x": 1807,
+          "y": 77
+        },
+        {
+          "action": "native-flip",
+          "x": 1739,
+          "y": 77
+        }
+      ]
+    }
+  ]
+}

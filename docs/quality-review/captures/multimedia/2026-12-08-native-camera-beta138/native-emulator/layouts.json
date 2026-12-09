@@ -1,0 +1,34 @@
+{
+  "platform": "Android emulator, simulated camera and tablet display",
+  "layouts": [
+    {
+      "label": "phone-landscape",
+      "landscape": true,
+      "width": 808,
+      "height": 321,
+      "previewWidth": 776,
+      "previewHeight": 173.63636779785156,
+      "buttonBottom": 305.09091567993164
+    },
+    {
+      "label": "tablet-portrait",
+      "landscape": false,
+      "tablet": true,
+      "width": 873,
+      "height": 1325,
+      "previewWidth": 841.45458984375,
+      "previewHeight": 1117.6363525390625,
+      "buttonBottom": 1303.0909004211426
+    },
+    {
+      "label": "tablet-landscape",
+      "landscape": true,
+      "tablet": true,
+      "width": 1397,
+      "height": 825,
+      "previewWidth": 1365.0909423828125,
+      "previewHeight": 618,
+      "buttonBottom": 803.4545478820801
+    }
+  ]
+}

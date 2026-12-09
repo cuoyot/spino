@@ -66,7 +66,7 @@ export async function openMediaStore(name = 'spino-local-media') {
       const original=await result(db.transaction('recordings').objectStore('recordings').get(record.id));
       if(original?.installation!==installation||preparedVideoKey(original)!==preparedVideoKey(record))throw Error('The recording changed. Prepare it again.');
       const prepared=await preparedDatabase();
-      try {const tx=prepared.transaction('exports','readwrite'),committed=done(tx);tx.objectStore('exports').put({id:preparedId(record.id),fileId:crypto.randomUUID(),recordId:record.id,takeId:record.mediaTakeId||record.id,installation,sourceKey:preparedVideoKey(record),blob:output.blob,durationMs:output.durationMs,preparedAt:new Date().toISOString()});await committed;}
+      try {const tx=prepared.transaction('exports','readwrite'),committed=done(tx);tx.objectStore('exports').put({id:preparedId(record.id),fileId:output.nativeVideoToken||crypto.randomUUID(),recordId:record.id,takeId:record.mediaTakeId||record.id,installation,sourceKey:preparedVideoKey(record),blob:output.blob,durationMs:output.durationMs,preparedAt:new Date().toISOString()});await committed;}
       finally {prepared.close();}
     },
     async index() {

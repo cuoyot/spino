@@ -1,0 +1,142 @@
+TAP version 13
+# Subtest: camera controls preserve the full frame, encode brightness/zoom, lock exposure and recover from rejected settings
+ok 1 - camera controls preserve the full frame, encode brightness/zoom, lock exposure and recover from rejected settings
+  ---
+  duration_ms: 3550.68975
+  type: 'test'
+  ...
+# Subtest: portrait format and manual quarter turns are encoded with the correct corner orientation
+ok 2 - portrait format and manual quarter turns are encoded with the correct corner orientation
+  ---
+  duration_ms: 3650.489875
+  type: 'test'
+  ...
+# Subtest: camera resets inherited zoom and freezes current exposure time and ISO
+ok 3 - camera resets inherited zoom and freezes current exposure time and ISO
+  ---
+  duration_ms: 0.924917
+  type: 'test'
+  ...
+# Subtest: unsupported hardware offers bounded digital zoom and fixed image brightness without pretending to lock exposure
+ok 4 - unsupported hardware offers bounded digital zoom and fixed image brightness without pretending to lock exposure
+  ---
+  duration_ms: 0.312792
+  type: 'test'
+  ...
+# Subtest: rejected and silently ignored hardware settings never report success
+ok 5 - rejected and silently ignored hardware settings never report success
+  ---
+  duration_ms: 0.1745
+  type: 'test'
+  ...
+# Subtest: portrait encoding preserves a landscape camera field of view at 1×; digital zoom crops symmetrically
+ok 6 - portrait encoding preserves a landscape camera field of view at 1×; digital zoom crops symmetrically
+  ---
+  duration_ms: 0.134375
+  type: 'test'
+  ...
+# Subtest: native camera UI controls keep a paused take and ignore stale completion events
+ok 7 - native camera UI controls keep a paused take and ignore stale completion events
+  ---
+  duration_ms: 1400.452125
+  type: 'test'
+  ...
+# Subtest: native original sharing skips conversion, keeps staging across lock and presents only after returning
+ok 8 - native original sharing skips conversion, keeps staging across lock and presents only after returning
+  ---
+  duration_ms: 1443.340875
+  type: 'test'
+  ...
+# Subtest: processed files survive reopen, follow take revisions, and clean up without changing originals
+ok 9 - processed files survive reopen, follow take revisions, and clean up without changing originals
+  ---
+  duration_ms: 1504.923583
+  type: 'test'
+  ...
+# Subtest: failed processed-file writes keep the saved original and never advertise a ready copy
+ok 10 - failed processed-file writes keep the saved original and never advertise a ready copy
+  ---
+  duration_ms: 2182.440167
+  type: 'test'
+  ...
+# Subtest: sharing keeps original recording bytes, safe musical filenames and audio/video MIME types
+ok 11 - sharing keeps original recording bytes, safe musical filenames and audio/video MIME types
+  ---
+  duration_ms: 1.436
+  type: 'test'
+  ...
+# Subtest: native sharing transfers bounded sequential chunks before opening the system chooser
+ok 12 - native sharing transfers bounded sequential chunks before opening the system chooser
+  ---
+  duration_ms: 22.052833
+  type: 'test'
+  ...
+# Subtest: interrupted preparation releases its temporary copy without opening sharing
+ok 13 - interrupted preparation releases its temporary copy without opening sharing
+  ---
+  duration_ms: 0.450666
+  type: 'test'
+  ...
+# Subtest: saving a ZIP uses a document destination after all chunks, without opening sharing
+ok 14 - saving a ZIP uses a document destination after all chunks, without opening sharing
+  ---
+  duration_ms: 24.568459
+  type: 'test'
+  ...
+# Subtest: cancelled document save returns cancellation and provider failure releases the staged ZIP
+ok 15 - cancelled document save returns cancellation and provider failure releases the staged ZIP
+  ---
+  duration_ms: 0.576875
+  type: 'test'
+  ...
+# Subtest: native staging cancels safely and waits before presenting the chooser
+ok 16 - native staging cancels safely and waits before presenting the chooser
+  ---
+  duration_ms: 5.819708
+  type: 'test'
+  ...
+# Subtest: sharing a cached native video skips bridge chunks and preserves the chooser sequence
+ok 17 - sharing a cached native video skips bridge chunks and preserves the chooser sequence
+  ---
+  duration_ms: 0.475708
+  type: 'test'
+  ...
+# Subtest: Home and Multimedia record a chosen repertoire piece without a practice session, with live audio feedback and camera preview
+ok 18 - Home and Multimedia record a chosen repertoire piece without a practice session, with live audio feedback and camera preview
+  ---
+  duration_ms: 18008.483542
+  type: 'test'
+  ...
+# Subtest: recording with an empty repertoire allows free audio/video without requesting permission on open
+ok 19 - recording with an empty repertoire allows free audio/video without requesting permission on open
+  ---
+  duration_ms: 872.648125
+  type: 'test'
+  ...
+# Subtest: trim validates bounds and creates an independent cloud identity
+ok 20 - trim validates bounds and creates an independent cloud identity
+  ---
+  duration_ms: 1.517167
+  type: 'test'
+  ...
+# Subtest: native output failure and cancellation clean staging without returning partial output
+ok 21 - native output failure and cancellation clean staging without returning partial output
+  ---
+  duration_ms: 1.791917
+  type: 'test'
+  ...
+# Subtest: native export reuses a matching original and stages bytes when that cache has expired
+ok 22 - native export reuses a matching original and stages bytes when that cache has expired
+  ---
+  duration_ms: 0.396583
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26761.353291

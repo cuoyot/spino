@@ -47,10 +47,18 @@ public class MediaSharePlugin extends Plugin {
             long size=integer(call,"size");String mime=call.getString("mimeType",""),name=call.getString("name","");
             if(size<1||size>LIMIT||!(mime.equals("application/zip")||mime.matches("(audio|video)/(webm|mp4|ogg|wav|x-wav|mpeg|midi)"))||name.isEmpty()||name.length()>200||name.contains("/")||name.contains("\\")||name.equals(".")||name.equals(".."))throw new IOException("Invalid recording share.");
             File root=directory();cleanup(root);if(root.getUsableSpace()<size+8L*1024*1024)throw new IOException("Not enough temporary space to share this recording.");
+            File cached=mime.equals("video/mp4")?NativeVideoFiles.find(getContext(),call.getString("nativeVideoToken"),size):null;
             if(transfers.size()>=2)throw new IOException("Another recording is being prepared.");
             String token=UUID.randomUUID().toString();File folder=new File(root,token);if(!folder.mkdir())throw new IOException("Share cache unavailable.");
-            File file=new File(folder,name);if(!file.createNewFile()){folder.delete();throw new IOException("Share cache unavailable.");}
-            transfers.put(token,new Transfer(file,size,mime));call.resolve(new JSObject().put("token",token));
+            File file=new File(folder,name);
+            try{
+                if(cached!=null){
+                    DocumentExport.write(new FileInputStream(cached),()->new FileOutputStream(file),size);
+                }else if(!file.createNewFile()){
+                    throw new IOException("Share cache unavailable.");
+                }
+            }catch(Exception error){file.delete();folder.delete();throw error;}
+            transfers.put(token,new Transfer(file,size,mime));call.resolve(new JSObject().put("token",token).put("ready",cached!=null));
         }catch(Exception error){call.reject(error.getMessage());}
     });}
     @PluginMethod public void writeChunk(PluginCall call){worker.execute(()->{

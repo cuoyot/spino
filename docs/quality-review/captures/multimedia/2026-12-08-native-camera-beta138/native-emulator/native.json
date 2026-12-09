@@ -1,0 +1,124 @@
+{
+  "platform": "Android emulator, simulated camera",
+  "version": "6.2.4-beta.10",
+  "versionCode": 138,
+  "video": {
+    "width": 720,
+    "height": 1280,
+    "duration": 2.828753,
+    "paused": true
+  },
+  "playbackMs": 368,
+  "preparedMs": 3416,
+  "chooserMs": 328,
+  "saved": [
+    {
+      "id": "8bcf299f-65ee-48ee-a356-4e066ccdc0b0",
+      "workId": "",
+      "sessionId": null,
+      "draft": false,
+      "bytes": 2850485,
+      "mime": "video/mp4"
+    }
+  ],
+  "processed": {
+    "duration": 7779,
+    "bytes": 3449753
+  },
+  "foreground": "    topResumedActivity=ActivityRecord{15a196a u11 com.android.intentresolver/.ChooserActivity t1100006}",
+  "calls": [
+    {
+      "plugin": "MediaCamera",
+      "method": "open",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaCamera",
+      "method": "flip",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaCamera",
+      "method": "start",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaCamera",
+      "method": "pause",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaCamera",
+      "method": "pause",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaCamera",
+      "method": "stop",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaTrim",
+      "method": "begin",
+      "ready": true,
+      "tokenUsed": true
+    },
+    {
+      "plugin": "MediaTrim",
+      "method": "progress",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaTrim",
+      "method": "progress",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaTrim",
+      "method": "progress",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaTrim",
+      "method": "progress",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaTrim",
+      "method": "progress",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaTrim",
+      "method": "progress",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaTrim",
+      "method": "progress",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaTrim",
+      "method": "trim",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaTrim",
+      "method": "cancel",
+      "tokenUsed": false
+    },
+    {
+      "plugin": "MediaShare",
+      "method": "begin",
+      "ready": true,
+      "tokenUsed": true
+    },
+    {
+      "plugin": "MediaShare",
+      "method": "share",
+      "tokenUsed": false
+    }
+  ],
+  "errors": []
+}

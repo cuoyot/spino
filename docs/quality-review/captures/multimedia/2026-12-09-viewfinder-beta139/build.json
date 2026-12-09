@@ -1,0 +1,32 @@
+{
+  "versionName": "6.2.4-beta.11",
+  "versionCode": 139,
+  "applicationId": "com.miguecoll.spino.beta",
+  "baseCommit": "f39323056bb60579870ffee983a2b1bb4edffc96",
+  "apk": "spino-6.2.4-beta.11-139-beta-android.apk",
+  "apkSha256": "a720a62a7a9ad49ec7428dfcd1f6fe6d4865ae47f404cb687646eea5e46ee471",
+  "signature": "Android Debug",
+  "cameraX": "1.7.0",
+  "androidUnitTests": {
+    "tests": 15,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "browserTests": {
+    "passed": 23,
+    "failed": 1,
+    "baselineFailure": "The recording list retains its two takes after moving back a week. Reproduced with web assets taken from the beta138 APK."
+  },
+  "browserIndexSha256": "25628ce267ad6c07a435086a05dfbe9ba9dc4cbd3f1adbe677a9f9c5845bd27d",
+  "sourceSha256": {
+    "src/companion/media-view.js": "0952206e6ac563dc1d1920b61bbf2852d9aead45d9104bd0361c51e357c080a0",
+    "src/companion/media.css": "662538cb9b5b8ada26076e5e66ae3b9a119928e72cec3cc20948b016d68b0e72",
+    "src/companion/media-camera-native.js": "b0905900c1b7502c089466c9dab1cefb02bff47890b7b61be489b534d1a4cb6e",
+    "android/app/src/main/java/com/miguecoll/spino/MediaCameraPlugin.java": "58f558508424eea88de508f6afca440b45154f5636ee61e972611d74f94a1b02",
+    "android/app/build.gradle": "4f7bf331276e80d5d3d4ef8be8ee8f1172413a076536a61f8ceb6b2951612bec",
+    "tests/media-camera-native.browser.test.js": "6555ae13321ad01c026ef781bd2d0f22f12440ea17ed50e4274f8e27d172d013",
+    "tests/media.browser.test.js": "39cf97ea217a272bc938137f0b588d974de096524d3db1cf2f19bf9ac24eb87d"
+  },
+  "physicalDeviceAcceptance": false
+}
