@@ -1053,3 +1053,7 @@ The owner approved an Android beta for testing a clearer camera workflow and imp
 ## 2026-12-09 — Controls inside the camera viewfinder
 
 The owner approves the integrated viewfinder proposal and specifies a red Record control before capture and Stop and Pause once capture begins. The live image fills the available viewfinder. Camera tools and the settings panel sit over the image. Active capture keeps the shutter position while adding the chronometer and, in native Android when recording, the microphone meter. [Review and evidence](recording.md#2026-12-09--controls-inside-the-camera-viewfinder).
+
+## 2026-12-09 — Direct camera adjustments and video trimming
+
+The owner requests separate zoom and brightness sliders on the viewfinder, a dedicated camera switch beside Record, and immediate trimming after Stop while the original saves. The adjustment sliders apply to live capture. Done retains the original and Save trim applies a cut, preserving its library ID. The owner authorizes publication of the revised beta on the website. [Recording review](recording.md#2026-12-09--viewfinder-sliders-and-direct-video-trimming).

@@ -32,7 +32,12 @@ test('stopping PDF practice retains the active recording visibly before leaving 
   }
   if(reviewFirst){await click('[data-media=stop]');await wait(`document.querySelector('#media-title')&&!document.querySelector('[data-media=save]').disabled`);await evaluate(`document.querySelector('#media-title').value='Retained take'`);}
   await click('[data-pdf=finish]');
-  if(!reviewFirst){await wait(`document.querySelector('#media-title')&&!document.querySelector('[data-media=save]').disabled`);assert.match(await evaluate(`document.querySelector('#cp-media-capture').textContent`),/conservada/);assert.equal(await evaluate(`!!document.querySelector('#cp-dialog[open] [name=practicedMinutes]')`),false);await click('[data-media=save]');await wait(`document.querySelector('[data-media=share]')`);await click('[data-pdf=finish]');}
+  if(!reviewFirst){
+    await wait(`document.querySelector('.cp-media-trim')&&!document.querySelector('[data-media=share]').disabled`);
+    assert.equal(await evaluate(`!!document.querySelector('#cp-dialog[open] [name=practicedMinutes]')`),false);
+    assert.equal(await evaluate(`!!document.querySelector('[data-media=save]')`),false);
+    await click('[data-pdf=finish]');
+  }
   await wait(`document.querySelector('#cp-dialog[open] [name=practicedMinutes]')`);
   assert.equal(await evaluate(`document.querySelector('#cp-media-capture').hidden`),true);
   assert.equal(await evaluate(`document.querySelectorAll('[data-media=save]').length`),0);

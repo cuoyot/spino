@@ -346,10 +346,17 @@ public class MediaCameraPlugin extends Plugin {
 
     private JSObject cameraInfo() throws Exception {
         var zoom = camera.getCameraInfo().getZoomState().getValue();
+        var exposure = camera.getCameraInfo().getExposureState();
+        var compensation = exposure.getExposureCompensationRange();
         return new JSObject().put("front", front)
                 .put("canSwitch", provider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA) && provider.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA))
                 .put("minZoom", zoom == null ? 1 : zoom.getMinZoomRatio())
-                .put("maxZoom", zoom == null ? 1 : zoom.getMaxZoomRatio());
+                .put("maxZoom", zoom == null ? 1 : zoom.getMaxZoomRatio())
+                .put("zoom", zoom == null ? 1 : zoom.getZoomRatio())
+                .put("exposureMin", compensation.getLower())
+                .put("exposureMax", compensation.getUpper())
+                .put("exposureStep", exposure.getExposureCompensationStep().doubleValue())
+                .put("exposure", exposure.getExposureCompensationIndex());
     }
 
     @PluginMethod public void flip(PluginCall call) {
@@ -380,6 +387,20 @@ public class MediaCameraPlugin extends Plugin {
             future.addListener(() -> {
                 try { future.get(); call.resolve(); }
                 catch (Exception error) { call.reject("Could not apply zoom."); }
+            }, main());
+        });
+    }
+
+    @PluginMethod public void exposure(PluginCall call) {
+        main().execute(() -> {
+            if (camera == null || !camera.getCameraInfo().getExposureState().isExposureCompensationSupported()) {
+                call.reject("Exposure compensation is unavailable.");
+                return;
+            }
+            var future = camera.getCameraControl().setExposureCompensationIndex(call.getInt("index", 0));
+            future.addListener(() -> {
+                try { call.resolve(new JSObject().put("index", future.get())); }
+                catch (Exception error) { call.reject("Could not apply brightness."); }
             }, main());
         });
     }

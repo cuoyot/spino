@@ -57,9 +57,10 @@ test('local audio/video capture, playback, restart, quota retry, device isolatio
  await evaluate(`window.syntheticScore=document.createElement('dialog');syntheticScore.className='synthetic-score';document.body.append(syntheticScore);syntheticScore.showModal();`);
  await evaluate(until("document.querySelector('.synthetic-score #cp-media-capture')"));
  await click('[data-media=minimize]');assert.equal(await evaluate(`(()=>{const preview=document.querySelector('.cp-camera-preview');return !preview||getComputedStyle(preview).display==='none';})()`),true);
- await click('[data-media=stop]');await evaluate(until("document.querySelector('#media-title')&&!document.querySelector('[data-media=save]').disabled"));
+ await click('[data-media=stop]');await evaluate(until("document.querySelector('.cp-media-trim')&&!document.querySelector('[data-media=share]').disabled"));
+ assert.equal(await evaluate(`!!document.querySelector('[data-media=save]')`),false);
  await evaluate(`syntheticScore.close();syntheticScore.remove();`);await evaluate(until("document.body===document.querySelector('#cp-media-capture').parentElement"));
- await evaluate(`document.querySelector('#media-title').value='Video progress take'`);await click('[data-media=save]');await evaluate(until("document.querySelector('[data-media=share]')&&!document.querySelector('[data-media=share]').disabled"));await click('[data-media=close]');await evaluate(until("document.querySelector('#cp-media-capture').hidden"));
+ await click('[data-media=close]');await evaluate(until("document.querySelector('#cp-media-capture').hidden"));
  await click('[data-action=work-media]');await evaluate(until("document.querySelectorAll('.cp-media-list article').length===2"));assert.equal(await evaluate(`document.querySelectorAll('.cp-media-list article').length`),2);
  await click('[data-action=media-play]');await evaluate(until("document.querySelector('#cp-media-capture video')?.readyState>=1"));assert.ok(await evaluate(`document.querySelector('#cp-media-capture video').videoWidth>0&&Number.isFinite(document.querySelector('#cp-media-capture video').duration)`));await click('[data-media=close]');
  // Separate installations, missing blobs and metadata from other devices never appear.

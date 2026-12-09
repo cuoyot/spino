@@ -11,7 +11,7 @@ test('native camera UI controls keep a paused take and ignore stale completion e
     window.cameraActions=[];window.cameraListeners={};
     const originalPromise=Capacitor.nativePromise;
     Capacitor.PluginHeaders.push({name:'MediaCamera',methods:[
-      ...['open','start','close','flip','layout','zoom','pause','stop'].map(name=>({name,rtype:'promise'})),
+      ...['open','start','close','flip','layout','zoom','exposure','pause','stop'].map(name=>({name,rtype:'promise'})),
       {name:'addListener',rtype:'callback'}
     ]});
     Capacitor.nativeCallback=(plugin,method,args,callback)=>{
@@ -21,7 +21,8 @@ test('native camera UI controls keep a paused take and ignore stale completion e
     Capacitor.nativePromise=async(plugin,method,args)=>{
       if(plugin!=='MediaCamera')return originalPromise(plugin,method,args);
       cameraActions.push({method,args});
-      if(method==='open'||method==='flip')return {front:method==='open',canSwitch:true,minZoom:1,maxZoom:4};
+      if(method==='open'||method==='flip')return {front:method==='open',canSwitch:true,minZoom:1,maxZoom:4,zoom:1,exposureMin:-3,exposureMax:3,exposure:0,exposureStep:1/3};
+      if(method==='exposure')return {index:args.index};
       if(method==='start')window.currentCameraTake=args.token;
       if(method==='stop'){
         const file={token:window.currentCameraTake,durationMs:2500,bytes:${clip.length},path:'data:video/webm;base64,${clip.toString('base64')}'};
@@ -42,9 +43,15 @@ test('native camera UI controls keep a paused take and ignore stale completion e
   await click('[data-media=native-grid]');
   await wait('cameraActions.some(a=>a.method==="layout"&&a.args.grid)');
   assert.equal(await evaluate(`${el('[data-media=native-grid]')}.getAttribute('aria-pressed')`),'true');
-  await click('[data-media=native-flip]');
+  await click('[data-media=flip-camera]');
   await wait('cameraActions.some(a=>a.method==="flip")');
   await wait(`!${el('[data-media=start-video]')}.disabled`);
+  await evaluate(`(()=>{
+    const input=document.querySelector('[data-camera-brightness]');
+    input.value='2';input.dispatchEvent(new Event('input',{bubbles:true}));
+  })()`);
+  await wait('cameraActions.some(a=>a.method==="exposure"&&a.args.index===2)');
+  assert.equal(await evaluate(`${el('[data-brightness-value]')}.textContent`),'+0.7 EV');
   const folder=process.env.SPINO_NATIVE_CAMERA_SIMULATED_CAPTURE,frames=[];
   if(folder)await mkdir(folder,{recursive:true});
   for(const [width,height] of [[390,844],[844,390],[768,1024],[1024,768]]){
@@ -52,8 +59,15 @@ test('native camera UI controls keep a paused take and ignore stale completion e
     await wait('cameraActions.at(-1)?.args?.viewport===innerWidth');
     const geometry=await evaluate(`(()=>{
       const view=${el('[data-native-preview]')},p=view.getBoundingClientRect();
-      const controls=['start-video','camera-settings','native-grid','native-flip','close'];
-      return {previewHeight:p.height,controls:controls.every(action=>{
+      const controls=['start-video','camera-settings','native-grid','flip-camera','close'];
+      const sliders=[...view.querySelectorAll('input[type=range]')];
+      const shutter=view.querySelector('[data-media=start-video]').getBoundingClientRect();
+      const flip=view.querySelector('[data-media=flip-camera]').getBoundingClientRect();
+      const aligned=innerWidth>innerHeight ? Math.abs(shutter.x+shutter.width/2-flip.x-flip.width/2)<1 : Math.abs(shutter.y+shutter.height/2-flip.y-flip.height/2)<1;
+      return {previewHeight:p.height,aligned,sliders:sliders.length===2&&sliders.every(input=>{
+        const r=input.getBoundingClientRect();
+        return input===document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+      }),controls:controls.every(action=>{
         const button=view.querySelector('[data-media='+action+']'),b=button.getBoundingClientRect();
         const hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);
         return b.left>=p.left&&b.top>=p.top&&b.right<=p.right&&b.bottom<=p.bottom&&button.contains(hit);
@@ -63,13 +77,13 @@ test('native camera UI controls keep a paused take and ignore stale completion e
     if(folder)await writeFile(folder+'/'+filename,Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
     frames.push({filename,width,height,geometry});
     assert.ok(geometry.previewHeight>height/2,JSON.stringify({height,...geometry}));
-    assert.equal(geometry.controls,true);
+    assert.equal(geometry.controls,true);assert.equal(geometry.sliders,true);assert.equal(geometry.aligned,true);
   }
   await click('[data-media=camera-settings]');
-  await wait('cameraActions.at(-1)?.args?.controls.some(rect=>rect[4])');
+  await wait('cameraActions.at(-1)?.args?.controls.filter(rect=>rect[4]).length===3');
   assert.equal(await evaluate(`${el('#cp-camera-adjustments')}.closest('[data-native-preview]')!==null`),true);
   await click('[data-media=camera-settings]');
-  await wait('!cameraActions.at(-1)?.args?.controls.some(rect=>rect[4])');
+  await wait('cameraActions.at(-1)?.args?.controls.filter(rect=>rect[4]).length===2');
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,mobile:true,deviceScaleFactor:1});
   await click('[data-media=start-video]');
   await wait(el('[data-native-level]'));
@@ -86,10 +100,30 @@ test('native camera UI controls keep a paused take and ignore stale completion e
   await click('[data-media=pause-video]');
   await wait(el('[data-native-level]'));
   assert.equal(await evaluate('cameraActions.filter(a=>a.method==="pause").at(-1).args.paused'),false);
+  await evaluate(`window.recordingPut=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(value,...args){
+    if(this.name==='recordings'&&value.kind==='video'&&!value.draft)throw new DOMException('Synthetic quota failure','QuotaExceededError');
+    return recordingPut.call(this,value,...args);
+  };`);
   await click('[data-media=stop]');
-  await wait(`${el('[data-media=save]')} && !${el('[data-media=save]')}.disabled`);
-  const take=await evaluate(`new Promise(resolve=>{const q=indexedDB.open('spino-local-media');q.onsuccess=()=>{const db=q.result,r=db.transaction('recordings').objectStore('recordings').get(currentCameraTake);r.onsuccess=()=>{const take=r.result;db.close();resolve({draft:take.draft,durationMs:take.durationMs,bytes:take.blob.size,workId:take.workId,sessionId:take.sessionId});};}})`);
-  assert.deepEqual(take,{draft:true,durationMs:2500,bytes:clip.length,workId:'',sessionId:null});
+  await wait(`${el('.cp-media-trim')}&&!${el('[data-media=retry-video-save]')}.hidden`);
+  assert.equal(await evaluate(`!!${el('[data-media=save]')}`),false);
+  await evaluate(`window.editorBeforeRetry=${el('.cp-media-trim')};window.playerBeforeRetry=${el('#cp-media-capture video')};
+    const input=${el('.cp-media-trim input')};input.value='600';input.dispatchEvent(new Event('input',{bubbles:true}));`);
+  await click('[data-media=close]');
+  assert.equal(await evaluate(`!${el('#cp-media-capture')}.hidden`),true);
+  await evaluate(`IDBObjectStore.prototype.put=recordingPut`);
+  await click('[data-media=retry-video-save]');
+  await wait(`!${el('[data-media=share]')}.disabled`);
+  assert.equal(await evaluate(`editorBeforeRetry===${el('.cp-media-trim')}&&playerBeforeRetry===${el('#cp-media-capture video')}&&${el('.cp-media-trim input')}.value==='600'`),true);
+  await click('[data-media=edit-title]');
+  await evaluate(`${el('#media-title')}.value='Synthetic camera sample'`);
+  await click('[data-media=save-title]');
+  await wait(`${el('.cp-media-title span')}?.textContent==='Synthetic camera sample'`);
+  assert.equal(await evaluate(`editorBeforeRetry===${el('.cp-media-trim')}&&playerBeforeRetry===${el('#cp-media-capture video')}&&${el('.cp-media-trim input')}.value==='600'`),true);
+  const take=await evaluate(`new Promise(resolve=>{const q=indexedDB.open('spino-local-media');q.onsuccess=()=>{const db=q.result,r=db.transaction('recordings').objectStore('recordings').get(currentCameraTake);r.onsuccess=()=>{const take=r.result;db.close();resolve({title:take.title,draft:take.draft,durationMs:take.durationMs,bytes:take.blob.size,workId:take.workId,sessionId:take.sessionId});};}})`);
+  assert.deepEqual(take,{title:'Synthetic camera sample',draft:false,durationMs:2500,bytes:clip.length,workId:'',sessionId:null});
+  await click('[data-media=close]');
+  await wait(`${el('#cp-media-capture')}.hidden`);
   assert.deepEqual(errors,[]);
-  if(folder)await writeFile(folder+'/verification.json',JSON.stringify({kind:'Responsive browser with simulated Android bridge',frames,take},null,2));
+  if(folder)await writeFile(folder+'/verification.json',JSON.stringify({kind:'Responsive browser with simulated Android bridge',frames,take,saveRetryPreservedSelection:true},null,2));
 });

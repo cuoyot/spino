@@ -60,6 +60,7 @@ export function createNativeCamera({onFinalized,onLevel,onError}) {
     },
     flip:()=>cameraPlugin.flip(),
     zoom:ratio=>cameraPlugin.zoom({ratio}),
+    exposure:index=>cameraPlugin.exposure({index}),
     start:take=>cameraPlugin.start(take),
     pause:paused=>cameraPlugin.pause({paused}),
     stop:()=>cameraPlugin.stop(),

@@ -111,3 +111,7 @@ In the Android test build 6.2.4-beta.10 (138), **Record video** opens the live n
 
 
 In test build 6.2.4-beta.11 (139), use the red circle inside the live viewfinder to start video. During recording, the square in the same position stops the take and opens review. Use the adjacent Pause or Resume control to continue the same take. The timer and camera tools are inside the viewfinder, with the capture controls on the side in standalone landscape view. In score practice, the minimized panel keeps the labeled **Stop recording** action.
+
+In Android beta 6.2.4-beta.12 (140), adjust **Zoom** and **Brightness** on the live image. The **Flip camera** button sits beside Record before capture. The native camera uses the lens's supported exposure compensation for Brightness. In **Use compatible camera**, brightness adjusts the recorded image directly.
+
+After **Stop recording**, drag **Start** and **End** to choose a cut while the original saves to Multimedia. **Done** keeps the full recording. **Save trim** applies the selection once the original has saved. If the device runs out of storage, the same editor retains the take and cut selection and offers **Retry saving**.

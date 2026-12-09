@@ -1,0 +1,15 @@
+<es-ES>
+Ajusta el zoom y el brillo con dos deslizadores sobre la imagen. Cambia de cámara con el botón junto a Grabar. Al detener el vídeo se abre el editor de recorte y el original se guarda automáticamente. Pulsa Listo para conservar la toma completa o Guardar recorte para aplicar la selección.
+</es-ES>
+<en-US>
+Adjust zoom and brightness with separate sliders over the viewfinder. Switch cameras with the button next to Record. Stop opens the trim editor while the original video saves automatically. Tap Done to keep the full recording, or Save trim to apply your selection.
+</en-US>
+<ca>
+Ajusta el zoom i la brillantor amb dos controls lliscants sobre la imatge. Canvia de càmera amb el botó al costat de Grava. En aturar el vídeo s’obre l’editor de retall i l’original es desa automàticament. Toca Fet per conservar la presa sencera o Desa el retall per aplicar la selecció.
+</ca>
+<de-DE>
+Zoom und Helligkeit lassen sich mit eigenen Schiebereglern im Sucher einstellen. Die Kamera lässt sich neben der Aufnahmetaste wechseln. Nach dem Stopp öffnet sich der Schnitteditor, während das Original automatisch gespeichert wird. Mit Fertig bleibt die ganze Aufnahme erhalten. Schnitt speichern übernimmt den ausgewählten Abschnitt.
+</de-DE>
+<hu-HU>
+A zoom és a fényerő külön csúszkával állítható a keresőben. A kameraváltó a felvétel gomb mellett található. Leállításkor megnyílik a vágószerkesztő, miközben az eredeti videó automatikusan mentődik. A Kész megtartja a teljes felvételt, a Vágás mentése pedig alkalmazza a kijelölést.
+</hu-HU>

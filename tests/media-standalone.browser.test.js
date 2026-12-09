@@ -66,17 +66,17 @@ test('Home and Multimedia record a chosen repertoire piece without a practice se
  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await click('[data-action=record-media]');await choose('a');await click('[data-media=video]');await wait(`document.querySelector('.cp-media-live')?.readyState>=2`);
  assert.equal(await evaluate(`document.querySelector('.cp-media-live').muted&&document.querySelector('.cp-media-live').srcObject.getVideoTracks().length===1`),true);
  assert.equal(await evaluate(`createdRecorders.filter(r=>r.mimeType.startsWith('video/')).length`),0,'Preview must not record');await capture('video-preview');
- for(const camera of ['rear','wide','front']){await evaluate(`(()=>{const s=document.querySelector('[data-media-camera]');s.value='${camera}';s.dispatchEvent(new Event('change',{bubbles:true}))})()`);await wait(`!document.querySelector('[data-media-camera]').disabled&&captureTracks.filter(t=>t.kind==='video'&&t.readyState==='live')[0]?.getSettings().deviceId==='${camera}'`);}
+ for(const camera of ['rear','wide','front']){await click('[data-media=flip-camera]');await wait(`!document.querySelector('[data-media=flip-camera]').disabled&&captureTracks.filter(t=>t.kind==='video'&&t.readyState==='live')[0]?.getSettings().deviceId==='${camera}'`);}
  assert.equal(await evaluate(`captureTracks.filter(t=>t.kind==='video'&&t.readyState==='live').length`),1);
  await click('[data-media=start-video]');await wait(`document.querySelector('[data-media=pause-video]')&&!document.querySelector('[data-media=pause-video]').disabled`);await capture('video-camera');
  await new Promise(r=>setTimeout(r,350));await click('[data-media=pause-video]');
  assert.equal(await evaluate(`createdRecorders.at(-1).state`),'paused');const pausedClock=await evaluate(`document.querySelector('[data-media-clock]').textContent`);await capture('video-paused');await new Promise(r=>setTimeout(r,1200));assert.equal(await evaluate(`document.querySelector('[data-media-clock]').textContent`),pausedClock);
  await click('[data-media=pause-video]');assert.equal(await evaluate(`createdRecorders.at(-1).state`),'recording');const currentRecorder=await evaluate(`createdRecorders.length`);await send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:true});assert.equal(await evaluate(`createdRecorders.length`),currentRecorder);assert.equal(await evaluate(`createdRecorders.at(-1).state`),'recording');
 
- await evaluate(`Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'))`);await wait(`document.querySelector('[data-media=save]')&&!document.querySelector('[data-media=save]').disabled`);
+ await evaluate(`Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'))`);await wait(`document.querySelector('.cp-media-trim')&&!document.querySelector('[data-media=share]').disabled`);
  await evaluate(`Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});document.dispatchEvent(new Event('visibilitychange'))`);
  assert.match(await evaluate(`document.querySelector('#cp-media-capture').textContent`),/background/);assert.equal(await evaluate(`captureTracks.every(t=>t.readyState==='ended')`),true);await wait(`document.querySelector('.cp-media-studio video')?.readyState>=1`);assert.equal(await evaluate(`document.querySelector('.cp-media-studio video').videoHeight>document.querySelector('.cp-media-studio video').videoWidth`),true,'Portrait recording keeps portrait dimensions');assert.equal(await evaluate(`overlayText.includes('Prélude original')`),true);await wait(`document.querySelector('.cp-media-studio video')?.readyState>=2`);await verifyCaption('portrait');await capture('video-review');
- await click('[data-media=save]');await wait(`document.querySelector('[data-media=share]')&&!document.querySelector('[data-media=share]').disabled`);await click('[data-media=close]');await wait(`!document.querySelector('.cp-media-studio[open]')`);
+ await click('[data-media=close]');await wait(`!document.querySelector('.cp-media-studio[open]')`);
  const recordings=await evaluate(`new Promise(resolve=>{const q=indexedDB.open('spino-local-media');q.onsuccess=()=>{const db=q.result,r=db.transaction('recordings').objectStore('recordings').getAll();r.onsuccess=()=>{resolve(r.result.map(({blob,...r})=>({...r,bytes:blob.size})));db.close()}}})`);
  assert.equal(recordings.length,2);assert.equal(recordings.find(r=>r.kind==='audio').workId,'b');assert.equal(recordings.find(r=>r.kind==='video').workId,'a');assert.ok(recordings.every(r=>r.bytes>0&&!r.draft&&r.sessionId===null));
  // Free takes retain an explicit empty work ID, including playback without a piece action.
@@ -84,8 +84,17 @@ test('Home and Multimedia record a chosen repertoire piece without a practice se
   if(kind==='video')await send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:true});await click('[data-action=record-media]');await choose('');
   assert.equal(await evaluate(`document.querySelector('[data-media-work=""]').getAttribute('aria-pressed')`),'true');
   await click('[data-media='+kind+']');if(kind==='video'){await wait(`document.querySelector('[data-media=start-video]')`);await click('[data-media=start-video]');}await wait(`document.querySelector('[data-media=stop]')&&!document.querySelector('[data-media=stop]').disabled`);
-  await new Promise(r=>setTimeout(r,350));await click('[data-media=stop]');await wait(`document.querySelector('[data-media=save]')&&!document.querySelector('[data-media=save]').disabled`);
-  if(kind==='video'){await wait(`document.querySelector('.cp-media-studio video')?.readyState>=1`);assert.equal(await evaluate(`document.querySelector('.cp-media-studio video').videoWidth>document.querySelector('.cp-media-studio video').videoHeight`),true,'Landscape recording keeps landscape dimensions');await verifyCaption('landscape');}await evaluate(`document.querySelector('#media-title').value='Free ${kind} take'`);await click('[data-media=save]');await wait(`document.querySelector('[data-media=share]')&&!document.querySelector('[data-media=share]').disabled`);await click('[data-media=close]');await wait(`!document.querySelector('.cp-media-studio[open]')`);
+  await new Promise(r=>setTimeout(r,350));await click('[data-media=stop]');
+  if(kind==='video'){
+    await wait(`document.querySelector('.cp-media-trim')&&!document.querySelector('[data-media=share]').disabled&&document.querySelector('.cp-media-studio video')?.readyState>=1`);
+    assert.equal(await evaluate(`document.querySelector('.cp-media-studio video').videoWidth>document.querySelector('.cp-media-studio video').videoHeight`),true,'Landscape recording keeps landscape dimensions');
+    await verifyCaption('landscape');
+  }else{
+    await wait(`document.querySelector('[data-media=save]')&&!document.querySelector('[data-media=save]').disabled`);
+    await evaluate(`document.querySelector('#media-title').value='Free audio take'`);await click('[data-media=save]');
+    await wait(`document.querySelector('[data-media=share]')&&!document.querySelector('[data-media=share]').disabled`);
+  }
+  await click('[data-media=close]');await wait(`!document.querySelector('.cp-media-studio[open]')`);
  }
  const free=await evaluate(`new Promise(resolve=>{const q=indexedDB.open('spino-local-media');q.onsuccess=()=>{const db=q.result,r=db.transaction('recordings').objectStore('recordings').getAll();r.onsuccess=()=>{resolve(r.result.filter(r=>r.workId==='').map(({blob,...r})=>({...r,bytes:blob.size})));db.close()}}})`);
  assert.equal(free.length,2);assert.ok(free.every(r=>!r.workTitle&&r.sessionId===null&&r.bytes>0&&!r.draft));

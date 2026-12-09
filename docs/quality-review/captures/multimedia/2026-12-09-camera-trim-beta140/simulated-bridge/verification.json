@@ -1,0 +1,58 @@
+{
+  "kind": "Responsive browser with simulated Android bridge",
+  "frames": [
+    {
+      "filename": "preview-390x844.png",
+      "width": 390,
+      "height": 844,
+      "geometry": {
+        "previewHeight": 844,
+        "aligned": true,
+        "sliders": true,
+        "controls": true
+      }
+    },
+    {
+      "filename": "preview-844x390.png",
+      "width": 844,
+      "height": 390,
+      "geometry": {
+        "previewHeight": 390,
+        "aligned": true,
+        "sliders": true,
+        "controls": true
+      }
+    },
+    {
+      "filename": "preview-768x1024.png",
+      "width": 768,
+      "height": 1024,
+      "geometry": {
+        "previewHeight": 1024,
+        "aligned": true,
+        "sliders": true,
+        "controls": true
+      }
+    },
+    {
+      "filename": "preview-1024x768.png",
+      "width": 1024,
+      "height": 768,
+      "geometry": {
+        "previewHeight": 768,
+        "aligned": true,
+        "sliders": true,
+        "controls": true
+      }
+    }
+  ],
+  "take": {
+    "title": "Synthetic camera sample",
+    "draft": false,
+    "durationMs": 2500,
+    "bytes": 52946,
+    "workId": "",
+    "sessionId": null
+  },
+  "saveRetryPreservedSelection": true
+}

@@ -1,0 +1,9 @@
+{
+  "versionName": "6.2.4-beta.12",
+  "versionCode": 140,
+  "apkSha256": "cd1bd68f7fe16e06cee35fd5bde1485c2619bb067c8ed4410bc9b759b08bf936",
+  "replacementInstall": "Performing Push Install\noutput/release624beta12/spino-6.2.4-beta.12-140-beta-android.apk: 1 file pushed, 0 skipped. 82.2 MB/s (80517875 bytes in 0.934s)\nSuccess",
+  "existingIndexedDbPathsRetained": 10,
+  "applicationStorageCleared": false,
+  "foreground": "topResumedActivity=ActivityRecord{d818b9e u0 com.miguecoll.spino.beta/com.miguecoll.spino.MainActivity t1200015}"
+}

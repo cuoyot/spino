@@ -130,19 +130,9 @@
 .cp-media-studio #cp-media-capture .cp-media-capture-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:stretch; }
 .cp-media-studio #cp-media-capture .cp-media-capture-actions button { min-width:0; min-height:48px; white-space:normal; }
 .cp-media-studio #cp-media-capture .cp-media-capture-actions button:only-child { grid-column:1/-1; }
-#cp-media-capture [data-media-camera] { display:block; width:100%; min-height:44px; margin-top:6px; }
 
 #cp-media-capture.is-preview .cp-media-live { display:block; margin-inline:auto; width:min(100%,calc(50dvh * .5625),247.5px); height:auto; aspect-ratio:9/16; object-fit:contain; background:#000; }
 @media(orientation:landscape) { #cp-media-capture.is-preview .cp-media-live { width:min(100%,calc(50dvh * 1.777778),782px); aspect-ratio:16/9; } }
-.cp-camera-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 16px; margin-block:8px; }
-#cp-media-capture .cp-camera-controls label { min-width:0; margin:4px 0; font-size:14px; }
-.cp-camera-controls output { float:right; font-variant-numeric:tabular-nums; }
-#cp-media-capture .cp-camera-controls input[type=range] { padding:0; margin:0; accent-color:var(--theme-accent); cursor:pointer; }
-.cp-camera-controls button,.cp-camera-controls details,.cp-camera-controls [role=alert] { grid-column:1/-1; }
-.cp-camera-controls summary { width:max-content; min-height:32px; cursor:pointer; color:var(--theme-link); }
-#cp-media-capture .cp-camera-controls p { font-size:13px; margin:4px 0; }
-#cp-media-capture .cp-camera-controls [role=alert]:empty { display:none; }
-#cp-media-capture.is-minimized .cp-camera-controls { display:none; }
 
 /* The compact practice status remains usable with the live view closed. */
 .cp-camera-stage { min-width:0; }
@@ -151,9 +141,6 @@
 #cp-media-capture .cp-camera-heading p { margin:0; font-size:13px; }
 .cp-camera-toolbar { display:flex; gap:6px; flex:none; margin-inline-start:auto; }
 .cp-camera-adjustments[hidden] { display:none; }
-#cp-media-capture .cp-camera-adjustments label { margin:4px 0; font-size:13px; }
-.cp-camera-adjustments .cp-camera-controls { margin:0; gap:4px 12px; }
-#cp-media-capture .cp-camera-adjustments select { margin-top:2px; font-size:13px; }
 
 #app-shell .cp-media [data-action="media-date"] { padding:4px; min-width:32px; min-height:32px; border:0; background:transparent; color:inherit; }
 #app-shell .cp-media [data-action="media-date"][aria-pressed="true"] { background:var(--theme-text); color:var(--theme-panel); border-radius:50%; }
@@ -164,6 +151,12 @@
 #cp-media-capture .cp-media-trim output { font-variant-numeric:tabular-nums; }
 #cp-media-capture .cp-media-trim progress { width:100%; }
 #cp-media-capture .cp-media-trim .cp-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.cp-captured-video-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; overflow-wrap:anywhere; }
+#cp-media-capture [data-video-save-status]:empty { display:none; }
+.cp-media-studio #cp-media-capture.is-trimming-capture video { max-height:min(39dvh,360px); }
+@media (orientation:landscape) {
+  .cp-media-studio #cp-media-capture.is-trimming-capture video { max-height:min(32dvh,360px); }
+}
 
 .cp-midi-player { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:16px 0; }
 .cp-midi-player input[type=range] { flex:1; min-width:100px; }
@@ -284,9 +277,11 @@
   background:#08090c;
 }
 .cp-camera-viewfinder {
+  --shutter-size:clamp(58px,9dvh,76px);
+  --shutter-offset:clamp(10px,7%,60px);
   position:relative;
   flex:1;
-  min-height:clamp(170px,42dvh,360px);
+  min-height:clamp(230px,42dvh,360px);
   overflow:hidden;
   border-radius:12px;
   background:#08090c;
@@ -366,17 +361,57 @@
   position:absolute;
   z-index:2;
   left:50%;
-  bottom:clamp(10px,7%,60px);
+  bottom:var(--shutter-offset);
   transform:translateX(-50%);
 }
 #cp-media-capture.is-video-stage .cp-camera-viewfinder .cp-viewfinder-shutter {
-  width:clamp(58px,9dvh,76px);
-  height:clamp(58px,9dvh,76px);
+  width:var(--shutter-size);
+  height:var(--shutter-size);
   border:2px solid #fff;
 }
 .cp-viewfinder-shutter span { width:75%; height:75%; border-radius:50%; background:#ff475a; }
 .cp-viewfinder-shutter.is-active span { width:43%; height:43%; border-radius:5px; }
-.cp-viewfinder-actions .cp-viewfinder-icon { position:absolute; top:50%; inset-inline-end:calc(100% + 12px); transform:translateY(-50%); }
+.cp-viewfinder-actions .cp-viewfinder-icon { position:absolute; top:50%; transform:translateY(-50%); }
+.cp-viewfinder-actions [data-media=pause-video] { inset-inline-end:calc(100% + 12px); }
+.cp-viewfinder-actions [data-media=flip-camera] { inset-inline-start:calc(100% + 12px); }
+
+.cp-viewfinder-sliders {
+  position:absolute;
+  z-index:2;
+  left:50%;
+  bottom:calc(var(--shutter-offset) + var(--shutter-size) + 10px);
+  transform:translateX(-50%);
+  width:min(340px,calc(100% - 24px));
+  display:grid;
+  gap:5px;
+}
+#cp-media-capture .cp-viewfinder-slider {
+  box-sizing:border-box;
+  display:grid;
+  grid-template-columns:max-content minmax(0,1fr) 4.1em;
+  align-items:center;
+  gap:9px;
+  min-height:44px;
+  margin:0;
+  padding:0 12px;
+  border:1px solid #ffffff48;
+  border-radius:14px;
+  background:#191c24;
+  color:#fff;
+  font:500 13px/1.2 system-ui,sans-serif;
+}
+#cp-media-capture .cp-viewfinder-slider input {
+  min-width:0;
+  margin:0;
+  padding:0;
+  height:38px;
+  accent-color:#a9bbff;
+  touch-action:none;
+  cursor:pointer;
+}
+.cp-viewfinder-slider output { text-align:end; font-variant-numeric:tabular-nums; }
+#cp-media-capture .cp-viewfinder-sliders [data-camera-error] { margin:0; padding:6px 10px; border-radius:8px; background:#191c24; color:#fff; font-size:13px; }
+#cp-media-capture .cp-viewfinder-sliders [data-camera-error]:empty { display:none; }
 
 .cp-camera-viewfinder .cp-camera-adjustments {
   position:absolute;
@@ -391,14 +426,12 @@
   background:#191c24;
   color:#fff;
 }
-#cp-media-capture .cp-camera-viewfinder .cp-camera-adjustments :is(button,input,select) {
+#cp-media-capture .cp-camera-viewfinder .cp-camera-adjustments button {
   border-color:#606b80;
   background:#292d39;
   color:#fff;
 }
-#cp-media-capture .cp-camera-viewfinder .cp-camera-adjustments input[type=range] { padding:0; accent-color:#a9bbff; }
 #cp-media-capture .cp-viewfinder-status .cp-native-level { flex:none; }
-#cp-media-capture .cp-camera-adjustments [data-native-zoom-value] { float:right; }
 
 @media (orientation:landscape) {
   .cp-media-studio #cp-media-capture.is-video-stage .cp-viewfinder-actions {
@@ -410,8 +443,15 @@
   }
   .cp-media-studio .cp-viewfinder-actions .cp-viewfinder-icon {
     top:calc(100% + 10px);
+    inset-inline-start:auto;
     inset-inline-end:50%;
     transform:translateX(50%);
+  }
+  .cp-media-studio .cp-viewfinder-sliders {
+    left:12px;
+    bottom:12px;
+    transform:none;
+    width:min(285px,calc(100% - 118px));
   }
   .cp-media-studio .cp-camera-viewfinder .cp-camera-adjustments { right:calc(clamp(12px,7vw,72px) + 72px); max-height:calc(100% - 72px); }
 }

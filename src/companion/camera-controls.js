@@ -11,8 +11,6 @@ export async function createCameraControls(track) {
     hardwareZoom, minZoom:hardwareZoom?capabilities.zoom.min:1,
     maxZoom:hardwareZoom?capabilities.zoom.max:4, zoomStep:hardwareZoom?(capabilities.zoom.step||.1):.1,
     zoom:hardwareZoom?(settings.zoom??capabilities.zoom.min):1, brightness:100,
-    canLock:typeof track.applyConstraints==='function' && capabilities.exposureMode?.includes('manual') && capabilities.exposureMode?.includes('continuous') && Number.isFinite(settings.exposureTime) && range(capabilities.exposureTime) || false,
-    locked:settings.exposureMode==='manual',
   };
   const setZoom = async value => {
     const requested=clamp(state.minZoom+Math.round((Number(value)-state.minZoom)/state.zoomStep)*state.zoomStep,state.minZoom,state.maxZoom);
@@ -28,19 +26,6 @@ export async function createCameraControls(track) {
   return {
     state, setZoom,
     setBrightness(value){state.brightness=clamp(Number(value),50,150);},
-    async setLocked(locked){
-      if(!state.canLock)throw Error('Exposure lock unavailable');
-      settings=track.getSettings();
-      const constraint={exposureMode:locked?'manual':'continuous'};
-      if(locked){
-        if(!Number.isFinite(settings.exposureTime))throw Error('Exposure time unavailable');
-        constraint.exposureTime=settings.exposureTime;
-        if(range(capabilities.iso)&&Number.isFinite(settings.iso))constraint.iso=settings.iso;
-      }
-      await track.applyConstraints({advanced:[constraint]});
-      settings=track.getSettings();state.locked=settings.exposureMode==='manual';
-      if(state.locked!==locked)throw Error('Exposure mode unchanged');
-    },
   };
 }
 
