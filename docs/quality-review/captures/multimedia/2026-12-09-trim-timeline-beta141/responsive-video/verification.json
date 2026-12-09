@@ -1,0 +1,16 @@
+{
+  "platform": "Responsive browser with synthetic video",
+  "selected": {
+    "x": 425,
+    "width": 278,
+    "y": 276.609375,
+    "start": 1000,
+    "end": 2000,
+    "playhead": 2000
+  },
+  "output": {
+    "duration": 1,
+    "width": 720,
+    "height": 400
+  }
+}

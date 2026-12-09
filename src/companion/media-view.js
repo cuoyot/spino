@@ -410,14 +410,23 @@ export function createMediaCapture({store, changed, report, getWork, getWorks = 
   }
   function openTrimEditor(capture=null) {
     if(trimEditor?.active)return;
-    trimEditor=createTrimEditor({panel,record,store,changed,setBusy:value=>busy=value,
+    trimEditor=createTrimEditor({panel,record,store,changed,setBusy:value=>{
+      busy=value;
+      if(capture)panel.querySelectorAll('[data-media=share],[data-media=edit-title]').forEach(button=>button.disabled=value);
+    },
       justRecorded:!!capture,canSave:()=>!capture||capture.ready&&!sharePending,
       onDone:capture?()=>void closeReview():undefined,
-      onSaved:async copy=>{
+      onSaved:async (copy,{share:shareTrim})=>{
         trimEditor=null;videoSave=null;record=copy;
+        if(capture&&!shareTrim){
+          close();
+          report(ui('Recording saved on this device.','Grabación guardada en este dispositivo.'));
+          return;
+        }
         releaseURL();url=URL.createObjectURL(copy.blob);draw();
         report(ui('Recording saved on this device.','Grabación guardada en este dispositivo.'));
-        if(record.kind==='video')await shareSaved(record.id,true);
+        if(shareTrim)void shareSaved(record.id);
+        else if(record.kind==='video')await shareSaved(record.id,true);
       }
     });
   }
@@ -717,7 +726,10 @@ export function createMediaCapture({store, changed, report, getWork, getWorks = 
     const action=event.target.closest('[data-media]')?.dataset.media; if(!action||busy||sharePending&&action!=='close')return;
     if(action==='retry-video-save'&&videoSave)return saveCapturedVideo(videoSave);
     if(action==='trim'&&stage==='review'&&!record.draft)return openTrimEditor();
-    if(action==='share')return shareSaved();
+    if(action==='share'){
+      if(videoSave?.ready&&trimEditor?.hasSelection())return trimEditor.saveForShare();
+      return shareSaved();
+    }
     if(action==='edit-title'){editingTitle=true;updateTitle();return;}
     if(action==='save-title')return saveTitle();
     if(trimEditor?.active&&action!=='close')return;

@@ -1,0 +1,15 @@
+<es-ES>
+Recorta el vídeo en una sola línea de tiempo. Arrastra los extremos o usa |– y –| para fijar los cortes en la posición actual. Pulsa Play en el vídeo para revisar el tramo y Listo para guardarlo. Si dejas la toma completa, Listo conserva el original que se guarda automáticamente al detener la grabación. Compartir guarda y usa el vídeo recortado.
+</es-ES>
+<en-US>
+Trim video on one timeline. Drag either handle or use |– and –| to set the cuts at the playhead. Use the video’s Play control to review the selected segment, then tap Done to save it. If you keep the full range, Done keeps the original saved automatically when recording stops. Share saves and uses the trimmed video.
+</en-US>
+<ca>
+Retalla el vídeo en una sola línia de temps. Arrossega els extrems o usa |– i –| per marcar els talls a la posició actual. Fes servir el botó de reproducció del vídeo per revisar el tram i toca Fet per desar-lo. Si conserves tota la presa, Fet manté l’original desat automàticament en aturar la gravació. Comparteix desa i fa servir el vídeo retallat.
+</ca>
+<de-DE>
+Schneide Videos auf einer Zeitleiste. Ziehe die Griffe oder setze die Schnittpunkte mit |– und –| an der Abspielposition. Die Wiedergabetaste spielt den ausgewählten Abschnitt. Fertig speichert den Schnitt oder behält die vollständige Aufnahme, die beim Stopp automatisch gespeichert wird. Teilen speichert und verwendet das geschnittene Video.
+</de-DE>
+<hu-HU>
+Vágd meg a videót egyetlen idővonalon. Húzd a fogantyúkat, vagy a |– és –| gombbal jelöld ki a vágási pontokat. A videó lejátszásgombja lejátssza a kijelölt részt. A Kész menti a vágást, teljes kijelölésnél pedig megtartja a leállításkor automatikusan mentett eredetit. A Megosztás a megvágott videót menti és használja.
+</hu-HU>

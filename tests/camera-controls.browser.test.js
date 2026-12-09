@@ -81,7 +81,7 @@ test('portrait format and manual quarter turns are encoded with the correct corn
     // A full turn during capture retains the original recorder and final orientation.
     for(let n=0;n<4;n++)await click('[data-media=rotate-camera]');
     if(folder){const shot=await send('Page.captureScreenshot',{format:'png'});await writeFile(folder+'/'+sample.name+'-recording.png',Buffer.from(shot.data,'base64'));}
-    await new Promise(r=>setTimeout(r,300));await click('[data-media=stop]');await wait(`document.querySelector('.cp-media-trim')&&!document.querySelector('[data-media=share]').disabled&&document.querySelector('#cp-media-capture video')?.readyState>=2`);
+    await new Promise(r=>setTimeout(r,650));await click('[data-media=stop]');await wait(`document.querySelector('.cp-media-trim')&&!document.querySelector('[data-media=share]').disabled&&document.querySelector('#cp-media-capture video')?.readyState>=2`);
     await wait(`(()=>{const v=document.querySelector('#cp-media-capture video'),c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');x.drawImage(v,-v.videoWidth/2,-v.videoHeight/2);return x.getImageData(0,0,1,1).data[3]===255})()`);
     const encoded=await read();check(encoded);
     if(folder){const data=await evaluate(`(()=>{const v=document.querySelector('#cp-media-capture video'),c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);return c.toDataURL('image/png')})()`);await writeFile(folder+'/'+sample.name+'-decoded.png',Buffer.from(data.split(',')[1],'base64'));}

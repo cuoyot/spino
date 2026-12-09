@@ -1,0 +1,10 @@
+{
+  "count": 1,
+  "originalBytes": 23351,
+  "id": "synthetic-trim-original",
+  "workId": "synthetic-work",
+  "duration": 0.96,
+  "crossings": 264,
+  "cloud": false,
+  "title": "Synthetic trim test"
+}

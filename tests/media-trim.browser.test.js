@@ -21,16 +21,67 @@ test('trim replaces audio in place; quota and cancellation are safe',{timeout:90
  await evaluate(`IDBObjectStore.prototype.put=originalPut`);await click('.cp-media-trim .primary');await evaluate(until("!document.querySelector('.cp-media-trim')"));
  const result=await evaluate(`(async()=>{const rows=await new Promise(resolve=>{const q=indexedDB.open('spino-local-media');q.onsuccess=()=>{const db=q.result,r=db.transaction('recordings').objectStore('recordings').getAll();r.onsuccess=()=>{db.close();resolve(r.result)};};});const original=rows.find(r=>r.id==='synthetic-trim-original'),copy=rows.find(r=>r.trimmedFrom);const context=new AudioContext(),decoded=await context.decodeAudioData(await copy.blob.arrayBuffer()),samples=decoded.getChannelData(0);let crossings=0;for(let i=Math.round(decoded.sampleRate*.2);i<Math.min(samples.length,decoded.sampleRate*.8);i++)if(samples[i-1]<0&&samples[i]>=0)crossings++;await context.close();return {count:rows.length,originalBytes:original.blob.size,id:copy.id,workId:copy.workId,duration:decoded.duration,crossings,cloud:!!copy.cloud,title:copy.title};})()`);
  assert.equal(result.count,1);assert.notEqual(result.originalBytes,wav.length);assert.equal(result.id,take.id);assert.equal(result.title,take.title);assert.equal(result.workId,take.workId);assert.equal(result.cloud,false);assert.ok(Math.abs(result.duration-1)<.15,JSON.stringify(result));assert.ok(result.crossings>250&&result.crossings<280,JSON.stringify(result));
- await click('[data-media=trim]');await click('.cp-media-trim .primary');await click('.cp-media-trim .cp-actions button:last-child');await evaluate(until("document.querySelector('.cp-media-trim [role=status]')?.textContent.includes('cancelado')"));
+ await click('[data-media=trim]');
+ await evaluate(`(()=>{const end=document.querySelector('[data-trim-bound=end]');end.value=500;end.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+ await click('.cp-media-trim .primary');await click('.cp-media-trim .primary');await evaluate(until("document.querySelector('.cp-media-trim [role=status]')?.textContent.includes('cancelado')"));
  if(folder)await writeFile(folder+'/verification.json',JSON.stringify(result,null,2));
 });
 
-test('video trim exports a decodable shortened copy',{timeout:60000},async t=>{
+test('one video timeline supports dragging both ends, seeking, and setting either cut at the playhead',{timeout:60000},async t=>{
  const {send,evaluate,url}=await openBrowser(t,{companion:true});
  const video={...take,id:'synthetic-trim-video',kind:'video',durationMs:3000,base64:(await readFile('public/warmups/hanon-video-v1/videos/hanon-1-right.mp4')).toString('base64')};
  await send('Page.addScriptToEvaluateOnNewDocument',{source:driveNotebookBootstrap({localMedia:video})});await send('Page.navigate',{url});await evaluate(until("document.querySelector('.cp-nav [data-action=piano]')"));
  const click=selector=>send('Runtime.evaluate',{expression:`document.querySelector(${JSON.stringify(selector)}).click()`,userGesture:true,awaitPromise:true});
  await click('.cp-nav [data-action=piano]');await click('[data-action=multimedia]');await evaluate(until("document.querySelector('[data-action=media-play]')"));await click('[data-action=media-play]');await evaluate(until("document.querySelector('#cp-media-capture video')?.readyState>=1"));await click('[data-media=trim]');
- await evaluate(`document.querySelectorAll('.cp-media-trim input').forEach((input,i)=>{input.value=i?2000:1000;input.dispatchEvent(new Event('input',{bubbles:true}));})`);await click('.cp-media-trim .primary');await evaluate(until("!document.querySelector('.cp-media-trim')&&document.querySelector('#cp-media-capture video')?.readyState>=2"));
+ const read=()=>evaluate(`(()=>{
+   const editor=document.querySelector('.cp-media-trim'),rail=editor.querySelector('.cp-trim-rail');
+   const r=rail.getBoundingClientRect();
+   return {x:r.x,width:r.width,y:r.y+r.height/2,
+     start:Number(editor.querySelector('[data-trim-bound=start]').value),
+     end:Number(editor.querySelector('[data-trim-bound=end]').value),
+     playhead:document.querySelector('#cp-media-capture video').currentTime*1000};
+ })()`);
+ const mouse=(type,x,y)=>send('Input.dispatchMouseEvent',{type,x,y,button:type==='mouseMoved'?'none':'left',buttons:type==='mouseReleased'?0:1,clickCount:1});
+ const drag=async(selector,to)=>{
+   await evaluate(until(`(()=>{
+     const handle=document.querySelector(${JSON.stringify(selector)}),r=handle.getBoundingClientRect();
+     return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===handle;
+   })()`));
+   const from=await evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2];})()`);
+   await mouse('mouseMoved',...from);
+   await mouse('mousePressed',...from);await mouse('mouseMoved',from[0]+to,from[1]);await mouse('mouseReleased',from[0]+to,from[1]);
+ };
+ await evaluate(until("document.querySelector('#cp-media-capture video')?.readyState>=2"));
+ await evaluate(`document.querySelector('.cp-trim-timeline').scrollIntoView({block:'nearest'})`);
+ const timeline=await read();
+ await drag('[data-trim-handle=start]',timeline.width/6);
+ const left=await read();
+ assert.ok(Math.abs(left.start-500)<10,JSON.stringify(left));
+ await drag('[data-trim-handle=end]',-timeline.width/6);
+ const right=await read();
+ assert.ok(Math.abs(right.end-2500)<10,JSON.stringify(right));
+ const seek=async time=>{
+   const x=timeline.x+timeline.width*time/3000;
+   await mouse('mousePressed',x,timeline.y);await mouse('mouseReleased',x,timeline.y);
+   assert.ok(Math.abs((await read()).playhead-time)<15);
+ };
+ await seek(1000);await click('[data-trim-set=start]');
+ await seek(2000);await click('[data-trim-set=end]');
+ const selected=await read();
+ assert.ok(Math.abs(selected.start-1000)<15&&Math.abs(selected.end-2000)<15,JSON.stringify(selected));
+ assert.equal(await evaluate(`document.querySelectorAll('.cp-media-trim .cp-actions button').length`),1);
+ await evaluate(`document.querySelector('#cp-media-capture video').play().then(()=>true)`);
+ await evaluate(until(`document.querySelector('#cp-media-capture video').paused&&Math.abs(document.querySelector('#cp-media-capture video').currentTime*1000-${selected.end})<30`));
+ const folder=process.env.SPINO_VIDEO_TIMELINE_EVIDENCE;
+ if(folder){
+   await mkdir(folder,{recursive:true});
+   for(const [width,height] of [[390,844],[844,390],[768,1024],[1024,768]]){
+     await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
+     const shot=await send('Page.captureScreenshot',{format:'png'});
+     await writeFile(`${folder}/video-trim-${width}x${height}.png`,Buffer.from(shot.data,'base64'));
+   }
+ }
+ await click('.cp-media-trim .primary');await evaluate(until("!document.querySelector('.cp-media-trim')&&document.querySelector('#cp-media-capture video')?.readyState>=2"));
  const output=await evaluate(`(()=>{const v=document.querySelector('#cp-media-capture video');return {duration:v.duration,width:v.videoWidth,height:v.videoHeight};})()`);assert.ok(Math.abs(output.duration-1)<.2,JSON.stringify(output));assert.ok(output.width>0&&output.height>0);
+ if(folder)await writeFile(folder+'/verification.json',JSON.stringify({platform:'Responsive browser with synthetic video',selected,output},null,2)+'\n');
 });

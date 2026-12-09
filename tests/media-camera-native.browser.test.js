@@ -4,28 +4,44 @@ import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {openBrowser} from './browser.js';
 import {driveNotebookBootstrap} from '../scripts/review/drive-notebook-fixture.mjs';
 
-test('native camera UI controls keep a paused take and ignore stale completion events',{timeout:45000},async t=>{
+test('native recording keeps the take through errors and commits the selected trim before sharing',{timeout:45000},async t=>{
   const {send,evaluate,url,errors}=await openBrowser(t,{companion:true,language:'en'});
   const clip=await readFile('tests/fixtures/media/bookends-portrait.webm');
-  await send('Page.addScriptToEvaluateOnNewDocument',{source:driveNotebookBootstrap({})+`
-    window.cameraActions=[];window.cameraListeners={};
+  const original=Buffer.concat([clip,Buffer.alloc(64)]);
+  await send('Page.addScriptToEvaluateOnNewDocument',{source:driveNotebookBootstrap({language:'en'})+`
+    window.cameraActions=[];window.cameraListeners={};window.trimCalls=[];window.shareCalls=[];
     const originalPromise=Capacitor.nativePromise;
     Capacitor.PluginHeaders.push({name:'MediaCamera',methods:[
       ...['open','start','close','flip','layout','zoom','exposure','pause','stop'].map(name=>({name,rtype:'promise'})),
       {name:'addListener',rtype:'callback'}
     ]});
+    for(const [name,methods] of [['MediaTrim',['begin','trim','progress','cancel']],['MediaShare',['begin','writeChunk','share','abort']]]){
+      Capacitor.PluginHeaders.push({name,methods:methods.map(name=>({name,rtype:'promise'}))});
+    }
     Capacitor.nativeCallback=(plugin,method,args,callback)=>{
       cameraListeners[args.eventName]=callback;
       return args.eventName;
     };
     Capacitor.nativePromise=async(plugin,method,args)=>{
+      if(plugin==='MediaTrim'){
+        trimCalls.push({method,args});
+        if(method==='begin')return {token:'synthetic-trim',ready:true};
+        if(method==='trim')return {mimeType:'video/mp4',bytes:${clip.length},path:'data:video/mp4;base64,${clip.toString('base64')}'};
+        return {};
+      }
+      if(plugin==='MediaShare'){
+        shareCalls.push({method,args});
+        if(method==='begin')return {token:'synthetic-share'};
+        if(method==='share')return {cancelled:true};
+        return {};
+      }
       if(plugin!=='MediaCamera')return originalPromise(plugin,method,args);
       cameraActions.push({method,args});
       if(method==='open'||method==='flip')return {front:method==='open',canSwitch:true,minZoom:1,maxZoom:4,zoom:1,exposureMin:-3,exposureMax:3,exposure:0,exposureStep:1/3};
       if(method==='exposure')return {index:args.index};
       if(method==='start')window.currentCameraTake=args.token;
       if(method==='stop'){
-        const file={token:window.currentCameraTake,durationMs:2500,bytes:${clip.length},path:'data:video/webm;base64,${clip.toString('base64')}'};
+        const file={token:window.currentCameraTake,durationMs:2500,bytes:${original.length},path:'data:video/webm;base64,${original.toString('base64')}'};
         cameraListeners.finalized({...file,token:'an earlier take'});
         setTimeout(()=>cameraListeners.finalized(file),50);
       }
@@ -121,9 +137,31 @@ test('native camera UI controls keep a paused take and ignore stale completion e
   await wait(`${el('.cp-media-title span')}?.textContent==='Synthetic camera sample'`);
   assert.equal(await evaluate(`editorBeforeRetry===${el('.cp-media-trim')}&&playerBeforeRetry===${el('#cp-media-capture video')}&&${el('.cp-media-trim input')}.value==='600'`),true);
   const take=await evaluate(`new Promise(resolve=>{const q=indexedDB.open('spino-local-media');q.onsuccess=()=>{const db=q.result,r=db.transaction('recordings').objectStore('recordings').get(currentCameraTake);r.onsuccess=()=>{const take=r.result;db.close();resolve({title:take.title,draft:take.draft,durationMs:take.durationMs,bytes:take.blob.size,workId:take.workId,sessionId:take.sessionId});};}})`);
-  assert.deepEqual(take,{title:'Synthetic camera sample',draft:false,durationMs:2500,bytes:clip.length,workId:'',sessionId:null});
+  assert.deepEqual(take,{title:'Synthetic camera sample',draft:false,durationMs:2500,bytes:original.length,workId:'',sessionId:null});
+
+  await evaluate(`IDBObjectStore.prototype.put=function(value,...args){
+    if(this.name==='recordings'&&value.trimmedFrom)throw new DOMException('Synthetic trim quota failure','QuotaExceededError');
+    return recordingPut.call(this,value,...args);
+  };`);
+  await click('[data-media=share]');
+  await wait(`${el('.cp-media-trim [role=status]')}.textContent.includes('Could not save the trim')`);
+  assert.equal(await evaluate(`!!${el('[data-media-export]')}||shareCalls.length>0`),false);
+  assert.equal(await evaluate(`${el('[data-trim-bound=start]')}.value`),'600');
+  await evaluate('IDBObjectStore.prototype.put=recordingPut');
+  await click('[data-media=share]');
+  await wait(el('[data-export-choice=original]'));
+  assert.match(await evaluate(`${el('[data-export-choice=original]')}.textContent`),/Share trimmed video/);
+  const committed=await evaluate(`new Promise(resolve=>{const q=indexedDB.open('spino-local-media');q.onsuccess=()=>{const db=q.result,r=db.transaction('recordings').objectStore('recordings').get(currentCameraTake);r.onsuccess=()=>{const take=r.result;db.close();resolve({id:take.id,source:take.trimmedFrom,mediaTakeId:take.mediaTakeId,durationMs:take.durationMs,bytes:take.blob.size});};}})`);
+  assert.equal(committed.id,committed.source);
+  assert.notEqual(committed.id,committed.mediaTakeId);
+  assert.equal(committed.durationMs,1900);
+  assert.equal(committed.bytes,clip.length);
+  assert.deepEqual(await evaluate('trimCalls.filter(call=>call.method==="trim").at(-1).args'),{token:'synthetic-trim',startMs:600,endMs:2500});
+  await click('[data-export-choice=original]');
+  await wait('shareCalls.some(call=>call.method==="share")');
+  assert.equal(await evaluate('shareCalls.find(call=>call.method==="writeChunk").args.base64'),clip.toString('base64'));
   await click('[data-media=close]');
   await wait(`${el('#cp-media-capture')}.hidden`);
   assert.deepEqual(errors,[]);
-  if(folder)await writeFile(folder+'/verification.json',JSON.stringify({kind:'Responsive browser with simulated Android bridge',frames,take,saveRetryPreservedSelection:true},null,2));
+  if(folder)await writeFile(folder+'/verification.json',JSON.stringify({kind:'Responsive browser with simulated Android bridge',frames,take,committed,saveRetryPreservedSelection:true,sharedTrimmedBytes:true},null,2));
 });

@@ -1,0 +1,60 @@
+{
+  "versionName": "6.2.4-beta.13",
+  "versionCode": 141,
+  "applicationId": "com.miguecoll.spino.beta",
+  "baseCommit": "61c077abc2b12b557f98a744df600ed8d6db997d",
+  "checksumsManifest": "site/downloads/spino-6.2.4-beta.13-checksums.json",
+  "androidUnitTests": {
+    "tests": 15,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "browserTests": {
+    "passed": 25,
+    "failed": 0,
+    "trimAndShareFocusedRecheck": 3
+  },
+  "websiteChecks": {
+    "passed": 13,
+    "failed": 0,
+    "responsiveDownloadCardCaptures": 12
+  },
+  "nativeEvidence": {
+    "versionName": "6.2.4-beta.13",
+    "versionCode": 141,
+    "apkSha256": "85ee261144a978d897a50ddf3dba2ef4c3f670f6fc8386a481751c298ff5a77c",
+    "replacementInstall": "Performing Push Install\noutput/release624beta13/spino-6.2.4-beta.13-141-beta-android.apk: 1 file pushed, 0 skipped. 247.8 MB/s (80520343 bytes in 0.310s)\nSuccess",
+    "existingIndexedDbPathsRetained": 16,
+    "applicationStorageCleared": false,
+    "foreground": "topResumedActivity=ActivityRecord{8a7fd2b u0 com.miguecoll.spino.beta/com.miguecoll.spino.MainActivity t1200022}",
+    "platform": "Android API 34 emulator",
+    "camera": "Synthetic",
+    "physicalDeviceAcceptance": false,
+    "installationVerified": true,
+    "nativeInteractionEvidence": "Capture, playback, selection and Done verified with a synthetic camera on the reviewed APK. Sharing uses a simulated native bridge in the included regression test."
+  },
+  "trimShareEvidence": {
+    "committedBeforeOpeningShare": true,
+    "sameLibraryId": true,
+    "expectedTrimmedBytesShared": true,
+    "writeFailureKeptSelection": true
+  },
+  "sourceSHA256": {
+    "src/companion/camera-controls.js": "aca9f9fff184b488efe9e850814fa2925c4f3fa4c4d881c23cb17d0157c667b5",
+    "src/companion/media-view.js": "01ecd466ab0727d91a157c04017191f3fdaea33141b280e7f7dacc75949c4e7d",
+    "src/companion/media-trim-view.js": "c63b41a3aba9feca5674be48b6b0d2b3a6be266ea4c62a183ff722bbe15e994e",
+    "src/companion/media-share.js": "2956cc1f537a54d452593804086cabbbfe7e7b0112544d7b2ff56a3a844cbd54",
+    "src/companion/media-camera-native.js": "f6a50785a79601b6bdf92bba8b3454680a12fd2fa12e11cc343556bd9fda4661",
+    "src/companion/media.css": "e08282adc8b9cd0613f81004f638cdb652395378c57b72f3b5a2a839e7cfbf2a",
+    "android/app/src/main/java/com/miguecoll/spino/MediaCameraPlugin.java": "0bb21df377b10abb1f5f487930aa5edbccc8a5049a31e32938cd8ad2769dd9bc"
+  },
+  "browserIndexSHA256": "84e4771970d7abb74bd5d7a6114e5b5bd79581b89bdd04ee166129cbe22ad675",
+  "packages": {
+    "identicalWebFiles": 687,
+    "taggedNotesIdentical": true,
+    "signedBundleIdenticalInHandoff": true,
+    "apkSignatures": "apksigner verified",
+    "aabSignature": "jarsigner verified with the existing upload key"
+  }
+}

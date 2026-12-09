@@ -1,0 +1,82 @@
+{
+  "platform": "Android API 34 emulator",
+  "camera": "Synthetic",
+  "physicalDeviceAcceptance": false,
+  "apkSha256": "cd1bd68f7fe16e06cee35fd5bde1485c2619bb067c8ed4410bc9b759b08bf936",
+  "layouts": [
+    {
+      "name": "phone-portrait",
+      "zoom": "1",
+      "brightness": "0",
+      "width": 393,
+      "height": 760
+    },
+    {
+      "name": "phone-landscape",
+      "viewport": [
+        808,
+        345
+      ],
+      "frame": [
+        808,
+        345.0909118652344
+      ],
+      "sliderCount": 2,
+      "visible": true,
+      "switchVisible": true
+    },
+    {
+      "name": "tablet-portrait",
+      "viewport": [
+        768,
+        931
+      ],
+      "frame": [
+        768,
+        931
+      ],
+      "sliderCount": 2,
+      "visible": true,
+      "switchVisible": true
+    },
+    {
+      "name": "tablet-landscape",
+      "viewport": [
+        1024,
+        675
+      ],
+      "frame": [
+        1024,
+        675
+      ],
+      "sliderCount": 2,
+      "visible": true,
+      "switchVisible": true
+    }
+  ],
+  "phone": {
+    "zoom": "1",
+    "brightness": "0",
+    "width": 393,
+    "height": 760
+  },
+  "zoomApplied": "7.4×",
+  "brightnessApplied": "-2.7 EV",
+  "cameraSwitchVisible": true,
+  "original": {
+    "id": "594e6efd-775f-4adf-893d-bbcb2e0885e5",
+    "size": 622867,
+    "durationMs": 5590,
+    "type": "video/mp4"
+  },
+  "cut": {
+    "id": "594e6efd-775f-4adf-893d-bbcb2e0885e5",
+    "newTakeId": "609ac159-e271-458c-96ff-eca2eff7aba1",
+    "size": 575740,
+    "durationMs": 4690,
+    "type": "video/mp4"
+  },
+  "bridge": [],
+  "errors": [],
+  "foreground": "topResumedActivity=ActivityRecord{d8f7867 u0 com.miguecoll.spino.beta/com.miguecoll.spino.MainActivity t1200018}"
+}

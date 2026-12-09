@@ -107,7 +107,7 @@ export async function shareRecording(record,options={}) {
       else if(!video){
         const format=options.format||await exportChoice(ui('Prepare video once','Preparar vídeo una vez'),[
           ['decorated',ui('Prepare and save video','Preparar y guardar vídeo'),ui('Saved on this device for future shares, including after restarting SPino.','Se guarda en este dispositivo para compartirlo después, incluso tras reiniciar SPino.')],
-          ['original',ui('Share original · fast','Compartir original · rápido'),ui('Same quality. No title or closing added.','La misma calidad. Sin añadir título ni cierre.')]
+          ['original',record.trimmedFrom?ui('Share trimmed video · fast','Compartir vídeo recortado · rápido'):ui('Share original · fast','Compartir original · rápido'),ui('Same quality. No title or closing added.','La misma calidad. Sin añadir título ni cierre.')]
         ],options.signal);
         if(!format)return 'cancelled';if(!['original','decorated'].includes(format))throw Error('Invalid video export format');options={...options,format};
         if(format==='original')video=record;

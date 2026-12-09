@@ -563,3 +563,5 @@ Accepted owner objective: a visible floating exit when opening a work for annota
 2026-12-09 — MEDIA-02, TODAY-01, MEDIA-01 and the practice/score recording entry are reopened for controls inside the live viewfinder. Phone and simulated tablet portrait and landscape are documented in the [recording review](recording.md#2026-12-09--controls-inside-the-camera-viewfinder).
 
 2026-12-09 — MEDIA-02, TODAY-01, MEDIA-01 and score recording are reopened for viewfinder sliders, camera switching and the direct video trim editor. [Recording review](recording.md#2026-12-09--viewfinder-sliders-and-direct-video-trimming).
+
+2026-12-09 — MEDIA-02 and MEDIA-01 video editor use one timeline with start and end handles. The shared editor also receives responsive audio coverage. [Recording review](recording.md#2026-12-09--shared-trim-timeline).

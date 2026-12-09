@@ -1057,3 +1057,11 @@ The owner approves the integrated viewfinder proposal and specifies a red Record
 ## 2026-12-09 — Direct camera adjustments and video trimming
 
 The owner requests separate zoom and brightness sliders on the viewfinder, a dedicated camera switch beside Record, and immediate trimming after Stop while the original saves. The adjustment sliders apply to live capture. Done retains the original and Save trim applies a cut, preserving its library ID. The owner authorizes publication of the revised beta on the website. [Recording review](recording.md#2026-12-09--viewfinder-sliders-and-direct-video-trimming).
+
+## 2026-12-09 — One trim timeline
+
+The owner asks for a shared start/end timeline and buttons marked |– and –| that place the chosen cut at the current playback position. The editor highlights the kept segment and allows seeking separately from moving its two handles. [Recording review](recording.md#2026-12-09--shared-trim-timeline).
+
+Follow-up: use the video's own Play control and one Done action. Done applies the chosen cut or keeps the full original.
+
+The owner also requests that Share commit the selected trim before sharing.

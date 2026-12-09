@@ -115,3 +115,7 @@ In test build 6.2.4-beta.11 (139), use the red circle inside the live viewfinder
 In Android beta 6.2.4-beta.12 (140), adjust **Zoom** and **Brightness** on the live image. The **Flip camera** button sits beside Record before capture. The native camera uses the lens's supported exposure compensation for Brightness. In **Use compatible camera**, brightness adjusts the recorded image directly.
 
 After **Stop recording**, drag **Start** and **End** to choose a cut while the original saves to Multimedia. **Done** keeps the full recording. **Save trim** applies the selection once the original has saved. If the device runs out of storage, the same editor retains the take and cut selection and offers **Retry saving**.
+
+In Android beta 6.2.4-beta.13 (141), the start and end handles share a timeline. Drag either handle to change its cut point. Tap the timeline to seek without moving the handles. Use **Set start at playhead** (|–) or **Set end at playhead** (–|) to mark the current playback position. The highlighted portion is what the video’s Play button previews. **Done** applies the cut or keeps the full original if the range is unchanged.
+
+**Share** also saves any selected cut before it opens the options for that version. If saving the trim fails, the editor keeps the selection and the original.

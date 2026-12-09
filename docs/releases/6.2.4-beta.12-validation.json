@@ -27,12 +27,19 @@
     "replacementInstall": "Performing Push Install\noutput/release624beta12/spino-6.2.4-beta.12-140-beta-android.apk: 1 file pushed, 0 skipped. 82.2 MB/s (80517875 bytes in 0.934s)\nSuccess",
     "existingIndexedDbPathsRetained": 10,
     "applicationStorageCleared": false,
-    "foreground": "topResumedActivity=ActivityRecord{d818b9e u0 com.miguecoll.spino.beta/com.miguecoll.spino.MainActivity t1200015}",
+    "foreground": "topResumedActivity=ActivityRecord{d8f7867 u0 com.miguecoll.spino.beta/com.miguecoll.spino.MainActivity t1200018}",
     "platform": "Android API 34 emulator",
     "camera": "Synthetic",
     "physicalDeviceAcceptance": false,
     "installationVerified": true,
-    "detailedChecks": "The host emulator interrupted the first interaction runs. The simulated bridge and compatible-browser editor completed their functional checks."
+    "detailedChecks": "Passed with the existing AVD using synthetic cameras and host audio disabled, after the host emulator interrupted earlier attempts. The original MP4 loaded for playback and the saved trim was a shorter MP4.",
+    "nativeResults": "docs/quality-review/captures/multimedia/2026-12-09-camera-trim-beta140/native-emulator/native.json",
+    "layoutsVerified": 4,
+    "appliedZoom": "7.4\u00d7",
+    "appliedExposureCompensation": "-2.7 EV",
+    "recordingDurationMs": 5590,
+    "trimmedDurationMs": 4690,
+    "trimPreservedLibraryId": true
   },
   "sourceSHA256": {
     "src/companion/camera-controls.js": "aca9f9fff184b488efe9e850814fa2925c4f3fa4c4d881c23cb17d0157c667b5",

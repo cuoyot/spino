@@ -149,3 +149,15 @@ The owner moved zoom and brightness onto the live image, replaced the camera dro
 A completed video opens with its Start and End controls immediately available while its original is persisted locally. There is no separate video-save screen. Done retains the original, and Save trim replaces its content under the same library ID after the original has saved. A quota error keeps the editor, source and current selection available for retry. The native and compatible camera paths use the same editor. Audio and MIDI retain their review and draft behavior.
 
 [Responsive browser evidence](captures/multimedia/2026-12-09-camera-trim-beta140/responsive-browser/verification.json) · [Simulated native controls and save retry](captures/multimedia/2026-12-09-camera-trim-beta140/simulated-bridge/verification.json) · [Beta validation](../releases/6.2.4-beta.12-validation.json).
+
+The Android emulator accepted taps on both sliders, switched lenses beside Record, paused and resumed, and opened trimming after Stop. The original MP4 was stored before trim commit. The resulting cut retained its library ID. Four phone and simulated tablet orientations were checked, and the reviewed APK remained in the foreground with the existing notebook retained. [Native evidence](captures/multimedia/2026-12-09-camera-trim-beta140/native-emulator/native.json).
+
+## 2026-12-09 — Shared trim timeline
+
+The owner requests a single timeline with handles for both ends and compact |– and –| buttons to place cuts at the current playhead. Both handles stay on the same rail. Tapping the rail seeks independently. The selected range highlights the part that will be kept. The start and end retain keyboard range controls and the existing minimum trim length. The same editor opens after video capture and from an existing recording. Its range selection is independent of the captured original's save status.
+
+Browser checks drag both handles, seek and place both endpoints, and save a decodable cut. The audio checks verify that cancellation and quota failures retain the original. [Responsive video evidence](captures/multimedia/2026-12-09-trim-timeline-beta141/responsive-video/verification.json) · [Responsive audio evidence](captures/multimedia/2026-12-09-trim-timeline-beta141/responsive-audio/verification.json).
+
+The owner removes the separate preview button and the duplicate confirmation actions. The video player's Play control follows the selected interval. Done commits any cut or keeps the full recording when the range is unchanged. For a newly captured video, a successful Done returns to the originating screen.
+
+The owner confirms that Share must also save the selected cut. The editor uses the same trim transaction as Done before opening export choices for the saved result. A failed trim keeps both the original and the selected range.

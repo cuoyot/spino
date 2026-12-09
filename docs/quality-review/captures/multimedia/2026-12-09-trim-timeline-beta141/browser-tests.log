@@ -1,0 +1,160 @@
+TAP version 13
+# Subtest: camera controls preserve the full frame, encode brightness/zoom and recover from rejected zoom
+ok 1 - camera controls preserve the full frame, encode brightness/zoom and recover from rejected zoom
+  ---
+  duration_ms: 3828.688917
+  type: 'test'
+  ...
+# Subtest: portrait format and manual quarter turns are encoded with the correct corner orientation
+ok 2 - portrait format and manual quarter turns are encoded with the correct corner orientation
+  ---
+  duration_ms: 4404.136042
+  type: 'test'
+  ...
+# Subtest: camera resets inherited hardware zoom and applies new values
+ok 3 - camera resets inherited hardware zoom and applies new values
+  ---
+  duration_ms: 0.855791
+  type: 'test'
+  ...
+# Subtest: unsupported hardware offers bounded digital zoom and image brightness
+ok 4 - unsupported hardware offers bounded digital zoom and image brightness
+  ---
+  duration_ms: 0.108083
+  type: 'test'
+  ...
+# Subtest: rejected and silently ignored hardware zoom keep the actual value
+ok 5 - rejected and silently ignored hardware zoom keep the actual value
+  ---
+  duration_ms: 0.342041
+  type: 'test'
+  ...
+# Subtest: portrait encoding preserves a landscape camera field of view at 1×; digital zoom crops symmetrically
+ok 6 - portrait encoding preserves a landscape camera field of view at 1×; digital zoom crops symmetrically
+  ---
+  duration_ms: 0.773333
+  type: 'test'
+  ...
+# Subtest: native recording keeps the take through errors and commits the selected trim before sharing
+ok 7 - native recording keeps the take through errors and commits the selected trim before sharing
+  ---
+  duration_ms: 1522.047625
+  type: 'test'
+  ...
+# Subtest: Close and Android Back dismiss a saved viewer during a stalled share without navigating or losing the video
+ok 8 - Close and Android Back dismiss a saved viewer during a stalled share without navigating or losing the video
+  ---
+  duration_ms: 1359.419208
+  type: 'test'
+  ...
+# Subtest: Back cancels a stalled native staging dialog promptly, then closes the viewer before route navigation
+ok 9 - Back cancels a stalled native staging dialog promptly, then closes the viewer before route navigation
+  ---
+  duration_ms: 1113.083584
+  type: 'test'
+  ...
+# Subtest: Back retains an edited draft and stays on its review if the local write fails
+ok 10 - Back retains an edited draft and stays on its review if the local write fails
+  ---
+  duration_ms: 1174.017667
+  type: 'test'
+  ...
+# Subtest: sharing keeps original recording bytes, safe musical filenames and audio/video MIME types
+ok 11 - sharing keeps original recording bytes, safe musical filenames and audio/video MIME types
+  ---
+  duration_ms: 2.201625
+  type: 'test'
+  ...
+# Subtest: native sharing transfers bounded sequential chunks before opening the system chooser
+ok 12 - native sharing transfers bounded sequential chunks before opening the system chooser
+  ---
+  duration_ms: 19.111542
+  type: 'test'
+  ...
+# Subtest: interrupted preparation releases its temporary copy without opening sharing
+ok 13 - interrupted preparation releases its temporary copy without opening sharing
+  ---
+  duration_ms: 0.476292
+  type: 'test'
+  ...
+# Subtest: saving a ZIP uses a document destination after all chunks, without opening sharing
+ok 14 - saving a ZIP uses a document destination after all chunks, without opening sharing
+  ---
+  duration_ms: 22.180791
+  type: 'test'
+  ...
+# Subtest: cancelled document save returns cancellation and provider failure releases the staged ZIP
+ok 15 - cancelled document save returns cancellation and provider failure releases the staged ZIP
+  ---
+  duration_ms: 0.471875
+  type: 'test'
+  ...
+# Subtest: native staging cancels safely and waits before presenting the chooser
+ok 16 - native staging cancels safely and waits before presenting the chooser
+  ---
+  duration_ms: 6.296208
+  type: 'test'
+  ...
+# Subtest: sharing a cached native video skips bridge chunks and preserves the chooser sequence
+ok 17 - sharing a cached native video skips bridge chunks and preserves the chooser sequence
+  ---
+  duration_ms: 0.325917
+  type: 'test'
+  ...
+# Subtest: Home and Multimedia record a chosen repertoire piece without a practice session, with live audio feedback and camera preview
+ok 18 - Home and Multimedia record a chosen repertoire piece without a practice session, with live audio feedback and camera preview
+  ---
+  duration_ms: 6901.671042
+  type: 'test'
+  ...
+# Subtest: recording with an empty repertoire allows free audio/video without requesting permission on open
+ok 19 - recording with an empty repertoire allows free audio/video without requesting permission on open
+  ---
+  duration_ms: 1427.654916
+  type: 'test'
+  ...
+# Subtest: trim replaces audio in place; quota and cancellation are safe
+ok 20 - trim replaces audio in place; quota and cancellation are safe
+  ---
+  duration_ms: 3311.7075
+  type: 'test'
+  ...
+# Subtest: one video timeline supports dragging both ends, seeking, and setting either cut at the playhead
+ok 21 - one video timeline supports dragging both ends, seeking, and setting either cut at the playhead
+  ---
+  duration_ms: 3540.955541
+  type: 'test'
+  ...
+# Subtest: trim validates bounds and creates an independent cloud identity
+ok 22 - trim validates bounds and creates an independent cloud identity
+  ---
+  duration_ms: 3.569375
+  type: 'test'
+  ...
+# Subtest: native output failure and cancellation clean staging without returning partial output
+ok 23 - native output failure and cancellation clean staging without returning partial output
+  ---
+  duration_ms: 1.668583
+  type: 'test'
+  ...
+# Subtest: native export reuses a matching original and stages bytes when that cache has expired
+ok 24 - native export reuses a matching original and stages bytes when that cache has expired
+  ---
+  duration_ms: 0.384541
+  type: 'test'
+  ...
+# Subtest: stopping PDF practice retains the active recording visibly before leaving and preserves saved takes
+ok 25 - stopping PDF practice retains the active recording visibly before leaving and preserves saved takes
+  ---
+  duration_ms: 2288.66025
+  type: 'test'
+  ...
+1..25
+# tests 25
+# suites 0
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34041.692
