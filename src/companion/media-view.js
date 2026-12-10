@@ -580,7 +580,7 @@ export function createMediaCapture({store, changed, report, getWork, getWorks = 
       const lines=[...(title?[title]:[]),date];caption.width=Math.ceil(Math.max(...lines.map(line=>text.measureText(line).width))+padding*2);caption.height=lineHeight*lines.length+padding*2;
       text.fillStyle='rgba(10,18,30,.9)';text.strokeStyle='rgba(255,255,255,.45)';text.lineWidth=1.5;text.beginPath();text.roundRect(1,1,caption.width-2,caption.height-2,9);text.fill();text.stroke();text.fillStyle='#fff';text.font='500 '+fontSize+'px sans-serif';text.textBaseline='top';lines.forEach((line,index)=>text.fillText(line,padding,padding+index*lineHeight));
     };
-    let lastFrame=0;
+    let lastFrame=0,lastPictureWidth=0,lastPictureHeight=0,lastFrameWidth=0,lastFrameHeight=0;
     const paint=(timestamp,force=false)=>{
       if(frameVideo!==source||!source.videoWidth||!source.videoHeight||(!force&&timestamp-lastFrame<1000/30))return;
       if(stage==='preview'){
@@ -592,8 +592,20 @@ export function createMediaCapture({store, changed, report, getWork, getWorks = 
       context.filter='none';context.fillStyle='#000';context.fillRect(0,0,canvas.width,canvas.height);
       context.filter=`brightness(${(controls?.brightness??100)/100})`;
       const quarterTurn=cameraRotation%180!==0,localWidth=quarterTurn?canvas.height:canvas.width,localHeight=quarterTurn?canvas.width:canvas.height;
+      const frame=cameraFrameRect(source.videoWidth,source.videoHeight,localWidth,localHeight,controls&&!controls.hardwareZoom?controls.zoom:1);
+      const pictureWidth=quarterTurn?frame[7]:frame[6],pictureHeight=quarterTurn?frame[6]:frame[7];
+      if(canvas.width!==lastFrameWidth||canvas.height!==lastFrameHeight
+        ||Math.abs(pictureWidth-lastPictureWidth)>.01||Math.abs(pictureHeight-lastPictureHeight)>.01){
+        lastFrameWidth=canvas.width;lastFrameHeight=canvas.height;
+        lastPictureWidth=pictureWidth;lastPictureHeight=pictureHeight;
+        // Fit the picture inside the score widget without fitting the encoded padding a second time.
+        panel.style.setProperty('--camera-frame-ratio',canvas.width/canvas.height);
+        panel.style.setProperty('--camera-frame-to-picture-width',canvas.width/pictureWidth);
+        panel.style.setProperty('--camera-frame-width-to-picture-height',canvas.width/pictureHeight);
+        panel.style.setProperty('--camera-picture-inset',`${(1-pictureHeight/canvas.height)*50}% ${(1-pictureWidth/canvas.width)*50}%`);
+      }
       context.save();context.translate(canvas.width/2,canvas.height/2);context.rotate(cameraRotation*Math.PI/180);context.translate(-localWidth/2,-localHeight/2);
-      context.drawImage(source,...cameraFrameRect(source.videoWidth,source.videoHeight,localWidth,localHeight,controls&&!controls.hardwareZoom?controls.zoom:1));
+      context.drawImage(source,...frame);
       context.restore();
       context.filter='none';
       if(caption||stage==='recording'){if(!caption)createCaption();context.drawImage(caption,margin,canvas.height-Math.round(canvas.height*.10)-caption.height);}

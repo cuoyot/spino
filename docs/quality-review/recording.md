@@ -175,3 +175,9 @@ The owner wants a clearer viewfinder during capture. Zoom and brightness stay vi
 Zoom and brightness now start collapsed in the preview. Their icons stay to the left of the shutter when Record becomes Stop. The slider opens above the row and only one slider can be open at a time. Starting a take closes the open slider and retains the selected settings. Flip and Pause use the right side in portrait and sit below the shutter in landscape.
 
 The local Vite build was reviewed with disposable synthetic camera data at phone and tablet sizes in portrait and landscape. The Android bridge was simulated. [Responsive browser evidence](captures/multimedia/2026-12-10-camera-icons-beside-shutter/responsive-browser/verification.json) · [Bridge evidence](captures/multimedia/2026-12-10-camera-icons-beside-shutter/simulated-bridge/verification.json).
+
+## 2026-12-10 — Score camera on Android tablet
+
+The owner's tablet photos show a small landscape picture inside a portrait recording frame and a red Stop glyph offset inside its button. The compatible viewfinder in the score dock now fits the camera picture to the available space and clips the encoded padding in the preview. The recorded file keeps the selected dimensions and its existing overlays. The expanded Stop button uses the viewfinder layout and its glyph stays centered.
+
+The responsive review uses a synthetic PDF and camera. It verifies both picture orientations at phone and tablet sizes, hit testing on Stop, and a playable video with the selected 1080 × 1920 dimensions. The initial report came from a physical Android tablet. This revision was verified in the browser. [Responsive evidence](captures/multimedia/2026-12-10-score-camera-tablet/responsive-browser/verification.json).

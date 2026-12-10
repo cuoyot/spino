@@ -284,7 +284,6 @@
 .pdf-widget.score-widget-minimized.has-active-recording .pdf-widget-bar > :is([data-pdf=record],[data-xml=record]) { display:inline-flex !important; }
 .pdf-widget.score-widget-minimized #cp-media-capture.is-score-docked { display:none; }
 .pdf-viewer .pdf-widget:not(.score-widget-minimized):has(> #cp-media-capture:not([hidden])) .score-timer { margin-top:0; }
-.pdf-widget #cp-media-capture.is-score-docked.is-recording [data-media=stop] { display:none; }
 .pdf-widget #cp-media-capture.is-score-docked.is-minimized .cp-media-capture-actions { display:none; }
 
 #cp-media-capture .cp-midi-player { display:grid; grid-template-columns:44px minmax(40px,1fr) auto; gap:10px; padding:8px 0; align-items:center; }
@@ -304,12 +303,12 @@
 .cp-midi-export-dialog button { display:block; width:100%; margin-top:10px; min-height:48px; }
 
 /* Recording has its own labeled stop action, separate from the practice stop square. */
-.pdf-widget #cp-media-capture.is-score-docked.is-recording [data-media=stop] { display:inline-flex; }
+.pdf-widget #cp-media-capture.is-score-docked.is-recording .cp-actions [data-media=stop] { display:inline-flex; }
 .pdf-widget #cp-media-capture.is-score-docked.is-minimized .cp-media-capture-actions { display:flex; margin:0; }
 .pdf-widget #cp-media-capture.is-score-docked.is-recording { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px; align-items:center; }
 .pdf-widget #cp-media-capture.is-score-docked.is-recording > header { display:contents; }
 .pdf-widget #cp-media-capture.is-score-docked.is-recording > header b { display:none; }
-.pdf-widget #cp-media-capture.is-score-docked.is-recording [data-media=minimize] { grid-column:1/-1; grid-row:2; justify-self:end; min-height:28px; padding:2px 6px; border:0; background:transparent; font-size:12px; }
+.pdf-widget #cp-media-capture.is-score-docked.is-recording > header [data-media=minimize] { grid-column:1/-1; grid-row:2; justify-self:end; min-height:28px; padding:2px 6px; border:0; background:transparent; font-size:12px; }
 .pdf-widget #cp-media-capture.is-score-docked.is-video-stage.is-recording.is-minimized > .cp-camera-stage { display:contents; }
 .pdf-widget #cp-media-capture.is-score-docked.is-recording .cp-camera-heading { min-width:0; margin:0; }
 .pdf-widget #cp-media-capture.is-score-docked.is-minimized [data-media=pause-video] { display:none; }
@@ -370,6 +369,21 @@
   margin:0;
   border-radius:0;
   object-fit:contain;
+}
+@supports (width:1cqw) {
+  #cp-media-capture.is-score-docked .cp-camera-preview {
+    container-type:size;
+    overflow:hidden;
+  }
+  #cp-media-capture.is-video-stage.is-score-docked .cp-camera-viewfinder .cp-media-live {
+    position:absolute;
+    inset:50% auto auto 50%;
+    width:min(calc(100cqw * var(--camera-frame-to-picture-width,1)),calc(100cqh * var(--camera-frame-width-to-picture-height,1)));
+    height:auto;
+    aspect-ratio:var(--camera-frame-ratio,1);
+    transform:translate(-50%,-50%);
+    clip-path:inset(var(--camera-picture-inset,0));
+  }
 }
 #cp-media-capture.is-video-stage .cp-camera-viewfinder .cp-viewfinder-bar {
   position:absolute;

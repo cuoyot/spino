@@ -4,6 +4,7 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {openBrowser} from './browser.js';
 import {syntheticCameraSource} from './fixtures/camera-controls.js';
+import {workDetailFixture} from './work-detail-fixture.js';
 
 test('camera controls preserve the full frame, encode brightness/zoom and recover from rejected zoom',{timeout:120000},async t=>{
   const {send,evaluate,url,errors}=await openBrowser(t,{companion:true,language:'en'});
@@ -138,4 +139,75 @@ test('portrait format and manual quarter turns are encoded with the correct corn
   }
   assert.equal(await evaluate(`cameraTracks.every(t=>t.readyState==='ended')`),true);assert.deepEqual(errors,[]);
   if(folder)await writeFile(folder+'/verification.json',JSON.stringify({date:new Date().toISOString(),kind:'responsive-browser-synthetic-camera',nativeAcceptance:false,takes,rotationDuringRecording:true,errors,sourceHashes:Object.fromEntries(await Promise.all(['src/companion/media-view.js','src/companion/media.css','tests/camera-controls.browser.test.js','tests/fixtures/camera-controls.js'].map(async f=>[f,createHash('sha256').update(await readFile(f)).digest('hex')]))),buildIndexSha256:createHash('sha256').update(await readFile('dist/index.html')).digest('hex')},null,2));
+});
+
+test('the score dock fits the rotated picture and centers the Stop glyph while keeping the take format',{timeout:90000},async t=>{
+  const {send,evaluate,url,errors}=await openBrowser(t,{companion:true,language:'en'});
+  const wait=expression=>evaluate(`new Promise((resolve,reject)=>{
+    let tries=0;const timer=setInterval(()=>{
+      if(${expression}){clearInterval(timer);resolve();}
+      else if(++tries>700){clearInterval(timer);reject(Error('Missing '+${JSON.stringify(expression)}));}
+    },20);
+  })`);
+  const click=selector=>send('Runtime.evaluate',{expression:`document.querySelector(${JSON.stringify(selector)}).click()`,userGesture:true,awaitPromise:true});
+  const {data,assets}=workDetailFixture();
+  await send('Page.addScriptToEvaluateOnNewDocument',{source:syntheticCameraSource+'\nwindow.cameraPortraitSensor=true;'});
+  await send('Page.navigate',{url});await wait(`document.querySelector('.cp-today')`);
+  await evaluate(`new Promise(resolve=>{
+    const request=indexedDB.open('cuaderno-piano');
+    request.onsuccess=()=>{
+      const db=request.result,tx=db.transaction(['state','assets'],'readwrite');
+      tx.objectStore('state').put(${JSON.stringify(data)},'current');
+      for(const asset of ${JSON.stringify(assets)})tx.objectStore('assets').put(asset);
+      tx.oncomplete=()=>{db.close();resolve();};
+    };
+  })`);
+  await send('Emulation.setDeviceMetricsOverride',{width:820,height:1180,deviceScaleFactor:1,mobile:true});
+  await send('Page.reload');await wait(`document.querySelector('.cp-today')`);
+  await click('.cp-nav [data-action=piano]');await click('[data-action=work-detail][data-id=history-prelude]');
+  await click('[data-action=practice-work]');
+  await evaluate(`document.querySelector('#prepare-form').requestSubmit()`);
+  await wait(`document.querySelector('.pdf-paper')?.getAttribute('aria-busy')==='false'`);
+  await click('[data-pdf=record]');await wait(`document.querySelector('.pdf-widget [data-media=video]')`);
+  await click('[data-media=video]');await wait(`document.querySelector('.cp-media-live')?.videoWidth===1080`);
+  await click('[data-media=start-video]');await wait(`document.querySelector('#cp-media-capture.is-minimized [data-media=minimize]')`);
+  await click('#cp-media-capture [data-media=minimize]');
+  await wait(`document.querySelector('.cp-media-live')?.readyState>=2`);
+
+  const folder=process.env.SPINO_SCORE_CAMERA_CAPTURE,frames=[];
+  if(folder)await mkdir(folder,{recursive:true});
+  for(const [width,height] of [[820,1180],[1180,820],[390,844],[844,390]]){
+    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
+    for(const orientation of ['portrait','landscape']){
+      const pictureRatio=orientation==='portrait'?9/16:16/9;
+      const geometry=await evaluate(`(()=>{
+        const view=document.querySelector('.cp-camera-preview').getBoundingClientRect();
+        const player=document.querySelector('.cp-media-live'),video=player.getBoundingClientRect();
+        const button=document.querySelector('.cp-viewfinder-shutter'),stop=button.getBoundingClientRect();
+        const glyph=button.firstElementChild.getBoundingClientRect();
+        const [paddingY,paddingX=paddingY]=getComputedStyle(player).clipPath.match(/[-\\d.]+(?=%)/g).map(Number);
+        const picture={width:video.width*(1-paddingX/50),height:video.height*(1-paddingY/50)};
+        const centered=Math.abs(stop.x+stop.width/2-glyph.x-glyph.width/2)<1&&Math.abs(stop.y+stop.height/2-glyph.y-glyph.height/2)<1;
+        const hit=button.contains(document.elementFromPoint(stop.x+stop.width/2,stop.y+stop.height/2));
+        return {view:{width:view.width,height:view.height},picture,centered,hit,encoded:[player.videoWidth,player.videoHeight]};
+      })()`);
+      assert.deepEqual(geometry.encoded,[1080,1920]);
+      assert.ok(geometry.centered&&geometry.hit,JSON.stringify(geometry));
+      const expectedWidth=Math.min(geometry.view.width,geometry.view.height*pictureRatio);
+      assert.ok(Math.abs(geometry.picture.width-expectedWidth)<1&&Math.abs(geometry.picture.height-expectedWidth/pictureRatio)<1,JSON.stringify({orientation,width,height,geometry}));
+      if(folder){
+        const file=`${width}x${height}-${orientation}-picture.png`;
+        const shot=await send('Page.captureScreenshot',{format:'png'});
+        await writeFile(folder+'/'+file,Buffer.from(shot.data,'base64'));
+        frames.push({file,width,height,orientation,geometry});
+      }
+      await click('[data-media=rotate-camera]');
+    }
+  }
+  await click('[data-media=stop]');
+  await wait(`document.querySelector('.cp-media-trim')&&document.querySelector('#cp-media-capture video')?.readyState>=2`);
+  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#cp-media-capture video'),v=>[v.videoWidth,v.videoHeight])`),[[1080,1920]]);
+  assert.deepEqual(errors,[]);
+  if(folder)await writeFile(folder+'/verification.json',JSON.stringify({kind:'Responsive browser · synthetic camera and PDF',nativeAcceptance:false,frames,
+    buildIndexSha256:createHash('sha256').update(await readFile('dist/index.html')).digest('hex')},null,2));
 });

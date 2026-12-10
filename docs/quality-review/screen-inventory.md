@@ -569,3 +569,5 @@ Accepted owner objective: a visible floating exit when opening a work for annota
 2026-12-09 — MEDIA-02 viewfinder collapses zoom and brightness during capture across Multimedia, Today and the score. [Recording review](recording.md#2026-12-09--collapsible-recording-controls).
 
 2026-12-10 — MEDIA-02 shows the adjustment icons beside the shutter in preview and during capture. [Recording review](recording.md#2026-12-10--camera-controls-beside-the-shutter).
+
+2026-12-10 — MEDIA-02 score dock fits the rotated camera picture and centers the Stop glyph. [Recording review](recording.md#2026-12-10--score-camera-on-android-tablet).

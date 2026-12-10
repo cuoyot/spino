@@ -1,0 +1,43 @@
+{
+  "version": "6.2.6",
+  "build": 144,
+  "date": "2026-12-10",
+  "channel": "stable",
+  "distribution": "stable",
+  "stable": {
+    "version": "6.2.6",
+    "build": 144
+  },
+  "beta": {
+    "version": "6.2.4-beta.14",
+    "build": 142
+  },
+  "artifacts": [
+    {
+      "file": "spino-6.2.6-144-android.apk",
+      "bytes": 74542205,
+      "sha256": "11f5284e497e3eafbb07d397066325c9f826e1b4c4ea94da4d8760c97659b3ac",
+      "applicationId": "com.miguecoll.spino"
+    },
+    {
+      "file": "spino-6.2.6-144-android.aab",
+      "bytes": 65983391,
+      "sha256": "a1698da4359e54c814d1181b0b9d0f8d01b677a4cb425247eefd75e752671bdb",
+      "applicationId": "com.miguecoll.spino"
+    },
+    {
+      "file": "spino-6.2.6-play-console-handoff.zip",
+      "bytes": 65668348,
+      "sha256": "9607fd54202fa5bb4d3d1a21d2c5437253598b25245d0e579d91feef78156795"
+    },
+    {
+      "file": "6.2.6-release-notes.txt",
+      "bytes": 1301,
+      "sha256": "109edbeed157e3c2473b0919fdfb57057803cd97ad5a14c3d26b4a53a374c662"
+    }
+  ],
+  "source": {
+    "tag": "v6.2.6",
+    "url": "https://github.com/cuoyot/spino/tree/v6.2.6"
+  }
+}

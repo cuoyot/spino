@@ -1,0 +1,192 @@
+{
+  "kind": "Responsive browser \u00b7 synthetic camera and PDF",
+  "nativeAcceptance": false,
+  "frames": [
+    {
+      "file": "820x1180-portrait-picture.png",
+      "width": 820,
+      "height": 1180,
+      "orientation": "portrait",
+      "geometry": {
+        "view": {
+          "width": 416,
+          "height": 360
+        },
+        "picture": {
+          "width": 202.5,
+          "height": 360
+        },
+        "centered": true,
+        "hit": true,
+        "encoded": [
+          1080,
+          1920
+        ]
+      }
+    },
+    {
+      "file": "820x1180-landscape-picture.png",
+      "width": 820,
+      "height": 1180,
+      "orientation": "landscape",
+      "geometry": {
+        "view": {
+          "width": 416,
+          "height": 360
+        },
+        "picture": {
+          "width": 416,
+          "height": 233.99706853125005
+        },
+        "centered": true,
+        "hit": true,
+        "encoded": [
+          1080,
+          1920
+        ]
+      }
+    },
+    {
+      "file": "1180x820-portrait-picture.png",
+      "width": 1180,
+      "height": 820,
+      "orientation": "portrait",
+      "geometry": {
+        "view": {
+          "width": 416,
+          "height": 344.390625
+        },
+        "picture": {
+          "width": 193.71875,
+          "height": 344.375
+        },
+        "centered": true,
+        "hit": true,
+        "encoded": [
+          1080,
+          1920
+        ]
+      }
+    },
+    {
+      "file": "1180x820-landscape-picture.png",
+      "width": 1180,
+      "height": 820,
+      "orientation": "landscape",
+      "geometry": {
+        "view": {
+          "width": 416,
+          "height": 344.390625
+        },
+        "picture": {
+          "width": 416,
+          "height": 233.99706853125005
+        },
+        "centered": true,
+        "hit": true,
+        "encoded": [
+          1080,
+          1920
+        ]
+      }
+    },
+    {
+      "file": "390x844-portrait-picture.png",
+      "width": 390,
+      "height": 844,
+      "orientation": "portrait",
+      "geometry": {
+        "view": {
+          "width": 342,
+          "height": 354.46875
+        },
+        "picture": {
+          "width": 199.375,
+          "height": 354.4375
+        },
+        "centered": true,
+        "hit": true,
+        "encoded": [
+          1080,
+          1920
+        ]
+      }
+    },
+    {
+      "file": "390x844-landscape-picture.png",
+      "width": 390,
+      "height": 844,
+      "orientation": "landscape",
+      "geometry": {
+        "view": {
+          "width": 342,
+          "height": 354.46875
+        },
+        "picture": {
+          "width": 342,
+          "height": 192.37484800000004
+        },
+        "centered": true,
+        "hit": true,
+        "encoded": [
+          1080,
+          1920
+        ]
+      }
+    },
+    {
+      "file": "844x390-portrait-picture.png",
+      "width": 844,
+      "height": 390,
+      "orientation": "portrait",
+      "geometry": {
+        "view": {
+          "width": 416,
+          "height": 230
+        },
+        "picture": {
+          "width": 129.375,
+          "height": 230
+        },
+        "centered": true,
+        "hit": true,
+        "encoded": [
+          1080,
+          1920
+        ]
+      }
+    },
+    {
+      "file": "844x390-landscape-picture.png",
+      "width": 844,
+      "height": 390,
+      "orientation": "landscape",
+      "geometry": {
+        "view": {
+          "width": 416,
+          "height": 230
+        },
+        "picture": {
+          "width": 408.875,
+          "height": 229.98761125000004
+        },
+        "centered": true,
+        "hit": true,
+        "encoded": [
+          1080,
+          1920
+        ]
+      }
+    }
+  ],
+  "buildIndexSha256": "6643b6bfdc717a89d7ecf5508d15afaf8866c5ce26994aeee2dc0da2c59ab9d1",
+  "version": "6.2.6",
+  "baseCommit": "6e5329d3823ab68cfa3de7e2f374eccddbd1a556",
+  "sourceHashes": {
+    "src/companion/media-view.js": "24696d738d15b587eedf12896ae8813681be956c9c79fb1a15d42af852327ab0",
+    "src/companion/media.css": "b5e10b76e60c26c533c14aab3cc5b518c0aaa101392b8092feff299582b5f59f",
+    "tests/camera-controls.browser.test.js": "c3877092b03bd0119216634acc8474cd0eb288a7fd18164e384acee351b65db3",
+    "tests/fixtures/camera-controls.js": "e9d3798f55b59ace488212cc437b2b6d1d113b053806ff1037438e0efaa9587e",
+    "tests/work-detail-fixture.js": "93f89a3ba4fad0d1ad6223d474c8458187e8ac52625298828718392de06bfefc"
+  }
+}

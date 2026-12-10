@@ -1,0 +1,55 @@
+{
+  "versionName": "6.2.6",
+  "versionCode": 144,
+  "applicationId": "com.miguecoll.spino",
+  "signedArtifacts": {
+    "spino-6.2.6-144-android.apk": "11f5284e497e3eafbb07d397066325c9f826e1b4c4ea94da4d8760c97659b3ac",
+    "spino-6.2.6-144-android.aab": "a1698da4359e54c814d1181b0b9d0f8d01b677a4cb425247eefd75e752671bdb",
+    "spino-6.2.6-play-console-handoff.zip": "9607fd54202fa5bb4d3d1a21d2c5437253598b25245d0e579d91feef78156795",
+    "6.2.6-release-notes.txt": "109edbeed157e3c2473b0919fdfb57057803cd97ad5a14c3d26b4a53a374c662"
+  },
+  "packages": {
+    "identicalWebFiles": 685,
+    "signedBundleIdenticalInHandoff": true,
+    "taggedNotesIdentical": true
+  },
+  "androidUnitTests": {
+    "tests": 15,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "cameraTests": {
+    "passed": 12,
+    "failed": 0,
+    "scoreDockEvidence": "docs/quality-review/captures/multimedia/2026-12-10-score-camera-144/responsive-browser/verification.json"
+  },
+  "nativeEvidence": {
+    "versionName": "6.2.6",
+    "versionCode": 144,
+    "foreground": "topResumedActivity=ActivityRecord{6971e3e u0 com.miguecoll.spino/.MainActivity t1200028}",
+    "replacementInstallSucceeded": true,
+    "installationDataDirectoryAndFirstInstallTimeRetained": true,
+    "applicationStorageCleared": false,
+    "physicalDeviceAcceptance": false
+  },
+  "websiteChecks": {
+    "passed": 15,
+    "failed": 0
+  },
+  "googlePlay": {
+    "version": "6.2.6",
+    "build": 144,
+    "status": "pending-review",
+    "track": "production",
+    "rollout": 1.0,
+    "previousPublished": {
+      "version": "6.2.5",
+      "build": 143
+    },
+    "submittedAt": "2026-12-10",
+    "managedPublishing": false,
+    "releaseURL": "https://play.google.com/console/u/0/developers/5810146646828567054/app/4975350856482164945/tracks/4697590939190484672/releases/12/review",
+    "consoleEvidence": "Changes in review, Production 144 (6.2.6), full rollout."
+  }
+}

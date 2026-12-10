@@ -1,3 +1,5 @@
+2026-12-10 ANDROID TABLET SCORE CAMERA — The compatible viewfinder in the floating score controls now fits the actual picture after rotation. The red Stop glyph is centered. [Recording review and responsive evidence](recording.md#2026-12-10--score-camera-on-android-tablet).
+
 2026-12-10 CAMERA CONTROLS BESIDE RECORD — Zoom and brightness are folded into two icons beside the shutter both before and during capture. [Recording review and responsive evidence](recording.md#2026-12-10--camera-controls-beside-the-shutter).
 
 2026-12-09 COLLAPSIBLE CAMERA CONTROLS — The local viewfinder starts each recording with both sliders collapsed and offers two small controls directly above Stop. [Recording review and responsive evidence](recording.md#2026-12-09--collapsible-recording-controls).
