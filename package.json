@@ -1,6 +1,6 @@
 {
   "name": "spino",
-  "version": "6.2.4-beta.14",
+  "version": "6.2.5",
   "scripts": {
     "dev": "vite",
     "preview": "vite preview",

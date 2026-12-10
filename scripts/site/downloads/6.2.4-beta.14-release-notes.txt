@@ -1,0 +1,15 @@
+<es-ES>
+Visor de cámara con zoom y brillo plegables junto a Grabar, cambio de cámara y controles de pausa y parada. En Android, la cámara nativa graba MP4 con CameraX. Al detener la toma se abre la edición mientras se guarda el original. Recorta ambos extremos en una sola línea de tiempo. Hecho y Compartir guardan el recorte.
+</es-ES>
+<en-US>
+The camera viewfinder puts collapsible zoom and brightness next to Record, with camera switching, pause and stop. On Android, the native camera records MP4 using CameraX. After stopping, the trim editor opens while the original saves. Trim both ends on one timeline. Done and Share both save the cut.
+</en-US>
+<ca>
+El visor de la càmera posa el zoom i la brillantor plegables al costat de Gravar, amb canvi de càmera, pausa i aturada. A Android, la càmera nativa grava MP4 amb CameraX. En aturar la presa, s'obre l'editor mentre es desa l'original. Retalla els dos extrems en una sola línia de temps. Fet i Comparteix desen el retall.
+</ca>
+<de-DE>
+Zoom und Helligkeit lassen sich neben der Aufnahmetaste ein- und ausklappen. Kamerawechsel, Pause und Stopp sind direkt im Sucher. Unter Android zeichnet die native Kamera MP4 mit CameraX auf. Nach dem Stopp öffnet sich der Editor, während das Original gespeichert wird. Kürze beide Enden auf einer Zeitleiste. Fertig und Teilen speichern den Schnitt.
+</de-DE>
+<hu-HU>
+A keresőben a felvétel gomb mellett nyitható meg a zoom és a fényerő. A kameraváltás, a szünet és a leállítás is itt érhető el. Androidon a natív kamera CameraX segítségével MP4-be rögzít. Leállításkor megnyílik a vágó, miközben az eredeti mentése zajlik. Egy idővonalon vághatod le a két véget. A Kész és a Megosztás is menti a vágást.
+</hu-HU>

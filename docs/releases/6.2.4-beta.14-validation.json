@@ -1,0 +1,31 @@
+{
+  "versionName": "6.2.4-beta.14",
+  "versionCode": 142,
+  "sourceTag": "v6.2.4-beta.14",
+  "signedArtifacts": {
+    "spino-6.2.4-beta.14-142-beta-android.apk": "021127d40de68ef8f48a910f05d17a0ce06b96ba0d2bd1ce3fe39d0fe382f5bb",
+    "spino-6.2.4-beta.14-142-android.apk": "d45169e3ac85af99fc5dcaf878ed8c9da8846250d012bba08d806bbe7f4bc29f",
+    "spino-6.2.4-beta.14-142-android.aab": "3d1cbec1849b58ffa4818faa5003480f6f3c416113ee961bd3841263b933c307",
+    "spino-6.2.4-beta.14-play-console-handoff.zip": "f6d399c19416bd54276efa3232e09e7cc3396ce1e23ca9bb84efb0e4aca147c8",
+    "6.2.4-beta.14-release-notes.txt": "7b503bc76937139e62f8a89ad199e52dffdb704a2f4fc42b9dd9ab39195e2c14"
+  },
+  "androidUnitTests": {
+    "testBuild": "Debug",
+    "count": 15
+  },
+  "browserEvidence": {
+    "initialFocusedSuite": {
+      "passed": 59,
+      "failed": 4
+    },
+    "stableCameraRecheckPassed": 2,
+    "unrelatedFailuresReproducedOnBeta141": [
+      "Recording sync recovery status",
+      "Legacy Multimedia input count"
+    ]
+  },
+  "nativeEvidence": {
+    "androidReplacementInstall": "Emulator recovery in progress after ADB timeouts. No device storage was cleared.",
+    "physicalDeviceAcceptance": false
+  }
+}

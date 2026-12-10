@@ -1,0 +1,37 @@
+{
+  "versionName": "6.2.5",
+  "versionCode": 143,
+  "sourceTag": "v6.2.5",
+  "signedArtifacts": {
+    "spino-6.2.5-143-android.apk": "4016e6b0e88057f7abb7c32f9976fff0988c4a6f5240a5b94336fbeb9c0fee61",
+    "spino-6.2.5-143-android.aab": "c6c40125ae12c85a91139e0486881be924c7d8fb291c4b75c6c54ea7ab7138b1",
+    "spino-6.2.5-play-console-handoff.zip": "2946d35110bc28ecf9eccfe9d2756fd4e76a86776ddbff239b52431972605f0c",
+    "6.2.5-release-notes.txt": "7b503bc76937139e62f8a89ad199e52dffdb704a2f4fc42b9dd9ab39195e2c14",
+    "spino-6.2.5-143-ios.ipa": "9c5809364fdcf594a152d019063cc8e1acef16bdaa9e4abf03a60bcb85ef4736"
+  },
+  "androidUnitTests": {
+    "testBuild": "Release",
+    "count": 15
+  },
+  "browserEvidence": {
+    "initialFocusedSuite": {
+      "passed": 59,
+      "failed": 4
+    },
+    "stableCameraRecheckPassed": 2,
+    "unrelatedFailuresReproducedOnBeta141": [
+      "Recording sync recovery status",
+      "Legacy Multimedia input count"
+    ]
+  },
+  "nativeEvidence": {
+    "androidReplacementInstall": "Emulator recovery in progress after ADB timeouts. No device storage was cleared.",
+    "physicalDeviceAcceptance": false,
+    "iOS": {
+      "signedBuild": 143,
+      "matchingWebFiles": 685,
+      "developmentSimulatorLaunchVerified": true,
+      "appStoreConnectUpload": "Blocked by Xcode App Store Connect session."
+    }
+  }
+}

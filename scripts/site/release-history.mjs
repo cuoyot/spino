@@ -364,7 +364,7 @@ if(scoreGestureBeta){
  for(const [lang,tag] of [['en','en-US'],['es','es-ES'],['ca','ca'],['de','de-DE'],['hu','hu-HU']])scoreGestureBeta.notes[lang]=text.split('<'+tag+'>')[1].split('</'+tag+'>')[0].trim();
 }
 
-for(const version of ['6.2.4-beta.11','6.2.4-beta.12','6.2.4-beta.13']){
+for(const version of ['6.2.4-beta.11','6.2.4-beta.12','6.2.4-beta.13','6.2.4-beta.14','6.2.5']){
  const cameraBeta=releases.find(release=>release.version===version);
  if(!cameraBeta)continue;
  const text=await readFile(new URL('../../docs/releases/'+version+'-release-notes.txt',import.meta.url),'utf8');
