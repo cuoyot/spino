@@ -444,9 +444,21 @@
 }
 .cp-viewfinder-shutter span { width:75%; height:75%; border-radius:50%; background:#ff475a; }
 .cp-viewfinder-shutter.is-active span { width:43%; height:43%; border-radius:5px; }
-.cp-viewfinder-actions .cp-viewfinder-icon { position:absolute; top:50%; transform:translateY(-50%); }
-.cp-viewfinder-actions [data-media=pause-video] { inset-inline-end:calc(100% + 12px); }
-.cp-viewfinder-actions [data-media=flip-camera] { inset-inline-start:calc(100% + 12px); }
+.cp-viewfinder-actions > .cp-viewfinder-icon {
+  position:absolute;
+  top:50%;
+  inset-inline-start:calc(100% + 12px);
+  transform:translateY(-50%);
+}
+.cp-viewfinder-slider-toggles {
+  position:absolute;
+  top:50%;
+  inset-inline-end:calc(100% + 10px);
+  transform:translateY(-50%);
+  display:flex;
+  gap:4px;
+}
+#cp-media-capture .cp-viewfinder-slider-toggles svg { width:17px; height:17px; }
 
 .cp-viewfinder-sliders {
   position:absolute;
@@ -473,6 +485,7 @@
   color:#fff;
   font:500 13px/1.2 system-ui,sans-serif;
 }
+#cp-media-capture .cp-viewfinder-slider[hidden] { display:none; }
 #cp-media-capture .cp-viewfinder-slider input {
   min-width:0;
   margin:0;
@@ -507,24 +520,28 @@
 #cp-media-capture .cp-viewfinder-status .cp-native-level { flex:none; }
 
 @media (orientation:landscape) {
+  .cp-media-studio .cp-camera-viewfinder {
+    --shutter-side:clamp(12px,7vw,72px);
+  }
   .cp-media-studio #cp-media-capture.is-video-stage .cp-viewfinder-actions {
     left:auto;
-    right:clamp(12px,7vw,72px);
+    right:var(--shutter-side);
     bottom:auto;
     top:50%;
     transform:translateY(-50%);
   }
-  .cp-media-studio .cp-viewfinder-actions .cp-viewfinder-icon {
+  .cp-media-studio .cp-viewfinder-actions > .cp-viewfinder-icon {
     top:calc(100% + 10px);
     inset-inline-start:auto;
     inset-inline-end:50%;
     transform:translateX(50%);
   }
   .cp-media-studio .cp-viewfinder-sliders {
-    left:12px;
-    bottom:12px;
+    left:auto;
+    right:var(--shutter-side);
+    bottom:calc(50% + var(--shutter-size) / 2 + 10px);
     transform:none;
-    width:min(285px,calc(100% - 118px));
+    width:min(340px,calc(100% - var(--shutter-side) - 12px));
   }
-  .cp-media-studio .cp-camera-viewfinder .cp-camera-adjustments { right:calc(clamp(12px,7vw,72px) + 72px); max-height:calc(100% - 72px); }
+  .cp-media-studio .cp-camera-viewfinder .cp-camera-adjustments { right:calc(var(--shutter-side) + 72px); max-height:calc(100% - 72px); }
 }

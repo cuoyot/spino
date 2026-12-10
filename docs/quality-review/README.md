@@ -1,4 +1,8 @@
-2026-12-09 SINGLE TRIM TIMELINE — The owner requests a shared timeline for the start and end points and compact playhead buttons. Android beta 6.2.4-beta.13 (141) includes the reviewed browser behavior. See [the recording review](recording.md#2026-12-09--shared-trim-timeline). Current work is exact APK and website verification.
+2026-12-10 CAMERA CONTROLS BESIDE RECORD — Zoom and brightness are folded into two icons beside the shutter both before and during capture. [Recording review and responsive evidence](recording.md#2026-12-10--camera-controls-beside-the-shutter).
+
+2026-12-09 COLLAPSIBLE CAMERA CONTROLS — The local viewfinder starts each recording with both sliders collapsed and offers two small controls directly above Stop. [Recording review and responsive evidence](recording.md#2026-12-09--collapsible-recording-controls).
+
+2026-12-09 SINGLE TRIM TIMELINE — Android beta 6.2.4-beta.13 (141) is published on the website. The shared timeline supports two cut handles, playhead buttons, integrated playback, and one Done action. Share commits a cut before presenting export options. The final APK was replacement-installed and kept the existing notebook. The public download matches that APK. See [the recording review](recording.md#2026-12-09--shared-trim-timeline) and [publication verification](../releases/6.2.4-beta.13-publication.json). Device feedback on physical Android camera behavior remains open.
 
 2026-12-09 CAMERA SLIDERS AND DIRECT TRIM — Owner requests zoom and brightness sliders on the viewfinder, a camera switch beside Record, and original video saving in the trim editor after Stop. Android beta 6.2.4-beta.12 (140) includes the reviewed changes. See [the recording review](recording.md#2026-12-09--viewfinder-sliders-and-direct-video-trimming). Current work is exact APK and website verification.
 

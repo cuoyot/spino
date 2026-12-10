@@ -9,12 +9,18 @@ test('camera controls preserve the full frame, encode brightness/zoom and recove
   const {send,evaluate,url,errors}=await openBrowser(t,{companion:true,language:'en'});
   const wait=condition=>evaluate(`new Promise((resolve,reject)=>{let n=0;const i=setInterval(()=>{if(${condition}){clearInterval(i);resolve()}else if(++n>500){clearInterval(i);reject(Error('Missing '+${JSON.stringify(condition)}))}},20)})`);
   const click=selector=>send('Runtime.evaluate',{expression:`document.querySelector(${JSON.stringify(selector)}).click()`,userGesture:true,awaitPromise:true});
+  const isExpanded=name=>evaluate(`(()=>{
+    const toggle=document.querySelector('[data-camera-toggle=${name}]');
+    const slider=document.getElementById(toggle.getAttribute('aria-controls'));
+    return [toggle.getAttribute('aria-expanded'),Boolean(slider.getClientRects().length)];
+  })()`);
   const slider=async(selector,value)=>{await evaluate(`(()=>{const e=document.querySelector('${selector}');e.value=${value};e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));})()`);await wait(`!document.querySelector('[data-camera-zoom]').disabled`);};
   await send('Page.addScriptToEvaluateOnNewDocument',{source:syntheticCameraSource});await send('Page.navigate',{url});await wait(`document.querySelector('[data-action=record-media]')`);
   const baseline=await evaluate(`new Promise(resolve=>{const q=indexedDB.open('cuaderno-piano');q.onsuccess=()=>{const db=q.result,r=db.transaction('state').objectStore('state').get('current');r.onsuccess=()=>{resolve(JSON.stringify(r.result));db.close()}}})`);
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await click('[data-action=record-media]');await click('[data-media=video]');await wait(`document.querySelector('.cp-media-live')?.readyState>=2`);
-  assert.equal(await evaluate(`document.querySelectorAll('.cp-camera-viewfinder .cp-viewfinder-slider').length`),2);
+  assert.deepEqual(await isExpanded('zoom'),['false',false]);
+  assert.deepEqual(await isExpanded('brightness'),['false',false]);
   assert.equal(await evaluate(`!!document.querySelector('[data-media=exposure-lock]')`),false);
   assert.equal(await evaluate(`document.querySelector('[data-camera-zoom]').value`),'1');
   assert.equal(await evaluate(`cameraTracks[0].getSettings().zoom`),1);
@@ -22,19 +28,45 @@ test('camera controls preserve the full frame, encode brightness/zoom and recove
   const pixels=()=>evaluate(`(()=>{const v=document.querySelector('.cp-media-live')||document.querySelector('#cp-media-capture video'),c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;const x=c.getContext('2d');x.drawImage(v,0,0);return{width:c.width,height:c.height,edge:[...x.getImageData(10,Math.round(c.height/2),1,1).data],center:[...x.getImageData(c.width/2,c.height/2,1,1).data]}})()`);
   await wait(`document.querySelector('.cp-media-live').videoWidth===1080`);
   const initial=await pixels();assert.equal(initial.height,1920);assert.ok(initial.edge[0]>initial.edge[1]*2,'Full sensor edge is visible in portrait');
+  await click('[data-camera-toggle=brightness]');
+  assert.deepEqual(await isExpanded('brightness'),['true',true]);
   await slider('[data-camera-brightness]',125);await new Promise(r=>setTimeout(r,150));const brighter=await pixels();assert.ok(brighter.center[0]>initial.center[0]*1.2);
+  await click('[data-camera-toggle=zoom]');
+  assert.deepEqual(await isExpanded('brightness'),['false',false]);
+  assert.deepEqual(await isExpanded('zoom'),['true',true]);
   await slider('[data-camera-zoom]',2);await wait('cameraTracks[0].getSettings().zoom===2');
   await evaluate(`window.cameraReject=true`);await slider('[data-camera-zoom]',3);
   await wait(`document.querySelector('[data-camera-zoom]').value==='2'&&document.querySelector('[data-camera-error]').textContent.includes('Could not apply')`);
   await evaluate(`window.cameraReject=false`);await slider('[data-camera-zoom]',1);await wait('cameraTracks[0].getSettings().zoom===1');
   assert.equal(await evaluate(`document.querySelector('[data-camera-error]').textContent`),'');
+  await click('[data-camera-toggle=zoom]');
   const folder=process.env.SPINO_CAMERA_CAPTURE,frames=[];
   if(folder)await mkdir(folder,{recursive:true});
   const capture=async state=>{
     for(const theme of ['light','dark'])for(const [width,height] of [[390,844],[844,390],[768,1024],[1024,768],[320,640]]){
       await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});await evaluate(`document.documentElement.dataset.theme='${theme}'`);
-      const geometry=await evaluate(`(()=>{const p=document.querySelector('#cp-media-capture'),r=p.getBoundingClientRect();return{left:r.left,right:r.right,top:r.top,bottom:r.bottom,overflow:p.scrollWidth>p.clientWidth+1,previewHeight:p.querySelector('.cp-camera-preview').getBoundingClientRect().height,actionsBottom:p.querySelector('.cp-media-capture-actions').getBoundingClientRect().bottom,controls:[...p.querySelectorAll('.cp-viewfinder-slider')].filter(e=>e.getClientRects().length).map(e=>({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height}))}})()`);
-      assert.ok(geometry.left>=0&&geometry.right<=width+1&&geometry.top>=0&&geometry.bottom<=height+1);assert.equal(geometry.overflow,false);assert.ok(geometry.actionsBottom<=height,'Capture actions stay visible');assert.ok(geometry.previewHeight>=height*.5,'Preview uses most of the screen');assert.equal(geometry.controls.length,2);assert.ok(geometry.controls.every(r=>r.height>=44&&r.width>80));
+      const geometry=await evaluate(`(()=>{
+        const panel=document.querySelector('#cp-media-capture'),bounds=panel.getBoundingClientRect();
+        const shutter=panel.querySelector('.cp-viewfinder-shutter').getBoundingClientRect();
+        const dock=panel.querySelector('.cp-viewfinder-slider-toggles').getBoundingClientRect();
+        const hit=e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));};
+        const toggles=[...panel.querySelectorAll('[data-camera-toggle]')].map(e=>{
+          const r=e.getBoundingClientRect();
+          return {width:r.width,height:r.height,aligned:Math.abs(r.top+r.height/2-shutter.top-shutter.height/2)<1,hit:hit(e)};
+        });
+        const controls=[...panel.querySelectorAll('.cp-viewfinder-slider:not([hidden])')].map(e=>{
+          const r=e.getBoundingClientRect();
+          return {width:r.width,height:r.height,gap:shutter.top-r.bottom,hit:hit(e.querySelector('input'))};
+        });
+        return {left:bounds.left,right:bounds.right,top:bounds.top,bottom:bounds.bottom,overflow:panel.scrollWidth>panel.clientWidth+1,
+          previewHeight:panel.querySelector('.cp-camera-preview').getBoundingClientRect().height,actionsBottom:shutter.bottom,
+          dockGap:shutter.left-dock.right,toggles,controls};
+      })()`);
+      assert.ok(geometry.left>=0&&geometry.right<=width+1&&geometry.top>=0&&geometry.bottom<=height+1);assert.equal(geometry.overflow,false);assert.ok(geometry.actionsBottom<=height,'Capture actions stay visible');assert.ok(geometry.previewHeight>=height*.5,'Preview uses most of the screen');
+      assert.equal(geometry.controls.length,Number(state.endsWith('-brightness')));
+      assert.ok(geometry.controls.every(r=>r.height>=44&&r.width>80&&r.gap>=0&&r.gap<16&&r.hit),JSON.stringify({state,width,height,geometry}));
+      assert.equal(geometry.toggles.length,2);
+      assert.ok(geometry.dockGap>=0&&geometry.dockGap<16&&geometry.toggles.every(r=>r.height>=44&&r.width>=44&&r.aligned&&r.hit),JSON.stringify({state,width,height,geometry}));
       if(folder){const file=theme+'-'+state+'-'+width+'x'+height+'.png',shot=await send('Page.captureScreenshot',{format:'png'});await writeFile(folder+'/'+file,Buffer.from(shot.data,'base64'));frames.push({file,state,theme,width,height,geometry});}
     }
   };
@@ -42,11 +74,28 @@ test('camera controls preserve the full frame, encode brightness/zoom and recove
   await click('[data-media=flip-camera]');
   await wait(`!document.querySelector('[data-media=flip-camera]').disabled&&document.querySelector('.cp-viewfinder-sliders').textContent.includes('Digital zoom')`);
   assert.equal(await evaluate(`document.querySelector('[data-camera-brightness]').value`),'100');
-  await slider('[data-camera-zoom]',2);await slider('[data-camera-brightness]',125);await new Promise(r=>setTimeout(r,150));const cropped=await pixels();assert.ok(Math.abs(cropped.edge[0]-cropped.edge[1])<10,'Digital zoom removes the red sensor edge');
   await capture('digital-preview');
+  await click('[data-camera-toggle=zoom]');await slider('[data-camera-zoom]',2);
+  await click('[data-camera-toggle=brightness]');await slider('[data-camera-brightness]',125);
+  await new Promise(r=>setTimeout(r,150));const cropped=await pixels();assert.ok(Math.abs(cropped.edge[0]-cropped.edge[1])<10,'Digital zoom removes the red sensor edge');
+  await capture('digital-preview-brightness');
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await new Promise(r=>setTimeout(r,100));
   await click('[data-media=start-video]');await wait(`document.querySelector('[data-media=stop]')&&!document.querySelector('[data-media=stop]').disabled`);
-  await capture('recording');await slider('[data-camera-brightness]',120);
+  await capture('recording');
+  assert.deepEqual(await isExpanded('brightness'),['false',false]);
+  assert.equal(await evaluate(`document.querySelector('[data-camera-brightness]').value`),'125');
+  await evaluate(`window.previewDuringRecording=document.querySelector('.cp-media-live')`);
+  await click('[data-camera-toggle=zoom]');assert.deepEqual(await isExpanded('zoom'),['true',true]);
+  await click('[data-camera-toggle=brightness]');
+  assert.deepEqual(await isExpanded('zoom'),['false',false]);
+  assert.deepEqual(await isExpanded('brightness'),['true',true]);
+  assert.equal(await evaluate(`document.activeElement.dataset.cameraBrightness!==undefined`),true);
+  await slider('[data-camera-brightness]',120);await capture('recording-brightness');
+  await click('[data-camera-toggle=brightness]');assert.deepEqual(await isExpanded('brightness'),['false',false]);
+  await click('[data-camera-toggle=zoom]');
+  await evaluate(`document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
+  assert.deepEqual(await isExpanded('zoom'),['false',false]);
+  assert.equal(await evaluate(`document.activeElement.dataset.cameraToggle==='zoom'&&document.querySelector('.cp-media-live')===previewDuringRecording`),true);
   await new Promise(r=>setTimeout(r,350));await click('[data-media=stop]');await wait(`document.querySelector('.cp-media-trim')&&!document.querySelector('[data-media=share]').disabled&&document.querySelector('#cp-media-capture video')?.readyState>=2`);
   await wait(`(()=>{const v=document.querySelector('#cp-media-capture video'),c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');x.drawImage(v,-v.videoWidth/2,-v.videoHeight/2);return x.getImageData(0,0,1,1).data[3]===255})()`);
   const encoded=await pixels();assert.equal(encoded.width,1080);assert.equal(encoded.height,1920);assert.ok(Math.abs(encoded.edge[0]-encoded.edge[1])<15);assert.ok(encoded.center[0]>initial.center[0]*1.15,'Saved video includes chosen brightness: '+JSON.stringify({initial,encoded}));

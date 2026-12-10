@@ -52,6 +52,8 @@ test('native recording keeps the take through errors and commits the selected tr
   const wait=async expression=>evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{if(${expression}){clearInterval(timer);resolve()}else if(++n>300){clearInterval(timer);reject(Error('Missing '+${JSON.stringify(expression)}))}},20)})`);
   const el=selector=>`document.querySelector(${JSON.stringify(selector)})`;
   const click=selector=>send('Runtime.evaluate',{expression:`${el(selector)}.click()`,userGesture:true,awaitPromise:true});
+  const layout='cameraActions.findLast(action=>action.method==="layout")?.args';
+  const overlayPanelCount=layout+'?.controls?.filter(rect=>rect[4]).length';
   await wait(el('[data-action=record-media]'));
   await click('[data-action=record-media]');
   await click('[data-media=video]');
@@ -62,29 +64,30 @@ test('native recording keeps the take through errors and commits the selected tr
   await click('[data-media=flip-camera]');
   await wait('cameraActions.some(a=>a.method==="flip")');
   await wait(`!${el('[data-media=start-video]')}.disabled`);
+  await wait(overlayPanelCount+'===0');
+  await click('[data-camera-toggle=brightness]');
+  await wait(overlayPanelCount+'===1');
   await evaluate(`(()=>{
     const input=document.querySelector('[data-camera-brightness]');
     input.value='2';input.dispatchEvent(new Event('input',{bubbles:true}));
   })()`);
   await wait('cameraActions.some(a=>a.method==="exposure"&&a.args.index===2)');
   assert.equal(await evaluate(`${el('[data-brightness-value]')}.textContent`),'+0.7 EV');
+  await click('[data-camera-toggle=brightness]');
   const folder=process.env.SPINO_NATIVE_CAMERA_SIMULATED_CAPTURE,frames=[];
   if(folder)await mkdir(folder,{recursive:true});
   for(const [width,height] of [[390,844],[844,390],[768,1024],[1024,768]]){
     await send('Emulation.setDeviceMetricsOverride',{width,height,mobile:true,deviceScaleFactor:1});
-    await wait('cameraActions.at(-1)?.args?.viewport===innerWidth');
+    await wait(layout+'?.viewport===innerWidth');
     const geometry=await evaluate(`(()=>{
       const view=${el('[data-native-preview]')},p=view.getBoundingClientRect();
-      const controls=['start-video','camera-settings','native-grid','flip-camera','close'];
-      const sliders=[...view.querySelectorAll('input[type=range]')];
+      const controls=['[data-media=start-video]','[data-media=camera-settings]','[data-media=native-grid]','[data-media=flip-camera]','[data-media=close]','[data-camera-toggle=zoom]','[data-camera-toggle=brightness]'];
+      const sliders=view.querySelectorAll('.cp-viewfinder-slider:not([hidden])');
       const shutter=view.querySelector('[data-media=start-video]').getBoundingClientRect();
       const flip=view.querySelector('[data-media=flip-camera]').getBoundingClientRect();
       const aligned=innerWidth>innerHeight ? Math.abs(shutter.x+shutter.width/2-flip.x-flip.width/2)<1 : Math.abs(shutter.y+shutter.height/2-flip.y-flip.height/2)<1;
-      return {previewHeight:p.height,aligned,sliders:sliders.length===2&&sliders.every(input=>{
-        const r=input.getBoundingClientRect();
-        return input===document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
-      }),controls:controls.every(action=>{
-        const button=view.querySelector('[data-media='+action+']'),b=button.getBoundingClientRect();
+      return {previewHeight:p.height,aligned,visibleSliders:sliders.length,controls:controls.every(selector=>{
+        const button=view.querySelector(selector),b=button.getBoundingClientRect();
         const hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);
         return b.left>=p.left&&b.top>=p.top&&b.right<=p.right&&b.bottom<=p.bottom&&button.contains(hit);
       })};
@@ -93,16 +96,25 @@ test('native recording keeps the take through errors and commits the selected tr
     if(folder)await writeFile(folder+'/'+filename,Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
     frames.push({filename,width,height,geometry});
     assert.ok(geometry.previewHeight>height/2,JSON.stringify({height,...geometry}));
-    assert.equal(geometry.controls,true);assert.equal(geometry.sliders,true);assert.equal(geometry.aligned,true);
+    assert.equal(geometry.controls,true);assert.equal(geometry.visibleSliders,0);assert.equal(geometry.aligned,true);
   }
   await click('[data-media=camera-settings]');
-  await wait('cameraActions.at(-1)?.args?.controls.filter(rect=>rect[4]).length===3');
+  await wait(overlayPanelCount+'===1');
   assert.equal(await evaluate(`${el('#cp-camera-adjustments')}.closest('[data-native-preview]')!==null`),true);
   await click('[data-media=camera-settings]');
-  await wait('cameraActions.at(-1)?.args?.controls.filter(rect=>rect[4]).length===2');
+  await wait(overlayPanelCount+'===0');
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,mobile:true,deviceScaleFactor:1});
   await click('[data-media=start-video]');
   await wait(el('[data-native-level]'));
+  await wait(overlayPanelCount+'===0');
+  await click('[data-camera-toggle=zoom]');
+  await wait(overlayPanelCount+'===1');
+  assert.equal(await evaluate(`${el('[data-camera-toggle=zoom]')}.getAttribute('aria-expanded')`),'true');
+  await click('[data-camera-toggle=brightness]');
+  assert.equal(await evaluate(`${el('#cp-camera-slider-zoom')}.hidden&&!${el('#cp-camera-slider-brightness')}.hidden`),true);
+  assert.equal(await evaluate(`${el('[data-brightness-value]')}.textContent`),'+0.7 EV');
+  await click('[data-camera-toggle=brightness]');
+  await wait(overlayPanelCount+'===0');
   assert.ok(await evaluate(`(()=>{
     const view=document.querySelector('[data-native-preview]').getBoundingClientRect();
     const stop=document.querySelector('[data-media=stop]').getBoundingClientRect();

@@ -161,3 +161,17 @@ Browser checks drag both handles, seek and place both endpoints, and save a deco
 The owner removes the separate preview button and the duplicate confirmation actions. The video player's Play control follows the selected interval. Done commits any cut or keeps the full recording when the range is unchanged. For a newly captured video, a successful Done returns to the originating screen.
 
 The owner confirms that Share must also save the selected cut. The editor uses the same trim transaction as Done before opening export choices for the saved result. A failed trim keeps both the original and the selected range.
+
+On the Android emulator, the video player stopped at the selected end. Done saved a cut and dismissed the editor. A separate native Share check committed the shorter MP4 under the same library ID before showing the export options. The native run dismissed the export options without transferring the clip. [Native Share evidence](captures/multimedia/2026-12-09-trim-timeline-beta141/native-share/native.json).
+
+## 2026-12-09 — Collapsible recording controls
+
+The owner wants a clearer viewfinder during capture. Zoom and brightness stay visible before recording. Starting a take collapses both sliders and places a magnifier and a sun button just above Stop. Each button opens or closes its own slider. Opening one closes the other while preserving both values and the running take. The expanded slider stays next to the buttons in portrait and landscape.
+
+[Responsive camera evidence](captures/multimedia/2026-12-09-collapsible-camera-controls/responsive-browser/verification.json) covers synthetic video on phone and tablet in both orientations. The simulated Android bridge test checks that the preview reserves space only for the open slider. Physical Android validation remains open for this local revision.
+
+## 2026-12-10 — Camera controls beside the shutter
+
+Zoom and brightness now start collapsed in the preview. Their icons stay to the left of the shutter when Record becomes Stop. The slider opens above the row and only one slider can be open at a time. Starting a take closes the open slider and retains the selected settings. Flip and Pause use the right side in portrait and sit below the shutter in landscape.
+
+The local Vite build was reviewed with disposable synthetic camera data at phone and tablet sizes in portrait and landscape. The Android bridge was simulated. [Responsive browser evidence](captures/multimedia/2026-12-10-camera-icons-beside-shutter/responsive-browser/verification.json) · [Bridge evidence](captures/multimedia/2026-12-10-camera-icons-beside-shutter/simulated-bridge/verification.json).

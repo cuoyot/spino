@@ -1,0 +1,66 @@
+{
+  "kind": "Responsive browser with simulated Android bridge",
+  "frames": [
+    {
+      "filename": "preview-390x844.png",
+      "width": 390,
+      "height": 844,
+      "geometry": {
+        "previewHeight": 844,
+        "aligned": true,
+        "visibleSliders": 0,
+        "controls": true
+      }
+    },
+    {
+      "filename": "preview-844x390.png",
+      "width": 844,
+      "height": 390,
+      "geometry": {
+        "previewHeight": 390,
+        "aligned": true,
+        "visibleSliders": 0,
+        "controls": true
+      }
+    },
+    {
+      "filename": "preview-768x1024.png",
+      "width": 768,
+      "height": 1024,
+      "geometry": {
+        "previewHeight": 1024,
+        "aligned": true,
+        "visibleSliders": 0,
+        "controls": true
+      }
+    },
+    {
+      "filename": "preview-1024x768.png",
+      "width": 1024,
+      "height": 768,
+      "geometry": {
+        "previewHeight": 768,
+        "aligned": true,
+        "visibleSliders": 0,
+        "controls": true
+      }
+    }
+  ],
+  "take": {
+    "title": "Synthetic camera sample",
+    "draft": false,
+    "durationMs": 2500,
+    "bytes": 53010,
+    "workId": "",
+    "sessionId": null
+  },
+  "committed": {
+    "id": "2b2cc7d0-91aa-4d41-9d64-237c067fafcd",
+    "source": "2b2cc7d0-91aa-4d41-9d64-237c067fafcd",
+    "mediaTakeId": "6dd47098-4395-421c-9a87-76cb9bcf9ccc",
+    "durationMs": 1900,
+    "bytes": 52946
+  },
+  "saveRetryPreservedSelection": true,
+  "sharedTrimmedBytes": true
+}

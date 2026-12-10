@@ -1,5 +1,8 @@
 import { escapeHTML as esc } from './views.js';
 
+export const INDEPENDENT_RELEASE = '6.2.4';
+const UPDATE_KEY = 'spino.release-6.2.4';
+
 export const RELEASE_NOTICE_KEY = 'spino.release-notice.v1';
 
 // Installation-local state stays separate from the notebook and cloud backups.
@@ -8,14 +11,26 @@ export function createReleaseNoticeState({ storage, version, existingNotebook })
   try {
     const series = value => String(value || '').match(/^(\d+\.\d+)(?:\.|-|$)/)?.[1];
     const current = series(version), seen = series(storage.getItem(RELEASE_NOTICE_KEY));
-    pending = Boolean(existingNotebook && current && seen && seen !== current);
+    pending = version === INDEPENDENT_RELEASE
+      ? Boolean(existingNotebook && !storage.getItem(UPDATE_KEY))
+      : Boolean(existingNotebook && current && seen && seen !== current);
+    if (version === INDEPENDENT_RELEASE && !existingNotebook) storage.setItem(UPDATE_KEY, 'seen');
     if (!pending && current) storage.setItem(RELEASE_NOTICE_KEY, current);
   } catch { /* Unavailable preference storage must not create repeated prompts. */ }
   return {
     get pending() { return pending; },
-    acknowledge() {
+    acknowledge(nativeReview = false) {
       pending = false;
-      try { storage.setItem(RELEASE_NOTICE_KEY, version.match(/^(\d+\.\d+)/)?.[1] || version); } catch {}
+      try {
+        if (version === INDEPENDENT_RELEASE) storage.setItem(UPDATE_KEY, nativeReview ? 'review-pending' : 'seen');
+        storage.setItem(RELEASE_NOTICE_KEY, version.match(/^(\d+\.\d+)/)?.[1] || version); } catch {}
+    },
+    takeNativeReview() {
+      try {
+        if (version !== INDEPENDENT_RELEASE || storage.getItem(UPDATE_KEY) !== 'review-pending') return false;
+        storage.setItem(UPDATE_KEY, 'seen');
+        return true;
+      } catch { return false; }
     },
   };
 }
@@ -28,7 +43,26 @@ const COPY = {
   hu: { title: 'A SPino újdonságai', interface: 'Áttekinthetőbb felület', interfaceText: 'Jobban olvasható naptár, könyvtár és fejlődési nézet, egyértelműbb gyakorlási vezérlőkkel.', catalogue: 'Kényelmesebb katalógus', catalogueText: 'Kották keresése és rendezése, valamint a gyakorolni kívánt kiadás kiválasztása.', xml: 'Kényelmesebb MusicXML-olvasás', xmlText: 'Hangszerválasztás, 20–300%-os nagyítás, valamint elrejthető nevek, szerzői adatok és ujjrendek.', feedback: 'Véleményed segít a SPino további fejlesztésében.', rate: 'SPino értékelése', next: 'Folytatás' },
 };
 export const releaseNoticeCopy = language => COPY[language] || COPY.en;
-export function releaseNoticeMarkup(version, language) {
+const UPDATE_COPY = {
+  en: ['A clearer practice summary, simpler calendar controls and more room for long titles on mobile.', 'I develop SPino independently. What would make your practice easier? Even a small idea can help shape the app.', 'Send feedback'],
+  es: ['Un resumen de práctica más claro, controles de calendario más sencillos y más espacio para títulos largos en móvil.', 'Desarrollo SPino de forma independiente. ¿Qué te facilitaría la práctica? Hasta una pequeña idea puede ayudar a mejorar la app.', 'Enviar sugerencias'],
+  ca: ['Un resum de pràctica més clar, controls de calendari més senzills i més espai per als títols llargs al mòbil.', 'Desenvolupo SPino de manera independent. Què et facilitaria la pràctica? Fins i tot una petita idea pot ajudar a millorar l’app.', 'Envia suggeriments'],
+  de: ['Eine übersichtlichere Übungszusammenfassung, einfachere Kalenderfunktionen und mehr Platz für lange Titel auf dem Handy.', 'Ich entwickle SPino unabhängig. Was würde dir das Üben erleichtern? Auch eine kleine Idee kann die App verbessern.', 'Feedback senden'],
+  hu: ['Áttekinthetőbb gyakorlási összefoglaló, egyszerűbb naptár és több hely a hosszú címeknek mobilon.', 'Független fejlesztőként készítem a SPinót. Mi könnyítené meg a gyakorlásodat? Egy apró ötlet is segíthet jobbá tenni az appot.', 'Visszajelzés küldése'],
+};
+export function releaseNoticeMarkup(version, language, {nativeReview = false} = {}) {
   const c = releaseNoticeCopy(language);
+  if (version === INDEPENDENT_RELEASE) {
+    const [changes, feedback, send] = UPDATE_COPY[language] || UPDATE_COPY.en;
+    return `<section class="cp-release-notice" data-release-notice>
+      <p class="cp-release-version">SPino ${esc(version)}</p>
+      <p>${esc(changes)}</p><p class="cp-release-feedback">${esc(feedback)}</p>
+      <div class="cp-actions cp-release-actions">
+        <button type="button" class="primary" data-action="close-dialog">${esc(c.next)}</button>
+        <button type="button" data-action="release-notice-feedback">${esc(send)}</button>
+        ${nativeReview ? '' : `<button type="button" data-action="release-notice-rate">${esc(c.rate)}</button>`}
+      </div>
+    </section>`;
+  }
   return `<section class="cp-release-notice" data-release-notice><p class="cp-release-version">SPino ${esc(version)}</p><ul class="cp-release-list">${[['interface','interfaceText'],['catalogue','catalogueText'],['xml','xmlText']].map(([title,text])=>`<li><strong>${esc(c[title])}</strong><p>${esc(c[text])}</p></li>`).join('')}</ul><p class="cp-release-feedback">${esc(c.feedback)}</p><div class="cp-actions cp-release-actions"><button type="button" class="primary" data-action="close-dialog">${esc(c.next)}</button><button type="button" data-action="release-notice-rate">${esc(c.rate)}</button></div></section>`;
 }

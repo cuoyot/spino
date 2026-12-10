@@ -27,6 +27,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(MidiPlugin.class);
+        registerPlugin(PlayReviewPlugin.class);
         registerPlugin(NotebookPlugin.class);
         registerPlugin(MediaSharePlugin.class);
         registerPlugin(MediaCameraPlugin.class);

@@ -27,3 +27,22 @@ test('all five locales provide the three improvements and an optional neutral ra
   assert.match(html,/data-action="close-dialog"/);assert.match(html,/data-action="release-notice-rate"/);
  }
 });
+
+test('the stable update invites existing users once and consumes the native review request once', () => {
+ const storage=memory();
+ const version='6.2.4';
+ const restore=()=>createReleaseNoticeState({storage,version,existingNotebook:true});
+ storage.setItem(RELEASE_NOTICE_KEY,'6.2');
+ const first=restore();
+ assert.equal(first.pending,true);
+ first.acknowledge(true);
+ const reopened=restore();
+ assert.equal(reopened.pending,false);
+ assert.equal(reopened.takeNativeReview(),true);
+ assert.equal(restore().takeNativeReview(),false);
+ for (const lang of ['en','es','ca','de','hu']) {
+  assert.match(releaseNoticeMarkup(version,lang),/data-action="release-notice-feedback"/);
+  assert.match(releaseNoticeMarkup(version,lang),/data-action="release-notice-rate"/);
+  assert.doesNotMatch(releaseNoticeMarkup(version,lang,{nativeReview:true}),/data-action="release-notice-rate"/);
+ }
+});

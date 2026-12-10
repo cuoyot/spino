@@ -1065,3 +1065,11 @@ The owner asks for a shared start/end timeline and buttons marked |– and –| 
 Follow-up: use the video's own Play control and one Done action. Done applies the chosen cut or keeps the full original.
 
 The owner also requests that Share commit the selected trim before sharing.
+
+## 2026-12-09 — Collapsible recording controls
+
+The owner asks to collapse zoom and brightness while recording and give each slider a compact button above the shutter. [Recording review](recording.md#2026-12-09--collapsible-recording-controls).
+
+## 2026-12-10 — Camera controls beside the shutter
+
+The owner moves the zoom and brightness icons beside Record. The sliders also start collapsed before capture. [Recording review](recording.md#2026-12-10--camera-controls-beside-the-shutter).
