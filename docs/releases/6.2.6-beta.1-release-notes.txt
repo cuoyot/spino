@@ -1,0 +1,15 @@
+<es-ES>
+Mejoramos el visor flotante al grabar desde una partitura en tablets Android. Al girar la cámara, la imagen aprovecha el espacio del visor. El icono de Detener queda centrado y el vídeo conserva el formato elegido al iniciar la toma.
+</es-ES>
+<en-US>
+Improved the floating camera viewfinder when recording from a score on Android tablets. The camera picture fits the available space after rotation, the Stop icon stays centered, and the video keeps the format chosen when recording began.
+</en-US>
+<ca>
+Hem millorat el visor flotant en gravar des d'una partitura en tauletes Android. En girar la càmera, la imatge aprofita l'espai del visor. La icona d'Aturar queda centrada i el vídeo conserva el format triat en iniciar la presa.
+</ca>
+<de-DE>
+Verbesserter schwebender Sucher bei Aufnahmen aus einer Partitur auf Android-Tablets. Nach dem Drehen passt sich das Kamerabild an den verfügbaren Platz an. Das Stopp-Symbol bleibt zentriert und das Video behält das beim Start gewählte Format.
+</de-DE>
+<hu-HU>
+Javítottuk a lebegő keresőt az Android-táblagépeken, amikor kottából indítasz felvételt. Forgatás után a kamerakép kitölti a rendelkezésre álló helyet, a Leállítás ikon középen marad, és a videó megőrzi az indításkor kiválasztott formátumot.
+</hu-HU>
