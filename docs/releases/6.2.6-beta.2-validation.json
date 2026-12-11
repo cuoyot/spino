@@ -1,0 +1,103 @@
+{
+  "versionName": "6.2.6-beta.2",
+  "versionCode": 146,
+  "distribution": "website-beta",
+  "audioFixCommit": "38f67706c813d0108491f47e26acd3e62234402d",
+  "artifacts": [
+    {
+      "file": "spino-6.2.6-beta.2-146-beta-android.apk",
+      "bytes": 79503638,
+      "sha256": "9cfd99f333d42256ea4a948783f129bbbd16c9f5890c8e53931c0714ad3419ee",
+      "applicationId": "com.miguecoll.spino.beta"
+    },
+    {
+      "file": "spino-6.2.6-beta.2-146-android.apk",
+      "bytes": 74542473,
+      "sha256": "bd202d4b5060441d331cef0e8c4e5d0bfbb81f6859b91ef8c6fd4531356512e9",
+      "applicationId": "com.miguecoll.spino"
+    },
+    {
+      "file": "spino-6.2.6-beta.2-146-android.aab",
+      "bytes": 65984478,
+      "sha256": "7e2d8d81928444cfbc7661255a84446540bec7fa4af4311b9e48499a0ad9b6ad",
+      "applicationId": "com.miguecoll.spino"
+    },
+    {
+      "file": "spino-6.2.6-beta.2-play-console-handoff.zip",
+      "bytes": 65687441,
+      "sha256": "0913a030bf443de6e37eaebca91b9661c66c9dc8755fcf1cb33c4ca4371b3e04"
+    },
+    {
+      "file": "6.2.6-beta.2-release-notes.txt",
+      "bytes": 900,
+      "sha256": "c0bf8cf100116b16980c613eeb343f37222d6b90824c916d3bcdecb3fc4751b9"
+    }
+  ],
+  "packages": {
+    "identicalWebFiles": 687,
+    "signedBundleIdenticalInHandoff": true,
+    "taggedNotesIdentical": true,
+    "releaseNotesCharacters": {
+      "es-ES": 162,
+      "en-US": 138,
+      "ca": 156,
+      "de-DE": 165,
+      "hu-HU": 169
+    },
+    "signatureVerificationPassed": true
+  },
+  "androidUnitTests": {
+    "tests": 15,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "audioSharingTests": {
+    "passed": 15,
+    "failed": 0
+  },
+  "websiteChecks": {
+    "passed": 12,
+    "failed": 0
+  },
+  "nativeEvidence": {
+    "applicationId": "com.miguecoll.spino.beta",
+    "versionName": "6.2.6-beta.2",
+    "versionCode": 146,
+    "apkSha256": "9cfd99f333d42256ea4a948783f129bbbd16c9f5890c8e53931c0714ad3419ee",
+    "foreground": "topResumedActivity=ActivityRecord{149f162 u0 com.miguecoll.spino.beta/com.miguecoll.spino.MainActivity t1200036}",
+    "replacementInstallSucceeded": true,
+    "indexedDBFilesUnchangedAtInstall": 23,
+    "applicationStorageCleared": false,
+    "sharingCases": [
+      {
+        "format": "midi",
+        "chooser": "topResumedActivity=ActivityRecord{3adf813 u0 com.android.intentresolver/.ChooserActivity t1200035}",
+        "documentHidden": false,
+        "duplicateBlocked": true
+      },
+      {
+        "format": "wav",
+        "copy": "Listo para compartirCompartir grabaciónCancelar",
+        "chooser": "topResumedActivity=ActivityRecord{7313715 u0 com.android.intentresolver/.ChooserActivity t1200035}",
+        "documentHidden": false,
+        "duplicateBlocked": true
+      },
+      {
+        "format": "mp3",
+        "copy": "Listo para compartirCompartir grabaciónCancelar",
+        "chooser": "topResumedActivity=ActivityRecord{4521763 u0 com.android.intentresolver/.ChooserActivity t1200035}",
+        "documentHidden": false,
+        "duplicateBlocked": true
+      },
+      {
+        "format": "mp3",
+        "copy": "Listo para compartirCompartir grabaciónCancelar",
+        "chooser": "topResumedActivity=ActivityRecord{9051b16 u0 com.android.intentresolver/.ChooserActivity t1200035}",
+        "documentHidden": false,
+        "duplicateBlocked": true
+      }
+    ],
+    "physicalDeviceAcceptance": false
+  }
+}

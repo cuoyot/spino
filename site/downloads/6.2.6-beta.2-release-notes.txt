@@ -1,0 +1,15 @@
+<es-ES>
+Corregimos el aviso al compartir grabaciones MIDI como WAV o MP3. SPino bloquea las solicitudes repetidas mientras el menú para compartir de Android está abierto.
+</es-ES>
+<en-US>
+Fixed the sharing message for MIDI recordings exported as WAV or MP3. SPino blocks repeated requests while the Android share menu is open.
+</en-US>
+<ca>
+Hem corregit l’avís en compartir gravacions MIDI com a WAV o MP3. SPino bloqueja les sol·licituds repetides mentre el menú per compartir d’Android és obert.
+</ca>
+<de-DE>
+Der Hinweis beim Teilen von MIDI-Aufnahmen als WAV oder MP3 wurde korrigiert. SPino blockiert wiederholte Anfragen, solange das Android-Menü zum Teilen geöffnet ist.
+</de-DE>
+<hu-HU>
+Javítottuk a WAV- vagy MP3-fájlként exportált MIDI-felvételek megosztási üzenetét. A SPino blokkolja az ismételt kéréseket, amíg az Android megosztási menüje nyitva van.
+</hu-HU>

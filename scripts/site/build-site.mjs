@@ -46,7 +46,13 @@ function downloads(t){
  hu:["Android-táblagépen a kottából indított felvétel lebegő keresője forgatás után jobban kihasználja a helyet.", "Aláírt Android APK", "A legújabb verzió jóváhagyás után jelenik meg az áruházakban."]
  }[t.lang];
  copy.stableSummary=releaseCopy[0];
- copy.betaSummary=releaseCopy[0];
+ copy.betaSummary={
+  en:'Corrected the sharing message for MIDI audio exports and blocked repeated requests while the Android share menu is open.',
+  es:'Corregimos el aviso al compartir audio MIDI y bloqueamos las solicitudes repetidas mientras el menú de Android está abierto.',
+  ca:'Hem corregit l’avís en compartir àudio MIDI i bloquegem les sol·licituds repetides mentre el menú d’Android és obert.',
+  de:'Korrigierter Hinweis beim Teilen von MIDI-Audioexporten. Wiederholte Anfragen werden blockiert, solange das Android-Menü zum Teilen geöffnet ist.',
+  hu:'Javítottuk a MIDI-hangexportok megosztási üzenetét, és az Android megosztási menüje nyitva tartásakor blokkoljuk az ismételt kéréseket.'
+ }[t.lang];
  const card=(channel,title,version,code,summary,apk)=>`<article class="feature" data-channel="${channel}"><h3>${title} · ${version} (${code})</h3><p>${summary}</p><div class="download-actions"><a class="cta" href="${channel==='stable'?'https://play.google.com/store/apps/details?id=com.miguecoll.spino':`${t.root}downloads/spino-${version}-${code}-beta-android.apk`}" ${channel==='beta'?'download':''}>${apk}</a>${channel==='stable'?`<a class="cta" href="https://apps.apple.com/app/id6828008840">${({en:"Download on the App Store",es:"Descargar en App Store",ca:"Descarrega a l’App Store",de:"Im App Store laden",hu:"Letöltés az App Store-ból"})[t.lang]}</a>`:''}<button type="button" class="release-open" data-release-open="${version}">${copy.notes}</button></div><div class="download-links">${channel==='beta'?`<a href="${t.root}downloads/spino-${version}-checksums.json">SHA-256</a>`:`<a href="${t.root}downloads/spino-${version}-${code}-android.apk" download>${releaseCopy[1]}</a><a href="${t.root}downloads/spino-${version}-checksums.json">SHA-256</a><span>${releaseCopy[2]}</span>`}${channel==='stable'?`<a href="https://github.com/cuoyot/spino/tree/v${version}">${copy.source}</a>`:''}</div></article>`;
  return `<div id="downloads"><h2>${({en:"Download SPino",es:"Descarga SPino",ca:"Descarrega SPino",de:"SPino herunterladen",hu:"SPino letöltése"})[t.lang]}</h2><p class="download-note">${t.ctaNote}</p>${card('stable',copy.stable,STABLE_RELEASE.version,STABLE_RELEASE.code,copy.stableSummary,copy.apk)}${card('beta','Beta',releasePlan.beta.version,releasePlan.beta.build,copy.betaSummary,copy.betaApk)}</div>`;
 }
