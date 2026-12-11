@@ -118,14 +118,18 @@ export async function shareRecording(record,options={}) {
     assertMediaOperationActive(options.signal);
     if(newVideo||record.kind==='midi'&&options.format!=='midi') {
       await waitForExportVisibility(options.signal);
-      const ready=await exportChoice(ui('Ready to share','Listo para compartir'),[['share',ui('Share saved file','Compartir archivo guardado'),ui('The prepared video is saved for future shares.','El vídeo preparado queda guardado para compartirlo de nuevo.')]],options.signal);
+      const choice=newVideo
+        ? ['share',ui('Share saved file','Compartir archivo guardado'),ui('The prepared video is saved for future shares.','El vídeo preparado queda guardado para compartirlo de nuevo.')]
+        : ['share',ui('Share recording','Compartir grabación')];
+      const ready=await exportChoice(ui('Ready to share','Listo para compartir'),[choice],options.signal);
       if(!ready)return 'cancelled';
     }
     if(Capacitor.getPlatform()==='android'){
       if(!Capacitor.isPluginAvailable('MediaShare'))throw Error('Native recording sharing unavailable');
-      const status=exportProgress(ui('Opening sharing for saved file…','Abriendo Compartir para el archivo guardado…'),options.signal);
+      const status=exportProgress(ui('Opening share menu…','Abriendo el menú para compartir…'),options.signal);
       try {
         const result=await waitForMediaOperation(shareNativeRecording(file,MediaShare,{title:record.title||record.workTitle||'SPino',dialogTitle:ui('Share recording','Compartir grabación'),signal:status.signal,nativeToken:video?nativeVideoToken(video,video===record?'original':'decorated'):undefined,onProgress:(completed,total)=>{status.progress.value=Math.floor(completed/total*100);},beforeShare:async()=>{await waitForExportVisibility(status.signal);status.close();}}),options.signal);
+        if(result.busy)return 'busy';
         return result.cancelled?'cancelled':'shared';
       }finally{status.close();}
     }

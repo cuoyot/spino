@@ -1,9 +1,11 @@
 package com.miguecoll.spino;
 
+import android.app.Activity;
 import android.content.ClipData;
 import android.content.Intent;
 import android.net.Uri;
 import android.util.Base64;
+import android.view.ViewTreeObserver;
 import androidx.activity.result.ActivityResult;
 import androidx.core.content.FileProvider;
 import com.getcapacitor.*;
@@ -74,7 +76,13 @@ public class MediaSharePlugin extends Plugin {
     @PluginMethod public void share(PluginCall call){worker.execute(()->{
         try{
             Transfer transfer=transfer(call);
-            if(transfer.finished||transfer.file.length()!=transfer.size||presenting)throw new IOException("Recording is not ready to share.");
+            String token=call.getString("token","");
+            if(presenting){
+                if(!transfer.finished)discard(token);
+                call.resolve(new JSObject().put("busy",true));
+                return;
+            }
+            if(transfer.finished||transfer.file.length()!=transfer.size)throw new IOException("Recording is not ready to share.");
             Uri uri=FileProvider.getUriForFile(getContext(),getContext().getPackageName()+".fileprovider",transfer.file);
             Intent intent=new Intent(Intent.ACTION_SEND).setType(transfer.mime).putExtra(Intent.EXTRA_STREAM,uri)
                 .putExtra(Intent.EXTRA_SUBJECT,call.getString("title","SPino"));
@@ -82,15 +90,33 @@ public class MediaSharePlugin extends Plugin {
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             Intent chooser=Intent.createChooser(intent,call.getString("dialogTitle","Share recording"));
             transfer.finished=true;presenting=true;
-            getActivity().runOnUiThread(()->{
-                try{
-                    // Opening the chooser completes our operation. Some receivers never return a result.
-                    getActivity().startActivity(chooser);
-                    worker.execute(()->{transfers.remove(call.getString("token",""));presenting=false;call.resolve(new JSObject().put("launched",true));});
-                }catch(Exception error){presenting=false;transfer.finished=false;call.reject("Could not open Android sharing.");}
-            });
+            getActivity().runOnUiThread(()->openShareChooser(call,chooser,token));
         }catch(Exception error){call.reject(error.getMessage());}
     });}
+    private void openShareChooser(PluginCall call, Intent chooser, String token) {
+        Activity activity=getActivity();
+        if(!activity.hasWindowFocus()){
+            worker.execute(()->{discard(token);presenting=false;call.resolve(new JSObject().put("busy",true));});
+            return;
+        }
+        ViewTreeObserver observer=activity.getWindow().getDecorView().getViewTreeObserver();
+        ViewTreeObserver.OnWindowFocusChangeListener listener=new ViewTreeObserver.OnWindowFocusChangeListener(){
+            @Override public void onWindowFocusChanged(boolean hasFocus){
+                if(!hasFocus)return;
+                observer.removeOnWindowFocusChangeListener(this);
+                presenting=false;
+            }
+        };
+        observer.addOnWindowFocusChangeListener(listener);
+        try{
+            activity.startActivity(chooser);
+            // Report the launch now and allow another share once SPino regains focus.
+            worker.execute(()->{transfers.remove(token);call.resolve(new JSObject().put("launched",true));});
+        }catch(Exception error){
+            observer.removeOnWindowFocusChangeListener(listener);
+            worker.execute(()->{discard(token);presenting=false;call.reject("Could not open Android sharing.");});
+        }
+    }
     private void discard(String token) {
         Transfer transfer=transfers.remove(token);
         if(transfer!=null){transfer.file.delete();transfer.file.getParentFile().delete();}
