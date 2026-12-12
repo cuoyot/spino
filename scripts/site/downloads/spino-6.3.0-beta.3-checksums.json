@@ -1,0 +1,49 @@
+{
+  "version": "6.3.0-beta.3",
+  "build": 150,
+  "date": "2026-12-12",
+  "channel": "beta",
+  "distribution": "website-beta",
+  "stable": {
+    "version": "6.2.6",
+    "build": 144
+  },
+  "beta": {
+    "version": "6.3.0-beta.3",
+    "build": 150
+  },
+  "artifacts": [
+    {
+      "file": "spino-6.3.0-beta.3-150-beta-android.apk",
+      "bytes": 79709676,
+      "sha256": "385964324f6ce43674237716007db7fe3c8a05b271475e5c081cfbb5bf8bff48",
+      "applicationId": "com.miguecoll.spino.beta"
+    },
+    {
+      "file": "spino-6.3.0-beta.3-150-android.apk",
+      "bytes": 74569733,
+      "sha256": "516b205a01524a0ebf3cbecf151610466b1c88836b0a0b814aed7f168f63cc5d",
+      "applicationId": "com.miguecoll.spino"
+    },
+    {
+      "file": "spino-6.3.0-beta.3-150-android.aab",
+      "bytes": 66013956,
+      "sha256": "90477635e60e5aab2f82754dfe272e579b36aee4640717531d8129fe038875f7",
+      "applicationId": "com.miguecoll.spino"
+    },
+    {
+      "file": "spino-6.3.0-beta.3-play-console-handoff.zip",
+      "bytes": 65698363,
+      "sha256": "c2b6423ea8e69b2d39abd41ad56ed132a8848a25bebbafba1c74680d81626afd"
+    },
+    {
+      "file": "6.3.0-beta.3-release-notes.txt",
+      "bytes": 1453,
+      "sha256": "29c36a16431b43cf07baac2ed976a0f50ed947530ca6f6c0d56f84458fe4c9ef"
+    }
+  ],
+  "source": {
+    "tag": "v6.3.0-beta.3",
+    "url": "https://github.com/cuoyot/spino/tree/v6.3.0-beta.3"
+  }
+}

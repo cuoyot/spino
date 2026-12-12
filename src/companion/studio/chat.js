@@ -142,6 +142,7 @@ export function importAnalysis({map,t,esc,showDialog,dialog,formEnd,score,commit
       ${initial && proposals.length ? `<p class="muted">${geometry?t.estimate:t.unmapped}</p>` : ''}
       ${limitations.map(s=>`<p class="muted">${esc(s)}</p>`).join('')}
       ${preview?`<details><summary>${t.expand}</summary>${preview}</details>`:''}
+      ${selectable?`<label class="check"><input type="checkbox" data-select-all>${t.selectAll}</label>`:''}
       ${cards}${selectable?formEnd(t.apply):''}</form>`,async selection=>{
       const indices=selection.getAll('accept').map(Number);
       if (!indices.length) throw new Error(t.choose);
@@ -149,6 +150,16 @@ export function importAnalysis({map,t,esc,showDialog,dialog,formEnd,score,commit
       await commit(()=>acceptResponse(geometry?{...map,score:geometry}:map,review,indices),initial?undefined:target.id);
       dialog.close();
     });
+    const all=dialog.querySelector('.st-proposals [data-select-all]');
+    if (all) {
+      const options=[...all.form.querySelectorAll('[name=accept]:enabled')];
+      all.onchange=()=>{ for (const option of options) option.checked=all.checked; };
+      for (const option of options) option.onchange=()=>{
+        const count=options.filter(item=>item.checked).length;
+        all.checked=count===options.length;
+        all.indeterminate=count>0 && !all.checked;
+      };
+    }
     for (const details of dialog.querySelectorAll('.st-proposals details')) {
       details.name='study-preview';
       details.ontoggle=()=>{if (details.open) score.paint(details,previewMap);};

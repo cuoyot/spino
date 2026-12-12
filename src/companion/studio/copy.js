@@ -32,6 +32,7 @@ const labels = {
   full: ["Download original PDF","Descargar PDF original","Descarrega el PDF original","Original-PDF herunterladen","Eredeti PDF letöltése"],
   manual: ["Attach your score manually if you want to share it.","Si quieres compartir la partitura, adjúntala tú en el chat.","Si vols compartir la partitura, adjunta-la al xat.","Bei Bedarf die Noten selbst im Chat anhängen.","Ha szeretnéd, csatold a kottát a csevegésben."],
   paste: ["Paste the JSON response or choose a file","Pega el JSON de tu chat o elige un archivo","Enganxa el JSON del xat o tria un fitxer","JSON aus dem Chat einfügen oder Datei wählen","Illeszd be a JSON-választ, vagy válassz fájlt"],
+  selectAll: ["Select all","Seleccionar todas","Selecciona-les totes","Alle auswählen","Összes kijelölése"],
   review: ["Review suggestions","Revisar propuestas","Revisa les propostes","Vorschläge prüfen","Javaslatok áttekintése"],
   apply: ["Apply selection","Aplicar selección","Aplica la selecció","Auswahl anwenden","Kijelöltek alkalmazása"],
   choose: ["Choose which suggestions to add.","Marca las propuestas que quieras añadir.","Marca les propostes que vols afegir.","Vorschläge zum Hinzufügen wählen.","Jelöld ki a hozzáadandó javaslatokat."],

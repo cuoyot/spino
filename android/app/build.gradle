@@ -18,8 +18,8 @@ android {
         ]
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 149
-        versionName "6.3.0-beta.2"
+        versionCode 150
+        versionName "6.3.0-beta.3"
         manifestPlaceholders.studioShare = versionName.contains("-beta.")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
