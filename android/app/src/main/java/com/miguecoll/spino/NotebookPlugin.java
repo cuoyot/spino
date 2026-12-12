@@ -95,7 +95,43 @@ public class NotebookPlugin extends Plugin {
         }
     }
     @PluginMethod public void studioAvailable(PluginCall call) {
-        call.resolve(new JSObject().put("enabled", "com.miguecoll.spino.beta".equals(getContext().getPackageName())));
+        call.resolve(new JSObject().put("enabled", BuildConfig.APPLICATION_ID.endsWith(".beta") || BuildConfig.VERSION_NAME.contains("-beta.")));
+    }
+
+    @PluginMethod public void shareAnalysis(PluginCall call) {
+        String prompt = call.getString("prompt", "");
+        String pdf = call.getString("pdf", "");
+        if (prompt.isEmpty() || prompt.length() > 100000) {
+            call.reject("Invalid analysis request.");
+            return;
+        }
+        try {
+            Context context = getContext();
+            Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain")
+                .putExtra(Intent.EXTRA_TEXT, prompt);
+            if (!pdf.isEmpty()) {
+                File dir = new File(context.getCacheDir(), "studio-share");
+                if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException();
+                File[] old = dir.listFiles();
+                if (old != null) for (File file : old) {
+                    if (file.lastModified() < System.currentTimeMillis() - 86400000L) file.delete();
+                }
+                File score = File.createTempFile("score-", ".pdf", dir);
+                try (OutputStream out = new FileOutputStream(score)) {
+                    out.write(Base64.decode(pdf, Base64.DEFAULT));
+                }
+                Uri uri = FileProvider.getUriForFile(context, context.getPackageName() + ".fileprovider", score);
+                send.setType("application/pdf").putExtra(Intent.EXTRA_STREAM, uri)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                send.setClipData(android.content.ClipData.newUri(context.getContentResolver(), "Score", uri));
+            }
+            getActivity().runOnUiThread(() -> {
+                try {
+                    getActivity().startActivity(Intent.createChooser(send, null));
+                    call.resolve();
+                } catch (Exception e) { call.reject("Cannot open the share sheet."); }
+            });
+        } catch (Exception e) { call.reject("Cannot prepare the score."); }
     }
 
     @PluginMethod public void exportFile(PluginCall call) {

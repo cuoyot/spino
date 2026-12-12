@@ -23,7 +23,9 @@ export function exportAnalysis({map,selected,t,esc,showDialog,dialog,score,...co
   const choices=map.blocks.map((b,i)=>`<option value="b${i+1}" ${b.id===selected?'selected':''}>${esc(b.name)} · ${b.start}–${b.end}</option>`).join('');
   showDialog(t.analyze,`<div class="st-chat">
     <label>${t.scope}<select name="scope">${choices ? choices+'<option value="all">'+t.whole+'</option>' : '<option value="structure">'+t.fromPdf+'</option>'}</select></label>
-    <p>${t.instructions}</p>
+    <p>${native?t.shareHint:t.instructions}</p>
+    ${native?`<label class="check" data-include><input type="checkbox" name="includePdf">${t.withPdf}</label>
+      <button type="button" class="primary" data-file="share">${t.share}</button>`:''}
     <textarea readonly rows="8" aria-label="Prompt"></textarea>
     <div class="st-files"><button type="button" class="primary" data-file="clipboard">${t.clipboard}</button>
       <button type="button" data-file="prompt">${t.prompt}</button></div>
@@ -42,6 +44,10 @@ export function exportAnalysis({map,selected,t,esc,showDialog,dialog,score,...co
     const whole=scope==='all'||scope==='structure';
     const canShare=!!context.sourceHash && (whole||!!map.score);
     el.querySelector('[data-manual]').hidden=canShare;
+    if (native) {
+      el.querySelector('[data-include]').hidden=!canShare;
+      el.querySelector('[name=includePdf]').checked=false;
+    }
     if (button('score')) {
       button('score').hidden=!canShare;
       button('score').textContent=whole?t.full:t.extract;
@@ -55,6 +61,27 @@ export function exportAnalysis({map,selected,t,esc,showDialog,dialog,score,...co
   };
   button('prompt').onclick=()=>saveFile('spino-prompt.txt',new Blob([area.value],{type:'text/plain;charset=utf-8'}))
     .catch(()=>{if(el.isConnected) dialog.querySelector('#cp-form-error').textContent=t.failed;});
+  if (native) button('share').onclick=async()=>{
+    button('share').disabled=select.disabled=true;
+    const scope=select.value;
+    try {
+      let pdf='';
+      if (!el.querySelector('[data-include]').hidden && el.querySelector('[name=includePdf]').checked) {
+        if (scope==='all'||scope==='structure') pdf=(await score.localAsset(context.sourceHash)).base64;
+        else {
+          const block=map.blocks[Number(scope.slice(1))-1];
+          const blob=await score.excerpt(map.score,block);
+          const bytes=new Uint8Array(await blob.arrayBuffer());
+          let binary='';
+          for (let i=0;i<bytes.length;i+=32768) binary+=String.fromCharCode(...bytes.subarray(i,i+32768));
+          pdf=btoa(binary);
+        }
+        if (!pdf) throw new Error();
+      }
+      if (el.isConnected && dialog.open) await Native.shareAnalysis({prompt:area.value,pdf});
+    } catch { if (el.isConnected) dialog.querySelector('#cp-form-error').textContent=t.unavailable; }
+    finally {button('share').disabled=select.disabled=false;}
+  };
   if (button('score')) button('score').onclick=async()=>{
     const scope=select.value;
     const control=button('score');

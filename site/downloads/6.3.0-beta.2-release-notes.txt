@@ -1,0 +1,15 @@
+<es-ES>
+En Estudio, agrupa bloques en partes plegables y comparte las instrucciones de análisis desde Android. Puedes incluir el PDF o un fragmento y revisar la respuesta antes de aplicar cambios.
+</es-ES>
+<en-US>
+In Studio, group blocks into collapsible parts and share analysis instructions from Android. Optionally include the PDF or an excerpt and review the response before applying changes.
+</en-US>
+<ca>
+A Estudi, agrupa blocs en parts plegables i comparteix les instruccions d’anàlisi des d’Android. Pots incloure el PDF o un fragment i revisar la resposta abans d’aplicar canvis.
+</ca>
+<de-DE>
+Gruppiere in Studio Blöcke in aufklappbare Teile und teile Analyseanweisungen über Android. Füge bei Bedarf die PDF oder einen Ausschnitt hinzu und prüfe die Antwort vor der Übernahme.
+</de-DE>
+<hu-HU>
+A Stúdióban rendezd a blokkokat összecsukható részekbe, és oszd meg az elemzési utasításokat Androidon. Csatolhatod a PDF-et vagy egy részletét, és alkalmazás előtt ellenőrizheted a választ.
+</hu-HU>
