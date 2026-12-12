@@ -80,6 +80,12 @@ test(beta ? 'Studio saves maps offline without modifying notebook data' : 'regul
   await wait("document.querySelector('.st-info h3')?.textContent==='A′'");
   await act('redo');
   await wait("document.querySelector('.st-info h3')?.textContent==='Return'");
+  await act('groups');
+  const parts=await evaluate("[...document.querySelectorAll('input[name^=part-]')].map(e=>e.name)");
+  await submit(Object.fromEntries(parts.map(key=>[key,'Exposición'])));
+  await wait("document.querySelector('.st-part summary')?.textContent.includes('Exposición')");
+  await click('.st-part summary');
+  await wait("document.querySelector('.st-part[open] button.st-track')");
   await act('back');
   await wait("document.querySelector('[data-action=open-studio][data-id=one]')");
   await work('two');
@@ -91,6 +97,7 @@ test(beta ? 'Studio saves maps offline without modifying notebook data' : 'regul
   await work('one');
   await open();
   assert.equal(await evaluate("document.querySelector('button.st-track:last-child b')?.textContent"),'Return');
+  assert.equal(await evaluate("document.querySelector('.st-part')?.open"),false);
   assert.deepEqual(await state("store.get('current')"),before);
   await act('edit');
   await state("store.delete('study-generation')");

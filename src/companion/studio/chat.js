@@ -95,7 +95,7 @@ export function importAnalysis({map,t,esc,showDialog,dialog,formEnd,score,commit
       const b=targets.get(p.target);
       const what=p.type==='link' ? t[p.relation]+' → '+targets.get(p.to).name : p.text||p.name;
       return `<label class="st-proposal check"><input type="checkbox" name="accept" value="${i}">
-        <span><small>${initial?t.movement+' '+b.movement:esc(b.name)} · ${t[p.type]} · ${p.start??b.start}–${p.end??b.end}</small>
+        <span><small>${initial?t.movement+' '+b.movement+(b.group?' · '+esc(b.group):''):esc(b.name)} · ${t[p.type]} · ${p.start??b.start}–${p.end??b.end}</small>
         <strong>${esc(what)}</strong>${esc(p.reason)}
         ${initial?`<br>${t.cue} · ${esc(b.cue)}${b.link?`<br>${t[b.relation]} · ${esc(targets.get(b.link).name)}`:''}`:''}</span></label>
         ${initial && geometry?`<details><summary>${t.expand} · ${b.start}–${b.end}</summary>${score.markup(previewMap,b,true)}</details>`:''}`;

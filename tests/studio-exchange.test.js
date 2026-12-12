@@ -57,3 +57,11 @@ test('paired staves and barlines give ordered regions across page breaks',()=>{
   assert.deepEqual(rows.map(r=>[r.page,r.start,r.end]),[[1,2,2],[2,3,3]]);
   assert.throws(()=>readMap({...emptyMap(),score:{...score,systems:[{...systems[0],cuts:[.2,.1]}]}}),/invalid/);
 });
+
+test('musical parts survive selection and portable map validation',async()=>{
+  const proposals=[section,second].map(p=>({...p,group:'Exposition'}));
+  const review=await reviewResponse(await response(proposals),context);
+  const saved=acceptResponse(context.map,review,[0,1]);
+  assert.deepEqual(readMap(JSON.parse(JSON.stringify(saved))).blocks.map(b=>b.group),['Exposition','Exposition']);
+  await assert.rejects(async()=>reviewResponse(await response([{...section,group:123}]),context));
+});

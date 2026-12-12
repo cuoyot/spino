@@ -52,6 +52,10 @@ export function readMap(value) {
     if (!bar(b.start) || !bar(b.end) || b.start > b.end || !bar(b.movement) || !b.movement) fail('range');
     const {id: key, kind, name, movement, start, end, parent, link, relation, cue, note} = b;
     const block = {id:key, kind, name:name.trim(), movement, start, end, parent, link, relation, cue, note};
+    if (b.group !== undefined && kind === 'section') {
+      if (!validText(b.group,80)) fail('invalid');
+      block.group = b.group.trim();
+    }
     ids.set(key, block);
     return block;
   }).sort(order);
@@ -94,4 +98,17 @@ export function parseCopy(text) {
   if (typeof text !== 'string' || text.length > maxCopyBytes) fail('invalid');
   try { return readMap(JSON.parse(text)); }
   catch { fail('invalid'); }
+}
+
+// Numbered parts on legacy maps are display defaults only.
+export function groupRuns(sections,label) {
+  const automatic = sections.length >= 8 && sections.every(b=>b.group === undefined);
+  const count = Math.ceil(sections.length / 4);
+  const runs = [];
+  sections.forEach((b,i)=>{
+    const name = automatic ? label+' '+(1+Math.floor(i*count/sections.length)) : b.group || '';
+    if (!runs.length || name !== runs.at(-1).name) runs.push({name,items:[]});
+    runs.at(-1).items.push(b);
+  });
+  return runs;
 }

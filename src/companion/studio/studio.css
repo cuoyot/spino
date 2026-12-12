@@ -23,7 +23,7 @@
 .st-empty { padding:42px 12px; border:1px dashed var(--theme-border); border-radius:20px; text-align:center; }
 #app-shell .st-empty > svg { width:40px; height:40px; color:var(--studio-accent); }
 #app-shell .st-empty p { max-width:420px; margin:14px auto 22px; color:var(--theme-muted); }
-.st-movement > .st-track { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(88px,30%),1fr)); gap:5px; margin-bottom:16px; }
+.st-movement > .st-track, .st-part > .st-track { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(88px,30%),1fr)); gap:5px; margin-bottom:16px; }
 .st-connector { height:22px; margin-top:14px; border:1.5px solid var(--studio-accent); border-bottom:0; border-radius:12px 12px 0 0; display:flex; justify-content:center; }
 .st-connector span { color:var(--studio-accent); font-size:12px; font-weight:650; white-space:nowrap; padding:0 6px; background:var(--theme-bg); transform:translateY(-55%); }
 .st-compare-head { display:flex; justify-content:space-between; color:var(--studio-accent); align-items:center; flex-wrap:wrap; margin-bottom:12px; }
@@ -123,3 +123,8 @@
 @media(max-width:900px) {
   #app-shell [data-studio] button.st-track b { font-size:14px; }
 }
+.st-part { border:1px solid var(--studio-edge); border-radius:12px; margin-bottom:8px; }
+.st-part summary { cursor:pointer; padding:15px 12px; }
+.st-part summary::marker { color:var(--studio-accent); }
+.st-part summary small { display:block; margin:4px 0 0 18px; opacity:.8; }
+.st-part > .st-track { margin:0 8px 8px; }

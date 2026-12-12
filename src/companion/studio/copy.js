@@ -2,6 +2,9 @@
 import {getAppLanguage} from '../locale.js';
 
 const labels = {
+  groups: ['Group blocks','Agrupar bloques','Agrupa els blocs','Blöcke gruppieren','Blokkok csoportosítása'],
+  part: ['Part','Parte','Part','Teil','Rész'],
+  grouping: ['Use the same name for consecutive blocks. Leave blank to ungroup.','Usa el mismo nombre en bloques consecutivos. Déjalo vacío para desagrupar.','Fes servir el mateix nom en blocs consecutius. Deixa-ho buit per desagrupar.','Benachbarte Blöcke gleich benennen. Zum Aufheben leer lassen.','Az egymást követő blokkok neve legyen azonos. A bontáshoz hagyd üresen.'],
   structure: ["Create structure with ChatGPT","Crear estructura con ChatGPT","Crea l’estructura amb ChatGPT","Gliederung mit ChatGPT erstellen","Vázlat készítése ChatGPT-vel"],
   fromPdf: ["Start from the full PDF","Desde el PDF completo","Des del PDF complet","Aus der ganzen PDF","A teljes PDF alapján"],
   begin: ["Start with your score. Take the prompt and PDF to your chat, then review its proposed sections here.","Empieza sin bloques. Lleva el prompt y tu PDF a tu chat. Después importa el JSON y elige qué secciones añadir.","Porta el prompt i el PDF al xat. Importa el JSON i tria les seccions.","Prompt und PDF im Chat verwenden. JSON importieren und Abschnitte wählen.","Vidd az utasítást és a PDF-et a csevegésbe. Importáld a JSON-t és válassz szakaszokat."],

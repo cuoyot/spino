@@ -66,3 +66,14 @@ test('Studio appears only in opted-in active work details in each supported lang
     }
   } finally {setAppLanguage('en');}
 });
+
+test('legacy grouping is reversible and does not change identities',async()=>{
+  const {groupRuns}=await import('../src/companion/studio/map.js');
+  const blocks=Array.from({length:15},(_,i)=>({...a,id:'s'+i,start:i,end:i}));
+  assert.deepEqual(groupRuns(blocks,'Part').map(r=>r.items.length),[4,4,4,3]);
+  assert.equal(groupRuns(blocks.slice(0,4),'Part')[0].name,'');
+  const cleared=documentWith(...blocks.map(b=>({...b,group:''})));
+  assert.equal(groupRuns(cleared.blocks,'Part')[0].name,'');
+  assert.deepEqual(cleared.blocks.map(b=>b.id),blocks.map(b=>b.id));
+  assert.equal(blocks[0].group,undefined);
+});

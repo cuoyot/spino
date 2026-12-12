@@ -1,5 +1,5 @@
 import {entryCopy} from './copy.js';
-import {emptyMap, maxCopyBytes, parseCopy, readMap, removeBlock} from './map.js';
+import {groupRuns, emptyMap, maxCopyBytes, parseCopy, readMap, removeBlock} from './map.js';
 import {blockEditor} from './edit.js';
 import {studyScore} from './score.js';
 import {locateBars} from './systems.js';
@@ -36,6 +36,7 @@ export async function mount(root, options) {
   }
   if (!root.isConnected) return;
   let selected = remembered.get(work.id), comparing = false, saving = false;
+  const expanded = new Set();
   const past = [], future = [], folded = new Set();
   const find = id => map.blocks.find(b => b.id === id);
   const current = () => find(selected) || map.blocks[0];
@@ -93,10 +94,20 @@ export async function mount(root, options) {
         const attrs = `data-id="${b.id}" data-tone="${tint}" aria-pressed="${active}"`;
         return btn('pick',`<b>${esc(b.name)}</b><small>${mode==='track'?'':t.bars+' '}${bars(b)}</small>`, 'st-'+mode, attrs);
       };
+      const runs = groupRuns(sections,t.part);
+      const grouped = runs.some(run=>run.name);
+      const track = items => `<div class="st-track">${items.map(b=>node(b,'track',color(b))).join('')}</div>`;
+      const overview = runs.map(({name,items})=>{
+        if (!name) return track(items);
+        const first=items[0], last=items.at(-1);
+        return `<details class="st-part" data-first="${first.id}" ${expanded.has(first.id)?'open':''}>
+          <summary><b>${esc(name)}</b> · ${bars({start:first.start,end:last.end})} <small>${t.blocks} (${items.length})</small></summary>
+          ${track(items)}</details>`;
+      }).join('');
       return `<section class="st-movement">
         ${movementIds.length>1 || m!==1 ? `<h3>${t.movement} ${m}</h3>` : ''}
-        ${sections.length ? `${connector(sections)}<div class="st-track">${sections.map(b=>node(b,'track',color(b))).join('')}</div>` : ''}
-        <div class="st-list">${row.map(b=>{
+        ${sections.length ? (grouped?'':connector(sections))+overview : ''}
+        <div class="st-list">${row.filter(b=>!grouped || b.kind!=='section' || runs.some(r=>r.items.includes(b) && (!r.name || expanded.has(r.items[0].id)))).map(b=>{
           const children = map.blocks.filter(c=>c.parent===b.id);
           const fold = children.length ? btn('fold',glyph('M6 9l6 6 6-6'),'quiet st-fold',`data-id="${b.id}" aria-expanded="${!folded.has(b.id)}" aria-label="${esc(b.name)}"`) : '';
           const tint = b.kind==='section' ? color(b) : 5;
@@ -118,6 +129,7 @@ export async function mount(root, options) {
       <div class="st-tools"><h2>${t.map}</h2>
         ${btn('undo',rewind,'quiet',`aria-label="${t.undo}" title="${t.undo}" ${past.length?'':'disabled'}`)}
         ${btn('redo',rewind,'quiet st-redo',`aria-label="${t.redo}" title="${t.redo}" ${future.length?'':'disabled'}`)}
+        ${map.blocks.some(item=>item.kind==='section') ? secondary('groups',t.groups) : ''}
         ${b ? btn('add',icon('plus')+t.new,'primary') : ''}
       </div>
       ${comparing ? comparison(b) : b ? `<div class="st-layout"><div>${diagram()}</div>${panel(b)}</div>` :
@@ -127,6 +139,14 @@ export async function mount(root, options) {
       ${options.assetId && b && !map.score ? btn('locate',t.locate) : ''}
       ${map.score && b ? `<p class="muted">${t.estimate}</p>` : ''}
       <footer><span>${t.local}</span><div>${secondary('copy',t.copy,!b)}${secondary('restore',t.restore,false)}</div></footer>`;
+    for (const part of root.querySelectorAll('.st-part')) {
+      part.ontoggle = () => {
+        const key = part.dataset.first;
+        if (!part.isConnected || part.open === expanded.has(key)) return;
+        if (part.open) expanded.add(key); else expanded.delete(key);
+        draw(`[data-first="${key}"] summary`);
+      };
+    }
     score.paint(root,map);
     if (focus) root.querySelector(focus)?.focus({preventScroll:true});
   }
@@ -179,6 +199,24 @@ export async function mount(root, options) {
     const b = current();
     try {
       switch (study) {
+        case 'groups': {
+          const sections=map.blocks.filter(item=>item.kind==='section');
+          const movements=[...new Set(sections.map(item=>item.movement))];
+          const fields=movements.flatMap(m=>groupRuns(sections.filter(item=>item.movement===m),t.part))
+            .map(({name,items})=>items.map(item=>`<label>${movement(item)}${bars(item)} · ${esc(item.name)}
+              <input name="part-${item.id}" maxlength="80" value="${esc(name)}"></label>`).join('')).join('');
+          showDialog(t.groups,`<form class="studio-editor"><p>${t.grouping}</p>
+            <button type="button" class="quiet" data-clear>${ui('Clear all','Vaciar todo')}</button>
+            ${fields}${formEnd(ui('Save','Guardar'))}</form>`,async data=>{
+            await commit(()=>readMap({...map,blocks:map.blocks.map(item=>item.kind==='section'
+              ? {...item,group:data.get('part-'+item.id)} : item)}),selected);
+            dialog.close();
+          });
+          dialog.querySelector('[data-clear]').onclick=()=>{
+            for (const input of dialog.querySelectorAll('input[name^="part-"]')) input.value='';
+          };
+          break;
+        }
         case 'back': back(); break;
         case 'locate': {
           control.disabled=true;

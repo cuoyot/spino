@@ -1,0 +1,15 @@
+<es-ES>
+En Estudio puedes agrupar bloques en partes plegables, cambiar sus nombres o desagruparlos. Los mapas largos muestran partes numeradas y ChatGPT puede proponer agrupaciones musicales al analizar un PDF.
+</es-ES>
+<en-US>
+In Studio, group blocks into collapsible parts, rename them or ungroup them. Long maps show numbered parts. ChatGPT can suggest musical groupings when analysing a PDF.
+</en-US>
+<ca>
+A Estudi pots agrupar blocs en parts plegables, canviar-ne el nom o desagrupar-los. Els mapes llargs mostren parts numerades i ChatGPT pot proposar agrupacions musicals en analitzar un PDF.
+</ca>
+<de-DE>
+In Studio kannst du Blöcke in aufklappbare Teile gruppieren, diese umbenennen oder die Gruppierung aufheben. Lange Übersichten zeigen nummerierte Teile. ChatGPT kann bei der PDF-Analyse musikalische Gruppen vorschlagen.
+</de-DE>
+<hu-HU>
+A Stúdióban a blokkok összecsukható részekbe rendezhetők. A részek átnevezhetők, a csoportosítás megszüntethető. A hosszú vázlatok számozott részeket mutatnak. A ChatGPT a PDF elemzésekor zenei csoportosítást javasolhat.
+</hu-HU>
