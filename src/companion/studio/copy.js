@@ -2,6 +2,8 @@
 import {getAppLanguage} from '../locale.js';
 
 const labels = {
+  shareBusy: ['Finish the open task, then share the analysis again.','Termina la tarea abierta y vuelve a compartir el análisis.','Acaba la tasca oberta i torna a compartir l’anàlisi.','Beende zuerst die aktuelle Aufgabe und teile die Analyse erneut.','Fejezd be a megnyitott feladatot, majd oszd meg újra az elemzést.'],
+  shareInvalid: ['Share the Studio JSON file or its text, not a chat link.','Comparte el archivo JSON de Estudio o su contenido, no el enlace del chat.','Comparteix el fitxer JSON d’Estudi o el contingut, no l’enllaç del xat.','Teile die JSON-Datei oder ihren Inhalt statt eines Chatlinks.','A JSON-fájlt vagy annak tartalmát oszd meg a csevegés linkje helyett.'],
   share: ['Share analysis','Compartir análisis','Comparteix l’anàlisi','Analyse teilen','Elemzés megosztása'],
   shareHint: ['Choose an app and check that it received the instructions and any attached PDF.','Elige una app y comprueba que recibe las instrucciones y el PDF si lo adjuntas.','Tria una app i comprova que rep les instruccions i el PDF si l’adjuntes.','Prüfe in der gewählten App, ob die Anweisungen und der PDF-Anhang angekommen sind.','Ellenőrizd a kiválasztott alkalmazásban az utasításokat és a csatolt PDF-et.'],
   withPdf: ['Include PDF','Incluir PDF','Inclou el PDF','PDF anhängen','PDF csatolása'],
@@ -32,7 +34,7 @@ const labels = {
   badReply: ["Check the JSON format, block and bar range.","Revisa el formato JSON, el bloque y los compases de la respuesta.","Revisa el format JSON, el bloc i els compassos.","JSON-Format, Baustein und Takte prüfen.","Ellenőrizd a JSON formátumot, blokkot és ütemeket."],
   tooLong: ["The combined text is too long.","El texto resultante es demasiado largo.","El text resultant és massa llarg.","Gesamttext ist zu lang.","A szöveg túl hosszú."],
   noChanges: ["No suggestions.","No hay propuestas.","No hi ha propostes.","Keine Vorschläge.","Nincsenek javaslatok."],
-  returnHere: ["Return to Studio and choose Import analysis. Keep the map unchanged until then.","Vuelve a Estudio y pulsa «Importar análisis». Hasta entonces, evita modificar el esquema.","Torna a Estudi i tria «Importa l’anàlisi». Fins llavors no canviïs l’esquema.","Zurück zu Studio und „Analyse importieren“ wählen. Bis dahin nichts ändern.","Térj vissza és válaszd az Elemzés importálása gombot. Addig ne módosítsd a vázlatot."],
+  returnHere: ['Share the JSON file with SPino on Android or choose Import analysis. Keep the map unchanged until then.','Comparte el archivo JSON con SPino en Android o pulsa «Importar análisis». Hasta entonces, evita modificar el esquema.','Comparteix el fitxer JSON amb SPino a Android o tria «Importa l’anàlisi». Fins llavors no canviïs l’esquema.','Teile die JSON-Datei unter Android mit SPino oder wähle „Analyse importieren“. Ändere die Übersicht bis dahin nicht.','Oszd meg a JSON-fájlt a SPinóval Androidon, vagy válaszd az Elemzés importálása gombot. Addig ne módosítsd a vázlatot.'],
   page: ['Page','Página','Pàgina','Seite','Oldal'],
   expand: ['Enlarge score','Ampliar partitura','Amplia la partitura','Noten vergrößern','Kotta nagyítása'],
   unmapped: ['Some bars have no PDF location.','Faltan compases por localizar en el PDF.','Falten compassos per situar al PDF.','Einige Takte fehlen im PDF-Ausschnitt.','Néhány ütem helye nincs megadva.'],

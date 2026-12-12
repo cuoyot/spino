@@ -31,6 +31,22 @@
 
         </activity>
 
+        <activity-alias
+            android:name=".StudioShare"
+            android:targetActivity=".MainActivity"
+            android:enabled="${studioShare}"
+            android:exported="true"
+            android:label="${appLabel}">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/json" />
+                <data android:mimeType="text/json" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
+        </activity-alias>
+
         <activity android:name=".ScoreActivity" android:exported="false" android:theme="@style/AppTheme.NoActionBar" />
         <receiver android:name=".ReminderReceiver" android:exported="false">
             <intent-filter>

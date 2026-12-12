@@ -21,6 +21,8 @@ export async function makeRequest({map,studyKey,revision,sourceHash},scope) {
 
 export function prompt(request,lang) {
   const es = lang==='es';
+  const delivery = es ? 'Si puedes crear archivos, entrega la respuesta como archivo spino.json descargable. Si no, devuelve el JSON como texto.' :
+    'If file creation is available, deliver the response as a downloadable spino.json file. Otherwise return the JSON as text.';
   if (request.scope==='structure') {
     const {format,token,scope}=request;
     return [es?
@@ -30,6 +32,7 @@ export function prompt(request,lang) {
       'Return only JSON without Markdown in language '+lang+'. Copy format, token, scope exactly. Replace the example. Up to 30 sections. movement starts at 1. start and end are inclusive integers. like is a previous section number (first = 1), or 0 with empty relation.',
       es?'En piezas sencillas evita dividir cada motivo. Para estructuras largas usa group para agrupar bloques consecutivos en partes musicales amplias. Repite el nombre exacto de la parte o usa "" si no procede.':
       'Avoid splitting simple pieces into individual motifs. For longer structures use group for broad musical parts. Repeat the exact part name for consecutive blocks or use "" when unnecessary.',
+      delivery,
       'group ≤80, name ≤80, cue ≤400, reason ≤400, limitations = string[], relation = "" | '+relations.join(' | '),
       JSON.stringify({format,token,scope,limitations:[],proposals:[{type:'section',movement:1,start:1,end:4,group:'',name:'…',cue:'…',reason:'…',like:0,relation:''}]},null,2)].join('\n\n');
   }
@@ -48,7 +51,7 @@ export function prompt(request,lang) {
   const {ref:target,start,end}=blocks[0];
   const sample = {format,token,scope,limitations:[],proposals:[{type:'phrase',target,start,end,name:'…',reason:'…'},
     {type:'cue',target,text:'…',reason:'…'}]};
-  return [...instructions,
+  return [...instructions,delivery,
     'phrase | passage → type, target, start, end, name (≤80), reason (≤400)',
     'cue | note → type, target, text (≤400), reason (≤400)',
     ...(blocks.length>1 ? ['link → type, target, to, relation ('+relations.join(' | ')+'), reason (≤400)'] : []),
@@ -77,7 +80,7 @@ function checkProposal(p,targets) {
   }
 }
 
-export async function reviewResponse(raw,context) {
+export function parseResponse(raw) {
   if (typeof raw!=='string' || raw.length>maxResponse) reject('badReply');
   let reply;
   try { reply=JSON.parse(raw.trim().replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/i,'$1')); }
@@ -85,6 +88,13 @@ export async function reviewResponse(raw,context) {
   if (!sameKeys(reply,['format','scope','token','limitations','proposals']) || reply.format!==format ||
       !Array.isArray(reply.proposals) || reply.proposals.length>30 || !Array.isArray(reply.limitations) ||
       reply.limitations.length>30 || !reply.limitations.every(s=>text(s,500))) reject('badReply');
+  if (typeof reply.token!=='string' || !/^[a-f0-9]{32}$/.test(reply.token) ||
+      typeof reply.scope!=='string' || !/^(?:structure|all|b[1-9][0-9]{0,3})$/.test(reply.scope)) reject('badReply');
+  return reply;
+}
+
+export async function reviewResponse(raw,context) {
+  const reply=parseResponse(raw);
   const request = await makeRequest(context,reply.scope);
   if (request.token!==reply.token) reject('stale');
   if (reply.scope==='structure') {

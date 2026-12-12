@@ -9,6 +9,7 @@ import {icon} from '../icons.js';
 import './studio.css';
 
 export {entryCopy};
+export {matchAnalysis} from './incoming.js';
 const remembered = new Map();
 const btn = (key, text, css = '', extra = '') =>
   `<button type="button" class="${css}" data-study="${key}" ${extra}>${text}</button>`;
@@ -272,4 +273,13 @@ export async function mount(root, options) {
     } catch (error) { toast(error.message); }
   };
   draw();
+  if (options.shared) {
+    const source=await score.localAsset(map.score?.sha256).catch(()=>null);
+    if (!root.isConnected || dialog.open) return;
+    try {
+      await importAnalysis({map,t,esc,showDialog,dialog,formEnd,score,commit,revision,
+        studyKey:local.studyKey,sourceHash:source?.hash,workTitle:work.title,
+        shared:{raw:options.shared,active:()=>root.isConnected}});
+    } catch (error) { toast(error.message); }
+  }
 }

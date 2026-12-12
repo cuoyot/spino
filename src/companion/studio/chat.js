@@ -1,3 +1,4 @@
+import {rememberRequest} from './incoming.js';
 import {getAppLanguage} from '../locale.js';
 import {native, Native} from '../platform.js';
 import {locateBars} from './systems.js';
@@ -39,6 +40,7 @@ export function exportAnalysis({map,selected,t,esc,showDialog,dialog,score,...co
     for (const b of el.querySelectorAll('button')) b.disabled=true;
     const request=await makeRequest({map,...context},scope);
     if (select.value!==scope) return;
+    rememberRequest(request.token,context.studyKey[2]);
     area.value=prompt(request,getAppLanguage());
     button('clipboard').textContent=t.clipboard;
     const whole=scope==='all'||scope==='structure';
@@ -101,13 +103,15 @@ export function exportAnalysis({map,selected,t,esc,showDialog,dialog,score,...co
   return update();
 }
 
-export function importAnalysis({map,t,esc,showDialog,dialog,formEnd,score,commit,...context}) {
+export function importAnalysis({map,t,esc,showDialog,dialog,formEnd,score,commit,shared,workTitle,...context}) {
+  if (shared) return reviewJson(shared.raw);
   showDialog(t.importAnalysis,`<form><label>${t.paste}
     <textarea rows="8" name="json" maxlength="${maxResponse}" required placeholder="{ … }"></textarea></label>
     <input type="file" accept=".json,application/json" aria-label="JSON">
-    ${formEnd(t.review)}</form>`,async data=>{
+    ${formEnd(t.review)}</form>`,data=>reviewJson(data.get('json')));
+  async function reviewJson(raw) {
     let review;
-    try {review=await reviewResponse(data.get('json'),{map,...context});}
+    try {review=await reviewResponse(raw,{map,...context});}
     catch (e) {throw new Error(e.message==='stale'?t.stale:t.badReply);}
     const {proposals,targets,limitations}=review;
     const initial=review.scope==='structure';
@@ -115,8 +119,9 @@ export function importAnalysis({map,t,esc,showDialog,dialog,formEnd,score,commit
     let geometry=map.score;
     if (initial && blocks.length && context.sourceHash && !geometry) {
       const source=await score.localAsset(context.sourceHash);
-      geometry=await locateBars(source.base64,context.sourceHash,()=>dialog.open).catch(()=>null);
+      geometry=await locateBars(source.base64,context.sourceHash,()=>shared ? shared.active() && !dialog.open : dialog.open).catch(()=>null);
     }
+    if (shared && (dialog.open || !shared.active())) return;
     const previewMap=initial?{...map,blocks,score:geometry}:map;
     const cards=proposals.map((p,i)=>{
       const b=targets.get(p.target);
@@ -128,7 +133,7 @@ export function importAnalysis({map,t,esc,showDialog,dialog,formEnd,score,commit
         ${initial && geometry?`<details><summary>${t.expand} · ${b.start}–${b.end}</summary>${score.markup(previewMap,b,true)}</details>`:''}`;
     }).join('');
     const preview=blocks.length===1?score.markup(map,blocks[0],true):'';
-    showDialog(t.review,`<form class="st-proposals"><p>${proposals.length?t.choose:t.noChanges}</p>
+    showDialog(t.review,`<form class="st-proposals">${workTitle?`<strong>${esc(workTitle)}</strong>`:''}<p>${proposals.length?t.choose:t.noChanges}</p>
       ${initial && proposals.length ? `<p class="muted">${geometry?t.estimate:t.unmapped}</p>` : ''}
       ${limitations.map(s=>`<p class="muted">${esc(s)}</p>`).join('')}
       ${preview?`<details><summary>${t.expand}</summary>${preview}</details>`:''}
@@ -143,7 +148,7 @@ export function importAnalysis({map,t,esc,showDialog,dialog,formEnd,score,commit
       details.name='study-preview';
       details.ontoggle=()=>{if (details.open) score.paint(details,previewMap);};
     }
-  });
+  }
   const input=dialog.querySelector('input[type=file]');
   const area=dialog.querySelector('textarea');
   input.onchange=async()=>{

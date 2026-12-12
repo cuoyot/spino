@@ -30,7 +30,16 @@
 #app-shell .cp-work-count { color: var(--theme-muted); font-size: 12px; font-weight: 400; margin-inline-start: 6px; }
 
 /* Work overview follows the compact event-detail hierarchy. */
-#app-shell .cp-work-heading { position: sticky; top: 0; z-index: 3; padding: 0; background: var(--theme-panel); margin-bottom: 12px; }
+/* Cover the scroll container's top inset while keeping the title in its original position at rest. */
+#app-shell .cp-work-heading {
+  position: sticky;
+  top: calc(-1 * var(--cp-page-top-space, 0px));
+  z-index: 3;
+  background: var(--theme-panel);
+  padding: 8px 0;
+  margin-block: -8px 4px;
+  min-height: 60px;
+}
 #app-shell .cp-work-menu { margin: 0; }
 #app-shell .cp-work-overview { padding: 16px; background: var(--theme-panel); border: 1px solid var(--theme-line); border-radius: 16px; }
 #app-shell .cp-work-identity { display: grid; grid-template-columns: 108px minmax(0,1fr); align-items: start; gap: 20px; }

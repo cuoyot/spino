@@ -156,6 +156,7 @@ export async function bootCompanion(reader) {
   setAppLanguage(data.preferences.language);
   reader.setLanguage?.(getAppLanguage());
   const releaseNotice = createReleaseNoticeState({storage:localStorage,version:APP_VERSION,existingNotebook:hadNotebook});
+  let sharedAnalysis = null;
   let releaseNoticeReady = false;
   let view = 'home', selectedDate = localDate(), detailId = '', draft = null, preparePurpose = 'start';
   let materialSelection = null;
@@ -1007,9 +1008,13 @@ export async function bootCompanion(reader) {
       root.querySelectorAll('.cp-nav [aria-current]').forEach(el=>el.removeAttribute('aria-current'));
       root.querySelector('.cp-nav [data-action=practice]')?.setAttribute('aria-current','page');
     }
-    if (studyWork) studio.mount(root.querySelector('[data-studio]'), {
-      work:studyWork, assetId:sessionOptions().assetFor(studyWork), store, esc, showDialog, dialog, formEnd, back:navigateBack, toast,
-    });
+    if (studyWork) {
+      const shared=sharedAnalysis?.id===studyWork.id ? sharedAnalysis.raw : null;
+      sharedAnalysis=null;
+      studio.mount(root.querySelector('[data-studio]'), {
+        work:studyWork, assetId:sessionOptions().assetFor(studyWork), store, esc, showDialog, dialog, formEnd, back:navigateBack, toast, shared,
+      });
+    }
     const heading = root.querySelector('.cp-content h1');
     if(libraryRoute(view)) {
       const page = root.querySelector('.cp-page');
@@ -1942,6 +1947,25 @@ export async function bootCompanion(reader) {
   if(localStorage.getItem('spino.reset-recovery')&&!recoveredNotebook&&!cloud?.state.name)showDialog(ui('Reconnect your notebook','Reconectar tu cuaderno'),`<p>${ui('A verified recovery ZIP is retained on this device.','Se conserva un ZIP de recuperación verificado en este dispositivo.')}</p><div class="cp-actions">${btn('storage-reconnect-reset',ui('Reconnect the same notebook','Reconectar el mismo cuaderno'))}${btn('storage-restore-reset',ui('Restore retained ZIP','Restaurar ZIP conservado'))}</div>`);
   if(recoveredNotebook)showDialog(ui('Recovered notebook','Cuaderno recuperado'),`<p>${ui('This is a separate local recovery. Cloud synchronization is disabled. Your original notebook is intact.','Esta es una recuperación local separada. La sincronización en la nube está desactivada. Tu cuaderno original está intacto.')}</p><div class="cp-actions">${btn('storage-return-original',ui('Return to original notebook','Volver al cuaderno original'))}${btn('close-dialog',ui('Review recovered notebook','Revisar cuaderno recuperado'))}</div>`);
 
+  if (studio && native) {
+    let receiving=false;
+    const busy=()=>root.hidden || walkthrough.open || scoreViewer || openingScore || sessionWriting ||
+      dialogBusy() || (dialog.open && !dialog.querySelector('.st-chat, [data-release-notice]'));
+    Native.addListener('studioAnalysis',async ({json})=>{
+      const t=studio.entryCopy();
+      if (receiving || busy()) { toast(t.shareBusy); return; }
+      receiving=true;
+      try {
+        const id=await studio.matchAnalysis(json,{works:data.works,store,assetFor:sessionOptions().assetFor,currentId:detailId});
+        if (busy() || !data.works.some(w=>w.id===id && !w.trashedAt)) { toast(t.shareBusy); return; }
+        if (dialog.open) dialog.close();
+        sharedAnalysis={id,raw:json};
+        go('studio',id);
+      } catch (error) {
+        toast(error.message==='stale'?t.stale:t.shareInvalid);
+      } finally { receiving=false; }
+    });
+  }
   releaseNoticeReady = true;
   queueMicrotask(tryReleaseNotice);
 

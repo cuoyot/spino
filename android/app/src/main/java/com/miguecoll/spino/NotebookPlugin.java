@@ -98,6 +98,19 @@ public class NotebookPlugin extends Plugin {
         call.resolve(new JSObject().put("enabled", BuildConfig.APPLICATION_ID.endsWith(".beta") || BuildConfig.VERSION_NAME.contains("-beta.")));
     }
 
+    @Override protected void handleOnNewIntent(Intent intent) {
+        if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())
+                || !(BuildConfig.APPLICATION_ID.endsWith(".beta") || BuildConfig.VERSION_NAME.contains("-beta."))) return;
+        // Capacitor forwards both the launch intent and subsequent shares here.
+        if (intent == getActivity().getIntent()) getActivity().setIntent(new Intent(Intent.ACTION_MAIN));
+        getBridge().execute(() -> {
+            String json;
+            try { json = StudioShare.read(getContext(), intent); }
+            catch (Exception invalid) { json = ""; }
+            notifyListeners("studioAnalysis", new JSObject().put("json", json), true);
+        });
+    }
+
     @PluginMethod public void shareAnalysis(PluginCall call) {
         String prompt = call.getString("prompt", "");
         String pdf = call.getString("pdf", "");
