@@ -94,9 +94,15 @@ public class NotebookPlugin extends Plugin {
             return out.toByteArray();
         }
     }
+    @PluginMethod public void studioAvailable(PluginCall call) {
+        call.resolve(new JSObject().put("enabled", "com.miguecoll.spino.beta".equals(getContext().getPackageName())));
+    }
+
     @PluginMethod public void exportFile(PluginCall call) {
         if (call.getString("text") == null) { call.reject("Falta el contenido de la copia."); return; }
-        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json");
+        String mime = call.getString("mime", "application/json");
+        if (!"application/pdf".equals(mime) && !"text/plain".equals(mime)) mime = "application/json";
+        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime);
         intent.putExtra(Intent.EXTRA_TITLE, call.getString("name", "spino-backup.json"));
         startActivityForResult(call, intent, "exportResult");
     }
@@ -107,7 +113,12 @@ public class NotebookPlugin extends Plugin {
         new Thread(() -> {
             try (OutputStream stream = getContext().getContentResolver().openOutputStream(uri, "wt")) {
                 if (stream == null) throw new IOException("No se puede escribir en el destino.");
-                stream.write(call.getString("text").getBytes(StandardCharsets.UTF_8)); call.resolve();
+                if ("application/pdf".equals(call.getString("mime"))) {
+                    stream.write(Base64.decode(call.getString("text"), Base64.DEFAULT));
+                } else {
+                    stream.write(call.getString("text").getBytes(StandardCharsets.UTF_8));
+                }
+                call.resolve();
             } catch (Exception e) { call.reject("No se ha podido exportar: " + e.getMessage()); }
         }).start();
     }

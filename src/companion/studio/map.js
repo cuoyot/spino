@@ -8,6 +8,37 @@ const bar = n => Number.isInteger(n) && n >= 0 && n <= 9999;
 const id = s => validText(s, 100) && /^[a-zA-Z0-9_-]+$/.test(s);
 function fail(code) { throw new Error(code); }
 
+// Each pair of adjacent cuts bounds one written bar on the rendered PDF page.
+function readScore(score) {
+  if (!score || typeof score.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(score.sha256) ||
+      !Array.isArray(score.systems) || !score.systems.length || score.systems.length > 1000) fail('invalid');
+  const fraction = x => Number.isFinite(x) && x >= 0 && x <= 1;
+  const last = new Map();
+  const systems = score.systems.map(s => {
+    if (!s || !bar(s.movement) || !s.movement || !bar(s.page) || !s.page || !bar(s.start) ||
+        !fraction(s.top) || !fraction(s.bottom) || s.bottom <= s.top ||
+        !Array.isArray(s.cuts) || s.cuts.length < 2 || s.cuts.length > 65 ||
+        !s.cuts.every((x,i) => fraction(x) && (!i || x > s.cuts[i-1]))) fail('invalid');
+    const end = s.start + s.cuts.length - 2;
+    if (!bar(end) || last.get(s.movement) >= s.start) fail('invalid');
+    last.set(s.movement,end);
+    return {movement:s.movement, page:s.page, start:s.start, top:s.top, bottom:s.bottom, cuts:[...s.cuts]};
+  });
+  return {sha256:score.sha256, systems};
+}
+
+export function scoreRows(score, block) {
+  const rows = [];
+  for (const s of score?.systems || []) {
+    const start = Math.max(s.start,block.start);
+    const end = Math.min(s.start+s.cuts.length-2,block.end);
+    if (s.movement !== block.movement || start > end) continue;
+    const cuts = s.cuts.slice(start-s.start, end-s.start+2);
+    rows.push({page:s.page,top:s.top,bottom:s.bottom,start,end,cuts});
+  }
+  return rows;
+}
+
 // Only take known fields from a portable map. The destination work is always chosen locally.
 export function readMap(value) {
   if (value?.format !== 'spino-studio-map' || value.version !== 1 ||
@@ -47,7 +78,7 @@ export function readMap(value) {
     }
     for (const key of path) resolved.add(key);
   }
-  return {...emptyMap(), blocks};
+  return {...emptyMap(), blocks, ...(value.score === undefined ? {} : {score:readScore(value.score)})};
 }
 
 export function changeBlock(map, block) {

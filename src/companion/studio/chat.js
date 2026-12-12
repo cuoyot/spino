@@ -1,0 +1,132 @@
+import {getAppLanguage} from '../locale.js';
+import {native, Native} from '../platform.js';
+import {locateBars} from './systems.js';
+import {acceptResponse, makeRequest, maxResponse, prompt, reviewResponse} from './exchange.js';
+
+export async function saveFile(name,blob) {
+  if (native) {
+    const mime=blob.type.split(';')[0];
+    if (mime!=='application/pdf') return Native.exportFile({name,mime,text:await blob.text()});
+    const bytes=new Uint8Array(await blob.arrayBuffer());
+    let binary='';
+    for (let i=0;i<bytes.length;i+=32768) binary+=String.fromCharCode(...bytes.subarray(i,i+32768));
+    return Native.exportFile({name,mime,text:btoa(binary)});
+  }
+  const a=document.createElement('a');
+  a.download=name;
+  a.href=URL.createObjectURL(blob);
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+
+export function exportAnalysis({map,selected,t,esc,showDialog,dialog,score,...context}) {
+  const choices=map.blocks.map((b,i)=>`<option value="b${i+1}" ${b.id===selected?'selected':''}>${esc(b.name)} · ${b.start}–${b.end}</option>`).join('');
+  showDialog(t.analyze,`<div class="st-chat">
+    <label>${t.scope}<select name="scope">${choices ? choices+'<option value="all">'+t.whole+'</option>' : '<option value="structure">'+t.fromPdf+'</option>'}</select></label>
+    <p>${t.instructions}</p>
+    <textarea readonly rows="8" aria-label="Prompt"></textarea>
+    <div class="st-files"><button type="button" class="primary" data-file="clipboard">${t.clipboard}</button>
+      <button type="button" data-file="prompt">${t.prompt}</button></div>
+    ${context.sourceHash?'<button type="button" data-file="score"></button>':''}<p data-manual>${t.manual}</p>
+    <p>${t.returnHere}</p></div>`);
+  const el=dialog.querySelector('.st-chat');
+  const select=el.querySelector('select'), area=el.querySelector('textarea');
+  const button=key=>el.querySelector('[data-file='+key+']');
+  async function update() {
+    const scope=select.value;
+    for (const b of el.querySelectorAll('button')) b.disabled=true;
+    const request=await makeRequest({map,...context},scope);
+    if (select.value!==scope) return;
+    area.value=prompt(request,getAppLanguage());
+    button('clipboard').textContent=t.clipboard;
+    const whole=scope==='all'||scope==='structure';
+    const canShare=!!context.sourceHash && (whole||!!map.score);
+    el.querySelector('[data-manual]').hidden=canShare;
+    if (button('score')) {
+      button('score').hidden=!canShare;
+      button('score').textContent=whole?t.full:t.extract;
+    }
+    for (const b of el.querySelectorAll('button')) b.disabled=false;
+  }
+  select.onchange=update;
+  button('clipboard').onclick=async()=>{
+    try { await navigator.clipboard.writeText(area.value); button('clipboard').textContent=t.copied; }
+    catch { area.focus(); area.select(); if (document.execCommand('copy')) button('clipboard').textContent=t.copied; }
+  };
+  button('prompt').onclick=()=>saveFile('spino-prompt.txt',new Blob([area.value],{type:'text/plain;charset=utf-8'}))
+    .catch(()=>{if(el.isConnected) dialog.querySelector('#cp-form-error').textContent=t.failed;});
+  if (button('score')) button('score').onclick=async()=>{
+    const scope=select.value;
+    const control=button('score');
+    control.disabled=select.disabled=true;
+    try {
+      if (scope==='all'||scope==='structure') {
+        const source=await score.localAsset(context.sourceHash);
+        await saveFile('spino.pdf',new Blob([Uint8Array.from(atob(source.base64),c=>c.charCodeAt(0))],{type:'application/pdf'}));
+      } else {
+        const b=map.blocks[Number(scope.slice(1))-1];
+        const blob=await score.excerpt(map.score,b);
+        if (el.isConnected && dialog.open) await saveFile('spino-'+b.start+'-'+b.end+'.pdf',blob);
+      }
+    } catch { if (el.isConnected) dialog.querySelector('#cp-form-error').textContent=t.unavailable; }
+    finally {control.disabled=select.disabled=false;}
+  };
+  return update();
+}
+
+export function importAnalysis({map,t,esc,showDialog,dialog,formEnd,score,commit,...context}) {
+  showDialog(t.importAnalysis,`<form><label>${t.paste}
+    <textarea rows="8" name="json" maxlength="${maxResponse}" required placeholder="{ … }"></textarea></label>
+    <input type="file" accept=".json,application/json" aria-label="JSON">
+    ${formEnd(t.review)}</form>`,async data=>{
+    let review;
+    try {review=await reviewResponse(data.get('json'),{map,...context});}
+    catch (e) {throw new Error(e.message==='stale'?t.stale:t.badReply);}
+    const {proposals,targets,limitations}=review;
+    const initial=review.scope==='structure';
+    const blocks=[...new Set(proposals.map(p=>targets.get(p.target)))];
+    let geometry=map.score;
+    if (initial && blocks.length && context.sourceHash && !geometry) {
+      const source=await score.localAsset(context.sourceHash);
+      geometry=await locateBars(source.base64,context.sourceHash,()=>dialog.open).catch(()=>null);
+    }
+    const previewMap=initial?{...map,blocks,score:geometry}:map;
+    const cards=proposals.map((p,i)=>{
+      const b=targets.get(p.target);
+      const what=p.type==='link' ? t[p.relation]+' → '+targets.get(p.to).name : p.text||p.name;
+      return `<label class="st-proposal check"><input type="checkbox" name="accept" value="${i}">
+        <span><small>${initial?t.movement+' '+b.movement:esc(b.name)} · ${t[p.type]} · ${p.start??b.start}–${p.end??b.end}</small>
+        <strong>${esc(what)}</strong>${esc(p.reason)}
+        ${initial?`<br>${t.cue} · ${esc(b.cue)}${b.link?`<br>${t[b.relation]} · ${esc(targets.get(b.link).name)}`:''}`:''}</span></label>
+        ${initial && geometry?`<details><summary>${t.expand} · ${b.start}–${b.end}</summary>${score.markup(previewMap,b,true)}</details>`:''}`;
+    }).join('');
+    const preview=blocks.length===1?score.markup(map,blocks[0],true):'';
+    showDialog(t.review,`<form class="st-proposals"><p>${proposals.length?t.choose:t.noChanges}</p>
+      ${initial && proposals.length ? `<p class="muted">${geometry?t.estimate:t.unmapped}</p>` : ''}
+      ${limitations.map(s=>`<p class="muted">${esc(s)}</p>`).join('')}
+      ${preview?`<details><summary>${t.expand}</summary>${preview}</details>`:''}
+      ${cards}${proposals.length?formEnd(t.apply):''}</form>`,async selection=>{
+      const indices=selection.getAll('accept').map(Number);
+      if (!indices.length) throw new Error(t.choose);
+      const target=targets.get(proposals[indices[0]].target);
+      await commit(()=>acceptResponse(geometry?{...map,score:geometry}:map,review,indices),initial?undefined:target.id);
+      dialog.close();
+    });
+    for (const details of dialog.querySelectorAll('.st-proposals details')) {
+      details.name='study-preview';
+      details.ontoggle=()=>{if (details.open) score.paint(details,previewMap);};
+    }
+  });
+  const input=dialog.querySelector('input[type=file]');
+  const area=dialog.querySelector('textarea');
+  input.onchange=async()=>{
+    const file=input.files[0];
+    if (!file) return;
+    area.value='';
+    try {
+      if (file.size>maxResponse) throw new Error();
+      area.value=await file.text();
+      dialog.querySelector('#cp-form-error').textContent='';
+    } catch {dialog.querySelector('#cp-form-error').textContent=t.badReply;}
+  };
+}

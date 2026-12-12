@@ -1,6 +1,6 @@
 # Studio beta plan for SPino
 
-Status | First browser beta for review
+Status | PDF and chat exchange verified in Chromium. Android beta integration awaiting native review
 --- | ---
 Baseline | `master` at `664c93ae`, SPino 6.2.6-beta.2, Android build 146
 Working branch | `codex/studio-beta`
@@ -11,11 +11,15 @@ Studio is a space within a repertoire work for understanding its structure and p
 
 ## Try the current browser beta
 
-Run `npm ci` and `npm run dev:studio` on this branch. Open the local URL on port 5187 in a disposable browser profile. For a production-style review run `npm run build:studio` followed by `npm run preview:studio` on port 4187. Each origin has its own local storage. Ordinary builds continue to use `dist` with Studio disabled. Build the two modes sequentially because both prepare shared resources in `public`.
+Run `npm ci` and `npm run dev:studio` on this branch. Open the local URL on port 5187 in a disposable browser profile. For a production-style review run `npm run build:studio` followed by `npm run preview:studio` on port 4187. Each origin has its own local storage. The normal build uses `dist` and loads Studio only when the Android plugin confirms the existing beta application ID. Build the two modes sequentially because both prepare shared resources in `public`.
 
 Open **Library → My repertoire**, add a sample work, then open its **Studio · Beta** resource. **Restore map** can load the [24-bar review example](example.json). Check the destination and block list before confirming. Select **A′ · Regreso** and compare it with **A · Tema**. Edit the cue and check Undo, Redo and Back. The example is an invented exercise.
 
-The browser beta covers manual blocks, comparisons, cues, study notes and map files. Save a separate JSON copy before changing profiles, replacing a notebook or removing data. A copy contains all block names, ranges, links, notes and cues. It excludes the notebook, score, work ID and history. Studio sends nothing to a chat service. The PDF, recall and chat workflows described below are planned.
+To start from an unstructured local PDF, open the work and choose **Studio → Create structure with ChatGPT**. Review the prompt, then copy or save it and download the original PDF only if you intend to share it. The PDF includes any identifying information and markings already embedded in the file. Studio makes no provider request. Take both to your own chat, then paste the JSON or choose a file in **Import analysis**. Check bar locations and accept selected sections. The shape and ordering of the sections come from the reply. The optional local geometry detector only estimates bar positions.
+
+Save a separate JSON map copy before changing profiles, replacing a notebook or removing data. It includes block names, ranges, links, notes, cues and optional PDF fingerprint and coordinates. It excludes notebook data, PDF bytes, work ID and history. Recall exercises, manual coordinate adjustments and cross-device study sync remain future work.
+
+See [Android handoff](android-handoff.md) for the updated distribution decision. The original delivery plan below is historical where it conflicts with that handoff.
 
 See the [review record](browser-review.md) for storage decisions, current limits and test commands.
 

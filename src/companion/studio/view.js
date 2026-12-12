@@ -1,6 +1,9 @@
 import {entryCopy} from './copy.js';
 import {emptyMap, maxCopyBytes, parseCopy, readMap, removeBlock} from './map.js';
 import {blockEditor} from './edit.js';
+import {studyScore} from './score.js';
+import {locateBars} from './systems.js';
+import {exportAnalysis,importAnalysis,saveFile} from './chat.js';
 import {ui} from '../locale.js';
 import {icon} from '../icons.js';
 import './studio.css';
@@ -19,6 +22,7 @@ const chain = glyph('M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0
 export async function mount(root, options) {
   const {store, work, showDialog, formEnd, dialog, esc, toast, back} = options;
   const t = entryCopy();
+  const score = studyScore(options,t);
   const leave = btn('back',arrow,'quiet',`aria-label="${ui('Back','Volver')}"`);
   let local, map, revision;
   try {
@@ -42,6 +46,7 @@ export async function mount(root, options) {
   function details(b) {
     return `<div class="st-caption">${movement(b)}${t[b.kind]} · ${t.bars} ${bars(b)}</div>
       <h3>${esc(b.name)}</h3>
+      ${score.markup(map,b)}
       ${b.cue ? `<section class="st-cue"><strong>${pin}${t.cue}</strong><p>${esc(b.cue)}</p></section>` : ''}
       ${b.note ? `<section class="st-note"><strong>${t.note}</strong><p>${esc(b.note)}</p></section>` : ''}
       ${!b.cue && !b.note ? `<p class="muted">${t.missing}</p>` : ''}`;
@@ -108,15 +113,21 @@ export async function mount(root, options) {
     selected = b?.id;
     remembered.set(work.id,selected);
     root.innerHTML = `<div class="st-head">${leave}<div><h2>${esc(work.title)}</h2>
-      ${work.composer?`<span>${esc(work.composer)}</span>`:''}</div></div>
+      ${work.composer?`<span>${esc(work.composer)}</span>`:''}</div>
+      ${b?`<div class="st-ai">${btn('analyze',icon('note')+t.analyze,'primary')}${btn('import',t.importAnalysis)}</div>`:''}</div>
       <div class="st-tools"><h2>${t.map}</h2>
         ${btn('undo',rewind,'quiet',`aria-label="${t.undo}" title="${t.undo}" ${past.length?'':'disabled'}`)}
         ${btn('redo',rewind,'quiet st-redo',`aria-label="${t.redo}" title="${t.redo}" ${future.length?'':'disabled'}`)}
         ${b ? btn('add',icon('plus')+t.new,'primary') : ''}
       </div>
       ${comparing ? comparison(b) : b ? `<div class="st-layout"><div>${diagram()}</div>${panel(b)}</div>` :
-        `<div class="st-empty">${icon('technique')}<p>${t.intro}</p>${btn('add',icon('plus')+t.first,'primary')}</div>`}
+        `<div class="st-empty">${icon('technique')}<p>${t.begin}</p>
+        <div class="st-files">${btn('analyze',t.structure,'primary')}${btn('import',t.importAnalysis)}</div>
+        ${btn('add',icon('plus')+t.first,'quiet')}</div>`}
+      ${options.assetId && b && !map.score ? btn('locate',t.locate) : ''}
+      ${map.score && b ? `<p class="muted">${t.estimate}</p>` : ''}
       <footer><span>${t.local}</span><div>${secondary('copy',t.copy,!b)}${secondary('restore',t.restore,false)}</div></footer>`;
+    score.paint(root,map);
     if (focus) root.querySelector(focus)?.focus({preventScroll:true});
   }
   async function commit(change, nextId, direction = 'edit') {
@@ -161,14 +172,6 @@ export async function mount(root, options) {
     };
     input.click();
   }
-  function download() {
-    const a = document.createElement('a');
-    const url = URL.createObjectURL(new Blob([JSON.stringify(map,null,2)], {type:'application/json'}));
-    a.href = url;
-    a.download = 'spino-studio.json';
-    a.click();
-    setTimeout(()=>URL.revokeObjectURL(url),10000);
-  }
   root.onclick = async event => {
     const control = event.target.closest('[data-study]');
     if (!control || saving) return;
@@ -177,6 +180,23 @@ export async function mount(root, options) {
     try {
       switch (study) {
         case 'back': back(); break;
+        case 'locate': {
+          control.disabled=true;
+          try {
+            const source=await score.localAsset();
+            const found=await locateBars(source.base64,source.hash,()=>root.isConnected);
+            if (found && root.isConnected) await commit(()=>readMap({...map,score:found}),selected);
+            else toast(t.unmapped);
+          } finally { control.disabled=false; }
+          break;
+        }
+        case 'analyze': case 'import': {
+          const open = study==='analyze' ? exportAnalysis : importAnalysis;
+          const source=await score.localAsset(map.score?.sha256).catch(()=>null);
+          if (!root.isConnected) return;
+          await open({map,selected,t,esc,showDialog,dialog,formEnd,score,commit,revision,studyKey:local.studyKey,sourceHash:source?.hash});
+          break;
+        }
         case 'pick': {
           selected = id;
           comparing = false;
@@ -208,7 +228,7 @@ export async function mount(root, options) {
           if (snapshot) await commit(()=>snapshot.map,snapshot.selected,study);
           break;
         }
-        case 'copy': download(); break;
+        case 'copy': await saveFile('spino-studio.json',new Blob([JSON.stringify(map,null,2)],{type:'application/json'})); break;
         case 'restore': restore(); break;
       }
     } catch (error) { toast(error.message); }

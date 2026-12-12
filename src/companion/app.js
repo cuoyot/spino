@@ -71,7 +71,7 @@ import { midiIndicatorMarkup, setMidiContext } from '../midi-indicator.js';
 import { practiceDefaults, RANGE_LEVELS, HANDS } from './practice-defaults.js';
 import { parseTags, repertoireMarkup, setWorkTrashed, isOnStand, setWorkOnStand } from './repertoire.js';
 import { createScreenAwake, practiceNeedsScreen } from './screen-awake.js';
-import { practiceScreenAwake, scoreFullscreen } from './platform.js';
+import { Native, practiceScreenAwake, scoreFullscreen } from './platform.js';
 import { CloudBackup, cloudAvailable, cloudPlatform } from './cloud-backup.js';
 import { cloudBackupMarkup, cloudSetupMarkup, cloudManageMarkup, cloudConflictMarkup, cloudHelpMarkup } from './cloud-backup-view.js';
 import { photoCropMarkup, loadPhoto, bindPhotoCrop } from './photo-crop.js';
@@ -143,7 +143,8 @@ const btn = (action, text, id = '', css = '') => `<button type="button" data-act
 
 export async function bootCompanion(reader) {
   const root = $('#app-shell');
-  const studio = import.meta.env.MODE === 'studio' ? await import('./studio/view.js') : null;
+  const beta = import.meta.env.MODE === 'studio' || (native && await Native.studioAvailable().then(r=>r.enabled).catch(()=>false));
+  const studio = beta ? await import('./studio/view.js') : null;
   setAppLanguage(document.documentElement.lang);
   const bootMessage = root.querySelector('.boot-message');
   if (bootMessage) bootMessage.textContent = ui('Opening your notebook…', 'Abriendo tu cuaderno…');
@@ -1007,7 +1008,7 @@ export async function bootCompanion(reader) {
       root.querySelector('.cp-nav [data-action=practice]')?.setAttribute('aria-current','page');
     }
     if (studyWork) studio.mount(root.querySelector('[data-studio]'), {
-      work:studyWork, store, esc, showDialog, dialog, formEnd, back:navigateBack, toast,
+      work:studyWork, assetId:sessionOptions().assetFor(studyWork), store, esc, showDialog, dialog, formEnd, back:navigateBack, toast,
     });
     const heading = root.querySelector('.cp-content h1');
     if(libraryRoute(view)) {

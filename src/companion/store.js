@@ -34,6 +34,7 @@ export async function openStore(name='cuaderno-piano') {
       }, false);
       return {
         snapshot,
+        studyKey: key,
         async save(map, revision) {
           let stale = false;
           try {
