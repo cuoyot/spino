@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import { cpSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 
 function localRepertoireFiles() {
@@ -50,10 +51,13 @@ function localOCRFiles() {
 
 // Retain historical authoring baselines in public, but ship only the active bank.
 function compactHanonDelivery() {
-  return { name: 'compact-hanon-delivery', apply: 'build', closeBundle() {
+  let output;
+  return { name: 'compact-hanon-delivery', apply: 'build', configResolved(config) {
+    output = resolve(config.root, config.build.outDir);
+  }, closeBundle() {
     const bank = JSON.parse(readFileSync(new URL('./public/warmups/hanon-video-v1/index.json', import.meta.url), 'utf8'));
     if (!bank.complete || bank.exercises.length !== 10) throw new Error('Complete Hanon video bank required');
-    for (const version of [1, 2, 3]) rmSync(new URL(`./dist/warmups/hanon-frames-v${version}/`, import.meta.url), { recursive: true, force: true });
+    for (const version of [1, 2, 3]) rmSync(resolve(output, 'warmups', `hanon-frames-v${version}`), { recursive: true, force: true });
   } };
 }
 
@@ -62,5 +66,5 @@ export default defineConfig({
   plugins: [compactHanonDelivery(), { name: 'local-pdf-resources', buildStart: localPDFFiles }, { name: 'local-ocr-resources', buildStart: localOCRFiles }, { name: 'local-repertoire', buildStart: localRepertoireFiles }],
   build: { outDir: 'dist', chunkSizeWarningLimit: 4000, rollupOptions: { input: { app:'index.html' } } },
   // the Android project churns on every APK build; watching it reloads the page and can crash the watcher
-  server: { watch: { ignored: ['**/android/**', '**/dist/**', '**/*.apk'] } },
+  server: { watch: { ignored: ['**/android/**', '**/dist/**', '**/dist-studio/**', '**/*.apk'] } },
 });

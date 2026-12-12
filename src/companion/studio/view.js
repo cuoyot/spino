@@ -1,0 +1,217 @@
+import {entryCopy} from './copy.js';
+import {emptyMap, maxCopyBytes, parseCopy, readMap, removeBlock} from './map.js';
+import {blockEditor} from './edit.js';
+import {ui} from '../locale.js';
+import {icon} from '../icons.js';
+import './studio.css';
+
+export {entryCopy};
+const remembered = new Map();
+const btn = (key, text, css = '', extra = '') =>
+  `<button type="button" class="${css}" data-study="${key}" ${extra}>${text}</button>`;
+const bars = b => b.start === b.end ? b.start : `${b.start}–${b.end}`;
+const glyph = (path) => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
+const rewind = glyph('M9 5l-6 6 6 6M3 11h11a6 6 0 0 1 6 6v2');
+const pin = glyph('M9 18h6M10 21h4M9 15c0-3-4-3-4-8a7 7 0 0 1 14 0c0 5-4 5-4 8z');
+const arrow = glyph('M10 6l-6 6 6 6M4 12h16');
+const chain = glyph('M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2');
+
+export async function mount(root, options) {
+  const {store, work, showDialog, formEnd, dialog, esc, toast, back} = options;
+  const t = entryCopy();
+  const leave = btn('back',arrow,'quiet',`aria-label="${ui('Back','Volver')}"`);
+  let local, map, revision;
+  try {
+    local = await store.localStudy(work);
+    map = local.snapshot ? readMap(local.snapshot.map) : emptyMap();
+    revision = local.snapshot?.revision ?? 0;
+  } catch {
+    root.innerHTML = leave + `<p role="alert">${t.failed}</p>`;
+    root.querySelector('button').onclick = back;
+    return;
+  }
+  if (!root.isConnected) return;
+  let selected = remembered.get(work.id), comparing = false, saving = false;
+  const past = [], future = [], folded = new Set();
+  const find = id => map.blocks.find(b => b.id === id);
+  const current = () => find(selected) || map.blocks[0];
+  const movement = b => b.movement !== 1 || map.blocks.some(other => other.movement !== 1) ? `${t.movement} ${b.movement} · ` : '';
+  const reference = b => `${esc(b.name)} · ${t.movement} ${b.movement} · ${t.bars} ${bars(b)}`;
+  const secondary = (key,text, disabled) => btn(key, text, 'quiet',disabled ? 'disabled' : '');
+
+  function details(b) {
+    return `<div class="st-caption">${movement(b)}${t[b.kind]} · ${t.bars} ${bars(b)}</div>
+      <h3>${esc(b.name)}</h3>
+      ${b.cue ? `<section class="st-cue"><strong>${pin}${t.cue}</strong><p>${esc(b.cue)}</p></section>` : ''}
+      ${b.note ? `<section class="st-note"><strong>${t.note}</strong><p>${esc(b.note)}</p></section>` : ''}
+      ${!b.cue && !b.note ? `<p class="muted">${t.missing}</p>` : ''}`;
+  }
+  function panel(b) {
+    const target = find(b.link);
+    const compare = target ? btn('compare',chain+t.compare) : '';
+    return `<aside class="st-info">
+      ${details(b)}
+      ${target ? `<div class="st-relation"><strong>${t[b.relation]}</strong>
+        ${btn('pick',glyph('M5 4v12h14m-5-5 5 5-5 5')+reference(target),'quiet',`data-id="${target.id}"`)}</div>` : ''}
+      ${compare}
+      <div class="st-actions">${btn('edit',icon('edit') + t.edit)}
+      ${b.kind === 'section' ? btn('phrase',t.addPhrase,'quiet') : ''}
+      ${btn('remove',glyph('M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7'),'quiet danger',`title="${t.remove}" aria-label="${t.remove}"`)}</div>
+    </aside>`;
+  }
+  function comparison(b) {
+    const pair = [b,find(b.link)].sort((a,c) => map.blocks.indexOf(a) - map.blocks.indexOf(c));
+    return `<div class="st-compare-head"><strong>${chain}${t[b.relation]}</strong>
+      ${btn('compare',icon('close')+t.closeCompare,'quiet')}</div>
+      <div class="st-layout st-pair">${pair.map(item => `<article class="st-info">${details(item)}</article>`).join('')}</div>`;
+  }
+  function connector(sections) {
+    const b = current();
+    const a = sections.indexOf(b), c = sections.indexOf(find(b.link));
+    if (a < 0 || c < 0 || sections.length > 3) return '';
+    const unit = 100 / sections.length;
+    return `<div class="st-connector" style="margin-left:${(Math.min(a,c)+.5)*unit}%;width:${Math.abs(a-c)*unit}%">
+      <span>${t[b.relation]}</span></div>`;
+  }
+  function diagram() {
+    const items = map.blocks.filter(b=>!b.parent);
+    const movementIds = [...new Set(items.map(b=>b.movement))];
+    return movementIds.map(m => {
+      const row = items.filter(b=>b.movement===m);
+      const sections = row.filter(b=>b.kind==='section');
+      function color(b) {
+        const related = sections.find(s=>s.id===b.link);
+        return (Math.max(0,sections.indexOf(related || b)) % 5);
+      }
+      const node = (b, mode, tint) => {
+        const active = b.id === selected;
+        const attrs = `data-id="${b.id}" data-tone="${tint}" aria-pressed="${active}"`;
+        return btn('pick',`<b>${esc(b.name)}</b><small>${mode==='track'?'':t.bars+' '}${bars(b)}</small>`, 'st-'+mode, attrs);
+      };
+      return `<section class="st-movement">
+        ${movementIds.length>1 || m!==1 ? `<h3>${t.movement} ${m}</h3>` : ''}
+        ${sections.length ? `${connector(sections)}<div class="st-track">${sections.map(b=>node(b,'track',color(b))).join('')}</div>` : ''}
+        <div class="st-list">${row.map(b=>{
+          const children = map.blocks.filter(c=>c.parent===b.id);
+          const fold = children.length ? btn('fold',glyph('M6 9l6 6 6-6'),'quiet st-fold',`data-id="${b.id}" aria-expanded="${!folded.has(b.id)}" aria-label="${esc(b.name)}"`) : '';
+          const tint = b.kind==='section' ? color(b) : 5;
+          return `<div class="st-group" data-tone="${tint}">
+            <div class="st-row">${node(b,'node',tint)}${fold}</div>
+            ${!folded.has(b.id) ? children.map(c=>node(c,'child',tint)).join('') : ''}
+          </div>`;
+        }).join('')}</div>
+      </section>`;
+    }).join('');
+  }
+  function draw(focus) {
+    const b = current();
+    selected = b?.id;
+    remembered.set(work.id,selected);
+    root.innerHTML = `<div class="st-head">${leave}<div><h2>${esc(work.title)}</h2>
+      ${work.composer?`<span>${esc(work.composer)}</span>`:''}</div></div>
+      <div class="st-tools"><h2>${t.map}</h2>
+        ${btn('undo',rewind,'quiet',`aria-label="${t.undo}" title="${t.undo}" ${past.length?'':'disabled'}`)}
+        ${btn('redo',rewind,'quiet st-redo',`aria-label="${t.redo}" title="${t.redo}" ${future.length?'':'disabled'}`)}
+        ${b ? btn('add',icon('plus')+t.new,'primary') : ''}
+      </div>
+      ${comparing ? comparison(b) : b ? `<div class="st-layout"><div>${diagram()}</div>${panel(b)}</div>` :
+        `<div class="st-empty">${icon('technique')}<p>${t.intro}</p>${btn('add',icon('plus')+t.first,'primary')}</div>`}
+      <footer><span>${t.local}</span><div>${secondary('copy',t.copy,!b)}${secondary('restore',t.restore,false)}</div></footer>`;
+    if (focus) root.querySelector(focus)?.focus({preventScroll:true});
+  }
+  async function commit(change, nextId, direction = 'edit') {
+    if (saving) return;
+    saving = true;
+    try {
+      const next = change();
+      await local.save(next,revision);
+      revision++;
+      if (direction === 'undo') past.pop();
+      if (direction === 'redo') future.pop();
+      if (direction === 'edit') future.length = 0;
+      const stack = direction === 'undo' ? future : past;
+      stack.push({map,selected});
+      if (stack.length > 40) stack.shift();
+      map = next;
+      selected = nextId;
+      comparing = false;
+      folded.delete(current()?.parent);
+      draw(current() ? '[data-study=pick][aria-pressed=true]' : '[data-study=add]');
+    } catch (error) {
+      throw new Error(Object.hasOwn(t,error.message) ? t[error.message] : t.failed);
+    } finally { saving = false; }
+  }
+  function restore() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json,application/json';
+    input.onchange = async () => {
+      const file = input.files[0];
+      if (!file) return;
+      try {
+        if (file.size > maxCopyBytes) throw new Error();
+        const incoming = parseCopy(await file.text());
+        if (!root.isConnected) return;
+        showDialog(t.restore,`<form><p>${t.replace}</p><p>${esc(work.title)} · ${t.blocks} (${incoming.blocks.length})</p>
+          <ol>${incoming.blocks.map(b=>`<li>${reference(b)}</li>`).join('')}</ol>${formEnd(t.restore)}</form>`,async()=>{
+          await commit(()=>incoming);
+          dialog.close();
+        });
+      } catch { toast(t.invalid); }
+    };
+    input.click();
+  }
+  function download() {
+    const a = document.createElement('a');
+    const url = URL.createObjectURL(new Blob([JSON.stringify(map,null,2)], {type:'application/json'}));
+    a.href = url;
+    a.download = 'spino-studio.json';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),10000);
+  }
+  root.onclick = async event => {
+    const control = event.target.closest('[data-study]');
+    if (!control || saving) return;
+    const {study,id} = control.dataset;
+    const b = current();
+    try {
+      switch (study) {
+        case 'back': back(); break;
+        case 'pick': {
+          selected = id;
+          comparing = false;
+          folded.delete(find(id)?.parent);
+          draw(`button[data-id="${id}"].${control.classList.contains('st-track')?'st-track':find(id).parent?'st-child':'st-node'}`);
+          if (matchMedia('(max-width: 700px)').matches) root.querySelector('.st-info').scrollIntoView({block:'nearest'});
+          break;
+        }
+        case 'fold':
+          if (folded.has(id)) folded.delete(id); else folded.add(id);
+          draw(`[data-study=fold][data-id="${id}"]`);
+          break;
+        case 'compare':
+          comparing = !comparing;
+          draw('[data-study=compare]');
+          root.querySelector('.st-compare-head, .st-info').scrollIntoView({block:'nearest'});
+          break;
+        case 'add': case 'edit': case 'phrase':
+          blockEditor({...options,t,map,commit,original:study==='edit'?b:null,parent:study==='phrase'?b:null});
+          break;
+        case 'remove':
+          showDialog(t.remove,`<form><p>${reference(b)}</p>${formEnd(t.remove)}</form>`,async()=>{
+            await commit(()=>removeBlock(map,b.id), b.parent);
+            dialog.close();
+          });
+          break;
+        case 'undo': case 'redo': {
+          const snapshot = (study==='undo'?past:future).at(-1);
+          if (snapshot) await commit(()=>snapshot.map,snapshot.selected,study);
+          break;
+        }
+        case 'copy': download(); break;
+        case 'restore': restore(); break;
+      }
+    } catch (error) { toast(error.message); }
+  };
+  draw();
+}

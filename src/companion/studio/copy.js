@@ -1,0 +1,57 @@
+// Keep beta-only copy in the gated Studio chunk. Translation keys refer to the UI only.
+import {getAppLanguage} from '../locale.js';
+
+const labels = {
+  title: ['Studio','Estudio','Estudi','Studio','Stúdió'],
+  resources: ['Work resources','Recursos de la obra','Recursos de l’obra','Material zum Stück','A darab anyagai'],
+  hint: ['Map the piece and add memory cues','Organiza la obra y añade pistas de memoria','Organitza l’obra i afegeix pistes de memòria','Das Stück gliedern und Merkhilfen hinzufügen','Tagold a darabot, és adj hozzá emlékeztetőket'],
+  map: ['Form map','Esquema de la obra','Esquema de l’obra','Formübersicht','Formai vázlat'],
+  blocks: ['Blocks','Bloques','Blocs','Bausteine','Blokkok'],
+  new: ['New block','Nuevo bloque','Nou bloc','Neuer Baustein','Új blokk'],
+  first: ['Create first block','Crear primer bloque','Crea el primer bloc','Ersten Baustein erstellen','Első blokk létrehozása'],
+  intro: ['Start with a section you know. Give it a name and a range of bars.','Empieza por una sección que conozcas. Dale un nombre e indica sus compases.','Comença per una secció que coneguis. Posa-li un nom i indica’n els compassos.','Beginne mit einem vertrauten Abschnitt. Gib ihm einen Namen und einen Taktbereich.','Kezdd egy ismerős szakasszal. Nevezd el, és add meg az ütemhatárait.'],
+  movement: ['Movement','Movimiento','Moviment','Satz','Tétel'],
+  bars: ['Bars','Compases','Compassos','Takte','Ütemek'],
+  start: ['First bar','Compás inicial','Compàs inicial','Erster Takt','Első ütem'],
+  end: ['Last bar','Compás final','Compàs final','Letzter Takt','Utolsó ütem'],
+  name: ['Block name','Nombre del bloque','Nom del bloc','Name des Bausteins','Blokk neve'],
+  type: ['Type','Tipo','Tipus','Typ','Típus'],
+  section: ['Section','Sección','Secció','Abschnitt','Szakasz'],
+  phrase: ['Phrase','Frase','Frase','Phrase','Frázis'],
+  passage: ['Practice passage','Pasaje de práctica','Passatge de pràctica','Übestelle','Gyakorlandó rész'],
+  parent: ['Within section','Dentro de la sección','Dins de la secció','Im Abschnitt','Szakaszon belül'],
+  link: ['Compare with','Comparar con','Compara amb','Vergleichen mit','Összehasonlítás'],
+  relation: ['Relationship','Relación','Relació','Beziehung','Kapcsolat'],
+  repeat: ['Literal repeat','Repetición literal','Repetició literal','Wörtliche Wiederholung','Pontos ismétlés'],
+  variation: ['Variation','Variación','Variació','Variation','Variáció'],
+  transposition: ['Transposition','Transposición','Transposició','Transposition','Transzpozíció'],
+  pattern: ['Shared pattern','Mismo patrón','Mateix patró','Gleiches Muster','Azonos minta'],
+  opening: ['Same beginning','Mismo inicio','Mateix inici','Gleicher Anfang','Azonos kezdet'],
+  note: ['Study notes','Notas de estudio','Notes d’estudi','Übenotizen','Jegyzetek'],
+  cue: ['Memory cue','Pista de memoria','Pista de memòria','Merkhilfe','Emlékeztető'],
+  addPhrase: ['Add phrase','Añadir frase','Afegeix una frase','Phrase hinzufügen','Frázis hozzáadása'],
+  compare: ['Compare passages','Comparar pasajes','Compara passatges','Stellen vergleichen','Részletek összehasonlítása'],
+  closeCompare: ['Close comparison','Cerrar comparación','Tanca la comparació','Vergleich schließen','Összehasonlítás bezárása'],
+  undo: ['Undo','Deshacer','Desfés','Rückgängig','Visszavonás'],
+  redo: ['Redo','Rehacer','Refés','Wiederholen','Újra'],
+  edit: ['Edit block','Editar bloque','Edita el bloc','Baustein bearbeiten','Blokk szerkesztése'],
+  remove: ['Delete block','Eliminar bloque','Elimina el bloc','Baustein löschen','Blokk törlése'],
+  missing: ['Add a note or memory cue when you edit this block.','Al editar el bloque puedes añadir notas y una pista de memoria.','En editar el bloc pots afegir notes i una pista de memòria.','Beim Bearbeiten kannst du Notizen und eine Merkhilfe ergänzen.','Szerkesztéskor jegyzetet és emlékeztetőt adhatsz hozzá.'],
+  copy: ['Save a copy','Guardar copia','Desa una còpia','Kopie speichern','Másolat mentése'],
+  restore: ['Restore map','Restaurar esquema','Restaura l’esquema','Übersicht laden','Vázlat betöltése'],
+  replace: ['Replace the map for this work with these blocks?','¿Sustituir el esquema de esta obra por estos bloques?','Vols substituir l’esquema d’aquesta obra per aquests blocs?','Die Übersicht dieses Stücks durch diese Bausteine ersetzen?','Lecseréled a darab vázlatát ezekre a blokkokra?'],
+  local: ['Map saved on this device only. Save a separate copy before restoring a notebook.','El esquema solo se guarda en este dispositivo. Guarda una copia aparte antes de restaurar un cuaderno.','L’esquema només es desa en aquest dispositiu. Desa’n una còpia abans de restaurar un quadern.','Die Übersicht bleibt auf diesem Gerät. Vor dem Wiederherstellen eines Notizbuchs eine eigene Kopie speichern.','A vázlat csak ezen az eszközön van. A füzet visszaállítása előtt ments külön másolatot.'],
+  invalid: ['Check the block name or map file.','Revisa el nombre del bloque o el archivo del esquema.','Revisa el nom del bloc o el fitxer de l’esquema.','Namen oder Datei der Übersicht prüfen.','Ellenőrizd a nevet vagy a vázlatfájlt.'],
+  range: ['Check the bar order and movement.','Revisa el orden de los compases y el movimiento.','Revisa l’ordre dels compassos i el moviment.','Taktfolge und Satz prüfen.','Ellenőrizd az ütemek sorrendjét és a tételt.'],
+  outside: ['Keep each phrase within its section and movement.','Cada frase debe quedar dentro de su sección y movimiento.','Cada frase ha de quedar dins la seva secció i moviment.','Jede Phrase muss innerhalb ihres Abschnitts und Satzes liegen.','A frázis maradjon a szakaszán és tételén belül.'],
+  broken: ['Choose a comparison without circular links.','Elige una comparación sin enlaces circulares.','Tria una comparació sense enllaços circulars.','Einen Vergleich ohne zyklische Verweise wählen.','Válassz körkörös hivatkozások nélküli összehasonlítást.'],
+  overlap: ['These ranges overlap. Use a practice passage to cross boundaries.','Los intervalos se solapan. Usa un pasaje de práctica para cruzar los límites.','Els intervals se solapen. Fes servir un passatge de pràctica per creuar els límits.','Die Bereiche überlappen sich. Nutze eine Übestelle über die Grenze hinweg.','Átfedő tartományok. A határok átlépéséhez válassz gyakorlandó részt.'],
+  linked: ['Move child phrases or remove incoming links first.','Primero mueve las frases o quita los enlaces que apuntan a este bloque.','Primer mou les frases o treu els enllaços a aquest bloc.','Zuerst Phrasen verschieben oder eingehende Verweise entfernen.','Előbb helyezd át a frázisokat, vagy távolítsd el az ide mutató hivatkozásokat.'],
+  conflict: ['The map has changed. Reopen Studio before editing.','El esquema ha cambiado. Vuelve a abrir Estudio antes de editar.','L’esquema ha canviat. Torna a obrir Estudi abans d’editar.','Die Übersicht wurde geändert. Studio erneut öffnen.','A vázlat megváltozott. Nyisd meg újra a Stúdiót.'],
+  failed: ['Could not access local storage. Try again.','No se pudo acceder al almacenamiento local. Inténtalo de nuevo.','No s’ha pogut accedir a l’emmagatzematge local. Torna-ho a provar.','Lokaler Speicher nicht verfügbar. Erneut versuchen.','A helyi tárhely nem érhető el. Próbáld újra.'],
+};
+
+export function entryCopy() {
+  const index = ['en','es','ca','de','hu'].indexOf(getAppLanguage());
+  return Object.fromEntries(Object.entries(labels).map(([key,row]) => [key, row[index] ?? row[0]]));
+}

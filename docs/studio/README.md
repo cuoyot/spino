@@ -1,6 +1,6 @@
 # Studio beta plan for SPino
 
-Status | Proposed design for review
+Status | First browser beta for review
 --- | ---
 Baseline | `master` at `664c93ae`, SPino 6.2.6-beta.2, Android build 146
 Working branch | `codex/studio-beta`
@@ -8,6 +8,16 @@ First review | Build a map for one repertoire work, close the score and recover 
 Delivery | [Beta stages, integration decisions and acceptance tests](delivery.md)
 
 Studio is a space within a repertoire work for understanding its structure and practising recall. A pianist should be able to answer three questions away from the written score. Where am I in the piece? What changes on this return? Can I start here without playing from the beginning?
+
+## Try the current browser beta
+
+Run `npm ci` and `npm run dev:studio` on this branch. Open the local URL on port 5187 in a disposable browser profile. For a production-style review run `npm run build:studio` followed by `npm run preview:studio` on port 4187. Each origin has its own local storage. Ordinary builds continue to use `dist` with Studio disabled. Build the two modes sequentially because both prepare shared resources in `public`.
+
+Open **Library → My repertoire**, add a sample work, then open its **Studio · Beta** resource. **Restore map** can load the [24-bar review example](example.json). Check the destination and block list before confirming. Select **A′ · Regreso** and compare it with **A · Tema**. Edit the cue and check Undo, Redo and Back. The example is an invented exercise.
+
+The browser beta covers manual blocks, comparisons, cues, study notes and map files. Save a separate JSON copy before changing profiles, replacing a notebook or removing data. A copy contains all block names, ranges, links, notes and cues. It excludes the notebook, score, work ID and history. Studio sends nothing to a chat service. The PDF, recall and chat workflows described below are planned.
+
+See the [review record](browser-review.md) for storage decisions, current limits and test commands.
 
 ## Entry and language
 

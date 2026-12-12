@@ -1,0 +1,71 @@
+{
+  "format": "spino-studio-map",
+  "version": 1,
+  "blocks": [
+    {
+      "id": "theme",
+      "kind": "section",
+      "name": "A · Tema",
+      "movement": 1,
+      "start": 1,
+      "end": 8,
+      "parent": "",
+      "link": "",
+      "relation": "",
+      "cue": "Deja cantar la voz superior.",
+      "note": "La primera frase queda abierta. La segunda descansa en la dominante."
+    },
+    {
+      "id": "question",
+      "kind": "phrase",
+      "name": "Pregunta",
+      "movement": 1,
+      "start": 1,
+      "end": 4,
+      "parent": "theme",
+      "link": "",
+      "relation": "",
+      "cue": "",
+      "note": ""
+    },
+    {
+      "id": "answer",
+      "kind": "phrase",
+      "name": "Respuesta",
+      "movement": 1,
+      "start": 5,
+      "end": 8,
+      "parent": "theme",
+      "link": "",
+      "relation": "",
+      "cue": "",
+      "note": ""
+    },
+    {
+      "id": "contrast",
+      "kind": "section",
+      "name": "B · Contraste",
+      "movement": 1,
+      "start": 9,
+      "end": 16,
+      "parent": "",
+      "link": "",
+      "relation": "",
+      "cue": "Prepara el salto con la izquierda.",
+      "note": "El bajo cambia de registro."
+    },
+    {
+      "id": "return",
+      "kind": "section",
+      "name": "A′ · Regreso",
+      "movement": 1,
+      "start": 17,
+      "end": 24,
+      "parent": "",
+      "link": "theme",
+      "relation": "opening",
+      "cue": "Piensa en el bajo antes de la última frase.",
+      "note": "El tema vuelve en el compás 17. El bajo cambia en el 23 y conduce al cierre."
+    }
+  ]
+}

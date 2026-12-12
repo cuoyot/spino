@@ -3,6 +3,9 @@
   "version": "6.2.6-beta.2",
   "scripts": {
     "dev": "vite",
+    "dev:studio": "vite --mode studio --port 5187 --strictPort",
+    "build:studio": "vite build --mode studio --outDir dist-studio",
+    "preview:studio": "vite preview --mode studio --outDir dist-studio --port 4187 --strictPort",
     "preview": "vite preview",
     "build": "vite build",
     "ios:sync": "npm run build && cap sync ios",

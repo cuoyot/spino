@@ -1,0 +1,68 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {emptyMap, changeBlock, readMap, removeBlock, parseCopy} from '../src/companion/studio/map.js';
+import {entryCopy} from '../src/companion/studio/copy.js';
+import {APP_LANGUAGES, setAppLanguage} from '../src/companion/locale.js';
+import {workDetailMarkup} from '../src/companion/work-detail.js';
+
+const a = {id:'a',kind:'section',name:'A',start:0,end:4,movement:1,parent:'',cue:'',note:'',link:'',relation:''};
+const phrase = {...a,kind:'phrase',id:'intro',name:'First phrase',parent:'a',end:2};
+const repeat = {...a,id:'return',name:'A′',start:9,end:12,link:'a',relation:'opening',cue:'Bass changes'};
+const documentWith = (...blocks) => readMap({...emptyMap(),blocks});
+
+test('pickup, multiple movements, nested phrases and overlapping practice ranges preserve written order', () => {
+  const passage = {...a,kind:'passage',id:'join',start:4,end:10};
+  const next = {...a,id:'next',movement:2};
+  const map = documentWith(next,repeat,phrase,a,passage);
+  assert.deepEqual(map.blocks.map(b=>b.id),['a','intro','join','return','next']);
+  const edited = changeBlock(map,{...a,name:'Opening'});
+  assert.equal(edited.blocks[3].link,'a');
+  assert.equal(map.blocks[0].name,'A');
+  assert.deepEqual(removeBlock(edited,'intro').blocks.map(b=>b.id),['a','join','return','next']);
+});
+
+test('formal ranges are inclusive, ordered and constrained to their parent and movement', () => {
+  for (const change of [{start:-1},{start:3.5},{end:10000},{start:5},{movement:0}]) {
+    assert.throws(()=>documentWith({...a,...change}),/range/);
+  }
+  assert.throws(()=>documentWith(a,{...repeat,start:4}),/overlap/);
+  assert.throws(()=>documentWith(a,phrase,{...phrase,id:'second',start:2,end:4}),/overlap/);
+  assert.throws(()=>documentWith(a,{...phrase,movement:2}),/outside/);
+  assert.throws(()=>changeBlock(documentWith(a,phrase),{...a,end:1}),/outside/);
+  assert.throws(()=>documentWith({...a,parent:'a'}),/outside/);
+});
+
+test('deletion and edits cannot strand phrases, break links or introduce cycles', () => {
+  assert.throws(()=>removeBlock(documentWith(a,phrase),'a'),/linked/);
+  assert.throws(()=>removeBlock(documentWith(a,repeat),'a'),/linked/);
+  assert.throws(()=>documentWith(repeat),/broken/);
+  assert.throws(()=>documentWith({...a,link:'a',relation:'opening'}),/broken/);
+  assert.throws(()=>documentWith({...a,link:repeat.id,relation:'repeat'},repeat),/broken/);
+  assert.throws(()=>documentWith(a,a),/invalid/);
+});
+
+test('map files contain only known fields and never select a notebook, work or asset', () => {
+  const clean = documentWith(a,repeat);
+  const external = {...clean,workId:'another',blocks:[{...a,assetId:'other'},repeat]};
+  assert.deepEqual(parseCopy(JSON.stringify(external)),clean);
+  for (const file of ['bad JSON',null,{...clean,version:2},{...clean,blocks:[repeat]},
+    {...clean,blocks:[{...a,id:'" onclick="'}]}, {...clean,blocks:[{...a,note:'x'.repeat(2001)}]}]) {
+    assert.throws(()=>parseCopy(JSON.stringify(file)),/invalid/);
+  }
+});
+
+test('Studio appears only in opted-in active work details in each supported language', () => {
+  const names = {en:'Studio',es:'Estudio',ca:'Estudi',de:'Studio',hu:'Stúdió'};
+  const work = {id:'musical-id',title:'A′',bpm:80};
+  try {
+    for (const lang of Object.keys(APP_LANGUAGES)) {
+      setAppLanguage(lang);
+      const studio = entryCopy();
+      assert.equal(studio.title,names[lang]);
+      assert.ok(Object.values(studio).every(value=>value?.trim()));
+      assert.ok(workDetailMarkup(work,{studio}).includes(studio.title+' · Beta'));
+      assert.doesNotMatch(workDetailMarkup(work),/open-studio/);
+      assert.doesNotMatch(workDetailMarkup({...work,trashedAt:'2026-01-02'},{studio}),/open-studio/);
+    }
+  } finally {setAppLanguage('en');}
+});

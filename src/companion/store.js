@@ -18,6 +18,48 @@ export async function openStore(name='cuaderno-piano') {
   };
   const read = (store, key) => request(db.transaction(store).objectStore(store).get(key));
   return {
+    // Notebook-local keys are outside the export allowlist and never notify sync listeners.
+    async localStudy({id, addedAt}) {
+      let generation, key, snapshot;
+      await write(['state'], tx => {
+        const state = tx.objectStore('state');
+        const stamp = state.get('study-generation');
+        stamp.onsuccess = () => {
+          generation = stamp.result || crypto.randomUUID();
+          if (!stamp.result) state.put(generation, 'study-generation');
+          key = ['study-v1', generation, id, addedAt || ''];
+          const previous = state.get(key);
+          previous.onsuccess = () => { snapshot = previous.result; };
+        };
+      }, false);
+      return {
+        snapshot,
+        async save(map, revision) {
+          let stale = false;
+          try {
+            await write(['state'], tx => {
+              const state = tx.objectStore('state');
+              const current = state.get('current');
+              const stamp = state.get('study-generation');
+              const previous = state.get(key);
+              previous.onsuccess = () => {
+                const active = current.result?.works.find(w => w.id === id && !w.trashedAt);
+                if (!active || active.addedAt !== addedAt || stamp.result !== generation ||
+                    (previous.result?.revision ?? 0) !== revision) {
+                  stale = true;
+                  tx.abort();
+                  return;
+                }
+                state.put({revision: revision + 1, map}, key);
+              };
+            }, false);
+          } catch (error) {
+            if (stale) throw new Error('conflict');
+            throw error;
+          }
+        },
+      };
+    },
     onChange(listener) { listeners.add(listener); return () => listeners.delete(listener); },
     syncBase: () => read('state', 'cloud-sync-base-v1'),
     saveSyncBase(value) { return write(['state'], tx => tx.objectStore('state').put(value, 'cloud-sync-base-v1'), false); },
@@ -90,6 +132,7 @@ export async function openStore(name='cuaderno-piano') {
           tx.objectStore('assets').clear();
           for (const asset of backup.assets) tx.objectStore('assets').put(asset);
           tx.objectStore('state').put(backup.data, 'current');
+          if (syncBase === undefined) tx.objectStore('state').delete('study-generation');
           if (syncBase !== undefined) tx.objectStore('state').put(syncBase, 'cloud-sync-base-v1');
           else tx.objectStore('state').delete('cloud-sync-base-v1');
           if (backup.library) tx.objectStore('state').put(backup.library, LIBRARY_KEY);

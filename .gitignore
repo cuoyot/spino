@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-studio/
 android/app/build/
 android/build/
 android/.gradle/

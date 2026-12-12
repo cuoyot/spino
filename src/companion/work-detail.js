@@ -9,7 +9,7 @@ import { scoreIcon, printActionButton } from './score-controls.js';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const button = (action, label, id, css = '', attributes = '') => `<button type="button" data-action="${action}" data-id="${esc(id)}" class="${css}" ${attributes}>${label}</button>`;
 
-export function workDetailMarkup(work, { hasScore = false, recordingCount = 0, history = '', totalMs = 0, thumbnailAssetId = work.assetId } = {}) {
+export function workDetailMarkup(work, { studio, hasScore = false, recordingCount = 0, history = '', totalMs = 0, thumbnailAssetId = work.assetId } = {}) {
   const heading = `<h1 class="cp-detail-title" data-detail-title>${esc(work.title)}</h1>${work.composer ? `<p class="muted">${esc(work.composer)}</p>` : ''}`;
   if (work.trashedAt) return `<div class="cp-work-page"><section class="cp-card">${heading}<p>${ui('This work is in trash. Its score, annotations, history and existing plans are preserved.', 'Esta obra está en la papelera. Conserva su partitura, anotaciones, historial y planes.')}</p>${button('restore-work', ui('Restore work', 'Restaurar obra'), work.id, 'primary')}</section>${history}</div>`;
   const scoreAction = hasScore ? 'open-pdf' : work.libraryId ? 'library-detail' : 'attach-pdf';
@@ -37,8 +37,9 @@ export function workDetailMarkup(work, { hasScore = false, recordingCount = 0, h
       ${work.tempoMark?`<p class="muted cp-work-tempo">${ui('Printed tempo: ','Tempo impreso: ')}${esc(work.tempoMark)}</p>`:''}
       ${work.notes ? `<p class="cp-work-notes">${esc(work.notes)}</p>` : ''}
     </section>
-    <section class="cp-work-resources" aria-label="${ui('Score and recordings', 'Partitura y grabaciones')}">
+    <section class="cp-work-resources" aria-label="${studio ? studio.resources : ui('Score and recordings', 'Partitura y grabaciones')}">
       <div class="cp-work-resource">${button(scoreAction, `<span class="cp-work-resource-icon">${icon('reading')}</span><span class="cp-work-resource-copy"><strong>${scoreLabel}</strong>${scoreHint ? `<small>${scoreHint}</small>` : ''}</span><span aria-hidden="true">›</span>`, scoreAction === 'library-detail' ? work.libraryId : work.id, 'quiet cp-work-resource-open')}${hasScore ? printActionButton('print-work', work.id, esc) : ''}</div>
+      ${studio ? `<div class="cp-work-resource">${button('open-studio', `<span class="cp-work-resource-icon">${icon('technique')}</span><span class="cp-work-resource-copy"><strong>${studio.title} · Beta</strong><small>${studio.hint}</small></span><span aria-hidden="true">›</span>`, work.id, 'quiet cp-work-resource-open')}</div>` : ''}
       <div class="cp-work-resource">${button('work-media', `<span class="cp-work-resource-icon">${scoreIcon('record')}</span><span class="cp-work-resource-copy"><strong>${ui('Recordings', 'Grabaciones')} <span class="cp-work-count">${recordingCount}</span></strong></span><span aria-hidden="true">›</span>`, work.id, 'quiet cp-work-resource-open')}${button('record-work', ui('Record', 'Grabar'), work.id, 'quiet cp-work-record')}</div>
     </section>
     <h2 class="cp-section">${ui('Sessions for this work', 'Sesiones de esta obra')}</h2>${history}

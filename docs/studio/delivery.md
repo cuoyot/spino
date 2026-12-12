@@ -1,6 +1,6 @@
 # Studio delivery and review
 
-Proposed implementation sequence for the [Studio design](README.md). Only planning documents are included in this change. The stage names below are internal review milestones. No version number, public distribution, Play submission or website release is assigned.
+Implementation sequence for the [Studio design](README.md). The [first browser review](browser-review.md) covers the entry and standalone map. The stage names below are internal review milestones. No version number, public distribution, Play submission or website release is assigned.
 
 ## Build isolation
 
@@ -38,7 +38,7 @@ Paths are relative to [src/companion](../../src/companion). Keep new domain and 
 
 ## Local document and recovery
 
-- Start with a dedicated IndexedDB database scoped to the active local notebook identity and work ID. Keep the study ID distinct from the work and asset IDs. Use a generation guard when replacing or restoring a notebook, even if its database name is reused. Keep recovered notebooks separate. Never attach a map by work title.
+- The browser beta uses dedicated IndexedDB keys in the active notebook database. This allows atomic verification of the work, notebook generation and map revision. Keep study records outside the notebook export and synchronization data. Keep recovered notebooks separate. Never attach a map by work title.
 - Store movements, ordered bars with stable IDs and editable labels, inclusive single-movement ranges, nested formal blocks, optional overlapping practice spans, relations, cues and annotations. Reject cycles, reversed bounds, missing references and formal children outside a parent. Keep selection, zoom and collapsed state independent of musical revisions.
 - Allow map-only documents. A region can refer to a range before individual bars are located. Store page number from 1, normalized coordinates in the same orientation as the viewer, asset ID and hash of the source bytes. One span may need several regions. Require review when bar boundaries move. Direct navigation to an unmapped bar must never imply exact positioning.
 - Persist a complete change in one transaction with a revision check. Capture import mappings and history in the same transaction. On failure retain the draft and expose retry. When an edit would leave dangling references, list dependents and offer reassignment or cancellation.
