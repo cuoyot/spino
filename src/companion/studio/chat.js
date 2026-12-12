@@ -1,3 +1,4 @@
+import {difference,differenceMarkup} from './differences.js';
 import {rememberRequest} from './incoming.js';
 import {getAppLanguage} from '../locale.js';
 import {native, Native} from '../platform.js';
@@ -123,21 +124,25 @@ export function importAnalysis({map,t,esc,showDialog,dialog,formEnd,score,commit
     }
     if (shared && (dialog.open || !shared.active())) return;
     const previewMap=initial?{...map,blocks,score:geometry}:map;
+    const changes=initial?[]:proposals.map(p=>difference(map.blocks,targets,p));
+    const selectable=initial?proposals.length:changes.filter(c=>c.state==='added').length;
     const cards=proposals.map((p,i)=>{
       const b=targets.get(p.target);
-      const what=p.type==='link' ? t[p.relation]+' → '+targets.get(p.to).name : p.text||p.name;
-      return `<label class="st-proposal check"><input type="checkbox" name="accept" value="${i}">
-        <span><small>${initial?t.movement+' '+b.movement+(b.group?' · '+esc(b.group):''):esc(b.name)} · ${t[p.type]} · ${p.start??b.start}–${p.end??b.end}</small>
-        <strong>${esc(what)}</strong>${esc(p.reason)}
-        ${initial?`<br>${t.cue} · ${esc(b.cue)}${b.link?`<br>${t[b.relation]} · ${esc(targets.get(b.link).name)}`:''}`:''}</span></label>
+      const start=p.start??b.start, end=p.end??b.end;
+      const title=initial?t.movement+' '+b.movement+(b.group?' · '+esc(b.group):''):esc(b.name);
+      const content=initial?`<strong>${esc(p.name)}</strong>${esc(p.reason)}
+        <br>${t.cue} · ${esc(b.cue)}${b.link?`<br>${t[b.relation]} · ${esc(targets.get(b.link).name)}`:''}`
+        :differenceMarkup(changes[i],p,t,esc)+`<span class="muted">${esc(p.reason)}</span>`;
+      return `<label class="st-proposal check"><input type="checkbox" name="accept" value="${i}" ${initial||changes[i].state==='added'?'':'disabled'}>
+        <span><small>${title} · ${t[p.type]} · ${start===end?start:start+'–'+end}</small>${content}</span></label>
         ${initial && geometry?`<details><summary>${t.expand} · ${b.start}–${b.end}</summary>${score.markup(previewMap,b,true)}</details>`:''}`;
     }).join('');
     const preview=blocks.length===1?score.markup(map,blocks[0],true):'';
-    showDialog(t.review,`<form class="st-proposals">${workTitle?`<strong>${esc(workTitle)}</strong>`:''}<p>${proposals.length?t.choose:t.noChanges}</p>
+    showDialog(t.review,`<form class="st-proposals">${workTitle?`<strong>${esc(workTitle)}</strong>`:''}<p>${selectable?t.choose:t.noChanges}</p>
       ${initial && proposals.length ? `<p class="muted">${geometry?t.estimate:t.unmapped}</p>` : ''}
       ${limitations.map(s=>`<p class="muted">${esc(s)}</p>`).join('')}
       ${preview?`<details><summary>${t.expand}</summary>${preview}</details>`:''}
-      ${cards}${proposals.length?formEnd(t.apply):''}</form>`,async selection=>{
+      ${cards}${selectable?formEnd(t.apply):''}</form>`,async selection=>{
       const indices=selection.getAll('accept').map(Number);
       if (!indices.length) throw new Error(t.choose);
       const target=targets.get(proposals[indices[0]].target);

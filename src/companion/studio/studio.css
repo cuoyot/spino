@@ -128,3 +128,8 @@
 .st-part summary::marker { color:var(--studio-accent); }
 .st-part summary small { display:block; margin:4px 0 0 18px; opacity:.8; }
 .st-part > .st-track { margin:0 8px 8px; }
+.st-proposal .st-diff { display:block; white-space:pre-wrap; margin:8px 0; }
+.st-proposal .st-diff small { font-weight:650; color:var(--theme-muted); }
+.st-proposal .st-diff-next { border-inline-start:3px solid var(--theme-link); padding-inline-start:10px; }
+.st-proposal .st-diff-next small { color:var(--theme-link); }
+.st-proposal:has(:disabled) .st-diff-next { border-color:var(--theme-line); }

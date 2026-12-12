@@ -38,7 +38,7 @@ test('Android share opens the matching Studio review and only saves selected cha
       nativePromise:async()=>({enabled:true}),
       nativeCallback:(plugin,method,options,cb)=>{
         if(options.eventName==='studioAnalysis'){
-          window.shareReply=()=>cb({json:${JSON.stringify(json)}});
+          window.deliver=cb;window.shareReply=()=>cb({json:${JSON.stringify(json)}});
           window.shareReply();
         }
       }
@@ -58,5 +58,18 @@ test('Android share opens the matching Studio review and only saves selected cha
   await evaluate('window.shareReply()');
   await wait("document.querySelector('#cp-toast').textContent.includes('esquema actual')");
   assert.equal(await evaluate("document.querySelector('#cp-dialog').open"),false);
+  await evaluate("document.querySelector('[data-study=analyze]').click()");
+  await wait("document.querySelector('.st-chat textarea')?.value");
+  const prompt=await evaluate("document.querySelector('.st-chat textarea').value");
+  const token2=prompt.match(/"token":\s*"([a-f0-9]+)"/)[1];
+  const reply={format,scope:'b1',token:token2,limitations:[],proposals:[
+    {type:'cue',text:'Bass',target:'b1',reason:'Already there'},
+    {type:'cue',text:'Listen for the return',target:'b1',reason:'Contrast'}
+  ]};
+  await evaluate(`window.deliver({json:${JSON.stringify(JSON.stringify(reply))}})`);
+  await wait("document.querySelector('#cp-dialog[open] .st-proposals')");
+  assert.deepEqual(await evaluate("[...document.querySelectorAll('.st-proposals input')].map(e=>e.disabled)"),[true,false]);
+  const diff=await evaluate("document.querySelector('.st-proposals').innerText");
+  for (const label of ['Actual','Bass','Ya está en el esquema','Se añadirá','Listen for the return']) assert.ok(diff.includes(label),diff);
   assert.deepEqual(errors,[]);
 });

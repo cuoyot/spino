@@ -2,6 +2,11 @@
 import {getAppLanguage} from '../locale.js';
 
 const labels = {
+  current: ['Current','Actual','Actual','Aktuell','Jelenlegi'],
+  noneHere: ['None yet','Sin contenido previo','Sense contingut previ','Noch kein Eintrag','Még nincs bejegyzés'],
+  added: ['To add','Se añadirá','S’afegirà','Hinzufügen','Hozzáadás'],
+  unchanged: ['Already in the map','Ya está en el esquema','Ja és a l’esquema','Bereits vorhanden','Már szerepel a vázlatban'],
+  incompatible: ['Conflict with existing content','Incompatible con lo actual','Incompatible amb el contingut actual','Konflikt mit vorhandenem Inhalt','Ütközés a meglévő tartalommal'],
   shareBusy: ['Finish the open task, then share the analysis again.','Termina la tarea abierta y vuelve a compartir el análisis.','Acaba la tasca oberta i torna a compartir l’anàlisi.','Beende zuerst die aktuelle Aufgabe und teile die Analyse erneut.','Fejezd be a megnyitott feladatot, majd oszd meg újra az elemzést.'],
   shareInvalid: ['Share the Studio JSON file or its text, not a chat link.','Comparte el archivo JSON de Estudio o su contenido, no el enlace del chat.','Comparteix el fitxer JSON d’Estudi o el contingut, no l’enllaç del xat.','Teile die JSON-Datei oder ihren Inhalt statt eines Chatlinks.','A JSON-fájlt vagy annak tartalmát oszd meg a csevegés linkje helyett.'],
   share: ['Share analysis','Compartir análisis','Comparteix l’anàlisi','Analyse teilen','Elemzés megosztása'],

@@ -1,3 +1,4 @@
+import {difference} from './differences.js';
 import {digest} from '../library.js';
 import {readMap, relations} from './map.js';
 
@@ -74,7 +75,7 @@ function checkProposal(p,targets) {
       break;
     case 'link':
       if (!sameKeys(p,[...fields,'to','relation']) || !targets.has(p.to) || p.to===p.target ||
-          !relations.includes(p.relation) || target.link) reject('badReply');
+          !relations.includes(p.relation)) reject('badReply');
       break;
     default: reject('badReply');
   }
@@ -134,6 +135,9 @@ export function acceptResponse(map,review,indices) {
     checkProposal(p,review.targets);
     const target=blocks.find(b=>b.id===review.targets.get(p.target).id);
     if (!target) reject('stale');
+    const {state}=difference(blocks,review.targets,p);
+    if (state==='unchanged') continue;
+    if (state!=='added') reject(state);
     if (p.type==='phrase'||p.type==='passage') {
       blocks.push({id:crypto.randomUUID(),name:p.name,kind:p.type,movement:target.movement,start:p.start,end:p.end,
         parent:p.type==='phrase'?target.id:'',link:'',relation:'',cue:'',note:''});
