@@ -1,0 +1,15 @@
+<es-ES>
+Abre Estudio en una obra con PDF para crear su estructura con ChatGPT. Revisa las secciones propuestas, elige cuáles aplicar y compara pasajes. Los mapas se guardan en el dispositivo y quedan fuera de las copias del cuaderno.
+</es-ES>
+<en-US>
+Open Studio on a work with a PDF to map its structure with ChatGPT. Review suggested sections, choose which to apply and compare passages. Maps stay on this device and are excluded from notebook backups.
+</en-US>
+<ca>
+Obre Estudi en una obra amb PDF per crear-ne l’estructura amb ChatGPT. Revisa les seccions proposades, tria quines vols aplicar i compara passatges. Els mapes es desen al dispositiu i queden fora de les còpies del quadern.
+</ca>
+<de-DE>
+Öffne Studio bei einem Werk mit PDF und erstelle mit ChatGPT eine Gliederung. Prüfe die Vorschläge, wähle Abschnitte aus und vergleiche Passagen. Die Gliederungen bleiben lokal und sind in den Sicherungen des Notizbuchs nicht enthalten.
+</de-DE>
+<hu-HU>
+Nyisd meg a Stúdiót egy PDF-fel rendelkező műnél. A ChatGPT segítségével készíts vázlatot, válassz a javasolt szakaszok közül, és hasonlíts össze részleteket. A vázlatok helyben maradnak, a füzet biztonsági mentése nem tartalmazza őket.
+</hu-HU>

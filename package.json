@@ -1,6 +1,6 @@
 {
   "name": "spino",
-  "version": "6.2.6-beta.2",
+  "version": "6.2.6-beta.3",
   "scripts": {
     "dev": "vite",
     "dev:studio": "vite --mode studio --port 5187 --strictPort",
