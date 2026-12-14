@@ -1,0 +1,15 @@
+<es-ES>
+Durante la práctica, toca Estudio en el PDF para consultar las notas y pistas de los compases localizados sin detener el reloj.
+</es-ES>
+<en-US>
+During practice, tap Studio on the PDF to see notes and cues for mapped bars while the timer keeps running.
+</en-US>
+<ca>
+Durant la pràctica, toca Estudi al PDF per consultar les notes i pistes dels compassos localitzats sense aturar el rellotge.
+</ca>
+<de-DE>
+Tippe beim Üben im PDF auf Studio, um Notizen und Merkhilfen zu den zugeordneten Takten zu lesen. Die Uhr läuft weiter.
+</de-DE>
+<hu-HU>
+Gyakorlás közben a PDF-en a Stúdió gombra koppintva megnézheted a megjelölt ütemek jegyzeteit és emlékeztetőit. Az óra tovább jár.
+</hu-HU>

@@ -47,11 +47,11 @@ function downloads(t){
  }[t.lang];
  copy.stableSummary=releaseCopy[0];
  copy.betaSummary={
-  es:"En Perfil, toca «Proponer una función» para compartir tu idea. Puedes copiar el mensaje o revisarlo en tu correo antes de enviarlo.",
-  en:"In Profile, tap “Request a feature” to share your idea. Copy the message or review it in your email app before sending.",
-  ca:"A Perfil, toca «Proposa una funció» per compartir la teva idea. Pots copiar el missatge o revisar-lo al correu abans d’enviar-lo.",
-  de:"Tippe im Profil auf „Funktion vorschlagen“, um deine Idee zu teilen. Kopiere die Nachricht oder prüfe sie vor dem Senden in deiner E-Mail-App.",
-  hu:"A profilodban válaszd a „Funkció javaslata” lehetőséget. Az üzenetet kimásolhatod, vagy elküldés előtt átnézheted a levelezőben.",
+  es:"Durante la práctica, toca Estudio en el PDF para consultar las notas y pistas de los compases localizados sin detener el reloj.",
+  en:"During practice, tap Studio on the PDF to see notes and cues for mapped bars while the timer keeps running.",
+  ca:"Durant la pràctica, toca Estudi al PDF per consultar les notes i pistes dels compassos localitzats sense aturar el rellotge.",
+  de:"Tippe beim Üben im PDF auf Studio, um Notizen und Merkhilfen zu den zugeordneten Takten zu lesen. Die Uhr läuft weiter.",
+  hu:"Gyakorlás közben a PDF-en a Stúdió gombra koppintva megnézheted a megjelölt ütemek jegyzeteit és emlékeztetőit. Az óra tovább jár.",
  }[t.lang];
  const card=(channel,title,version,code,summary,apk)=>`<article class="feature" data-channel="${channel}"><h3>${title} · ${version} (${code})</h3><p>${summary}</p><div class="download-actions"><a class="cta" href="${channel==='stable'?'https://play.google.com/store/apps/details?id=com.miguecoll.spino':`${t.root}downloads/spino-${version}-${code}-beta-android.apk`}" ${channel==='beta'?'download':''}>${apk}</a>${channel==='stable'?`<a class="cta" href="https://apps.apple.com/app/id6828008840">${({en:"Download on the App Store",es:"Descargar en App Store",ca:"Descarrega a l’App Store",de:"Im App Store laden",hu:"Letöltés az App Store-ból"})[t.lang]}</a>`:''}<button type="button" class="release-open" data-release-open="${version}">${copy.notes}</button></div><div class="download-links">${channel==='beta'?`<a href="${t.root}downloads/spino-${version}-checksums.json">SHA-256</a>`:`<a href="${t.root}downloads/spino-${version}-${code}-android.apk" download>${releaseCopy[1]}</a><a href="${t.root}downloads/spino-${version}-checksums.json">SHA-256</a><span>${releaseCopy[2]}</span>`}${channel==='stable'?`<a href="https://github.com/cuoyot/spino/tree/v${version}">${copy.source}</a>`:''}</div></article>`;
  return `<div id="downloads"><h2>${({en:"Download SPino",es:"Descarga SPino",ca:"Descarrega SPino",de:"SPino herunterladen",hu:"SPino letöltése"})[t.lang]}</h2><p class="download-note">${t.ctaNote}</p>${card('stable',copy.stable,STABLE_RELEASE.version,STABLE_RELEASE.code,copy.stableSummary,copy.apk)}${card('beta','Beta',releasePlan.beta.version,releasePlan.beta.build,copy.betaSummary,copy.betaApk)}</div>`;

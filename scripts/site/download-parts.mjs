@@ -2981,5 +2981,116 @@ export default {
       }
     ],
     "contentType": "application/zip"
+  },
+  "/downloads/spino-6.3.1-beta.2-155-android.aab": {
+    "bytes": 71203734,
+    "sha256": "b6f7b715fc9126a18ddf06ec18a067bafbb90e70f4eedd334bf2aed122a703c6",
+    "parts": [
+      {
+        "path": "/downloads/parts/spino-6.3.1-beta.2-155-android.aab.000.bin",
+        "bytes": 20971520,
+        "sha256": "e992d9c224f0563820196b42f97d2a7c40a0efb19d0f88756829f429997b45ba"
+      },
+      {
+        "path": "/downloads/parts/spino-6.3.1-beta.2-155-android.aab.001.bin",
+        "bytes": 20971520,
+        "sha256": "d5485779eb03fb28b9768b8f1c5381530c7bb46e3cb6bdcb4d5931ebd053828d"
+      },
+      {
+        "path": "/downloads/parts/spino-6.3.1-beta.2-155-android.aab.002.bin",
+        "bytes": 20971520,
+        "sha256": "e22b38f130decd3a01a21811277347e826a392272bf0b842690eb2de07862740"
+      },
+      {
+        "path": "/downloads/parts/spino-6.3.1-beta.2-155-android.aab.003.bin",
+        "bytes": 8289174,
+        "sha256": "aeebd70b6b57028be2425e3fdc01f8e32df431ca8a4a408240d28c1f7613cd38"
+      }
+    ],
+    "contentType": "application/octet-stream"
+  },
+  "/downloads/spino-6.3.1-beta.2-155-android.apk": {
+    "bytes": 79968798,
+    "sha256": "7af5035d712cef735d9b636f7a3f9f515a729f5bd15e24ddf06b16e0553cea13",
+    "parts": [
+      {
+        "path": "/downloads/parts/spino-6.3.1-beta.2-155-android.apk.000.bin",
+        "bytes": 20971520,
+        "sha256": "cc7bdc6d360cbbce54c91f169dac79b3f1224400d6b31f278c1e17906a618172"
+      },
+      {
+        "path": "/downloads/parts/spino-6.3.1-beta.2-155-android.apk.001.bin",
+        "bytes": 20971520,
+        "sha256": "39dbbe1693813fa6fd4d191b8a5c5f51533859179c94b2d818d510b6a3a422a7"
+      },
+      {
+        "path": "/downloads/parts/spino-6.3.1-beta.2-155-android.apk.002.bin",
+        "bytes": 20971520,
+        "sha256": "714d2c41853e226e47356a0f56ccfd29acaccf58c102a62d0c162fe111e4cc26"
+      },
+      {
+        "path": "/downloads/parts/spino-6.3.1-beta.2-155-android.apk.003.bin",
+        "bytes": 17054238,
+        "sha256": "71fb27e5930b0204a44a5cd52b004e51fcddb7731855f97b0cb05ce015e9c42f"
+      }
+    ]
+  },
+  "/downloads/spino-6.3.1-beta.2-155-beta-android.apk": {
+    "bytes": 84975551,
+    "sha256": "ceaea29d60d7527eef161288a2040336a91d0b7afb7dd6b5d7815c1d52f7c631",
+    "parts": [
+      {
+        "path": "/downloads/parts/spino-6.3.1-beta.2-155-beta-android.apk.000.bin",
+        "bytes": 20971520,
+        "sha256": "cf7aca95ad5a9eb042a32d028ba216bd14f81a97aff57e63aea13075ea96ecc1"
+      },
+      {
+        "path": "/downloads/parts/spino-6.3.1-beta.2-155-beta-android.apk.001.bin",
+        "bytes": 20971520,
+        "sha256": "f0eff09c9e66aafb3eba9a27f2cb828e11a8f3f23a0c4d458e66849f2b5111ca"
+      },
+      {
+        "path": "/downloads/parts/spino-6.3.1-beta.2-155-beta-android.apk.002.bin",
+        "bytes": 20971520,
+        "sha256": "0eade3662ee2418ca62d53eb4683ab713a9f50556b243ac1ae1f1054b3aa4028"
+      },
+      {
+        "path": "/downloads/parts/spino-6.3.1-beta.2-155-beta-android.apk.003.bin",
+        "bytes": 20971520,
+        "sha256": "98a113cfeaff58c4ebc428bfd0ecdf6424a71f2d16ae1b6355d54fbc901ca4a0"
+      },
+      {
+        "path": "/downloads/parts/spino-6.3.1-beta.2-155-beta-android.apk.004.bin",
+        "bytes": 1089471,
+        "sha256": "b9794856f4039bddf9bd7d3b341b1cbec6ed24e7569f21f789b04ebfb6cfe11d"
+      }
+    ]
+  },
+  "/downloads/spino-6.3.1-beta.2-play-console-handoff.zip": {
+    "bytes": 70882945,
+    "sha256": "49dbfb0980cd4fabacccccbb287bc0979902670caf62f51e708c3693373aea35",
+    "parts": [
+      {
+        "path": "/downloads/parts/spino-6.3.1-beta.2-play-console-handoff.zip.000.bin",
+        "bytes": 20971520,
+        "sha256": "0e9daaf42a73d1d3948cd17e264297ad1984c20508732b47f6f3b3b568fdb613"
+      },
+      {
+        "path": "/downloads/parts/spino-6.3.1-beta.2-play-console-handoff.zip.001.bin",
+        "bytes": 20971520,
+        "sha256": "b50c1a426973c648448bacf3082247af4088e96a8b3c9d6d9e74e0a48530f2df"
+      },
+      {
+        "path": "/downloads/parts/spino-6.3.1-beta.2-play-console-handoff.zip.002.bin",
+        "bytes": 20971520,
+        "sha256": "3b37ff4785ec61ea1b26ceadbfe190b7ac78305154a9a2717760822c46855b51"
+      },
+      {
+        "path": "/downloads/parts/spino-6.3.1-beta.2-play-console-handoff.zip.003.bin",
+        "bytes": 7968385,
+        "sha256": "42294f99b5096cde37a8f5d6c9e5afbac9961d9e5f76965e243c40f8c62f976d"
+      }
+    ],
+    "contentType": "application/zip"
   }
 };
