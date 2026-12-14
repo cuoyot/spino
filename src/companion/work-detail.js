@@ -1,3 +1,4 @@
+import { CHRISTMAS_EDITIONS, christmasCredit } from './christmas-editions.js';
 import { suggestedStudyMarkup } from './christmas-studies.js';
 import {formatProgressDuration} from './progress-duration.js';
 import { ui, getAppLanguage } from './locale.js';
@@ -37,6 +38,7 @@ export function workDetailMarkup(work, { studio, hasScore = false, recordingCoun
       <p class="cp-work-goal">${esc(work.passage || ui('Choose a passage and a clear goal for your next practice.', 'Elige un pasaje y un objetivo concreto para la siguiente práctica.'))}</p>
       ${work.tempoMark?`<p class="muted cp-work-tempo">${ui('Printed tempo: ','Tempo impreso: ')}${esc(work.tempoMark)}</p>`:''}
       ${suggestedStudyMarkup(work.catalogId, esc)}
+      ${christmasCredit(CHRISTMAS_EDITIONS.find(item => item.id === work.catalogId), esc, getAppLanguage())}
       ${work.notes ? `<p class="cp-work-notes">${esc(work.notes)}</p>` : ''}
     </section>
     <section class="cp-work-resources" aria-label="${studio ? studio.resources : ui('Score and recordings', 'Partitura y grabaciones')}">

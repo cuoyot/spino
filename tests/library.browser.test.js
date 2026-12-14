@@ -15,8 +15,8 @@ test('catalogue starts with obtainable scores and opens downloaded piano music w
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await send('Page.navigate', { url }); await wait(`document.querySelector('#app-shell h1')`);
   await disableWarmup(evaluate);
-  await action('catalog'); await wait(`document.querySelector('#library-results')?.textContent.startsWith('134 ')`);
-  assert.match(await evaluate(`document.querySelector('#library-results').textContent`), /^134 /);
+  await action('catalog'); await wait(`document.querySelector('#library-results')?.textContent.startsWith('151 ')`);
+  assert.match(await evaluate(`document.querySelector('#library-results').textContent`), /^151 /);
   assert.equal(await evaluate(`document.querySelectorAll('.cp-catalogue-row').length`),24);
   assert.ok(await evaluate(`document.querySelector('[data-pdf-id]') && document.querySelector('[data-piece-id]')`));
   await shot('catalogue-phone');
@@ -26,14 +26,14 @@ test('catalogue starts with obtainable scores and opens downloaded piano music w
   await send('Emulation.setDeviceMetricsOverride', { width: 768, height: 1024, deviceScaleFactor: 1, mobile: true });
   await shot('pdfs-tablet');
   await action('library-clear');
-  assert.match(await evaluate(`document.querySelector('#library-results').textContent`), /^134 /);
+  assert.match(await evaluate(`document.querySelector('#library-results').textContent`), /^151 /);
   await shot('catalogue-tablet');
-  assert.match(await evaluate(`document.querySelector('#library-results').textContent`), /^134 /);
+  assert.match(await evaluate(`document.querySelector('#library-results').textContent`), /^151 /);
   await action('library-clear');
   await evaluate(`document.querySelector('#library-optional').checked=true;document.querySelector('#library-optional').dispatchEvent(new Event('change',{bubbles:true}))`);
   await wait(`document.querySelector('#library-results')?.textContent.startsWith('1591 ')`);
   await evaluate(`document.querySelector('#library-optional').checked=false;document.querySelector('#library-optional').dispatchEvent(new Event('change',{bubbles:true}))`);
-  await wait(`document.querySelector('#library-results')?.textContent.startsWith('134 ')`);
+  await wait(`document.querySelector('#library-results')?.textContent.startsWith('151 ')`);
   await action('downloads'); await evaluate(`document.querySelector('#wifi-only').checked=false;document.querySelector('#wifi-only').dispatchEvent(new Event('change',{bubbles:true}))`);
   const id = 'mt_eb69b7b3cfc165d7';
   await action('catalog'); await action('library-clear');

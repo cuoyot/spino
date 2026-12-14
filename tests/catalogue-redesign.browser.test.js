@@ -50,14 +50,14 @@ test('compact unified catalogue: continuous scroll, global search, downloaded sc
   await evaluate(`document.querySelector('.cp-page').scrollTop=100000`);
   await wait(`document.querySelectorAll('.cp-catalogue-row').length>=120`);
   await evaluate(`document.querySelector('.cp-page').scrollTop=100000`);
-  await wait(`document.querySelectorAll('.cp-catalogue-row').length===134`);
+  await wait(`document.querySelectorAll('.cp-catalogue-row').length===151`);
   assert.equal(await evaluate(`document.querySelector('[data-action=library-more]')`),null);
   const scroll=await evaluate(`document.querySelector('.cp-page').scrollTop`);
   await evaluate(`document.querySelector('[data-action=library-detail]').click()`);await wait(`document.querySelector('[data-action=catalog]')`);await click('catalog');
-  assert.equal(await evaluate(`document.querySelectorAll('.cp-catalogue-row').length`),134);
+  assert.equal(await evaluate(`document.querySelectorAll('.cp-catalogue-row').length`),151);
   assert.equal(await evaluate(`Math.abs(document.querySelector('.cp-page').scrollTop-${scroll})<3`),true);
   await evaluate(`const input=document.querySelector('#catalogue-query');input.focus();input.value='Bach';input.dispatchEvent(new Event('input',{bubbles:true}))`);
-  await wait(`!document.querySelector('#library-results').textContent.startsWith('134 ')`);
+  await wait(`!document.querySelector('#library-results').textContent.startsWith('151 ')`);
   assert.ok(await evaluate(`document.querySelectorAll('[data-pdf-id]').length>0&&document.querySelectorAll('[data-piece-id]').length>0`));
   assert.equal(await evaluate(`document.activeElement.id`),'catalogue-query');
   await click('library-downloaded');assert.equal(await evaluate(`document.querySelectorAll('.cp-catalogue-row').length`),0);
@@ -69,7 +69,7 @@ test('compact unified catalogue: continuous scroll, global search, downloaded sc
   assert.equal(state.works.filter(w=>w.libraryId===record.piece_id).length,1);
   assert.deepEqual(state.sessions,fixture.data.sessions);
   assert.deepEqual(errors,[]);
-  await writeFile(folder+'/verification.json',JSON.stringify({kind:'responsive browser',syntheticNotebook:true,viewports:4,totalScores:134,initialRows:24,continuousRows:134,globalSearch:true,downloadedFilter:true,repertoireAfterDownload:true,historyPreserved:true,errors},null,2));
+  await writeFile(folder+'/verification.json',JSON.stringify({kind:'responsive browser',syntheticNotebook:true,viewports:4,totalScores:151,initialRows:24,continuousRows:151,globalSearch:true,downloadedFilter:true,repertoireAfterDownload:true,historyPreserved:true,errors},null,2));
 });
 
 test('download actions expose repertoire only after PDF and XML acquisition completes', {timeout:60000}, async t=>{

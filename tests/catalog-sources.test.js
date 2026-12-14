@@ -8,7 +8,7 @@ import { catalogChanges } from '../src/companion/downloads.js';
 const additions = CATALOG.filter(item => item.downloadEvidence);
 
 test('expanded PDF selection preserves existing edition revisions and valid lesson references', () => {
-  assert.equal(CATALOG_VERSION, 8);
+  assert.equal(CATALOG_VERSION, 10);
   assert.equal(new Set(CATALOG.map(item => item.id)).size, CATALOG.length);
   const saved = ['mutopia-75', 'mutopia-1612'].map(catalogId => ({ catalogId, revision: '1' }));
   assert.deepEqual(catalogChanges(saved), []);

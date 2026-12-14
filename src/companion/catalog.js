@@ -4,7 +4,7 @@ import { getAppLanguage } from './locale.js';
 import { localize } from './locale.js';
 import { CATALOGUE_ADDITIONS } from './catalogue-additions.js';
 import { CHRISTMAS } from './christmas.js';
-export const CATALOG_VERSION = 8;
+export const CATALOG_VERSION = 10;
 export const CATALOG = [
   {
     id: 'mutopia-75', title: 'Minueto en Sol mayor · BWV Anh. 114', composer: 'Christian Petzold (atribución indicada en la edición)',

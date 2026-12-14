@@ -11,8 +11,8 @@ const library = await importLibrary({ read: path => readFile(`Exercises_Library/
 const xml = catalogueRecords(library).find(record => record.assets.length);
 test('one catalogue searches both formats, sorts titles and excludes research', () => {
   const items = catalogueItems(library);
-  assert.equal(items.length,134);
-  assert.equal(items.filter(item=>item.format==='pdf').length,79);
+  assert.equal(items.length,151);
+  assert.equal(items.filter(item=>item.format==='pdf').length,96);
   const bach = catalogueItems(library,{}, {query:'Bach'});
   assert.ok(bach.some(item=>item.format==='pdf'));
   assert.ok(bach.some(item=>item.format==='musicxml'));
@@ -68,7 +68,7 @@ test('every PDF has a bundled first-page preview with exact edition and licence 
 test('composition count merges editions and movements and excludes unresolved identities', async () => {
   const {catalogueWorkCount,catalogueWorkId}=await import('../src/companion/catalogue-identity.js');
   const items=catalogueItems(library);
-  assert.equal(catalogueWorkCount(items),111);
+  assert.equal(catalogueWorkCount(items),117);
   assert.equal(items.filter(item=>!catalogueWorkId(item)).length,5);
   const elise=items.filter(item=>/elise/i.test(item.title));
   assert.equal(elise.length,4);assert.equal(catalogueWorkCount(elise),1);
@@ -76,7 +76,7 @@ test('composition count merges editions and movements and excludes unresolved id
   assert.equal(minuet.length,3);assert.equal(catalogueWorkCount(minuet),1);
   const moonlight=items.filter(item=>/moonlight/i.test(item.title));
   assert.equal(moonlight.length,3);assert.equal(catalogueWorkCount(moonlight),1);
-  assert.match(catalogueMarkup(library),/111 identified works/);
+  assert.match(catalogueMarkup(library),/117 identified works/);
 });
 
 test('period and composer filters combine without reclassifying source credits', () => {
@@ -96,7 +96,7 @@ test('period and composer filters combine without reclassifying source credits',
 test('each Christmas study also appears in repertoire alongside personal notes', async () => {
   const { workDetailMarkup } = await import('../src/companion/work-detail.js');
   const songs = catalogueItems(library, {}, { query: 'Christmas' });
-  assert.equal(songs.length, 5);
+  assert.equal(songs.length, 22);
   const work = { id: 'test', title: 'My song', notes: 'Keep my fingering', bpm: 60 };
   assert.doesNotMatch(workDetailMarkup(work), /Suggested study/);
   for (const song of songs) {
@@ -107,7 +107,7 @@ test('each Christmas study also appears in repertoire alongside personal notes',
   }
 });
 
-test('all five suggested studies are valid editable Studio maps', async () => {
+test('all suggested studies are valid editable Studio maps', async () => {
   const { suggestedBlocks } = await import('../src/companion/christmas-studies.js');
   const { emptyMap, readMap } = await import('../src/companion/studio/map.js');
   assert.equal(suggestedBlocks('mutopia-75'), null);
@@ -115,6 +115,24 @@ test('all five suggested studies are valid editable Studio maps', async () => {
     const blocks = suggestedBlocks(song.id);
     assert.deepEqual(readMap({ ...emptyMap(), blocks }).blocks, blocks);
     assert.equal(blocks.length, 3);
-    assert.ok(blocks.every(b => b.note && b.end <= (song.title === 'Silent Night' ? 12 : 16)));
+    assert.ok(blocks.every(b => b.note && b.end <= ({'christmas-silent-night':12,'christmas-silent-night-eb':28,'christmas-jingle-bells-c':32,'christmas-jingle-bells-g':32}[song.id] || 16)));
+  }
+});
+
+test('Christmas editions show levels and retain credits even for public domain music', async () => {
+  const { CHRISTMAS_EDITIONS } = await import('../src/companion/christmas-editions.js');
+  const { workDetailMarkup } = await import('../src/companion/work-detail.js');
+  const { createHash } = await import('node:crypto');
+  const { previews } = JSON.parse(await readFile('public/catalogue-previews/pdf/index.json'));
+  const html = catalogueMarkup(library, { query: 'Christmas' }, 0, false, { lang: 'es' });
+  assert.equal(CHRISTMAS_EDITIONS.length, 17);
+  assert.equal(catalogueItems(library, {}, { query: 'Christmas intermedio' }, 'es').length, 9);
+  for (const label of ['Principiante','Fácil','Intermedio','Avanzado']) assert.ok(html.includes(label));
+  for (const item of CHRISTMAS_EDITIONS) {
+    const markup = workDetailMarkup({ id: 'test', catalogId: item.id, title: item.title });
+    assert.ok(markup.includes(item.provider) && markup.includes(item.editor));
+    assert.ok(markup.includes(item.source) && markup.includes(item.licenseLabel));
+    const pdf = await readFile('public/' + item.download);
+    assert.equal(createHash('sha256').update(pdf).digest('hex'), previews.find(p => p.id === item.id).pdfSha256);
   }
 });

@@ -87,9 +87,16 @@ test('bundled Christmas scores can be saved offline ahead of a waiting transfer'
     },
   });
   const songs = CATALOG.filter(item => item.collection === 'Christmas songs');
-  assert.equal(songs.length, 5);
+  assert.equal(songs.length, 22);
   for (const song of songs) await manager.enqueue(song.id);
   assert.equal(data.downloadJobs[0].status, 'waiting-wifi');
   assert.deepEqual(assets.map(asset => asset.catalogId), songs.map(song => song.id));
+  for (const asset of assets) {
+    const original = songs.find(song => song.id === asset.catalogId);
+    assert.equal(asset.source, original.source);
+    assert.equal(asset.edition, original.edition);
+    assert.equal(asset.license, original.licenseLabel);
+    assert.equal(asset.licenseUrl, original.licenseUrl);
+  }
   validateBackup(JSON.stringify({ format: 'cuaderno-piano', version: VERSION, data, assets }));
 });

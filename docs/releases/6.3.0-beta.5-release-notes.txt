@@ -1,0 +1,15 @@
+<es-ES>
+Practica 11 villancicos con 22 partituras gratuitas sin conexión. Elige por nivel, consulta las fuentes y adapta en Studio un plan de 10 minutos en inglés para cada versión.
+</es-ES>
+<en-US>
+Play 11 Christmas carols with 22 free offline scores. Choose by level, check the sources and adapt a 10-minute English practice plan for each edition in Studio.
+</en-US>
+<ca>
+Practica 11 nadales amb 22 partitures gratuïtes sense connexió. Tria per nivell, consulta les fonts i adapta a Studio un pla de 10 minuts en anglès per a cada versió.
+</ca>
+<de-DE>
+Übe 11 Weihnachtslieder mit 22 kostenlosen Offline-Notenausgaben. Wähle nach Spielniveau, sieh dir die Quellen an und passe in Studio für jede Ausgabe einen zehnminütigen Übungsplan auf Englisch an.
+</de-DE>
+<hu-HU>
+Gyakorolj 11 karácsonyi dalt 22 ingyenes, offline kottával. Válassz nehézségi szint szerint, nézd meg a forrásokat, és alakítsd saját igényeidhez az egyes változatok 10 perces angol gyakorlási tervét a Studio felületén.
+</hu-HU>

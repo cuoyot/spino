@@ -8,7 +8,7 @@ test('period and author filters combine with search in four responsive layouts',
  const wait=condition=>evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{if(${condition}){clearInterval(timer);resolve()}else if(++n>400){clearInterval(timer);reject(Error('Filter timeout'))}},25)})`);
  await send('Page.navigate',{url});await wait(`document.querySelector('[data-action=piano]')`);
  await evaluate(`document.querySelector('[data-action=piano]').click();document.querySelector('[data-action=catalog]').click()`);await wait(`document.querySelector('#library-search [name=period]')`);
- assert.match(await evaluate(`document.querySelector('#library-results').textContent`),/134 partituras · 111 obras identificadas/);
+ assert.match(await evaluate(`document.querySelector('#library-results').textContent`),/151 partituras · 117 obras identificadas/);
  for(const [width,height] of [[390,844],[844,390],[768,1024],[1024,768]]){
   await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
   await evaluate(`(()=>{const form=document.querySelector('#library-search');form.elements.period.value='classical';form.elements.composer.value='Wolfgang Amadeus Mozart';form.requestSubmit();document.querySelector('.cp-catalogue-filters').open=true})()`);
