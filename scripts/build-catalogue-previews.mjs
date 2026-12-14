@@ -1,4 +1,4 @@
-// Rebuild first-page PDF previews from the exact catalogue editions. No source PDF is shipped here.
+// Rebuild first-page PDF previews from the exact catalogue editions.
 import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -11,7 +11,9 @@ await mkdir(output,{recursive:true});
 const previews=[];
 try {
   for(const item of CATALOG) {
-    const response=await fetch(item.download,{signal:AbortSignal.timeout(30000)});
+    const response=item.bundled
+      ? new Response(await readFile(new URL('../public/'+item.download,import.meta.url)))
+      : await fetch(item.download,{signal:AbortSignal.timeout(30000)});
     if(!response.ok)throw Error(`${item.id}: HTTP ${response.status}`);
     const bytes=Buffer.from(await response.arrayBuffer());
     if(bytes.subarray(0,5).toString()!=='%PDF-')throw Error(`${item.id}: not a PDF`);

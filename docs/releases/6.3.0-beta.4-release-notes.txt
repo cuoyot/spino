@@ -1,0 +1,15 @@
+<es-ES>
+Toca cinco villancicos gratis y sin conexión. Cada partitura incluye melodía, acordes y un estudio de 10 minutos en inglés. En Estudio puedes añadir los tres bloques de práctica a un mapa vacío y adaptarlos a tu ritmo.
+</es-ES>
+<en-US>
+Play five free Christmas songs offline. Each score includes a melody, chord symbols and a 10-minute study in English. In Studio, add the three practice blocks to an empty map and adapt them to your pace.
+</en-US>
+<ca>
+Toca cinc nadales gratis i sense connexió. Cada partitura inclou melodia, acords i un estudi de 10 minuts en anglès. A Estudi pots afegir els tres blocs de pràctica a un mapa buit i adaptar-los al teu ritme.
+</ca>
+<de-DE>
+Spiele fünf kostenlose Weihnachtslieder offline. Jede Partitur enthält Melodie, Akkordsymbole und einen zehnminütigen Übungsplan auf Englisch. In Studio kannst du die drei Übungsblöcke in eine leere Übersicht einfügen und an dein Tempo anpassen.
+</de-DE>
+<hu-HU>
+Játssz öt ingyenes karácsonyi dalt internetkapcsolat nélkül. Minden kottához dallam, akkordjelzések és egy 10 perces angol nyelvű gyakorlási terv tartozik. A Stúdióban a három gyakorlóblokkot üres térképhez adhatod, és a saját tempódhoz igazíthatod.
+</hu-HU>

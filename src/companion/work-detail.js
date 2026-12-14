@@ -1,3 +1,4 @@
+import { suggestedStudyMarkup } from './christmas-studies.js';
 import {formatProgressDuration} from './progress-duration.js';
 import { ui, getAppLanguage } from './locale.js';
 import { stageLabel } from './model.js';
@@ -35,6 +36,7 @@ export function workDetailMarkup(work, { studio, hasScore = false, recordingCoun
       <div class="cp-work-study"><h2>${ui('Next step', 'Próximo paso')}</h2><span>${work.target?`${esc(targetById(work.target).label)} · `:''}${esc(work.bpm)} BPM</span></div>
       <p class="cp-work-goal">${esc(work.passage || ui('Choose a passage and a clear goal for your next practice.', 'Elige un pasaje y un objetivo concreto para la siguiente práctica.'))}</p>
       ${work.tempoMark?`<p class="muted cp-work-tempo">${ui('Printed tempo: ','Tempo impreso: ')}${esc(work.tempoMark)}</p>`:''}
+      ${suggestedStudyMarkup(work.catalogId, esc)}
       ${work.notes ? `<p class="cp-work-notes">${esc(work.notes)}</p>` : ''}
     </section>
     <section class="cp-work-resources" aria-label="${studio ? studio.resources : ui('Score and recordings', 'Partitura y grabaciones')}">

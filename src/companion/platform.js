@@ -57,7 +57,12 @@ export async function networkStatus() {
   const connection = navigator.connection;
   return { online: navigator.onLine, wifi: connection?.type ? connection.type === 'wifi' : null, metered: connection?.saveData || false };
 }
-export async function downloadPDF(url, { id = crypto.randomUUID(), wifiOnly = true, signal, onProgress = () => {} } = {}) {
+export async function downloadPDF(url, { bundled = false, id = crypto.randomUUID(), wifiOnly = true, signal, onProgress = () => {} } = {}) {
+  if (bundled) {
+    const response = await fetch(url, { signal });
+    if (!response.ok) throw new Error('The bundled score could not be opened.');
+    return fileBase64(await response.blob());
+  }
   wifiOnly = effectiveWifiOnly(wifiOnly);
   if (native) {
     const listener = await Native.addListener('downloadProgress', event => { if (event.id === id) onProgress(event); });

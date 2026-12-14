@@ -69,3 +69,27 @@ test('changed annotated PDF with no curriculum target remains accessible and bac
   assert.equal(restored.assets.length, 2);
   assert.equal(restored.data.works[0].target, null);
 });
+
+test('bundled Christmas scores can be saved offline ahead of a waiting transfer', async () => {
+  const data = emptyData();
+  data.downloadJobs.push({ catalogId: 'mutopia-75', status: 'waiting-wifi', revision: '1', loaded: 0, total: 0 });
+  const assets = [];
+  const manager = createDownloads({
+    getData: () => data, isVisible: () => true, persist: async () => {}, changed: () => {},
+    store: { commitAsset: async asset => assets.push(asset) },
+    platform: {
+      networkStatus: async () => ({ online: true, wifi: false }),
+      downloadPDF: async (url, { bundled }) => {
+        assert.equal(bundled, true);
+        const { readFile } = await import('node:fs/promises');
+        return readFile('public/' + url, 'base64');
+      },
+    },
+  });
+  const songs = CATALOG.filter(item => item.collection === 'Christmas songs');
+  assert.equal(songs.length, 5);
+  for (const song of songs) await manager.enqueue(song.id);
+  assert.equal(data.downloadJobs[0].status, 'waiting-wifi');
+  assert.deepEqual(assets.map(asset => asset.catalogId), songs.map(song => song.id));
+  validateBackup(JSON.stringify({ format: 'cuaderno-piano', version: VERSION, data, assets }));
+});

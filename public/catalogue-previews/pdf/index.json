@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-21T13:10:04.673Z",
+  "generatedAt": "2026-12-14T13:43:19.705Z",
   "renderer": "pdftoppm",
   "maxDimension": 1500,
   "previews": [
@@ -964,6 +964,71 @@
       "pdfSha256": "6b8eac839458eddb4e1dd463be2b518a48b8f725798fc31cd974a7ade0e16328",
       "pngSha256": "08056865e404212387b7c9e8ec8c70ed07f39100d0f26beb76580506f5144788",
       "bytes": 125323
+    },
+    {
+      "id": "christmas-jingle-bells",
+      "revision": "1",
+      "page": 1,
+      "source": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "download": "./christmas/christmas-jingle-bells.pdf",
+      "edition": "Piano · Melody and chords · Refrain",
+      "license": "CC0 1.0 · No attribution required",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "pdfSha256": "418957ed6c0f9872a1781abf31198993fddae6c397dcf74403a7f342c4f08020",
+      "pngSha256": "cfa9a1f6fa7f00da901b851381016f72513e0f2fcbb081d6698b4c3938872908",
+      "bytes": 69678
+    },
+    {
+      "id": "christmas-silent-night",
+      "revision": "1",
+      "page": 1,
+      "source": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "download": "./christmas/christmas-silent-night.pdf",
+      "edition": "Piano · Melody and chords",
+      "license": "CC0 1.0 · No attribution required",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "pdfSha256": "aa90d7e6317148e0368ab7dbe1d6dc6cc89e6c84f57102fe7f213147a64316ad",
+      "pngSha256": "99d2cd02692bcc5a46e33eafaf4582ef2b3a2de4a32b3edd61c253a77d26d058",
+      "bytes": 71192
+    },
+    {
+      "id": "christmas-deck-the-halls",
+      "revision": "1",
+      "page": 1,
+      "source": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "download": "./christmas/christmas-deck-the-halls.pdf",
+      "edition": "Piano · Melody and chords",
+      "license": "CC0 1.0 · No attribution required",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "pdfSha256": "2f8da65d9603ae9403c8a4b8c308e4a4c5526856995fb5815650c4d1ae799176",
+      "pngSha256": "5880d5c437a7d801ca77b787b589527b0d11f9f25af741d0b0f3ce6320fa86aa",
+      "bytes": 82244
+    },
+    {
+      "id": "christmas-good-king-wenceslas",
+      "revision": "1",
+      "page": 1,
+      "source": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "download": "./christmas/christmas-good-king-wenceslas.pdf",
+      "edition": "Piano · Melody and chords",
+      "license": "CC0 1.0 · No attribution required",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "pdfSha256": "90ca4ca5635bcb87827663e0eabc4784033e596c820245bfd37d8c6a38ecd406",
+      "pngSha256": "ab1ceddc810ca8b1f6869abe4f9b936af3005c5e9b255fec1e748eb050da1538",
+      "bytes": 75846
+    },
+    {
+      "id": "christmas-we-wish-you-a-merry-christmas",
+      "revision": "1",
+      "page": 1,
+      "source": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "download": "./christmas/christmas-we-wish-you-a-merry-christmas.pdf",
+      "edition": "Piano · Melody and chords",
+      "license": "CC0 1.0 · No attribution required",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "pdfSha256": "707c1b58e0a41d49651629351330b32f97aebed20a19f5e0a7cd76e809d601d7",
+      "pngSha256": "03450157d495028fc3f4e973a480fed645fd2d126bef162817eef98c4a549185",
+      "bytes": 83591
     }
   ]
 }

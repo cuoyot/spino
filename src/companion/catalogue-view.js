@@ -35,7 +35,7 @@ export function catalogueItems(library, data = {}, filters = {}, lang = getAppLa
   });
   const terms = fold(filters.query).trim().split(/\s+/).filter(Boolean);
   return [...xml, ...pdf].map(item => ({ ...item, ...catalogueMusicMetadata(item) })).filter(item => {
-    const haystack = fold([item.title, item.composer, item.id, item.record.collection, item.record.known_metadata?.collection_title, item.record.known_metadata?.opus_or_catalogue].join(' '));
+    const haystack = fold([item.title, item.composer, item.id, item.record.collection, item.record.keywords, item.record.known_metadata?.collection_title, item.record.known_metadata?.opus_or_catalogue].join(' '));
     return terms.every(term => haystack.includes(term)) && (!filters.format || filters.format === item.format)
       && (!filters.period || filters.period === item.period)
       && (filters.state !== 'downloaded' || item.assetId) && (!filters.composer || item.composer === filters.composer)
@@ -51,7 +51,7 @@ export function catalogueMarkup(library, filters = {}, page = 0, selecting = fal
   const composers = [...new Set(all.map(item => item.composer).filter(Boolean))].sort((a,b) => a.localeCompare(b,lang));
   const options = (pairs, value) => pairs.map(([id,label]) => `<option value="${esc(id)}" ${id === (value || '') ? 'selected' : ''}>${esc(label)}</option>`).join('');
   return `<section class="cp-catalogue" aria-label="${t('Score catalogue','Catálogo de partituras')}">
-    <div class="cp-catalogue-heading"><h1>${t('Catalogue','Catálogo')}</h1></div>
+    <div class="cp-catalogue-heading"><h1>${t('Catalogue','Catálogo')}</h1>${filters.query === 'Christmas' ? button('library-clear', t('Clear search','Borrar búsqueda')) : button('library-christmas', ({ca:'Nadales gratis',de:'Kostenlose Weihnachtslieder',hu:'Ingyenes karácsonyi dalok'})[lang] || t('Free Christmas songs','Villancicos gratis'))}</div>
     <form id="library-search" class="cp-catalogue-search" role="search">
       <label class="sr-only" for="catalogue-query">${t('Search the catalogue','Buscar en el catálogo')}</label><div class="cp-catalogue-search-line"><input id="catalogue-query" name="query" type="search" value="${esc(filters.query || '')}" placeholder="${t('Search titles, composers…','Buscar títulos, compositores…')}" autocomplete="off" /><button type="submit" class="quiet">${t('Search','Buscar')}</button></div>
       ${filters.target ? `<input type="hidden" name="target" value="${esc(filters.target)}" /><p class="cp-catalogue-count">${t('Filtered by musical goal','Filtrado por objetivo musical')} · ${button('library-clear',t('Search all scores','Buscar en todo el catálogo'))}</p>` : ''}

@@ -11,8 +11,8 @@ const library = await importLibrary({ read: path => readFile(`Exercises_Library/
 const xml = catalogueRecords(library).find(record => record.assets.length);
 test('one catalogue searches both formats, sorts titles and excludes research', () => {
   const items = catalogueItems(library);
-  assert.equal(items.length,129);
-  assert.equal(items.filter(item=>item.format==='pdf').length,74);
+  assert.equal(items.length,134);
+  assert.equal(items.filter(item=>item.format==='pdf').length,79);
   const bach = catalogueItems(library,{}, {query:'Bach'});
   assert.ok(bach.some(item=>item.format==='pdf'));
   assert.ok(bach.some(item=>item.format==='musicxml'));
@@ -68,7 +68,7 @@ test('every PDF has a bundled first-page preview with exact edition and licence 
 test('composition count merges editions and movements and excludes unresolved identities', async () => {
   const {catalogueWorkCount,catalogueWorkId}=await import('../src/companion/catalogue-identity.js');
   const items=catalogueItems(library);
-  assert.equal(catalogueWorkCount(items),106);
+  assert.equal(catalogueWorkCount(items),111);
   assert.equal(items.filter(item=>!catalogueWorkId(item)).length,5);
   const elise=items.filter(item=>/elise/i.test(item.title));
   assert.equal(elise.length,4);assert.equal(catalogueWorkCount(elise),1);
@@ -76,7 +76,7 @@ test('composition count merges editions and movements and excludes unresolved id
   assert.equal(minuet.length,3);assert.equal(catalogueWorkCount(minuet),1);
   const moonlight=items.filter(item=>/moonlight/i.test(item.title));
   assert.equal(moonlight.length,3);assert.equal(catalogueWorkCount(moonlight),1);
-  assert.match(catalogueMarkup(library),/106 identified works/);
+  assert.match(catalogueMarkup(library),/111 identified works/);
 });
 
 test('period and composer filters combine without reclassifying source credits', () => {
@@ -91,4 +91,30 @@ test('period and composer filters combine without reclassifying source credits',
   const albeniz=catalogueItems(library,{}, {period:'romantic',composer:'Isaac Albéniz'});
   assert.equal(albeniz.length,1);assert.equal(albeniz[0].record.instrumentation,'Piano solo');
   assert.equal(albeniz[0].record.downloadEvidence.pages,8);
+});
+
+test('each Christmas study also appears in repertoire alongside personal notes', async () => {
+  const { workDetailMarkup } = await import('../src/companion/work-detail.js');
+  const songs = catalogueItems(library, {}, { query: 'Christmas' });
+  assert.equal(songs.length, 5);
+  const work = { id: 'test', title: 'My song', notes: 'Keep my fingering', bpm: 60 };
+  assert.doesNotMatch(workDetailMarkup(work), /Suggested study/);
+  for (const song of songs) {
+    const html = workDetailMarkup({ ...work, catalogId: song.id });
+    assert.match(html, /Keep my fingering/);
+    assert.match(html, /Suggested study · 10 min/);
+    assert.match(html, /Warm up · 2 min.*Practise · 5 min.*Check · 3 min/s);
+  }
+});
+
+test('all five suggested studies are valid editable Studio maps', async () => {
+  const { suggestedBlocks } = await import('../src/companion/christmas-studies.js');
+  const { emptyMap, readMap } = await import('../src/companion/studio/map.js');
+  assert.equal(suggestedBlocks('mutopia-75'), null);
+  for (const song of catalogueItems(library, {}, { query: 'Christmas' })) {
+    const blocks = suggestedBlocks(song.id);
+    assert.deepEqual(readMap({ ...emptyMap(), blocks }).blocks, blocks);
+    assert.equal(blocks.length, 3);
+    assert.ok(blocks.every(b => b.note && b.end <= (song.title === 'Silent Night' ? 12 : 16)));
+  }
 });

@@ -1,3 +1,4 @@
+import { suggestedBlocks } from '../christmas-studies.js';
 import {entryCopy} from './copy.js';
 import {groupRuns, emptyMap, maxCopyBytes, parseCopy, readMap, removeBlock} from './map.js';
 import {blockEditor} from './edit.js';
@@ -23,6 +24,7 @@ const chain = glyph('M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0
 export async function mount(root, options) {
   const {store, work, showDialog, formEnd, dialog, esc, toast, back} = options;
   const t = entryCopy();
+  const suggested = suggestedBlocks(work.catalogId);
   const score = studyScore(options,t);
   const leave = btn('back',arrow,'quiet',`aria-label="${ui('Back','Volver')}"`);
   let local, map, revision;
@@ -134,7 +136,7 @@ export async function mount(root, options) {
         ${b ? btn('add',icon('plus')+t.new,'primary') : ''}
       </div>
       ${comparing ? comparison(b) : b ? `<div class="st-layout"><div>${diagram()}</div>${panel(b)}</div>` :
-        `<div class="st-empty">${icon('technique')}<p>${t.begin}</p>
+        `<div class="st-empty">${suggested ? btn('suggested','Use suggested study · 10 min','primary') : icon('technique')}<p>${t.begin}</p>
         <div class="st-files">${btn('analyze',t.structure,'primary')}${btn('import',t.importAnalysis)}</div>
         ${btn('add',icon('plus')+t.first,'quiet')}</div>`}
       ${options.assetId && b && !map.score ? btn('locate',t.locate) : ''}
@@ -200,6 +202,11 @@ export async function mount(root, options) {
     const b = current();
     try {
       switch (study) {
+        case 'suggested':
+          if (suggested && !map.blocks.length) {
+            await commit(() => readMap({...map, blocks: suggested}), suggested[0].id);
+          }
+          break;
         case 'groups': {
           const sections=map.blocks.filter(item=>item.kind==='section');
           const movements=[...new Set(sections.map(item=>item.movement))];

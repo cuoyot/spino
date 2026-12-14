@@ -8,12 +8,13 @@ import { catalogChanges } from '../src/companion/downloads.js';
 const additions = CATALOG.filter(item => item.downloadEvidence);
 
 test('expanded PDF selection preserves existing edition revisions and valid lesson references', () => {
-  assert.equal(CATALOG_VERSION, 7);
+  assert.equal(CATALOG_VERSION, 8);
   assert.equal(new Set(CATALOG.map(item => item.id)).size, CATALOG.length);
   const saved = ['mutopia-75', 'mutopia-1612'].map(catalogId => ({ catalogId, revision: '1' }));
   assert.deepEqual(catalogChanges(saved), []);
   for (const item of CATALOG) {
-    assert.match(item.download, /^https:\/\/www\.mutopiaproject\.org\/ftp\/.+\.pdf$/);
+    if (item.bundled) assert.equal(item.download, `./christmas/${item.id}.pdf`);
+    else assert.match(item.download, /^https:\/\/www\.mutopiaproject\.org\/ftp\/.+\.pdf$/);
     assert.ok(item.targets.every(id => TARGETS.some(target => target.id === id)));
     assert.equal(item.difficulty, undefined);
   }

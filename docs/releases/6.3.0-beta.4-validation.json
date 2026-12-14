@@ -1,0 +1,16 @@
+{
+  "version": "6.3.0-beta.4",
+  "build": 151,
+  "unitTestsPassed": 32,
+  "remoteMutopiaDownloadsSkipped": 1,
+  "websiteTestsPassed": 9,
+  "browser": "Synthetic notebook in Codex. Saved Jingle Bells from the catalogue and loaded three suggested Studio blocks. Checked the website at 390 and 1024 pixels.",
+  "nativeEvidence": {
+    "applicationId": "com.miguecoll.spino.beta",
+    "previousVersionCode": 150,
+    "replacementInstall": "Success",
+    "versionCode": 151,
+    "foreground": "com.miguecoll.spino.beta/com.miguecoll.spino.MainActivity",
+    "physicalDeviceAcceptance": false
+  }
+}

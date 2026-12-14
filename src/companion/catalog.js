@@ -3,7 +3,8 @@
 import { getAppLanguage } from './locale.js';
 import { localize } from './locale.js';
 import { CATALOGUE_ADDITIONS } from './catalogue-additions.js';
-export const CATALOG_VERSION = 7;
+import { CHRISTMAS } from './christmas.js';
+export const CATALOG_VERSION = 8;
 export const CATALOG = [
   {
     id: 'mutopia-75', title: 'Minueto en Sol mayor · BWV Anh. 114', composer: 'Christian Petzold (atribución indicada en la edición)',
@@ -114,6 +115,7 @@ export const CATALOG = [
     downloadEvidence: { checked: '2026-09-30', bytes: 42286, sha256: '55f58753bc8309128bee008fe90c9d2499db79079cd1b4a4d3ae08b6603e7e9d' },
   },
   ...CATALOGUE_ADDITIONS,
+  ...CHRISTMAS,
 ].map(item => ({ revision: '1', ...item }));
 
 // Only app-authored practice guidance is translated. Edition credits, source
@@ -152,7 +154,7 @@ const GUIDANCE = {
 };
 
 export function catalogPresentation(item, lang = getAppLanguage()) {
-  const generic = item.canonicalWorkId ? { keyLabel: 'Tonalidad sin clasificar', reason: 'Consulta la vista previa y elige un pasaje corto para practicar.', passage: 'Primera frase. Elige un tempo cómodo y anota los pasajes que quieras repasar.' } : {};
+  const generic = item.canonicalWorkId && !item.bundled ? { keyLabel: 'Tonalidad sin clasificar', reason: 'Consulta la vista previa y elige un pasaje corto para practicar.', passage: 'Primera frase. Elige un tempo cómodo y anota los pasajes que quieras repasar.' } : {};
   if (['ca','de','hu'].includes(lang)) {
     const guidance = { keyLabel: item.keyLabel, reason: item.reason, passage: item.passage, ...GUIDANCE[item.id]?.en };
     return { ...item, ...localize(guidance,null,lang) };

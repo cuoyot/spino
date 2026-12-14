@@ -29,14 +29,15 @@ export function createDownloads({ getData, store, platform, persist, changed, is
     try {
       while (isVisible()) {
         const data = getData();
-        const job = data.downloadJobs.find(j => ['queued','waiting-wifi'].includes(j.status));
+        const job = data.downloadJobs.find(j => j.status === 'queued' && CATALOG.some(c => c.bundled && c.id === j.catalogId))
+          || data.downloadJobs.find(j => ['queued','waiting-wifi'].includes(j.status));
         if (!job) break;
         const item = CATALOG.find(c => c.id === job.catalogId);
         if (!item) { job.status = 'failed'; job.error = 'Esta pieza ya no está en el catálogo incluido.'; await publish(); continue; }
-        const network = await platform.networkStatus();
+        const network = !item.bundled && await platform.networkStatus();
         if (!isVisible()) break;
         if (!['queued','waiting-wifi'].includes(job.status)) continue;
-        if (!canDownload(network, effectiveWifiOnly(data.preferences.wifiOnly))) {
+        if (!item.bundled && !canDownload(network, effectiveWifiOnly(data.preferences.wifiOnly))) {
           job.status = effectiveWifiOnly(data.preferences.wifiOnly) && network.online ? 'waiting-wifi' : 'paused';
           job.error = !network.online ? 'Sin conexión. Reintenta cuando estés conectado.' : network.wifi == null ? 'El navegador no puede comprobar el Wi-Fi. Usa Android o permite cualquier red.' : 'La descarga continuará con Wi-Fi sin consumo medido.';
           await publish(); break;
@@ -44,7 +45,7 @@ export function createDownloads({ getData, store, platform, persist, changed, is
         controller = new AbortController(); activeId = job.catalogId;
         job.status = 'downloading'; job.revision = item.revision; job.loaded = 0; job.total = 0; job.error = ''; await publish();
         try {
-          const base64 = await platform.downloadPDF(item.download, { id: item.id, wifiOnly: effectiveWifiOnly(data.preferences.wifiOnly), signal: controller.signal, onProgress: p => { job.loaded = p.loaded; job.total = p.total || 0; changed(true); } });
+          const base64 = await platform.downloadPDF(item.download, { bundled: item.bundled, id: item.id, wifiOnly: effectiveWifiOnly(data.preferences.wifiOnly), signal: controller.signal, onProgress: p => { job.loaded = p.loaded; job.total = p.total || 0; changed(true); } });
           controller.signal.throwIfAborted();
           if (!base64.startsWith('JVBERi0')) throw new Error('La fuente no ha devuelto un PDF válido.');
           const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
