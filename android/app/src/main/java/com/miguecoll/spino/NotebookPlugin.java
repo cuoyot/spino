@@ -29,6 +29,25 @@ import org.json.JSONArray;
 public class NotebookPlugin extends Plugin {
     private boolean practiceAwakeRequested = false;
 
+    @SuppressWarnings("deprecation")
+    @PluginMethod public void playInstallSource(PluginCall call) {
+        JSObject result = new JSObject();
+        boolean installedByPlay = false;
+        try {
+            Context context = getContext();
+            String name = context.getPackageName();
+            android.content.pm.PackageManager manager = context.getPackageManager();
+            String installer = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                ? manager.getInstallSourceInfo(name).getInstallingPackageName()
+                : manager.getInstallerPackageName(name);
+            installedByPlay = "com.miguecoll.spino".equals(name) && "com.android.vending".equals(installer);
+        } catch (android.content.pm.PackageManager.NameNotFoundException | SecurityException | IllegalArgumentException ignored) {
+            // Keep the standard Today layout if Android cannot identify the installer.
+        }
+        result.put("installedByPlay", installedByPlay);
+        call.resolve(result);
+    }
+
     @PluginMethod public void practiceScreenAwake(PluginCall call) {
         boolean enabled = call.getBoolean("enabled", false);
         getActivity().runOnUiThread(() -> {

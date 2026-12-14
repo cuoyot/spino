@@ -64,3 +64,20 @@ test('weekly agenda crosses month boundaries and keeps unplanned practice visibl
   assert.match(html, /5 min<\/b> practicados · 5 min previstos/);
   assert.equal(agendaEntries(data, today).length, 3);
 });
+
+test('Today offers one idea action and prioritizes it only in the Play beta', async () => {
+  const {isPlayBeta} = await import('../src/companion/feature-request.js');
+  const play = {playInstallSource: async () => ({installedByPlay:true})};
+  const beta = '6.3.1-beta.3';
+  for (const [version,plugin,top] of [
+    [beta,play,true], ['6.3.1',play,false], [beta,null,false],
+    [beta,{playInstallSource:async()=>({installedByPlay:false})},false],
+    [beta,{playInstallSource:async()=>{throw Error('unknown');}},false]
+  ]) {
+    const html = todayMarkup(emptyData(),()=>'',today,{},await isPlayBeta(version,plugin));
+    assert.equal(html.match(/data-action="feature-request"/g)?.length,1);
+    const pos = html.indexOf('Enviar una idea');
+    assert.ok(pos > 0);
+    assert.ok(top ? pos < html.indexOf('cp-today-progress') : pos > html.indexOf('cp-upcoming-section'));
+  }
+});

@@ -1,3 +1,4 @@
+import {todayIdea} from './feature-request.js';
 import {eventDateTileMarkup} from './event-date-tile.js';
 import {eventCountdown, eventCountdownUnits} from './event-countdown.js';
 import { icon } from './icons.js';
@@ -153,7 +154,7 @@ function upcomingEventMarkup(event, today) {
   </button>`;
 }
 
-export function todayMarkup(data, icon, today = localDate(), sessionOptions = {}) {
+export function todayMarkup(data, icon, today = localDate(), sessionOptions = {}, playBeta = false) {
   const {active,next,entries} = todayPractice(data,today);
   const remaining = entries.filter(e=>active || !next || e.plan?.id !== next.id);
   const scheduled = remaining.filter(entry => !entry.session);
@@ -163,6 +164,7 @@ export function todayMarkup(data, icon, today = localDate(), sessionOptions = {}
   const appointments = events.filter(event => !performances.includes(event));
   return `<div class="cp-today">
     <div class="cp-row cp-today-title"><div><h1>${ui("Today", "Hoy")}</h1><p class="muted">${data.preferences.name ? `${ui('Hello', 'Hola')}, ${esc(data.preferences.name)} · ` : ''}${dateLabel(today,{weekday:'long',day:'numeric',month:'long'})}</p></div></div>
+    ${playBeta ? todayIdea(getAppLanguage(), true) : ''}
     ${todayWeeklyProgress(data,today)}
     ${practiceFocus(active || next,active?'active':next?'planned':'empty',true)}
     ${scheduled.length ? `<section class="cp-section cp-today-schedule"><h2>${ui('Also today', 'También hoy')}</h2><div class="cp-today-sessions">${scheduled.map(todayAppointmentMarkup).join('')}</div></section>` : ''}
@@ -171,6 +173,7 @@ export function todayMarkup(data, icon, today = localDate(), sessionOptions = {}
       ${appointments.length ? `<div class="cp-upcoming-secondary">${appointments.map(event=>upcomingEventMarkup(event,today)).join('')}</div>` : ''}
       ${!events.length ? `<p class="muted">${ui("Add a lesson or audition to keep track of your preparation time.", "Añade una clase o audición y ten presente cuánto queda para prepararla.")}</p>` : ''}
     </section>
+    ${playBeta ? '' : todayIdea(getAppLanguage(), false)}
     ${saved.length ? `<section class="cp-section cp-today-history"><h2>${ui('Practised today','Practicado hoy')}</h2><div class="cp-today-sessions">${saved.map(e=>agendaCard(e,{detailed:true,works:data.works,sessionOptions})).join('')}</div></section>` : ''}
   </div>`;
 }

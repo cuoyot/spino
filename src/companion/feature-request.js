@@ -49,3 +49,27 @@ export function requestFeature(lang, version, dialog, showDialog, formEnd) {
     form.querySelector('[readonly]').hidden = true;
   };
 }
+
+export async function isPlayBeta(version, notebook) {
+  if (!notebook || !/-beta\.\d+$/.test(version)) return false;
+  try {
+    const {installedByPlay} = await notebook.playInstallSource();
+    return installedByPlay === true;
+  } catch {
+    return false;
+  }
+}
+
+export function todayIdea(lang, prominent) {
+  const [label, beta] = ({
+    es: ['Enviar una idea', 'Ayúdanos a mejorar la beta'],
+    ca: ['Envia una idea', 'Ajuda’ns a millorar la beta'],
+    de: ['Idee senden', 'Hilf uns, die Beta zu verbessern'],
+    hu: ['Ötlet küldése', 'Segíts a béta fejlesztésében']
+  })[lang] || ['Send an idea', 'Help us improve the beta'];
+  return `<button type="button" class="cp-today-idea${prominent ? ' is-play-beta' : ''}" data-action="feature-request">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 17c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9H9Zm0 3h6m-4 3h2"/></svg>
+    <span><strong>${label}</strong><small>${prominent ? beta : featureHint(lang)}</small></span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+  </button>`;
+}

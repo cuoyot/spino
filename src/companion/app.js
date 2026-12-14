@@ -1,6 +1,6 @@
 import { christmasCredit } from './christmas-editions.js';
 import { suggestedStudyMarkup } from './christmas-studies.js';
-import { requestFeature } from './feature-request.js';
+import { requestFeature, isPlayBeta } from './feature-request.js';
 import { isRepertoirePreparation, togglePreparationPiece } from './repertoire-preparation.js';
 import { createReleaseNoticeState, releaseNoticeCopy, releaseNoticeMarkup } from './release-notice.js';
 import './release-notice.css';
@@ -146,7 +146,9 @@ const btn = (action, text, id = '', css = '') => `<button type="button" data-act
 
 export async function bootCompanion(reader) {
   const root = $('#app-shell');
-  const studio = await import('./studio/view.js');
+  const [studio, playBeta] = await Promise.all([
+    import('./studio/view.js'), isPlayBeta(APP_VERSION, native ? Native : null)
+  ]);
   setAppLanguage(document.documentElement.lang);
   const bootMessage = root.querySelector('.boot-message');
   if (bootMessage) bootMessage.textContent = ui('Opening your notebook…', 'Abriendo tu cuaderno…');
@@ -386,7 +388,7 @@ export async function bootCompanion(reader) {
   const resultText = (session, hours=false) => `${hours?formatProgressDuration(session.elapsedMs):minutes(session.elapsedMs)+' min'} · ${session.manual ? ui("Manual entry", "Registro manual") : CONTEXTS[session.context]}${session.status === 'partial' ? ui(' · Partial', ' · Parcial') : ''}${session.mood ? ` · ${FACES[session.mood-1]} ${MOODS[session.mood-1]}` : ''}`;
   const sessionOptions = () => ({ assetFor: work => work.assetId || (work.libraryId && executionFor(library, work.libraryId).assetId) });
   const sessionCards = (sessions, workId = null) => savedSessionsMarkup(sessions, data.works, { ...sessionOptions(), workId });
-  function home() { return todayMarkup(data, icon, localDate(), sessionOptions()); }
+  function home() { return todayMarkup(data, icon, localDate(), sessionOptions(), playBeta); }
   function practice() { return practiceMarkup(data, icon); }
   let calendarWeekAnchor = null, calendarWeekCount = 3, calendarStart = '';
   let calendarNeedsPosition = false;
