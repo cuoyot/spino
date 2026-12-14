@@ -1,0 +1,43 @@
+{
+  "version": "6.3.0",
+  "build": 153,
+  "date": "2026-12-14",
+  "channel": "stable",
+  "distribution": "stable",
+  "stable": {
+    "version": "6.3.0",
+    "build": 153
+  },
+  "beta": {
+    "version": "6.3.0-beta.5",
+    "build": 152
+  },
+  "artifacts": [
+    {
+      "file": "spino-6.3.0-153-android.apk",
+      "bytes": 79963802,
+      "sha256": "0657435713e22073d6662e452cd3d60e962ba54cfea70f5498f2536f0a7bee9f",
+      "applicationId": "com.miguecoll.spino"
+    },
+    {
+      "file": "spino-6.3.0-153-android.aab",
+      "bytes": 71198540,
+      "sha256": "a0ce81a93c7b9a1655be1076539bedba4b863278f39e387515a73a48421a543a",
+      "applicationId": "com.miguecoll.spino"
+    },
+    {
+      "file": "spino-6.3.0-play-console-handoff.zip",
+      "bytes": 70878779,
+      "sha256": "b059f52b35fd93bb6b747f066ac36fe6fb97f554bb5eea147cad9f095b791227"
+    },
+    {
+      "file": "6.3.0-release-notes.txt",
+      "bytes": 1394,
+      "sha256": "3fda688fa28be456df9f37240dd7bfe56937dbcf979cf16a3db345744e347106"
+    }
+  ],
+  "source": {
+    "tag": "v6.3.0",
+    "url": "https://github.com/cuoyot/spino/tree/v6.3.0"
+  }
+}

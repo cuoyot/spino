@@ -39,11 +39,11 @@ function downloads(t){
  };
  const copy=copies[t.lang]||extraCopy(copies.en,t.lang);
  const releaseCopy={
- en:["The floating camera viewfinder on Android tablets makes better use of the space when rotating the picture while recording from a score.", "Signed Android APK", "The latest store version appears after review."],
- es:["En tablets Android, el visor flotante de la partitura aprovecha el espacio al girar la imagen durante la grabación.", "APK de Android firmado", "La versión más reciente aparece en las tiendas tras su aprobación."],
- ca:["En tauletes Android, el visor flotant de la partitura aprofita l’espai en girar la imatge durant la gravació.", "APK d’Android signat", "La versió més recent apareix a les botigues quan s’aprova."],
- de:["Auf Android-Tablets nutzt der schwebende Sucher beim Drehen des Kamerabilds während einer Partituraufnahme den verfügbaren Platz besser.", "Signierte Android-APK", "Die aktuelle Version erscheint nach der Freigabe in den Stores."],
- hu:["Android-táblagépen a kottából indított felvétel lebegő keresője forgatás után jobban kihasználja a helyet.", "Aláírt Android APK", "A legújabb verzió jóváhagyás után jelenik meg az áruházakban."]
+ en:["Use Studio to divide a piece into passages, compare related sections and review study suggestions before applying them. Play 11 Christmas carols with 22 free offline scores, grouped by level with 10-minute practice plans in English.", "Signed Android APK", "The latest store version appears after review."],
+ es:["Con Studio puedes dividir una obra en pasajes, comparar secciones relacionadas y revisar propuestas de estudio antes de aplicarlas. Practica 11 villancicos con 22 partituras gratuitas sin conexión, clasificadas por nivel y con planes de 10 minutos en inglés.", "APK de Android firmado", "La versión más reciente aparece en las tiendas tras su aprobación."],
+ ca:["Amb Studio pots dividir una obra en passatges, comparar seccions relacionades i revisar propostes d’estudi abans d’aplicar-les. Practica 11 nadales amb 22 partitures gratuïtes sense connexió, classificades per nivell i amb plans de 10 minuts en anglès.", "APK d’Android signat", "La versió més recent apareix a les botigues quan s’aprova."],
+ de:["Mit Studio kannst du Stücke in Abschnitte gliedern, verwandte Stellen vergleichen und Übungsvorschläge vor der Übernahme prüfen. Übe 11 Weihnachtslieder mit 22 kostenlosen Offline-Notenausgaben nach Spielniveau und 10-Minuten-Übungsplänen auf Englisch.", "Signierte Android-APK", "Die aktuelle Version erscheint nach der Freigabe in den Stores."],
+ hu:["A Studio segítségével szakaszokra bonthatod a darabokat, összehasonlíthatod a kapcsolódó részeket, és alkalmazás előtt áttekintheted a gyakorlási javaslatokat. Gyakorolj 11 karácsonyi dalt 22 ingyenes, offline kottával, nehézségi szint és 10 perces angol gyakorlási terv alapján.", "Aláírt Android APK", "A legújabb verzió jóváhagyás után jelenik meg az áruházakban."]
  }[t.lang];
  copy.stableSummary=releaseCopy[0];
  copy.betaSummary={

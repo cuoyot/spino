@@ -3,8 +3,7 @@ import assert from 'node:assert/strict';
 import {openBrowser} from './browser.js';
 import {emptyData} from '../src/companion/model.js';
 
-const beta = process.env.SPINO_BROWSER_ROOT === 'dist-studio';
-test(beta ? 'Studio saves maps offline without modifying notebook data' : 'regular work details have no Studio entry', {timeout:60000}, async t => {
+test('Studio saves maps offline without modifying notebook data', {timeout:60000}, async t => {
   const {send, evaluate, url, errors} = await openBrowser(t,{companion:true});
   const wait = condition => evaluate(`new Promise((resolve,reject)=>{
     let n=0; const timer=setInterval(()=>{
@@ -55,8 +54,7 @@ test(beta ? 'Studio saves maps offline without modifying notebook data' : 'regul
   await send('Page.reload');
   await wait("document.querySelector('.cp-today')");
   await work('one');
-  assert.equal(await evaluate("!!document.querySelector('[data-action=open-studio]')"),beta);
-  if (!beta) return;
+  assert.equal(await evaluate("!!document.querySelector('[data-action=open-studio]')"),true);
   const before = await state("store.get('current')");
   await send('Network.enable');
   await send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});

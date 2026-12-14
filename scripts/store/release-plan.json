@@ -1,19 +1,19 @@
 {
   "stable": {
-    "version": "6.2.6",
-    "build": 144
+    "version": "6.3.0",
+    "build": 153
   },
   "googlePlay": {
-    "version": "6.2.6",
-    "build": 144,
+    "version": "6.3.0",
+    "build": 153,
     "status": "pending-review",
     "track": "production",
     "rollout": 1.0,
     "previousPublished": {
-      "version": "6.2.5",
-      "build": 143
+      "version": "6.2.6",
+      "build": 144
     },
-    "submittedAt": "2026-12-10"
+    "submittedAt": "2026-12-14"
   },
   "beta": {
     "version": "6.3.0-beta.5",

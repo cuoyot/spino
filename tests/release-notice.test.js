@@ -46,3 +46,9 @@ test('the stable update invites existing users once and consumes the native revi
   assert.doesNotMatch(releaseNoticeMarkup(version,lang,{nativeReview:true}),/data-action="release-notice-rate"/);
  }
 });
+
+test('6.3 highlights Studio and offline scores in every language', () => {
+  for (const language of ['es','ca','en','de','hu']) {
+    assert.match(releaseNoticeMarkup('6.3.0', language), /Studio.*11.*22/);
+  }
+});

@@ -1,0 +1,15 @@
+<es-ES>
+Con Studio puedes dividir una obra en pasajes, comparar secciones relacionadas y revisar propuestas de estudio antes de aplicarlas. Practica 11 villancicos con 22 partituras gratuitas sin conexión, clasificadas por nivel y con planes de 10 minutos en inglés.
+</es-ES>
+<en-US>
+Use Studio to divide a piece into passages, compare related sections and review study suggestions before applying them. Play 11 Christmas carols with 22 free offline scores, grouped by level with 10-minute practice plans in English.
+</en-US>
+<ca>
+Amb Studio pots dividir una obra en passatges, comparar seccions relacionades i revisar propostes d’estudi abans d’aplicar-les. Practica 11 nadales amb 22 partitures gratuïtes sense connexió, classificades per nivell i amb plans de 10 minuts en anglès.
+</ca>
+<de-DE>
+Mit Studio kannst du Stücke in Abschnitte gliedern, verwandte Stellen vergleichen und Übungsvorschläge vor der Übernahme prüfen. Übe 11 Weihnachtslieder mit 22 kostenlosen Offline-Notenausgaben nach Spielniveau und 10-Minuten-Übungsplänen auf Englisch.
+</de-DE>
+<hu-HU>
+A Studio segítségével szakaszokra bonthatod a darabokat, összehasonlíthatod a kapcsolódó részeket, és alkalmazás előtt áttekintheted a gyakorlási javaslatokat. Gyakorolj 11 karácsonyi dalt 22 ingyenes, offline kottával, nehézségi szint és 10 perces angol gyakorlási terv alapján.
+</hu-HU>

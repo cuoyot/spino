@@ -1,4 +1,4 @@
-// Keep beta-only copy in the gated Studio chunk. Translation keys refer to the UI only.
+// Studio interface translations. Translation keys refer to the UI only.
 import {getAppLanguage} from '../locale.js';
 
 const labels = {

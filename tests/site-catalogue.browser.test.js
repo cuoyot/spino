@@ -10,8 +10,8 @@ test('localized catalogue website section explains the released catalogue across
  const folder=`artifacts/releases/${version}/site-catalogue`;await mkdir(folder,{recursive:true});
  for(const language of ['es','en','ca']){
   await send('Page.navigate',{url:url.replace(/\?.*$/,'')+(language==='es'?'':language+'/')});
-  assert.equal(await evaluate(`document.querySelector('#catalogue .catalogue-stats strong').textContent`),'106');
-  assert.match(await evaluate(`document.querySelector('#catalogue').textContent`),/129/);
+  assert.equal(await evaluate(`document.querySelector('#catalogue .catalogue-stats strong').textContent`),'117');
+  assert.match(await evaluate(`document.querySelector('#catalogue').textContent`),/151/);
   assert.match(await evaluate(`document.querySelector('#catalogue').textContent`),/Rumores de la Caleta/);
   assert.equal(await evaluate(`document.querySelectorAll('#catalogue .catalogue-shots img').length`),3);
   assert.ok(await evaluate(`document.querySelector('#catalogue a[download]').href.endsWith(${JSON.stringify(`spino-${STABLE_RELEASE.version}-${STABLE_RELEASE.code}-android.apk`)})`));

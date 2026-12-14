@@ -94,13 +94,8 @@ public class NotebookPlugin extends Plugin {
             return out.toByteArray();
         }
     }
-    @PluginMethod public void studioAvailable(PluginCall call) {
-        call.resolve(new JSObject().put("enabled", BuildConfig.APPLICATION_ID.endsWith(".beta") || BuildConfig.VERSION_NAME.contains("-beta.")));
-    }
-
     @Override protected void handleOnNewIntent(Intent intent) {
-        if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())
-                || !(BuildConfig.APPLICATION_ID.endsWith(".beta") || BuildConfig.VERSION_NAME.contains("-beta."))) return;
+        if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) return;
         // Capacitor forwards both the launch intent and subsequent shares here.
         if (intent == getActivity().getIntent()) getActivity().setIntent(new Intent(Intent.ACTION_MAIN));
         getBridge().execute(() -> {

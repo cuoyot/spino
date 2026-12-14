@@ -18,9 +18,8 @@ android {
         ]
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 152
-        versionName "6.3.0-beta.5"
-        manifestPlaceholders.studioShare = versionName.contains("-beta.")
+        versionCode 153
+        versionName "6.3.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -44,7 +43,6 @@ android {
             applicationIdSuffix ".beta"
             versionNameSuffix ""
             manifestPlaceholders = [
-                studioShare: true,
                 appLabel: "SPino Beta",
                 appIcon: "@drawable/spino_test_launcher",
                 appRoundIcon: "@drawable/spino_test_launcher"

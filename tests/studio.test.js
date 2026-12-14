@@ -60,7 +60,7 @@ test('Studio appears only in opted-in active work details in each supported lang
       const studio = entryCopy();
       assert.equal(studio.title,names[lang]);
       assert.ok(Object.values(studio).every(value=>value?.trim()));
-      assert.ok(workDetailMarkup(work,{studio}).includes(studio.title+' · Beta'));
+      assert.ok(workDetailMarkup(work,{studio}).includes(studio.title));
       assert.doesNotMatch(workDetailMarkup(work),/open-studio/);
       assert.doesNotMatch(workDetailMarkup({...work,trashedAt:'2026-01-02'},{studio}),/open-studio/);
     }

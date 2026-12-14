@@ -34,7 +34,7 @@ test('Android share opens the matching Studio review and only saves selected cha
   })`);
   await send('Page.addScriptToEvaluateOnNewDocument',{source:`
     window.Capacitor={
-      PluginHeaders:[{name:'Notebook',methods:[{name:'addListener'},...['studioAvailable','networkStatus','practiceScreenAwake'].map(name=>({name,rtype:'promise'}))]}],
+      PluginHeaders:[{name:'Notebook',methods:[{name:'addListener'},...['networkStatus','practiceScreenAwake'].map(name=>({name,rtype:'promise'}))]}],
       nativePromise:async()=>({enabled:true}),
       nativeCallback:(plugin,method,options,cb)=>{
         if(options.eventName==='studioAnalysis'){

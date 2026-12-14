@@ -50,6 +50,13 @@ const UPDATE_COPY = {
   de: ['Eine übersichtlichere Übungszusammenfassung, einfachere Kalenderfunktionen und mehr Platz für lange Titel auf dem Handy.', 'Ich entwickle SPino unabhängig. Was würde dir das Üben erleichtern? Auch eine kleine Idee kann die App verbessern.', 'Feedback senden'],
   hu: ['Áttekinthetőbb gyakorlási összefoglaló, egyszerűbb naptár és több hely a hosszú címeknek mobilon.', 'Független fejlesztőként készítem a SPinót. Mi könnyítené meg a gyakorlásodat? Egy apró ötlet is segíthet jobbá tenni az appot.', 'Visszajelzés küldése'],
 };
+const STUDIO_NEWS = {
+  es: [["Studio", "Con Studio puedes dividir una obra en pasajes, comparar secciones relacionadas y revisar propuestas de estudio antes de aplicarlas."], ["Villancicos", "Practica 11 villancicos con 22 partituras gratuitas sin conexión, clasificadas por nivel y con planes de 10 minutos en inglés."]],
+  en: [["Studio", "Use Studio to divide a piece into passages, compare related sections and review study suggestions before applying them."], ["Christmas carols", "Play 11 Christmas carols with 22 free offline scores, grouped by level with 10-minute practice plans in English."]],
+  ca: [["Studio", "Amb Studio pots dividir una obra en passatges, comparar seccions relacionades i revisar propostes d’estudi abans d’aplicar-les."], ["Nadales", "Practica 11 nadales amb 22 partitures gratuïtes sense connexió, classificades per nivell i amb plans de 10 minuts en anglès."]],
+  de: [["Studio", "Mit Studio kannst du Stücke in Abschnitte gliedern, verwandte Stellen vergleichen und Übungsvorschläge vor der Übernahme prüfen."], ["Weihnachtslieder", "Übe 11 Weihnachtslieder mit 22 kostenlosen Offline-Notenausgaben nach Spielniveau und 10-Minuten-Übungsplänen auf Englisch."]],
+  hu: [["Studio", "A Studio segítségével szakaszokra bonthatod a darabokat, összehasonlíthatod a kapcsolódó részeket, és alkalmazás előtt áttekintheted a gyakorlási javaslatokat."], ["Karácsonyi dalok", "Gyakorolj 11 karácsonyi dalt 22 ingyenes, offline kottával, nehézségi szint és 10 perces angol gyakorlási terv alapján."]],
+};
 export function releaseNoticeMarkup(version, language, {nativeReview = false} = {}) {
   const c = releaseNoticeCopy(language);
   if (version === INDEPENDENT_RELEASE) {
@@ -64,5 +71,8 @@ export function releaseNoticeMarkup(version, language, {nativeReview = false} = 
       </div>
     </section>`;
   }
-  return `<section class="cp-release-notice" data-release-notice><p class="cp-release-version">SPino ${esc(version)}</p><ul class="cp-release-list">${[['interface','interfaceText'],['catalogue','catalogueText'],['xml','xmlText']].map(([title,text])=>`<li><strong>${esc(c[title])}</strong><p>${esc(c[text])}</p></li>`).join('')}</ul><p class="cp-release-feedback">${esc(c.feedback)}</p><div class="cp-actions cp-release-actions"><button type="button" class="primary" data-action="close-dialog">${esc(c.next)}</button><button type="button" data-action="release-notice-rate">${esc(c.rate)}</button></div></section>`;
+  const news = /^6\.3\./.test(version)
+    ? STUDIO_NEWS[language] || STUDIO_NEWS.en
+    : [[c.interface,c.interfaceText],[c.catalogue,c.catalogueText],[c.xml,c.xmlText]];
+  return `<section class="cp-release-notice" data-release-notice><p class="cp-release-version">SPino ${esc(version)}</p><ul class="cp-release-list">${news.map(([title,text])=>`<li><strong>${esc(title)}</strong><p>${esc(text)}</p></li>`).join('')}</ul><p class="cp-release-feedback">${esc(c.feedback)}</p><div class="cp-actions cp-release-actions"><button type="button" class="primary" data-action="close-dialog">${esc(c.next)}</button><button type="button" data-action="release-notice-rate">${esc(c.rate)}</button></div></section>`;
 }

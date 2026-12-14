@@ -13,7 +13,7 @@ test('update notice is once per installation, defers active practice and opens t
  const before=await data();
  await evaluate(simulateUpgrade);
  await send('Page.reload');await wait(`document.querySelector('[data-release-notice]')`);
- assert.match(await evaluate(`document.querySelector('[data-release-notice]').textContent`),stableUpdate ? /independiente|independently/ : /MusicXML/);
+ assert.match(await evaluate(`document.querySelector('[data-release-notice]').textContent`),stableUpdate ? /independiente|independently/ : /Studio|MusicXML/);
  assert.equal(await evaluate(`document.activeElement.id`),'cp-dialog-title');
  assert.equal(await evaluate(`getComputedStyle(document.querySelector('#cp-dialog-title')).outlineStyle`),'none');
  await evaluate(`document.querySelector('[data-release-notice] [data-action=close-dialog]').click()`);

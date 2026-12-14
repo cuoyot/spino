@@ -34,7 +34,7 @@
         <activity-alias
             android:name=".StudioShare"
             android:targetActivity=".MainActivity"
-            android:enabled="${studioShare}"
+            android:enabled="true"
             android:exported="true"
             android:label="${appLabel}">
             <intent-filter>
