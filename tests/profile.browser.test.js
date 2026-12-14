@@ -10,6 +10,12 @@ test('profile defaults prefill new reading and session overrides leave them unch
   await wait(`document.querySelector('.cp-app-header [data-action=settings]')`);
   await evaluate(`document.querySelector('.cp-app-header [data-action=settings]').click();`);
   assert.equal(await evaluate(`document.querySelector('#app-shell h1').textContent`), 'Perfil');
+  await evaluate("document.querySelector('[data-action=feature-request]').click()");
+  await wait("document.querySelector('#feature-request')");
+  assert.equal(await evaluate("document.querySelector('#cp-dialog-title').textContent"), 'Proponer una función');
+  await evaluate("document.querySelector('#feature-request [name=idea]').value='  ';document.querySelector('#feature-request').requestSubmit()");
+  await wait("document.querySelector('#cp-form-error').textContent.includes('idea')");
+  await evaluate("document.querySelector('#cp-dialog [data-action=close-dialog]').click()");
   // The pianist level lives in Edit profile and sets the default rhythm level and reading range.
   await evaluate(`document.querySelector('[data-action=profile-edit]').click()`);
   await wait(`document.querySelector('#profile-identity-form [name=level]')`);

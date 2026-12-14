@@ -1,3 +1,4 @@
+import { featureLabel } from './feature-request.js';
 import { escapeHTML as esc } from './views.js';
 
 export const INDEPENDENT_RELEASE = '6.2.4';
@@ -74,5 +75,5 @@ export function releaseNoticeMarkup(version, language, {nativeReview = false} = 
   const news = /^6\.3\./.test(version)
     ? STUDIO_NEWS[language] || STUDIO_NEWS.en
     : [[c.interface,c.interfaceText],[c.catalogue,c.catalogueText],[c.xml,c.xmlText]];
-  return `<section class="cp-release-notice" data-release-notice><p class="cp-release-version">SPino ${esc(version)}</p><ul class="cp-release-list">${news.map(([title,text])=>`<li><strong>${esc(title)}</strong><p>${esc(text)}</p></li>`).join('')}</ul><p class="cp-release-feedback">${esc(c.feedback)}</p><div class="cp-actions cp-release-actions"><button type="button" class="primary" data-action="close-dialog">${esc(c.next)}</button><button type="button" data-action="release-notice-rate">${esc(c.rate)}</button></div></section>`;
+  return `<section class="cp-release-notice" data-release-notice><p class="cp-release-version">SPino ${esc(version)}</p><ul class="cp-release-list">${news.map(([title,text])=>`<li><strong>${esc(title)}</strong><p>${esc(text)}</p></li>`).join('')}</ul><p class="cp-release-feedback">${esc(c.feedback)}</p><div class="cp-actions cp-release-actions"><button type="button" class="primary" data-action="close-dialog">${esc(c.next)}</button><button type="button" data-action="release-notice-rate">${esc(c.rate)}</button><button type="button" data-action="feature-request">${esc(featureLabel(language))}</button></div></section>`;
 }

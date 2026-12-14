@@ -1,5 +1,6 @@
 import { christmasCredit } from './christmas-editions.js';
 import { suggestedStudyMarkup } from './christmas-studies.js';
+import { requestFeature } from './feature-request.js';
 import { isRepertoirePreparation, togglePreparationPiece } from './repertoire-preparation.js';
 import { createReleaseNoticeState, releaseNoticeCopy, releaseNoticeMarkup } from './release-notice.js';
 import './release-notice.css';
@@ -1792,6 +1793,7 @@ export async function bootCompanion(reader) {
     'profile-appearance':()=>showDialog(ui('Appearance','Apariencia'),appearanceMarkup(data.preferences)+'<div class="cp-actions">'+btn('close-dialog',ui('Done','Hecho'))+'</div>'),
     'set-theme':async mode=>{if(!['light','dark','system'].includes(mode))return;data.preferences.theme=mode;applyTheme(mode);await persist();dialog.querySelectorAll('[data-action=set-theme]').forEach(b=>{const selected=b.dataset.id===mode;b.setAttribute('aria-pressed',String(selected));b.classList.toggle('primary',selected);});},
     'walkthrough':()=>{if(dialog.open)dialog.close();walkthrough.start(routeSnapshot());},
+    'feature-request':()=>requestFeature(getAppLanguage(),APP_VERSION,dialog,showDialog,formEnd),
     'release-notice-feedback':()=>{ window.location.href = 'mailto:support@spinoapp.com?subject=SPino%20feedback'; },
     'release-notice-rate':()=>{releaseNotice.acknowledge();dialog.close();return rateApp().catch(()=>toast(ui('Could not open the app rating.','No se pudo abrir la valoración de la app.')));},
     'rate-app':()=>rateApp().catch(()=>toast(ui('Could not open the app rating.','No se pudo abrir la valoración de la app.'))),
