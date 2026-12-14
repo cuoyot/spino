@@ -1,0 +1,15 @@
+<es-ES>
+Crea bloques y edita notas de Estudio mientras practicas con el PDF. En Hoy puedes enviar ideas. En la beta de Google Play encontrarás el acceso arriba.
+</es-ES>
+<en-US>
+Create blocks and edit Studio notes while practising with a PDF. Send ideas from Today. In the Google Play beta, the shortcut appears at the top.
+</en-US>
+<ca>
+Crea blocs i edita notes d’Estudi mentre practiques amb el PDF. Envia idees des d’Avui. A la beta de Google Play trobaràs l’accés a dalt.
+</ca>
+<de-DE>
+Erstelle Blöcke und bearbeite Studio-Notizen beim Üben mit dem PDF. Sende Ideen über „Heute“. In der Google Play-Beta findest du die Schaltfläche ganz oben.
+</de-DE>
+<hu-HU>
+PDF-es gyakorlás közben blokkokat hozhatsz létre és szerkesztheted a Stúdió jegyzeteit. A Ma képernyőről ötleteket küldhetsz. A Google Play bétában a gomb felül található.
+</hu-HU>

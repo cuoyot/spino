@@ -1,0 +1,1 @@
+{"version":"6.3.1-beta.3","build":156,"nativeEvidence":{"package":"com.miguecoll.spino.beta","replacement":true,"foreground":"com.miguecoll.spino.MainActivity","physicalDevice":false},"tests":{"targeted":38,"site":9,"knownBaselineFailures":["weekly progress markup","calendar translation"]},"websiteWidths":[390,844,768,1024]}
