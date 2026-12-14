@@ -1462,7 +1462,7 @@ export async function bootCompanion(reader) {
       const { openScore } = await import('./pdf-viewer.js');
       let alreadyClosed = false;
       const controller = await openScore({ asset, title: w.title,
-        loadStudy: inPractice && currentBlock().workId === w.id ? async () => (await store.localStudy(w)).snapshot?.map : null,
+        loadStudy: inPractice && currentBlock().workId === w.id ? () => store.localStudy(w) : null,
         save: annotations => store.saveAnnotations(asset.id, annotations),
         saveView: scoreView => store.saveScoreView(asset.id, scoreView),
         session: inPractice ? {

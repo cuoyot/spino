@@ -39,7 +39,7 @@ export function blockEditor({map, original, parent, t, esc, formEnd, showDialog,
     for (const key of ['movement','start','end']) next[key] = Number(next[key]);
     if (next.kind !== 'phrase') next.parent = '';
     if (!next.link) next.relation = '';
-    await commit(() => changeBlock(map, {...next,id:block.id}), block.id);
+    await commit(() => changeBlock(map, {...original,...next,id:block.id}), block.id);
     dialog.close();
   });
   const fields = dialog.querySelector('form').elements;

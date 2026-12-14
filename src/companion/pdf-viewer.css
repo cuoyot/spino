@@ -243,3 +243,18 @@
 .pdf-study-sheet h3 { margin: 4px 0 10px; font-size: 19px; }
 .pdf-study-sheet article :is(p,strong) { display: block; white-space: pre-wrap; line-height: 1.5; margin: 6px 0; }
 .pdf-study-sheet article button { margin-top: 8px; white-space: normal; }
+.pdf-study-sheet article > div, .pdf-study-editor footer { display: flex; flex-wrap: wrap; gap: 8px; }
+.pdf-study-sheet .pdf-study-add, .pdf-study-editor button[type=submit] { background: #08655f; color: white; }
+.pdf-study-sheet .pdf-study-add { width: 100%; margin-bottom: 12px; }
+.pdf-study-editor { max-height: 92dvh; }
+.pdf-study-editor h2 { font-size: 19px; }
+.pdf-study-editor form, .pdf-study-editor label { display: grid; gap: 6px; min-width: 0; }
+.pdf-study-editor .studio-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.pdf-study-editor [hidden] { display: none; }
+.pdf-study-editor :is(input,textarea,select) {
+  width: 100%; min-width: 0; min-height: 42px; font: inherit; font-size: 16px; padding: 8px;
+  color: inherit; background: var(--theme-control,#20242b); border: 1px solid var(--theme-border,#526077); border-radius: 8px;
+}
+.pdf-study-editor footer { position: sticky; bottom: -16px; padding: 10px 0 16px; background: var(--theme-panel,#1c2940); justify-content: flex-end; }
+.pdf-study-editor [role=alert] { width: 100%; margin: 0; }
+.pdf-study-editor [role=alert]:empty { display: none; }
