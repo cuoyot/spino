@@ -19,7 +19,7 @@ const element = (name, attributes = {}) => {
   for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
   return node;
 };
-export async function openScore({ asset, title, save, saveView = async () => {}, session, onClose = () => {} }) {
+export async function openScore({ asset, title, loadStudy, save, saveView = async () => {}, session, onClose = () => {} }) {
   let annotations = validateAnnotations(asset.annotations);
   let views = validateScoreView(asset.scoreView), viewSaving = null;
   let pdf, page = 1, pageWidth = 595, pageHeight = 842, fit = 1, zoom = 1, tool = 'read', color = MARK_COLORS[0];
@@ -78,7 +78,9 @@ export async function openScore({ asset, title, save, saveView = async () => {},
     $('.pdf-save-state').dataset.short = dirty ? ui('Saving', 'Guardando') : ready ? ui('Local', 'Local') : ui('Opening', 'Abriendo');
     if (error) { if (running()) session.toggle(); expanded = true; updateTimer(); controls(); }
   }
+  let study;
   function controls() {
+    study?.update(page, activeSection(), ready && !editing() && !expanded);
     const list = frames(), at = framePosition(list), section = activeSection();
     $('[data-pdf=prev]').disabled = !ready || at <= 0;
     $('[data-pdf=next]').disabled = !ready || at < 0 || at >= list.length - 1;
@@ -301,7 +303,7 @@ export async function openScore({ asset, title, save, saveView = async () => {},
     zoneTimer = setTimeout(() => modal.querySelectorAll('.pdf-turn-zone').forEach(zone => zone.classList.remove('visible')), 2500);
   }
   function turn(delta) {
-    if (!ready || textDialog?.open) return;
+    if (!ready || study?.open || textDialog?.open) return;
     const list = frames(), at = framePosition(list), target = Math.max(0, Math.min(list.length - 1, at + delta));
     if (at < 0 || target === at) return;
     const frame = captureFrame(); draft = null; gesture = null; splitDraft = null; [page, sectionIndex] = list[target];
@@ -405,7 +407,7 @@ export async function openScore({ asset, title, save, saveView = async () => {},
       return;
     }
     const rect = paper.getBoundingClientRect();
-    gesture = { x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, time: performance.now(),
+    gesture = { studyLink: event.target.closest('.pdf-study-links button'), x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, time: performance.now(),
       scrollX: viewport.scrollLeft, scrollY: viewport.scrollTop, distance: 0, pointers: 1, inPage: paper.contains(event.target), rect };
     // A tap on × removes a part; a drag that starts there still draws a new one next to it.
     if (splitting && gesture.inPage) { const p = snapSectionPoint(pagePoint(event.clientX, event.clientY, rect), pageSections(page), rect); splitDraft = { x: p.x, y: p.y, x2: p.x, y2: p.y, removal: event.target.closest?.('[data-section-delete]')?.dataset.sectionDelete }; paintSections(); return; }
@@ -481,6 +483,7 @@ export async function openScore({ asset, title, save, saveView = async () => {},
         if (g.edit) {if(g.distance>3)changed(annotations.marks.map(m=>m.id===mark.id?mark:m));else paint();}
         else if (mark.type === 'pen' || g.distance > 3) changed([...annotations.marks, mark]); else paint();
       } else if ((g.inPage || activeSection() || readTool === 'read') && g.pointers === 1 && distance <= (readTool === 'read' ? TAP_SLOP : 7)) {
+        if (g.studyLink?.isConnected && readTool === 'read') { g.studyLink.click(); return; }
         const point = pagePoint(event.clientX, event.clientY, g.rect);
         if (tool === 'text' && g.inPage && !running()) addText(point, hitMark(event.clientX, event.clientY, true));
         else if (tool === 'fingering' && g.inPage && !running()) {
@@ -506,6 +509,7 @@ export async function openScore({ asset, title, save, saveView = async () => {},
 
   async function close() {
     if (closed || closing) return;
+    if (study?.close()) return;
     // Back during practice pauses first; leaving the score is a separate paused action.
     if (running()) { await session.toggle(); updateTimer(); if (!session.returnOnStop) return; }
     closing = true;
@@ -571,7 +575,7 @@ export async function openScore({ asset, title, save, saveView = async () => {},
     } catch (error) { state(error.message, true); }
   });
   modal.addEventListener('keydown', event => {
-    if (event.target.closest('select, input, textarea') || textDialog?.open) return;
+    if (study?.open || event.target.closest('select, input, textarea') || textDialog?.open) return;
     if(tool==='select' && selectedId && !running() && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)){
       event.preventDefault();const dx=event.key==='ArrowLeft'?-.005:event.key==='ArrowRight'?.005:0,dy=event.key==='ArrowUp'?-.005:event.key==='ArrowDown'?.005:0,endpoint=event.target.dataset.resize;
       changed(annotations.marks.map(m=>{if(m.id!==selectedId)return m;if(endpoint!=null)return{...m,points:m.points.map((p,i)=>i===Number(endpoint)?{x:Math.max(0,Math.min(1,p.x+dx)),y:Math.max(0,Math.min(1,p.y+dy))}:p)};return moveMark(m,dx,dy);}));return;
@@ -612,5 +616,11 @@ export async function openScore({ asset, title, save, saveView = async () => {},
     pdf = await task.promise;
     if (!closed) { await renderPage(views[orientation] || fittedFrame()); if (ready) showTurnZones(); if (ready) state(ui('Local annotations · the original PDF is preserved.', 'Anotaciones locales · el PDF original se conserva.')); }
   } catch (error) { if (!closed) state(readableError(error).message, true); }
+  if (session && loadStudy && !closed) {
+    // The score remains usable if the optional local study cannot be read.
+    import('./studio/practice-links.js').then(({practiceLinks}) => practiceLinks(modal, paper, loadStudy, asset))
+      .then(links => { if (!closed) { study = links; controls(); } })
+      .catch(() => { if (!closed) state(ui('Study unavailable.', 'Estudio no disponible.')); });
+  }
   return { close };
 }

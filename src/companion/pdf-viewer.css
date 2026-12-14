@@ -202,3 +202,44 @@
 
 /* Standalone score annotation keeps a visible exit alongside the floating controls. */
 .pdf-widget-bar [data-pdf=close] { order: 6; }
+
+.pdf-study-tools {
+  position: absolute; top: max(8px,env(safe-area-inset-top)); right: max(8px,env(safe-area-inset-right));
+  z-index: 3; display: flex; gap: 4px;
+}
+.pdf-study-tools[hidden], .pdf-study-tools button[hidden], .pdf-study-links[hidden] { display: none; }
+.pdf-study-tools button { background: var(--theme-floating,#23344d); border-radius: 22px; padding: 6px 13px; font-weight: 600; }
+.pdf-study-links { position: absolute; inset: 0; pointer-events: none; }
+.pdf-study-links > div {
+  position: absolute; display: grid; place-items: center; transform: translateY(-30%); container-type: inline-size;
+}
+.pdf-study-links > div::before {
+  content: ''; position: absolute; inset: 50% 3px auto; height: 2px; background: #08655f;
+}
+.pdf-study-links button {
+  position: relative; pointer-events: auto; padding: 0; min-height: 40px; min-width: 0; width: min(100%, 76px);
+  font: 600 12px/1 system-ui; color: white; border: 0; background: transparent; isolation: isolate;
+}
+.pdf-study-links button::after {
+  content: ''; position: absolute; z-index: -1; inset: 9px 0; background: #08655f; border-radius: 12px;
+}
+@container (width < 64px) {
+  .pdf-study-links button { font-size: 0; }
+  .pdf-study-links button::after { inset-inline: max(1px,50% - 10px); }
+  .pdf-study-links button::before { content: '•'; font-size: 16px; }
+}
+.pdf-study-sheet[data-dock] { max-height: 44dvh; }
+.pdf-study-sheet[data-dock=top] { margin: max(8px,env(safe-area-inset-top)) auto auto; }
+.pdf-study-sheet[data-dock=bottom] { margin: auto auto max(8px,env(safe-area-inset-bottom)); }
+.pdf-study-sheet {
+  width: min(440px,94vw); max-height: 72dvh; padding: 0 18px 16px; border: 1px solid var(--theme-border,#526077);
+  border-radius: 18px; background: var(--theme-panel,#1c2940); color: var(--theme-text,#fff); overflow-wrap: anywhere;
+}
+.pdf-study-sheet::backdrop { background: #08152655; }
+.pdf-study-sheet header { position: sticky; top: 0; background: inherit; display: flex; align-items: center; gap: 8px; padding: 10px 0; }
+.pdf-study-sheet header strong { margin-right: auto; }
+.pdf-study-sheet article { border-top: 1px solid var(--theme-border,#526077); padding: 14px 0; }
+.pdf-study-sheet small { color: var(--theme-muted,#b9c9dc); }
+.pdf-study-sheet h3 { margin: 4px 0 10px; font-size: 19px; }
+.pdf-study-sheet article :is(p,strong) { display: block; white-space: pre-wrap; line-height: 1.5; margin: 6px 0; }
+.pdf-study-sheet article button { margin-top: 8px; white-space: normal; }
