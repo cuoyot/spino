@@ -29,7 +29,9 @@ test('SEO content and FAQ answers are readable without JavaScript across respons
     assert.equal(content.canonical, `https://spinoapp.com/${language === 'es' ? '' : language + '/'}`);
     content.headings.forEach((level, index) => { if (index) assert.ok(level <= content.headings[index - 1] + 1, 'Heading levels must not skip'); });
     await evaluate(`document.querySelectorAll('img').forEach(img => img.loading = 'eager')`);
-    assert.equal(await evaluate(`Promise.all([...document.images].map(img => img.decode().then(() => true, () => false))).then(results => results.every(Boolean))`), true);
+    // Without JavaScript the zoom placeholder remains empty inside its closed dialog.
+    assert.equal(await evaluate(`document.querySelectorAll('img:not([src])').length === 1 && !!document.querySelector('dialog.zoom:not([open]) img:not([src])')`), true);
+    assert.equal(await evaluate(`Promise.all([...document.querySelectorAll('img[src]')].map(img => img.decode().then(() => true, () => false))).then(results => results.every(Boolean))`), true);
     for (const [width, height] of [[390,844], [844,390], [768,1024], [1024,768], [1280,900]]) {
       await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 1100 });
       assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth + 1`), true, `${language} ${width}x${height}`);

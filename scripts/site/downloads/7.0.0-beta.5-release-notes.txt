@@ -1,0 +1,15 @@
+<es-ES>
+En Lectura ya cuenta el tiempo que dedicas a preparar la partitura, escuchar y revisar, incluso sin metrónomo. Vuelve al mapa de niveles para retomar un ejercicio o pasar al siguiente. Los seis primeros niveles incluyen 18 piezas de ocho compases en distintas zonas del teclado.
+</es-ES>
+<en-US>
+Sight-reading now counts time spent preparing the score, listening and reviewing, even without the metronome. Return to the level map to resume an exercise or move on. The first six levels include 18 eight-bar pieces in different keyboard ranges.
+</en-US>
+<ca>
+En lectura ja compta el temps que dediques a preparar la partitura, escoltar i repassar, fins i tot sense metrònom. Torna al mapa de nivells per reprendre un exercici o passar al següent. Els sis primers nivells inclouen 18 peces de vuit compassos en diferents zones del teclat.
+</ca>
+<de-DE>
+Beim Blattspiel zählt jetzt auch die Zeit zum Vorbereiten, Zuhören und Nachbesprechen, selbst ohne Metronom. Auf der Stufenübersicht kannst du eine Übung fortsetzen oder zur nächsten wechseln. Die ersten sechs Stufen bieten 18 Stücke mit je acht Takten in verschiedenen Lagen.
+</de-DE>
+<hu-HU>
+A lapról olvasásnál már a kotta előkészítésére, a darab meghallgatására és az értékelésre fordított idő is számít, metronóm nélkül is. A szintek térképén folytathatod a gyakorlatot vagy továbbléphetsz. Az első hat szinten 18 nyolcütemes darab vár a billentyűzet különböző részein.
+</hu-HU>

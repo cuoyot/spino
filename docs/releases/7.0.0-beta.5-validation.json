@@ -1,0 +1,59 @@
+{
+  "version": "7.0.0-beta.5",
+  "build": 161,
+  "date": "2026-12-19",
+  "base": "0a1cbbc0761f2e3bc0135fd98f3467e4d972d50d",
+  "appCommit": "765fb9269dcad4fa9f643606912e306c0e2226a3",
+  "distribution": "website-beta",
+  "nativeEvidence": {
+    "package": "com.miguecoll.spino.beta",
+    "replacement": true,
+    "previousVersionCode": 157,
+    "versionCode": 161,
+    "foreground": "com.miguecoll.spino.MainActivity",
+    "emulator": "emulator-5554 API 34 arm64-v8a",
+    "physicalDevice": false
+  },
+  "tests": {
+    "targeted": 122,
+    "passed": 122,
+    "androidUnit": 18,
+    "site": 9,
+    "siteBrowser": 4,
+    "webFilesMatchedInEachSignedPackage": 784,
+    "apkSignersMatchPreviousBetaAndRelease": true,
+    "signedAabAndNotesVerifiedInZip": true
+  },
+  "responsiveBrowser": {
+    "locales": [
+      "es",
+      "en",
+      "ca",
+      "de",
+      "hu"
+    ],
+    "layouts": [
+      [
+        390,
+        844
+      ],
+      [
+        844,
+        390
+      ],
+      [
+        768,
+        1024
+      ],
+      [
+        1024,
+        768
+      ]
+    ],
+    "checks": [
+      "Both website beta links point to the standalone APK",
+      "Localized dialog matches tagged release notes",
+      "Beta card stays within horizontal bounds"
+    ]
+  }
+}

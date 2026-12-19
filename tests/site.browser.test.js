@@ -12,6 +12,9 @@ test('all website languages load current screenshots without page overflow on ph
       assert.equal(await evaluate(`document.documentElement.lang`), language);
       assert.equal(await evaluate(`document.documentElement.scrollWidth<=innerWidth+1`), true);
       assert.equal(await evaluate(`document.querySelector('.phone').getAttribute('src').includes('img/${language}/')`), true);
+      // Opening the tour zoom assigns its image source on demand.
+      await evaluate(`document.querySelector('.enlarge').click()`);
+      assert.equal(await evaluate(`document.querySelector('.zoom[open] img').src === document.querySelector('.frames img').src`), true);
       await evaluate(`document.querySelectorAll('img').forEach(img=>img.loading='eager')`);
       assert.equal(await evaluate(`Promise.all([...document.images].map(img=>img.decode().then(()=>true,()=>false))).then(results=>results.every(Boolean))`), true);
     }

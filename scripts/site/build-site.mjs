@@ -54,11 +54,11 @@ function downloads(t){
  }[t.lang];
  copy.stableSummary=releaseCopy[0];
  copy.betaSummary={
-  es:"Practica la lectura a primera vista en 20 niveles. Empieza con tres notas, incorpora la otra mano y prueba una pieza nueva sin pistas.",
-  en:"Practise sight-reading across 20 levels. Start with three notes, add the other hand and try a new piece without hints.",
-  ca:"Practica la lectura a vista en 20 nivells. Comença amb tres notes, incorpora l’altra mà i prova una peça nova sense pistes.",
-  de:"Übe das Spielen vom Blatt in 20 Stufen. Beginne mit drei Noten, nimm die zweite Hand dazu und probiere ein neues Stück ohne Hilfen.",
-  hu:"Gyakorold a lapról olvasást 20 szinten. Kezdj három hanggal, majd vond be a másik kezed is, és próbálj ki egy új darabot segítség nélkül.",
+  es:"Practica la lectura a primera vista con 18 piezas nuevas en distintas zonas del teclado. Retoma un ejercicio desde el mapa de niveles. Leer y escuchar también cuenta como tiempo de práctica.",
+  en:"Practise sight-reading with 18 new pieces in different keyboard ranges. Resume an exercise from the level map. Reading and listening also count towards your practice time.",
+  ca:"Practica la lectura a vista amb 18 peces noves en diferents zones del teclat. Reprèn un exercici des del mapa de nivells. Llegir i escoltar també compta com a temps de pràctica.",
+  de:"Übe das Blattspiel mit 18 neuen Stücken in verschiedenen Lagen. Setze eine Übung über die Stufenübersicht fort. Auch Lesen und Zuhören zählen zur Übezeit.",
+  hu:"Gyakorold a lapról olvasást 18 új darabbal a billentyűzet különböző részein. A szintek térképén folytathatod a gyakorlatot. A kottaolvasás és a zenehallgatás is beleszámít a gyakorlási időbe.",
  }[t.lang];
  const card=(channel,title,version,code,summary,apk)=>`<article class="feature" data-channel="${channel}"><h3>${title} · ${version} (${code})</h3><p>${summary}</p><div class="download-actions"><a class="cta" href="${channel==='stable'?escapeHtml(playStore):`${t.root}downloads/spino-${version}-${code}-beta-android.apk`}" ${channel==='beta'?'download':''}>${apk}</a>${channel==='stable'?`<a class="cta" href="${escapeHtml(appStore)}">${({en:"Download on the App Store",es:"Descargar en App Store",ca:"Descarrega a l’App Store",de:"Im App Store laden",hu:"Letöltés az App Store-ból"})[t.lang]}</a>`:''}<button type="button" class="release-open" data-release-open="${version}">${copy.notes}</button></div><div class="download-links">${channel==='beta'?`<a href="${t.root}downloads/spino-${version}-checksums.json">SHA-256</a>`:`<a href="${t.root}downloads/spino-${version}-${code}-android.apk" download>${releaseCopy[1]}</a><a href="${t.root}downloads/spino-${version}-checksums.json">SHA-256</a><span>${releaseCopy[2]}</span>`}${channel==='stable'?`<a href="https://github.com/cuoyot/spino/tree/v${version}">${copy.source}</a>`:''}</div></article>`;
  return `<div id="downloads"><h2>${({en:"Download SPino",es:"Descarga SPino",ca:"Descarrega SPino",de:"SPino herunterladen",hu:"SPino letöltése"})[t.lang]}</h2><p class="download-note">${t.ctaNote}</p>${card('stable',copy.stable,STABLE_RELEASE.version,STABLE_RELEASE.code,copy.stableSummary,copy.apk)}${card('beta','Beta',releasePlan.beta.version,releasePlan.beta.build,copy.betaSummary,copy.betaApk)}</div>`;
