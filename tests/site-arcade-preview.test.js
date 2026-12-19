@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { arcadePreview } from '../scripts/site/arcade-preview.mjs';
 
-const play = 'https://play.google.com/store/apps/details?id=com.miguecoll.spino.sightreadergame';
+import { arcadePlayStore } from '../scripts/site/store-links.mjs';
+import { escapeHtml } from '../scripts/site/seo.mjs';
 const source = resolve('scripts/site');
 
 test('Arcade pairs each locale with real screenshots and a supported Android page', () => {
@@ -23,8 +24,8 @@ test('Arcade pairs each locale with real screenshots and a supported Android pag
     }
     const route = 'arcade/' + (game === 'es' ? '' : game + '/');
     assert.ok(html.includes('href="'+root+route+'"'));
-    const landing = readFileSync(resolve(source,route,'index.html'),'utf8');
-    assert.ok([html,landing].every(page => page.includes('href="'+play+'"')));
+    const landing = readFileSync(resolve('site',route,'index.html'),'utf8');
+    assert.ok([html,landing].every(page => page.includes('href="'+escapeHtml(arcadePlayStore)+'"')));
     assert.ok(landing.includes('downloads/arcade-1.0.apk'));
     assert.doesNotMatch(landing,/Coming to Google Play|Próximamente en Google Play|Pròximament a Google Play/);
   }

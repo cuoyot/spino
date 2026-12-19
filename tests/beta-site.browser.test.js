@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {playStore, appStore} from '../scripts/site/store-links.mjs';
 import assert from 'node:assert/strict';
 import {openBrowser} from './browser.js';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
@@ -17,7 +18,8 @@ test('public site distinguishes stable and beta in every language',{timeout:4500
   await send('Page.navigate',{url:url.replace(/\?.*$/,'')+(language==='es'?'':language+'/')});
   await evaluate(`new Promise(resolve=>{const timer=setInterval(()=>{if(document.querySelector('#downloads')){clearInterval(timer);resolve()}},20)})`);
   const links=await evaluate(`Array.from(document.querySelectorAll('#downloads a')).map(a=>({text:a.textContent,href:a.getAttribute('href')}))`);
-  assert.ok(links.some(a=>a.href==='https://play.google.com/store/apps/details?id=com.miguecoll.spino'));
+  assert.ok(links.some(a=>a.href===playStore));
+  assert.ok(links.some(a=>a.href===appStore));
   for(const file of [stableAPK,`spino-${stableVersion}-checksums.json`,apk])assert.ok(links.some(a=>a.href.endsWith(file)));
   const stable=await evaluate(`document.querySelector('[data-channel=stable]').innerText`);assert.ok(stable.includes(`${stableVersion} (${stableBuild})`));assert.ok(await evaluate(`document.querySelector('[data-channel=stable] a[download]').getAttribute('href').endsWith(${JSON.stringify(stableAPK)})`));assert.ok(await evaluate(`document.querySelector('[data-channel=beta] a[download]').getAttribute('href').endsWith(${JSON.stringify(apk)})`));
   const text=await evaluate(`document.querySelector('#downloads').innerText`);assert.ok(text.includes(`${manifest.beta.version} (${manifest.beta.build})`));

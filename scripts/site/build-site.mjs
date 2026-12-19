@@ -15,7 +15,8 @@ import {fileURLToPath} from 'node:url';
 import {COPY} from './site-copy.mjs';
 import {catalogueSection} from './catalogue-section.mjs';
 import {releaseDialog} from './release-history.mjs';
-import {metadata, structuredData, faqSection, localizedPath, enhanceStaticPage, sitemap, ROBOTS, STABLE_RELEASE} from './seo.mjs';
+import {appStore, playStore, arcadeListing, arcadePlayStore} from './store-links.mjs';
+import {escapeHtml, metadata, structuredData, faqSection, localizedPath, enhanceStaticPage, sitemap, ROBOTS, STABLE_RELEASE} from './seo.mjs';
 const OUT = 'site';
 const releasePlan=JSON.parse(await readFile('scripts/store/release-plan.json','utf8'));
 const SHOT_SOURCE='docs/quality-review/captures/website/2026-10-23-de-hu-04';
@@ -59,7 +60,7 @@ function downloads(t){
   de:"Übe das Spielen vom Blatt in 20 Stufen. Beginne mit drei Noten, nimm die zweite Hand dazu und probiere ein neues Stück ohne Hilfen.",
   hu:"Gyakorold a lapról olvasást 20 szinten. Kezdj három hanggal, majd vond be a másik kezed is, és próbálj ki egy új darabot segítség nélkül.",
  }[t.lang];
- const card=(channel,title,version,code,summary,apk)=>`<article class="feature" data-channel="${channel}"><h3>${title} · ${version} (${code})</h3><p>${summary}</p><div class="download-actions"><a class="cta" href="${channel==='stable'?'https://play.google.com/store/apps/details?id=com.miguecoll.spino':`${t.root}downloads/spino-${version}-${code}-beta-android.apk`}" ${channel==='beta'?'download':''}>${apk}</a>${channel==='stable'?`<a class="cta" href="https://apps.apple.com/app/id6828008840">${({en:"Download on the App Store",es:"Descargar en App Store",ca:"Descarrega a l’App Store",de:"Im App Store laden",hu:"Letöltés az App Store-ból"})[t.lang]}</a>`:''}<button type="button" class="release-open" data-release-open="${version}">${copy.notes}</button></div><div class="download-links">${channel==='beta'?`<a href="${t.root}downloads/spino-${version}-checksums.json">SHA-256</a>`:`<a href="${t.root}downloads/spino-${version}-${code}-android.apk" download>${releaseCopy[1]}</a><a href="${t.root}downloads/spino-${version}-checksums.json">SHA-256</a><span>${releaseCopy[2]}</span>`}${channel==='stable'?`<a href="https://github.com/cuoyot/spino/tree/v${version}">${copy.source}</a>`:''}</div></article>`;
+ const card=(channel,title,version,code,summary,apk)=>`<article class="feature" data-channel="${channel}"><h3>${title} · ${version} (${code})</h3><p>${summary}</p><div class="download-actions"><a class="cta" href="${channel==='stable'?escapeHtml(playStore):`${t.root}downloads/spino-${version}-${code}-beta-android.apk`}" ${channel==='beta'?'download':''}>${apk}</a>${channel==='stable'?`<a class="cta" href="${escapeHtml(appStore)}">${({en:"Download on the App Store",es:"Descargar en App Store",ca:"Descarrega a l’App Store",de:"Im App Store laden",hu:"Letöltés az App Store-ból"})[t.lang]}</a>`:''}<button type="button" class="release-open" data-release-open="${version}">${copy.notes}</button></div><div class="download-links">${channel==='beta'?`<a href="${t.root}downloads/spino-${version}-checksums.json">SHA-256</a>`:`<a href="${t.root}downloads/spino-${version}-${code}-android.apk" download>${releaseCopy[1]}</a><a href="${t.root}downloads/spino-${version}-checksums.json">SHA-256</a><span>${releaseCopy[2]}</span>`}${channel==='stable'?`<a href="https://github.com/cuoyot/spino/tree/v${version}">${copy.source}</a>`:''}</div></article>`;
  return `<div id="downloads"><h2>${({en:"Download SPino",es:"Descarga SPino",ca:"Descarrega SPino",de:"SPino herunterladen",hu:"SPino letöltése"})[t.lang]}</h2><p class="download-note">${t.ctaNote}</p>${card('stable',copy.stable,STABLE_RELEASE.version,STABLE_RELEASE.code,copy.stableSummary,copy.apk)}${card('beta','Beta',releasePlan.beta.version,releasePlan.beta.build,copy.betaSummary,copy.betaApk)}</div>`;
 }
 
@@ -160,7 +161,8 @@ for(const {version} of [releasePlan.stable,releasePlan.beta]){
 await cp('scripts/site/arcade', join(OUT, 'arcade'), { recursive: true, mode:fsConstants.COPYFILE_FICLONE });
 for (const lang of ['es','en','ca']) {
   const path = localizedPath(lang, '/arcade/'), file = join(OUT, path, 'index.html');
-  const html = await readFile(file, 'utf8');
+  const html = (await readFile(file, 'utf8'))
+    .replaceAll(`href="${arcadeListing}"`, `href="${escapeHtml(arcadePlayStore)}"`);
   await writeFile(file, enhanceStaticPage(html, {path,lang,translationBase:'/arcade/',image:`/arcade/img/feature-${lang}.png`}));
 }
 const arcadePrivacy = join(OUT, 'arcade/privacy/index.html');

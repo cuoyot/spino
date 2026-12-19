@@ -1,4 +1,5 @@
-const play = 'https://play.google.com/store/apps/details?id=com.miguecoll.spino.sightreadergame';
+import { arcadePlayStore } from './store-links.mjs';
+import { escapeHtml } from './seo.mjs';
 
 const copy = {
   en: {
@@ -74,7 +75,7 @@ export function arcadePreview({lang,root}) {
         <p class="arcade-lead">${c.intro}</p>
         <div class="actions">
           <a class="cta" href="${details}" hreflang="${gameLang}">${c.details}</a>
-          <a class="text-action" href="${play}">Google Play <span aria-hidden="true">↗</span></a>
+          <a class="text-action" href="${escapeHtml(arcadePlayStore)}">Google Play <span aria-hidden="true">↗</span></a>
         </div>
         <small>${c.offline}</small>
       </div>
