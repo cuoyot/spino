@@ -53,7 +53,13 @@ function downloads(t){
  hu:["A Studio segítségével szakaszokra bonthatod a darabokat, összehasonlíthatod a kapcsolódó részeket, és alkalmazás előtt áttekintheted a gyakorlási javaslatokat. Gyakorolj 11 karácsonyi dalt 22 ingyenes, offline kottával, nehézségi szint és 10 perces angol gyakorlási terv alapján.", "Aláírt Android APK", "A legújabb verzió jóváhagyás után jelenik meg az áruházakban."]
  }[t.lang];
  copy.stableSummary=releaseCopy[0];
- copy.betaSummary={
+ copy.betaSummary=releasePlan.beta.version==='7.0.0-beta.6'?{
+  es:"Abre o reanuda ejercicios desde cada nivel. Sigue un pulso más uniforme y comprueba tus notas y tu ritmo con un teclado MIDI.",
+  en:"Open or resume exercises from any level. Follow a steadier click and check your notes and timing with a MIDI keyboard.",
+  ca:"Obre o reprèn exercicis des de cada nivell. Segueix un pols més uniforme i comprova les notes i el ritme amb un teclat MIDI.",
+  de:"Öffne Übungen auf jeder Stufe oder setze sie fort. Spiele zum gleichmäßigeren Metronom und prüfe Töne und Rhythmus mit einer MIDI-Tastatur.",
+  hu:"Bármelyik szintről indíthatsz vagy folytathatsz gyakorlatot. Kövesd az egyenletesebb metronómot, és ellenőrizd a hangokat és a ritmust MIDI-billentyűzettel.",
+ }[t.lang]:{
   es:"Practica la lectura a primera vista con 18 piezas nuevas en distintas zonas del teclado. Retoma un ejercicio desde el mapa de niveles. Leer y escuchar también cuenta como tiempo de práctica.",
   en:"Practise sight-reading with 18 new pieces in different keyboard ranges. Resume an exercise from the level map. Reading and listening also count towards your practice time.",
   ca:"Practica la lectura a vista amb 18 peces noves en diferents zones del teclat. Reprèn un exercici des del mapa de nivells. Llegir i escoltar també compta com a temps de pràctica.",
