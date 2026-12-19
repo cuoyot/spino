@@ -1,0 +1,133 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { DOMParser } from '@xmldom/xmldom';
+import { APP_LANGUAGES } from '../src/companion/locale.js';
+import { journalCopy } from '../src/companion/developer-journal.js';
+
+const origin = 'https://spinoapp.com';
+const languages = Object.keys(APP_LANGUAGES);
+const folder = new URL('../docs/developer-journal/', import.meta.url);
+// File numbers give the publication order even with tied or missing dates.
+const entries = readdirSync(folder).filter(name => name.endsWith('.json')).sort().reverse()
+  .map(name => JSON.parse(readFileSync(new URL(name, folder), 'utf8')));
+const home = lang => lang === 'es' ? origin + '/' : origin + '/' + lang + '/';
+const journal = (lang, id) => home(lang) + 'journal/' + (id ? id + '/' : '');
+const story = (entry, lang) => entry[lang] || entry.en || entry.es;
+const elements = (node, tag) => Array.from(node.getElementsByTagName(tag));
+const text = node => node.textContent.replace(/\s+/gu, ' ').trim();
+const read = path => readFileSync(new URL('../site' + path, import.meta.url), 'utf8');
+const sitemap = new DOMParser().parseFromString(read('/sitemap.xml'), 'application/xml');
+const locations = elements(sitemap, 'loc').map(text);
+
+function page(url) {
+  const html = read(new URL(url).pathname + 'index.html');
+  return new DOMParser().parseFromString(html, 'text/html');
+}
+
+function links(node, url) {
+  return elements(node, 'a').filter(a => a.hasAttribute('href'))
+    .map(a => new URL(a.getAttribute('href'), url).href);
+}
+
+function checkMetadata(doc, lang, entry) {
+  const url = journal(lang, entry?.id);
+  const title = entry ? story(entry, lang).title : journalCopy(lang).heading;
+  const description = entry ? story(entry, lang).paragraphs[0] : journalCopy(lang).intro;
+  assert.equal(doc.documentElement.getAttribute('lang'), lang, url);
+  assert.deepEqual(elements(doc, 'h1').map(text), [title], url);
+  assert.ok(text(elements(doc, 'title')[0]).includes(title), url);
+  assert.equal(locations.filter(loc => loc === url).length, 1, url);
+  const tags = elements(doc, 'link');
+  const canonical = tags.filter(a => a.getAttribute('rel') === 'canonical');
+  assert.deepEqual(canonical.map(a => a.getAttribute('href')), [url], url);
+  const alternates = tags.filter(a => a.getAttribute('rel') === 'alternate' && a.hasAttribute('hreflang'));
+  const expected = [...languages, 'x-default'];
+  assert.equal(alternates.length, expected.length, url);
+  for (const language of expected) {
+    const alternate = alternates.find(a => a.getAttribute('hreflang') === language);
+    assert.equal(alternate?.getAttribute('href'), journal(language === 'x-default' ? 'es' : language, entry?.id), url);
+  }
+  const header = elements(doc, 'header')[0];
+  assert.ok(links(header, url).includes(home(lang)), 'Missing home link from ' + url);
+  const picker = elements(header, 'a').filter(a => a.hasAttribute('hreflang'));
+  assert.equal(picker.length, languages.length - 1);
+  for (const language of languages.filter(code => code !== lang)) {
+    const link = picker.find(a => a.getAttribute('hreflang') === language);
+    assert.ok(link, 'Missing ' + language + ' switch on ' + url);
+    assert.equal(new URL(link.getAttribute('href'), url).href, journal(language, entry?.id));
+  }
+  const meta = key => elements(doc, 'meta').find(m => (m.getAttribute('name') || m.getAttribute('property')) === key)?.getAttribute('content');
+  assert.equal(meta('description'), description, url);
+  assert.equal(meta('og:url'), url);
+  assert.equal(meta('og:type'), entry ? 'article' : 'website', url);
+  const data = elements(doc, 'script').filter(s => s.getAttribute('type') === 'application/ld+json')
+    .map(s => JSON.parse(s.textContent)).flatMap(data => data['@graph'] || data);
+  const schema = data.find(item => item['@type'] === (entry ? 'BlogPosting' : 'Blog'));
+  assert.equal(schema?.url, url, url);
+  assert.equal(schema.inLanguage, lang, url);
+  assert.equal(schema.author.name, 'Miguel Coll', url);
+  assert.equal(schema.description, description, url);
+  if (entry) {
+    assert.equal(schema.headline, title, url);
+    assert.equal(schema.isPartOf.url, journal(lang), url);
+    assert.equal(schema.datePublished, entry.date, 'Never infer a full publication date from a month or a recollection');
+  } else {
+    assert.equal(schema.name, title, url);
+    assert.deepEqual(schema.blogPost.map(post => [post.headline, post.url]),
+      entries.map(item => [story(item, lang).title, journal(lang, item.id)]));
+  }
+}
+
+function checkDate(node, entry, lang) {
+  const value = entry.date || entry.month;
+  const times = elements(node, 'time');
+  if (!value) {
+    assert.equal(times.length, 0, entry.id);
+    assert.ok(text(node).includes(journalCopy(lang).memory), entry.id);
+    return;
+  }
+  const format = entry.date ? { dateStyle: 'long' } : { month: 'long', year: 'numeric' };
+  const expected = new Intl.DateTimeFormat(lang, { ...format, timeZone: 'UTC' }).format(new Date(value));
+  assert.deepEqual(times.map(t => [t.getAttribute('datetime'), text(t)]), [[value, expected]], entry.id);
+}
+
+for (const lang of languages) {
+  test('Journal index publishes every offline story in publication order · ' + lang, () => {
+    assert.ok(entries.length);
+    assert.ok(links(page(home(lang)), home(lang)).includes(journal(lang)), 'Missing journal link from ' + home(lang));
+    const index = page(journal(lang));
+    checkMetadata(index, lang);
+    const body = elements(index, 'main')[0];
+    assert.ok(text(body).includes(journalCopy(lang).intro));
+    const rows = elements(body, 'li');
+    assert.equal(rows.length, entries.length);
+    for (const [i, entry] of entries.entries()) {
+      const row = rows[i];
+      const content = story(entry, lang);
+      assert.deepEqual(links(row, journal(lang)), [journal(lang, entry.id)]);
+      assert.deepEqual(elements(row, 'h2').map(text), [content.title], entry.id);
+      assert.deepEqual(elements(row, 'p').map(text), [content.paragraphs[0]], entry.id);
+      checkDate(row, entry, lang);
+    }
+  });
+
+  test('Journal articles retain the original paragraphs, dates and links to older entries · ' + lang, () => {
+    for (const [i, entry] of entries.entries()) {
+      const url = journal(lang, entry.id);
+      const doc = page(url);
+      checkMetadata(doc, lang, entry);
+      const body = elements(doc, 'main')[0];
+      const article = elements(body, 'article')[0];
+      assert.equal(article.getAttribute('lang'), entry[lang] ? lang : entry.en ? 'en' : 'es', url);
+      checkDate(article, entry, lang);
+      assert.ok(text(article).includes('Miguel Coll'), url);
+      assert.deepEqual(elements(article, 'p').map(text), story(entry, lang).paragraphs, url);
+      assert.ok(links(elements(doc, 'header')[0], url).includes(journal(lang)), 'Missing return link from ' + url);
+      const footer = elements(body, 'footer')[0];
+      const older = entries[i + 1];
+      assert.deepEqual(links(footer, url), [journal(lang, older?.id)], url);
+      assert.ok(text(footer).includes(older ? story(older, lang).title : journalCopy(lang).index), url);
+    }
+  });
+}

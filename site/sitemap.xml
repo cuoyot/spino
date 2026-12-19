@@ -58,6 +58,366 @@
     <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/arcade/ca/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/arcade/"/>
   </url>
+  <url><loc>https://spinoapp.com/journal/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/"/>
+  </url>
+  <url><loc>https://spinoapp.com/en/journal/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/"/>
+  </url>
+  <url><loc>https://spinoapp.com/ca/journal/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/"/>
+  </url>
+  <url><loc>https://spinoapp.com/de/journal/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/"/>
+  </url>
+  <url><loc>https://spinoapp.com/hu/journal/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/"/>
+  </url>
+  <url><loc>https://spinoapp.com/journal/feedback/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/feedback/"/>
+  </url>
+  <url><loc>https://spinoapp.com/en/journal/feedback/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/feedback/"/>
+  </url>
+  <url><loc>https://spinoapp.com/ca/journal/feedback/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/feedback/"/>
+  </url>
+  <url><loc>https://spinoapp.com/de/journal/feedback/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/feedback/"/>
+  </url>
+  <url><loc>https://spinoapp.com/hu/journal/feedback/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/feedback/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/feedback/"/>
+  </url>
+  <url><loc>https://spinoapp.com/journal/back-to-reading/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/back-to-reading/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/back-to-reading/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/back-to-reading/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/back-to-reading/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/back-to-reading/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/back-to-reading/"/>
+  </url>
+  <url><loc>https://spinoapp.com/en/journal/back-to-reading/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/back-to-reading/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/back-to-reading/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/back-to-reading/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/back-to-reading/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/back-to-reading/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/back-to-reading/"/>
+  </url>
+  <url><loc>https://spinoapp.com/ca/journal/back-to-reading/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/back-to-reading/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/back-to-reading/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/back-to-reading/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/back-to-reading/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/back-to-reading/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/back-to-reading/"/>
+  </url>
+  <url><loc>https://spinoapp.com/de/journal/back-to-reading/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/back-to-reading/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/back-to-reading/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/back-to-reading/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/back-to-reading/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/back-to-reading/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/back-to-reading/"/>
+  </url>
+  <url><loc>https://spinoapp.com/hu/journal/back-to-reading/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/back-to-reading/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/back-to-reading/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/back-to-reading/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/back-to-reading/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/back-to-reading/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/back-to-reading/"/>
+  </url>
+  <url><loc>https://spinoapp.com/journal/studio/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/studio/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/studio/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/studio/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/studio/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/studio/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/studio/"/>
+  </url>
+  <url><loc>https://spinoapp.com/en/journal/studio/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/studio/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/studio/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/studio/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/studio/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/studio/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/studio/"/>
+  </url>
+  <url><loc>https://spinoapp.com/ca/journal/studio/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/studio/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/studio/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/studio/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/studio/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/studio/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/studio/"/>
+  </url>
+  <url><loc>https://spinoapp.com/de/journal/studio/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/studio/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/studio/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/studio/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/studio/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/studio/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/studio/"/>
+  </url>
+  <url><loc>https://spinoapp.com/hu/journal/studio/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/studio/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/studio/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/studio/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/studio/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/studio/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/studio/"/>
+  </url>
+  <url><loc>https://spinoapp.com/journal/bach/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/bach/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/bach/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/bach/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/bach/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/bach/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/bach/"/>
+  </url>
+  <url><loc>https://spinoapp.com/en/journal/bach/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/bach/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/bach/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/bach/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/bach/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/bach/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/bach/"/>
+  </url>
+  <url><loc>https://spinoapp.com/ca/journal/bach/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/bach/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/bach/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/bach/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/bach/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/bach/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/bach/"/>
+  </url>
+  <url><loc>https://spinoapp.com/de/journal/bach/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/bach/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/bach/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/bach/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/bach/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/bach/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/bach/"/>
+  </url>
+  <url><loc>https://spinoapp.com/hu/journal/bach/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/bach/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/bach/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/bach/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/bach/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/bach/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/bach/"/>
+  </url>
+  <url><loc>https://spinoapp.com/journal/without-a-piano/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/without-a-piano/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/without-a-piano/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/without-a-piano/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/without-a-piano/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/without-a-piano/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/without-a-piano/"/>
+  </url>
+  <url><loc>https://spinoapp.com/en/journal/without-a-piano/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/without-a-piano/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/without-a-piano/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/without-a-piano/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/without-a-piano/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/without-a-piano/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/without-a-piano/"/>
+  </url>
+  <url><loc>https://spinoapp.com/ca/journal/without-a-piano/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/without-a-piano/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/without-a-piano/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/without-a-piano/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/without-a-piano/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/without-a-piano/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/without-a-piano/"/>
+  </url>
+  <url><loc>https://spinoapp.com/de/journal/without-a-piano/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/without-a-piano/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/without-a-piano/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/without-a-piano/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/without-a-piano/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/without-a-piano/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/without-a-piano/"/>
+  </url>
+  <url><loc>https://spinoapp.com/hu/journal/without-a-piano/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/without-a-piano/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/without-a-piano/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/without-a-piano/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/without-a-piano/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/without-a-piano/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/without-a-piano/"/>
+  </url>
+  <url><loc>https://spinoapp.com/journal/free/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/free/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/free/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/free/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/free/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/free/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/free/"/>
+  </url>
+  <url><loc>https://spinoapp.com/en/journal/free/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/free/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/free/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/free/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/free/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/free/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/free/"/>
+  </url>
+  <url><loc>https://spinoapp.com/ca/journal/free/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/free/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/free/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/free/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/free/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/free/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/free/"/>
+  </url>
+  <url><loc>https://spinoapp.com/de/journal/free/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/free/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/free/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/free/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/free/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/free/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/free/"/>
+  </url>
+  <url><loc>https://spinoapp.com/hu/journal/free/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/free/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/free/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/free/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/free/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/free/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/free/"/>
+  </url>
+  <url><loc>https://spinoapp.com/journal/practice-notebook/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/practice-notebook/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/practice-notebook/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/practice-notebook/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/practice-notebook/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/practice-notebook/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/practice-notebook/"/>
+  </url>
+  <url><loc>https://spinoapp.com/en/journal/practice-notebook/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/practice-notebook/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/practice-notebook/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/practice-notebook/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/practice-notebook/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/practice-notebook/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/practice-notebook/"/>
+  </url>
+  <url><loc>https://spinoapp.com/ca/journal/practice-notebook/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/practice-notebook/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/practice-notebook/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/practice-notebook/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/practice-notebook/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/practice-notebook/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/practice-notebook/"/>
+  </url>
+  <url><loc>https://spinoapp.com/de/journal/practice-notebook/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/practice-notebook/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/practice-notebook/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/practice-notebook/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/practice-notebook/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/practice-notebook/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/practice-notebook/"/>
+  </url>
+  <url><loc>https://spinoapp.com/hu/journal/practice-notebook/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/practice-notebook/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/practice-notebook/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/practice-notebook/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/practice-notebook/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/practice-notebook/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/practice-notebook/"/>
+  </url>
+  <url><loc>https://spinoapp.com/journal/sight-reader/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/sight-reader/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/sight-reader/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/sight-reader/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/sight-reader/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/sight-reader/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/sight-reader/"/>
+  </url>
+  <url><loc>https://spinoapp.com/en/journal/sight-reader/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/sight-reader/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/sight-reader/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/sight-reader/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/sight-reader/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/sight-reader/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/sight-reader/"/>
+  </url>
+  <url><loc>https://spinoapp.com/ca/journal/sight-reader/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/sight-reader/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/sight-reader/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/sight-reader/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/sight-reader/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/sight-reader/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/sight-reader/"/>
+  </url>
+  <url><loc>https://spinoapp.com/de/journal/sight-reader/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/sight-reader/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/sight-reader/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/sight-reader/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/sight-reader/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/sight-reader/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/sight-reader/"/>
+  </url>
+  <url><loc>https://spinoapp.com/hu/journal/sight-reader/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/sight-reader/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/sight-reader/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/sight-reader/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/sight-reader/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/sight-reader/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/sight-reader/"/>
+  </url>
   <url><loc>https://spinoapp.com/privacy/</loc>
   </url>
   <url><loc>https://spinoapp.com/arcade/privacy/</loc>

@@ -1,3 +1,4 @@
+import { journalBases } from '../scripts/site/journal.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -11,7 +12,8 @@ test('sitemap lists every public page with reciprocal canonical language alterna
   const document = new DOMParser({ onError: level => { throw Error(`Invalid sitemap: ${level}`); } }).parseFromString(xml, 'application/xml');
   assert.equal(document.documentElement.namespaceURI, 'http://www.sitemaps.org/schemas/sitemap/0.9');
   const entries = [...document.getElementsByTagName('url')];
-  const paths = ['/', '/en/', '/ca/', '/de/', '/hu/', '/arcade/', '/arcade/en/', '/arcade/ca/', '/privacy/', '/arcade/privacy/'];
+  const paths = ['/', '/en/', '/ca/', '/de/', '/hu/', '/arcade/', '/arcade/en/', '/arcade/ca/',
+    ...journalBases.flatMap(base => ['', '/en', '/ca', '/de', '/hu'].map(prefix => prefix + base)), '/privacy/', '/arcade/privacy/'];
   assert.deepEqual(entries.map(entry => new URL(entry.getElementsByTagName('loc')[0].textContent).pathname), paths);
   for (const entry of entries) {
     const url = entry.getElementsByTagName('loc')[0].textContent;
@@ -28,7 +30,9 @@ test('sitemap lists every public page with reciprocal canonical language alterna
       const lang = alternate.getAttribute('hreflang');
       assert.ok((base==='/arcade/'?['es','en','ca','x-default']:['es','en','ca','de','hu','x-default']).includes(lang));
       const href = alternate.getAttribute('href');
-      assert.equal(href, origin + base + (['es','x-default'].includes(lang) ? '' : lang + '/'));
+      const prefix = ['es','x-default'].includes(lang) ? '' : lang + '/';
+      const journalPath = path.replace(/^\/(?:en|ca|de|hu)\//,'/');
+      assert.equal(href, origin + (journalPath.startsWith('/journal/') ? '/' + prefix + journalPath.slice(1) : base + prefix));
       assert.ok(html.includes(`<link rel="alternate" hreflang="${lang}" href="${href}">`));
     }
     for (const [, image] of html.matchAll(/(?:property="og:image"|name="twitter:image") content="([^"]+)"/g)) {

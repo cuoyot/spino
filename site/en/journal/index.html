@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Between two keyboards · Developer journal · SPino</title>
+<meta name="description" content="I wanted to get better at reading music. Here’s how I ended up writing my own piano practice app along the way.">
+<link rel="canonical" href="https://spinoapp.com/en/journal/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/">
+<link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/">
+<link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/">
+<link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/">
+<link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/">
+<link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SPino">
+<meta property="og:url" content="https://spinoapp.com/en/journal/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="ca_ES">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="hu_HU">
+<meta property="og:title" content="Between two keyboards · Developer journal · SPino">
+<meta property="og:description" content="I wanted to get better at reading music. Here’s how I ended up writing my own piano practice app along the way.">
+<meta property="og:image" content="https://spinoapp.com/img/feature.png">
+<meta property="og:image:alt" content="Between two keyboards · Developer journal · SPino">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Between two keyboards · Developer journal · SPino">
+<meta name="twitter:description" content="I wanted to get better at reading music. Here’s how I ended up writing my own piano practice app along the way.">
+<meta name="twitter:image" content="https://spinoapp.com/img/feature.png">
+<meta name="twitter:image:alt" content="Between two keyboards · Developer journal · SPino">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Blog","url":"https://spinoapp.com/en/journal/","inLanguage":"en","description":"I wanted to get better at reading music. Here’s how I ended up writing my own piano practice app along the way.","author":{"@type":"Person","name":"Miguel Coll"},"name":"Between two keyboards","blogPost":[{"@type":"BlogPosting","headline":"What do you wish SPino could do?","url":"https://spinoapp.com/en/journal/feedback/"},{"@type":"BlogPosting","headline":"And what about the reading?","url":"https://spinoapp.com/en/journal/back-to-reading/"},{"@type":"BlogPosting","headline":"A pianist, a reel and an idea","url":"https://spinoapp.com/en/journal/studio/"},{"@type":"BlogPosting","headline":"The score I wished I’d had","url":"https://spinoapp.com/en/journal/bach/"},{"@type":"BlogPosting","headline":"How do I practise on a plane?","url":"https://spinoapp.com/en/journal/without-a-piano/"},{"@type":"BlogPosting","headline":"What if someone else feels the same way?","url":"https://spinoapp.com/en/journal/free/"},{"@type":"BlogPosting","headline":"Strava for piano?","url":"https://spinoapp.com/en/journal/practice-notebook/"},{"@type":"BlogPosting","headline":"More playing, less reading","url":"https://spinoapp.com/en/journal/sight-reader/"}]}</script>
+<link rel="icon" href="/img/icon.png">
+<link rel="stylesheet" href="/journal.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="brand" href="/en/"><img src="/img/icon.png" alt="" width="36" height="36">SPino</a><details class="language-picker"><summary aria-label="English — Change language" title="English"><span class="flag flag-en" aria-hidden="true"></span></summary><div class="language-options"><a href="/journal/" lang="es" hreflang="es"><span class="flag flag-es" aria-hidden="true"></span>Español</a><a href="/ca/journal/" lang="ca" hreflang="ca"><span class="flag flag-ca" aria-hidden="true"></span>Català</a><a href="/de/journal/" lang="de" hreflang="de"><span class="flag flag-de" aria-hidden="true"></span>Deutsch</a><a href="/hu/journal/" lang="hu" hreflang="hu"><span class="flag flag-hu" aria-hidden="true"></span>Magyar</a></div></details></header>
+<main><div class="intro">
+      <div class="mast"><span>Developer journal</span><svg aria-hidden="true" class="motif" viewBox="0 0 152 42" fill="currentColor">
+  <path d="M1 10h150M1 15h150M1 20h150M1 25h150M1 30h150M76 10v20M144 10v20" stroke="currentColor" opacity=".55"/>
+  <path d="M149 10v20" stroke="currentColor" stroke-width="3"/>
+  <g transform="translate(12 30)"><ellipse rx="3.7" ry="2.55" transform="rotate(-22)" stroke="currentColor" /><path d="M3.5 0v-16" stroke="currentColor" stroke-width="1.25"/></g><g transform="translate(31 25)"><ellipse rx="3.7" ry="2.55" transform="rotate(-22)" stroke="currentColor" /><path d="M3.5 0v-16" stroke="currentColor" stroke-width="1.25"/></g><g transform="translate(50 20)"><ellipse rx="3.7" ry="2.55" transform="rotate(-22)" stroke="currentColor" /><path d="M-3.5 0v16" stroke="currentColor" stroke-width="1.25"/></g><g transform="translate(69 15)"><ellipse rx="3.7" ry="2.55" transform="rotate(-22)" stroke="currentColor" /><path d="M-3.5 0v16" stroke="currentColor" stroke-width="1.25"/></g><g transform="translate(92 17.5)"><ellipse rx="3.7" ry="2.55" transform="rotate(-22)" stroke="currentColor" /><path d="M-3.5 0v16" stroke="currentColor" stroke-width="1.25"/></g><g transform="translate(111 22.5)"><ellipse rx="3.7" ry="2.55" transform="rotate(-22)" stroke="currentColor" /><path d="M3.5 0v-16" stroke="currentColor" stroke-width="1.25"/></g><g transform="translate(130 27.5)"><ellipse rx="3.7" ry="2.55" transform="rotate(-22)" stroke="currentColor" fill="none"/><path d="M3.5 0v-16" stroke="currentColor" stroke-width="1.25"/></g>
+</svg></div>
+      <h1>Between two keyboards</h1>
+      <p>I wanted to get better at reading music. Here’s how I ended up writing my own piano practice app along the way.</p><span class="byline">Miguel Coll</span>
+    </div>
+    <ol reversed>
+      <li><a class="story" href="/en/journal/feedback/">
+        <span class="number" aria-hidden="true">08</span>
+        <div lang="en">
+          <div class="meta" lang="en"><span>Latest entry</span> · <time datetime="2026-12-19">December 19, 2026</time></div>
+          <h2>What do you wish SPino could do?</h2>
+          <p>Every time I check the Play Store, I see more people using SPino. I’m always left wondering what you all think of it.</p>
+        </div><span class="arrow" aria-hidden="true">→</span>
+      </a></li>
+      <li><a class="story" href="/en/journal/back-to-reading/">
+        <span class="number" aria-hidden="true">07</span>
+        <div lang="en">
+          <div class="meta" lang="en"><time datetime="2026-12">December 2026</time></div>
+          <h2>And what about the reading?</h2>
+          <p>A funny thing happened. I put reading off again. This time, in my own app.</p>
+        </div><span class="arrow" aria-hidden="true">→</span>
+      </a></li>
+      <li><a class="story" href="/en/journal/studio/">
+        <span class="number" aria-hidden="true">06</span>
+        <div lang="en">
+          <div class="meta" lang="en"><time datetime="2026-12">December 2026</time></div>
+          <h2>A pianist, a reel and an idea</h2>
+          <p>The idea for Studio came to me while I was watching a reel in which a professional pianist explained how she went about preparing a complex piece.</p>
+        </div><span class="arrow" aria-hidden="true">→</span>
+      </a></li>
+      <li><a class="story" href="/en/journal/bach/">
+        <span class="number" aria-hidden="true">05</span>
+        <div lang="en">
+          <div class="meta" lang="en">Looking back</div>
+          <h2>The score I wished I’d had</h2>
+          <p>I knew the piece by heart. The trouble was, playing from memory was the only way I knew how to play it.</p>
+        </div><span class="arrow" aria-hidden="true">→</span>
+      </a></li>
+      <li><a class="story" href="/en/journal/without-a-piano/">
+        <span class="number" aria-hidden="true">04</span>
+        <div lang="en">
+          <div class="meta" lang="en"><time datetime="2026-10">October 2026</time></div>
+          <h2>How do I practise on a plane?</h2>
+          <p>There was a time when I travelled quite a bit for work. Of course, I didn’t have a piano handy on the plane or in my hotel room.</p>
+        </div><span class="arrow" aria-hidden="true">→</span>
+      </a></li>
+      <li><a class="story" href="/en/journal/free/">
+        <span class="number" aria-hidden="true">03</span>
+        <div lang="en">
+          <div class="meta" lang="en"><time datetime="2026-10">October 2026</time></div>
+          <h2>What if someone else feels the same way?</h2>
+          <p>I knew from the start that I wanted SPino to be free. Getting it into the app stores actually cost me money.</p>
+        </div><span class="arrow" aria-hidden="true">→</span>
+      </a></li>
+      <li><a class="story" href="/en/journal/practice-notebook/">
+        <span class="number" aria-hidden="true">02</span>
+        <div lang="en">
+          <div class="meta" lang="en"><time datetime="2026-09">September 2026</time></div>
+          <h2>Strava for piano?</h2>
+          <p>Two of my biggest inspirations were an app I use for sport and a notebook from my days as a Pianote subscriber.</p>
+        </div><span class="arrow" aria-hidden="true">→</span>
+      </a></li>
+      <li><a class="story" href="/en/journal/sight-reader/">
+        <span class="number" aria-hidden="true">01</span>
+        <div lang="en">
+          <div class="meta" lang="en"><time datetime="2026-09">September 2026</time></div>
+          <h2>More playing, less reading</h2>
+          <p>I’ve been playing the piano for years and I still struggle to read music.</p>
+        </div><span class="arrow" aria-hidden="true">→</span>
+      </a></li>
+    </ol></main>
+</div>
+</body>
+</html>

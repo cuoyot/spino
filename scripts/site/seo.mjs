@@ -3,18 +3,21 @@ export const ORIGIN = 'https://spinoapp.com';
 export const LANGUAGES = ['es', 'en', 'ca', 'de', 'hu'];
 const ARCADE_LANGUAGES = ['es','en','ca'];
 export const STABLE_RELEASE = { version: '6.3.0', code: '153' };
-export const localizedPath = (lang, base = '/') => base + (lang === 'es' ? '' : `${lang}/`);
+export const localizedPath = (lang, base = '/') => {
+  const prefix = lang === 'es' ? '' : `${lang}/`;
+  return base.startsWith('/journal/') ? '/' + prefix + base.slice(1) : base + prefix;
+};
 export const absoluteUrl = path => new URL(path, ORIGIN).href;
 export const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 export const jsonLd = value => `<script type="application/ld+json">${JSON.stringify(value).replace(/</g, '\\u003c')}</script>`;
 
-export function metadata({ path, lang, title, description, image = '/img/feature.png', translationBase }) {
+export function metadata({ path, lang, title, description, image = '/img/feature.png', translationBase, type = 'website' }) {
   const languages = translationBase === '/arcade/' ? ARCADE_LANGUAGES : LANGUAGES;
   const url = absoluteUrl(path), locales = { es: 'es_ES', en: 'en_US', ca: 'ca_ES', de: 'de_DE', hu: 'hu_HU' };
   return `<link rel="canonical" href="${url}">
 <meta name="robots" content="index, follow, max-image-preview:large">
 ${translationBase === undefined ? '' : [...languages, 'x-default'].map(language => `<link rel="alternate" hreflang="${language}" href="${absoluteUrl(localizedPath(language === 'x-default' ? 'es' : language, translationBase))}">`).join('\n')}
-<meta property="og:type" content="website">
+<meta property="og:type" content="${type}">
 <meta property="og:site_name" content="SPino">
 <meta property="og:url" content="${url}">
 <meta property="og:locale" content="${locales[lang]}">
@@ -67,8 +70,8 @@ export function enhanceStaticPage(html, options) {
     .replace('<title>', `${metadata({ ...options, title, description })}\n${jsonLd({ '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${url}#webpage`, url, name: title, description, inLanguage: options.lang, isPartOf: { '@id': `${ORIGIN}/#website` } })}\n<title>`);
 }
 
-export function sitemap() {
-  const groups = ['/', '/arcade/'];
+export function sitemap(journalBases = []) {
+  const groups = ['/', '/arcade/', ...journalBases];
   const entries = groups.flatMap(base => (base === '/arcade/' ? ARCADE_LANGUAGES : LANGUAGES).map(lang => ({ path: localizedPath(lang, base), base })));
   entries.push({ path: '/privacy/' }, { path: '/arcade/privacy/' });
   // No build-time lastmod: rebuilding assets alone does not change a page's content.

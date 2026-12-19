@@ -39,6 +39,10 @@ a{color:var(--accent)}img{max-width:100%;height:auto;display:block}
 .wrap{max-width:1080px;margin:0 auto;padding:0 16px}
 header.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
 .brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:700;font-size:20px}.brand img{width:36px;height:36px}
+.journal-link{display:flex;align-items:center;margin-left:auto;margin-right:clamp(10px,2.5vw,26px);min-height:44px;text-align:right;font-size:.925rem;line-height:1.3;color:#98dfd1;text-underline-offset:4px;text-decoration-thickness:1px;text-wrap:balance}
+.journal-link:hover,.journal-link:focus-visible{color:white}
+@media(max-width:450px){.journal-link{font-size:.815rem;margin-inline:10px}.brand{gap:7px;font-size:18px}.brand img{width:32px;height:32px}}
+
 .lang{color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px}
 .hero{display:grid;grid-template-columns:1.1fr .9fr;column-gap:40px;row-gap:0;align-items:center;padding:40px 0 56px}
 .hero h1{grid-column:1;grid-row:1;font-size:clamp(36px,6vw,58px);line-height:1.05;margin:0 0 16px;letter-spacing:-.02em}
@@ -68,7 +72,7 @@ footer a{color:var(--muted)}
 </head>
 <body>
 <div class="wrap">
-<header class="top"><a class="brand" href="./"><img src="../img/icon.png" alt="" width="36" height="36">SPino</a><details class="language-picker"><summary aria-label="Català — Canvia l’idioma" title="Català"><span class="flag flag-ca" aria-hidden="true"></span></summary><div class="language-options"><a href="../" lang="es" hreflang="es"><span class="flag flag-es" aria-hidden="true"></span>Español</a><a href="../en/" lang="en" hreflang="en"><span class="flag flag-en" aria-hidden="true"></span>English</a><a href="../de/" lang="de" hreflang="de"><span class="flag flag-de" aria-hidden="true"></span>Deutsch</a><a href="../hu/" lang="hu" hreflang="hu"><span class="flag flag-hu" aria-hidden="true"></span>Magyar</a></div></details></header>
+<header class="top"><a class="brand" href="./"><img src="../img/icon.png" alt="" width="36" height="36">SPino</a><a class="journal-link" href="journal/">Diari del desenvolupador</a><details class="language-picker"><summary aria-label="Català — Canvia l’idioma" title="Català"><span class="flag flag-ca" aria-hidden="true"></span></summary><div class="language-options"><a href="../" lang="es" hreflang="es"><span class="flag flag-es" aria-hidden="true"></span>Español</a><a href="../en/" lang="en" hreflang="en"><span class="flag flag-en" aria-hidden="true"></span>English</a><a href="../de/" lang="de" hreflang="de"><span class="flag flag-de" aria-hidden="true"></span>Deutsch</a><a href="../hu/" lang="hu" hreflang="hu"><span class="flag flag-hu" aria-hidden="true"></span>Magyar</a></div></details></header>
 <main>
 <section class="hero">
 <h1>SPino<br><span>La teva app per practicar piano</span></h1>
