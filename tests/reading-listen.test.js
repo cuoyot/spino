@@ -14,6 +14,8 @@ class FakeContext extends EventTarget {
   sampleRate = 48000;
   get currentTime() { return performance.now()/1000; }
   connect(node) { return node; }
+  createBuffer(_, length) {return {length,getChannelData:()=>new Float32Array(length)};}
+  createBufferSource() {return {connect(){},disconnect(){},start(){clicks++;},stop(){}};}
   createBiquadFilter() { return {frequency:{},connect:this.connect}; }
   createGain() {
     return {disconnect(){},gain:{setValueAtTime(){}, exponentialRampToValueAtTime(){}, setTargetAtTime(){}, cancelScheduledValues(){}},connect:this.connect};

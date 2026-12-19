@@ -5,14 +5,14 @@ import { openBrowser } from './browser.js';
 test('a late MIDI connection enables automatic grading and the count-in survives blocked UI', {timeout:45000}, async t=>{
   const {send,evaluate,url,errors}=await openBrowser(t,{companion:true,language:'es-ES'});
   await send('Page.addScriptToEvaluateOnNewDocument',{source:`
-    window.starts=[];
-    const start=OscillatorNode.prototype.start;
-    OscillatorNode.prototype.start=function(at){
-      if(this.type==='sine' && [1000,1600].includes(this.frequency.value)){
+    window.tracks=[];
+    const start=AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start=function(at,offset,duration){
+      if(this.context instanceof AudioContext && duration>15){
         window.audio=this.context;
-        starts.push(at);
+        tracks.push({at,offset,duration,buffer:this.buffer,loop:this.loop});
       }
-      return start.call(this,at);
+      return start.apply(this,arguments);
     };
   `});
   await send('Page.navigate',{url});
@@ -38,21 +38,41 @@ test('a late MIDI connection enables automatic grading and the count-in survives
     const score=document.querySelector('.reading-staves svg').getAttribute('aria-label');
     const notes=Array.from(score.matchAll(/(Do|Re|Mi)4/g),m=>({Do:60,Re:62,Mi:64}[m[1]]));
     play.click();
-    for(let i=0;i<100 && !starts.length;i++)await new Promise(r=>setTimeout(r,10));
-    const scheduled=starts.slice();
+    for(let i=0;i<100 && !tracks.length;i++)await new Promise(r=>setTimeout(r,10));
+    const track=tracks[0];
     notes.forEach((key,i)=>{
-      const delay=(scheduled[i+4]-audio.currentTime)*1000;
+      const delay=(track.at+4+i-audio.currentTime)*1000;
       setTimeout(()=>__sr.midi.simulateNote(key),delay);
       setTimeout(()=>__sr.midi.simulateNote(key,false),delay+400);
     });
     const until=performance.now()+1250;
     while(performance.now()<until){} // Longer than a beat, including a scheduled click.
     const metrics=await wait('.rp-metrics');
-    return {label,scheduled,score,values:Array.from(metrics.querySelectorAll('b'),b=>b.textContent)};
+    // Replay the captured source through Web Audio and measure the waveform.
+    const rate=audio.sampleRate;
+    const offline=new OfflineAudioContext(1,21*rate,rate);
+    const copy=offline.createBufferSource();
+    copy.buffer=track.buffer;
+    copy.loop=track.loop;
+    copy.connect(offline.destination);
+    copy.start(0,track.offset,track.duration);
+    const samples=(await offline.startRendering()).getChannelData(0);
+    const attacks=[], energy=[];
+    for(let i=0;i<samples.length;i++){
+      if(Math.abs(samples[i])<.005)continue;
+      attacks.push(i);
+      let sum=0;
+      for(let j=0;j<rate*.1;j++)sum+=samples[i+j]**2;
+      energy.push(sum);
+      i+=Math.floor(rate*.1);
+    }
+    return {label,attacks,energy,rate,tracks:tracks.length,score,values:Array.from(metrics.querySelectorAll('b'),b=>b.textContent)};
   })()`);
   assert.equal(result.label,'Empezar lectura');
-  assert.equal(result.scheduled.length,20);
-  assert.ok(result.scheduled.every((time,i)=>Math.abs(time-result.scheduled[0]-i)<.00001));
+  assert.equal(result.tracks,1);
+  assert.equal(result.attacks.length,20);
+  assert.ok(result.attacks.every((frame,i)=>frame-result.attacks[0]===i*result.rate));
+  assert.ok(result.energy.every(value=>Math.abs(value/result.energy[0]-1)<.001));
   assert.deepEqual(result.values.slice(0,2),['16/16','16/16'],result.score);
   assert.deepEqual(errors,[]);
 });

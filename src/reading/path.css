@@ -42,10 +42,20 @@ dialog.rp[open]{display:flex;flex-direction:column;overflow:hidden}
 .rp article{padding:clamp(16px,2vw,24px);background:var(--theme-panel);border-radius:18px;border:1px solid color-mix(in srgb,var(--theme-line) 52%,transparent);box-shadow:var(--palette-shadow);display:flex;flex-direction:column;justify-content:flex-start;gap:15px;min-width:0}
 .rp .rp-list{display:grid;gap:7px;flex:1}
 .rp .rp-list button,.rp .rp-concept-list button{display:flex;align-items:center;gap:14px;text-align:left;background:transparent;padding:11px;border-color:transparent}
-.rp .rp-list button[aria-pressed=true]{background:var(--theme-tint);border-color:var(--theme-accent)}
+.rp .rp-level-row{display:flex;align-items:center;border:1px solid var(--theme-line);border-radius:11px;padding-right:10px;gap:4px;min-width:0}
+.rp .rp-level-row:has([aria-pressed=true]){background:var(--theme-tint);border-color:var(--theme-accent)}
+.rp .rp-list .rp-level-info{flex:1;align-self:stretch;border-color:transparent}
+.rp .rp-list .rp-level-info b{font-size:.86em;color:var(--good);white-space:nowrap}
+.rp .rp-main .rp-list .rp-practise{justify-content:center;flex:none;min-height:44px;margin-block:4px;padding:6px 13px;font-size:14px;color:var(--rp-accent);background:var(--theme-tint);border-color:transparent}
+.rp .rp-main .rp-level-row:has([aria-pressed=true]) .rp-practise{background:var(--theme-accent);color:var(--theme-on-accent)}
+.rp .rp-exercise-info{display:block;margin-top:4px;font-variant-numeric:tabular-nums}
+@media(max-width:480px),(max-height:500px){
+ .rp .rp-list .rp-level-row{padding-right:5px;gap:0}
+ .rp .rp-main .rp-list .rp-practise{margin-block:2px;padding-inline:8px;font-size:13px}
+}
 .rp .rp-list button span,.rp .rp-list small{display:block}
 .rp .rp-list button small{font-weight:450;margin-top:5px}
-.rp .rp-list button b,.rp .rp-concept-list button b{margin-left:auto;font-size:20px;color:var(--rp-accent)}
+.rp .rp-concept-list button b{margin-left:auto;font-size:20px;color:var(--rp-accent)}
 .rp .rp-list i,.rp .rp-concept-list i{display:grid;place-items:center;min-width:36px;height:36px;font-style:normal;color:var(--rp-accent);background:var(--theme-tint);border-radius:50%}
 .rp .rp-list button[aria-pressed=true] i{background:var(--theme-accent);color:var(--theme-on-accent)}
 .rp .rp-concept-list button{background:var(--theme-panel);border-color:var(--theme-line);padding:14px}
@@ -190,7 +200,6 @@ dialog.rp[data-screen=play] .rp-cue .rp-tip{
 .rp .rp-detail p{font-size:15px}
 .rp .rp-list button small{color:var(--theme-muted)}
 .rp .rp-main .rp-detail .rp-fragment{flex:auto;height:auto;min-height:118px;max-height:315px}
-.rp .rp-list button{border-color:var(--theme-line)}
 .rp .rp-concept-list i{color:var(--palette-purple);background:var(--palette-purple-tint)}
 @media(orientation:portrait) and (min-width:600px){
  .rp .rp-grid:not(.rp-concept-list){grid-template-columns:1fr;gap:14px}
@@ -321,7 +330,11 @@ dialog.rp[data-screen=play] .rp-cue .rp-tip{
  .rp[data-screen=result] .rp-main article{justify-content:flex-start}
  .rp[data-screen=result] .rp-main article:nth-child(2)>button:first-of-type{margin-top:auto}
  .rp[data-screen=map] .rp-main{grid-template-rows:44px minmax(min-content,1fr)}
- .rp[data-screen=map] .rp-list{gap:3px}
+ .rp[data-screen=map] .rp-list{gap:3px;align-content:start}
+ .rp[data-screen=map] .rp-level-row{border:0;box-shadow:inset 0 0 0 1px var(--theme-line)}
+ .rp[data-screen=map] .rp-level-row:has([aria-pressed=true]){box-shadow:inset 0 0 0 1px var(--theme-accent)}
+ .rp[data-screen=map] .rp-list .rp-practise{margin:0;padding-inline:10px}
+ .rp[data-screen=map] .rp-grid article:first-child{padding-block:5px}
  .rp[data-screen=map] .rp-main .rp-chapters button{padding-block:3px}
  .rp .rp-intro{display:none}
  .rp[data-screen=prepare] .rp-grid{flex:auto}
@@ -402,7 +415,6 @@ dialog.rp[data-screen=play] .rp-cue .rp-tip{
 .rp .rp-trail [aria-current]{color:var(--theme-link)}
 .rp .rp-check-link{font-size:14px;color:var(--theme-link);padding:6px 10px}
 
-.rp .rp-list button b{white-space:nowrap}
 .rp[data-screen=result] .rp-main .rp-grid article>.rp-sheet{max-height:24vh}
 @media(max-height:500px) and (orientation:landscape){
  .rp[data-screen=map] .rp-main:not(:has(>.rp-line)) .rp-chapters{grid-column:1/-1}
@@ -418,4 +430,46 @@ dialog.rp[data-screen=play] .rp-cue .rp-tip{
  .rp[data-screen=play] .rp-controls:has(.rp-listen) button{padding-inline:4px}
  .rp[data-screen=play] .rp-controls .rp-primary{min-width:80px}
  .rp[data-screen=play] .rp-controls .rp-primary span{display:none}
+}
+
+/* Keep leaving the reading distinct from stopping or replacing one piece. */
+.rp .rp-header .rp-exit{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;
+  padding-inline:13px;border-color:var(--theme-border);background:var(--theme-panel);
+  color:var(--theme-text);white-space:nowrap;max-width:none;min-height:44px
+}
+.rp .rp-exit svg{width:18px;height:18px;stroke-width:2.2}
+.rp .rp-header h1{min-width:0;overflow-wrap:anywhere}
+.rp .rp-header [data-rp=stop]{color:var(--rp-accent);background:transparent;border-color:transparent;padding-inline:4px}
+.rp dialog.rp-leave{
+  margin:auto;width:min(400px,calc(100% - 32px));max-height:calc(100dvh - 24px);
+  background:var(--theme-panel);color:var(--theme-text);border:1px solid var(--theme-line);
+  border-radius:20px;box-shadow:0 12px 50px #06112440;padding:24px;
+  font:500 16px/1.45 system-ui,sans-serif;overscroll-behavior:contain
+}
+.rp dialog.rp-leave[open]{display:flex;flex-direction:column;gap:10px}
+.rp .rp-leave::backdrop{background:rgba(6,15,32,.54)}
+.rp .rp-leave h2{font-size:22px}
+.rp .rp-leave p{font-size:15px;margin-bottom:8px}
+.rp .rp-leave button{width:100%;min-height:46px;flex-shrink:0}
+.rp .rp-leave button.rp-back{padding-bottom:6px}
+@media(max-width:740px),(max-height:500px){
+ .rp .rp-header .rp-exit{gap:4px;padding-inline:8px}
+ .rp .rp-exit svg{width:16px;height:16px}
+ .rp .rp-header .rp-trail{font-size:14px}
+ .rp .rp-header [data-rp=stop]{max-width:24%}
+}
+@media(max-width:420px),(max-height:500px) and (orientation:landscape){
+ .rp[data-screen=play] .rp-header .rp-back{font-size:0;min-width:36px;padding:0}
+ .rp[data-screen=play] .rp-header .rp-back::before{content:'‹';font-size:27px;line-height:1}
+ .rp[data-screen=play] .rp-header .rp-trail{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .rp[data-screen=play] .rp-header .rp-trail span{display:block;overflow:hidden;text-overflow:ellipsis}
+ .rp[data-screen=play] .rp-header .rp-trail [aria-hidden]{display:none}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .rp dialog.rp-leave{padding:16px;gap:6px}
+ .rp .rp-leave p{margin-bottom:3px}
+ .rp[data-screen=play] .rp-header{gap:3px;padding-inline:3px}
+ .rp[data-screen=play] .rp-header .rp-trail{font-size:12px}
+ .rp[data-screen=play] .rp-header .rp-exit{padding-inline:7px}
 }

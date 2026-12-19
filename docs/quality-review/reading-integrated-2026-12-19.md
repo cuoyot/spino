@@ -22,3 +22,23 @@ Base 765fb926 (7.0.0-beta.5, 161). Responsive Chromium with disposable sessions 
 - Offline Chromium audio renders at 44.1 and 48 kHz, each at 60, 137 and 160 bpm, produced all 120 click attacks within half a sample of the grid. This measures rendering only. Physical output, display scanout and native MIDI latency still need measurement.
 - Checked the controls in five languages at phone and tablet sizes including 390 × 844, 740 × 360, 800 × 1280 and 1180 × 820. The session timer continues to include visible preparation and review, excluding explicit pauses and background time.
 - Regression coverage is in tests/reading-transport.test.js, tests/reading-listen.test.js and tests/reading-playback.browser.test.js.
+
+## 19 December 2026 · Leaving sight-reading
+
+The header keeps Exit separate from changing a piece and returning to Levels. Before a practice starts it closes directly. During a practice it pauses the timer and playback, then offers Continue later, Finish and rate or Back to reading. In a routine the middle action returns to the session. Leaving during an assessment warns about the unfinished result.
+
+Responsive Chromium, Spanish, disposable notebook, based on 81b4d44d. Checked Exit at 390 × 844, 740 × 360, 800 × 1150 and 1180 × 820. Checked the back action during playback, resuming the saved exercise from Today after a reload and opening the finish form. This is browser evidence only. To capture a new run, set SPINO_EXIT_EVIDENCE to a new directory when running tests/reading-exit.browser.test.js against a fresh build.
+
+## 19 December 2026 · Direct practice from Levels
+
+Each row now separates the level title (show details) from Practice (open a guided exercise for that level) or Resume (restore the pending reading). The footer retains the selected level's recommended action. Open exercise replaces the play symbol and bar count. The next position exercise's length, tempo and playing time appear under its title. The count-in starts separately on the score.
+
+Responsive Chromium, disposable Spanish notebook, dark theme. Checked 320 × 640, 390 × 844, 740 × 360, 860 × 1150 and 1180 × 820. Opened all 20 levels, restored a pending exercise after selecting a different title, and checked that the score waits for Start reading. Use SPINO_LEVEL_EVIDENCE with tests/reading-levels.browser.test.js to capture another run. Native tablet testing remains outstanding.
+
+## 19 December 2026 · Reading click consistency
+
+The laptop report of occasional missing or quieter beats also occurred outside the embedded browser. The previous renderer produced all 36 attacks in the Chromium test, so the cause on that laptop is still unconfirmed.
+
+Reading now uses one continuous PCM source for a count-in and exercise. A live first MIDI note gets an immediate click with subsequent pulses anchored to its event. The attack and first 20 ms are common to every beat. Only the tail changes pitch on the downbeat. Measures repeat only when their length is an integer number of frames. Other tempos use absolute sample positions for the whole take.
+
+The Spanish portable build at 60 bpm produced 36/36 attacks at 44,100-frame intervals through an AudioWorklet measurement tap at 44.1 kHz during three 1.26-second main-thread blocks. Peak was 0.149999 for every pulse. RMS over 100 ms was 0.06859 for both timbres. Also checked a 20-click Web Audio render with simulated MIDI, fractional tempos, pickups, muting and cancellation. The WAV reference contains the same 36 pulses, with half a second of lead-in. Compare it in a separate local player and check the same output device. These tests do not measure physical playback.

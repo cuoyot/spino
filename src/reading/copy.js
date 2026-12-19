@@ -1,6 +1,8 @@
 // Keep translations together so each reading cue has the same meaning in all five languages.
 const languages = ['en', 'es', 'ca', 'de', 'hu'];
 const labels = {
+  openExercise: ["Open exercise", "Abrir ejercicio", "Obre l’exercici", "Übung öffnen", "Gyakorlat megnyitása"],
+  practise: ["Practice", "Practicar", "Practica", "Üben", "Gyakorlás"],
   checkLevel: ["Check level","Comprobar nivel","Comprova el nivell","Stufe prüfen","Szintfelmérés"],
   levelPassed: ["Level confirmed","Nivel confirmado","Nivell confirmat","Stufe bestätigt","Szint megerősítve"],
   readPassed: ["Reading passed","Lectura superada","Lectura superada","Leseprobe bestanden","Sikeres olvasás"],
@@ -66,6 +68,13 @@ const labels = {
   pause: ["Pause", "Pausar", "Pausa", "Pause", "Szünet"],
   resume: ["Resume", "Reanudar", "Reprèn", "Fortsetzen", "Folytatás"],
   stop: ["Stop", "Detener", "Atura", "Stopp", "Leállítás"],
+  leave: ["Exit", "Salir", "Surt", "Verlassen", "Kilépés"],
+  leaveTitle: ["Exit sight-reading?", "¿Salir de la lectura?", "Vols sortir de la lectura?", "Blattspiel verlassen?", "Kilépsz a lapról olvasásból?"],
+  later: ["Continue later", "Continuar más tarde", "Continua més tard", "Später fortsetzen", "Folytatás később"],
+  goSession: ["Return to session", "Volver a la sesión", "Torna a la sessió", "Zurück zur Sitzung", "Vissza a gyakorláshoz"],
+  stay: ["Back to reading", "Volver a la lectura", "Torna a la lectura", "Zurück zum Blattspiel", "Vissza az olvasáshoz"],
+  leaveHint: ["The timer is paused. You can pick up this practice from Today.", "El tiempo está en pausa. Puedes retomar la práctica desde Hoy.", "El temps està en pausa. Pots reprendre la pràctica des d’Avui.", "Die Zeit ist angehalten. Unter Heute kannst du weiterüben.", "Az időmérés szünetel. A Ma lapon folytathatod a gyakorlást."],
+  unfinished: ["If you leave now, this unfinished reading won’t be graded.", "Si sales ahora, esta lectura quedará sin evaluar.", "Si surts ara, aquesta lectura quedarà sense avaluar.", "Wenn du jetzt gehst, bleibt diese Leseprobe ohne Bewertung.", "Ha most kilépsz, ez az olvasás értékelés nélkül marad."],
   finish: ["Finish and review", "Terminar y valorar", "Acaba i valora", "Beenden und auswerten", "Befejezés és értékelés"],
   help: ["Help", "Ayuda", "Ajuda", "Hilfe", "Segítség"],
   ask: ["Get a hint", "Pedir una pista", "Demana una pista", "Tipp anfordern", "Tipp kérése"],

@@ -72,7 +72,9 @@ Disponible en español, inglés, catalán, alemán y húngaro.
 
 ### Release notes — "What's new" (max. 500)
 <!-- field:es:notes -->
-El contador de práctica mantiene el tiempo correcto tras una demora de la interfaz, sin sumar dos veces el intervalo ni reajustarse hacia atrás. Mejora la pausa y la reanudación en práctica libre, ejercicios y partituras PDF y MusicXML.
+• Abre o reanuda un ejercicio desde cada nivel. Al salir puedes retomarlo más tarde o terminar la práctica.
+• El metrónomo tiene un pulso más claro y uniforme. La línea roja y la cuenta de entrada siguen el reloj del audio.
+• Con un teclado MIDI conectado, SPino detecta las notas y evalúa el ritmo y los aciertos en las lecturas sin ayudas.
 <!-- /field -->
 
 ## English — en-US
@@ -143,7 +145,9 @@ Available in English, Spanish, Catalan, German and Hungarian.
 
 ### Release notes — "What's new" (max. 500)
 <!-- field:en:notes -->
-The practice clock keeps the correct elapsed time after an interface delay, without counting the interval twice or jumping back. Improves pausing and resuming in free practice, exercises, PDF and MusicXML scores.
+• Open or resume an exercise from any level. When you exit, you can finish the practice or come back later.
+• The metronome has a clearer, more even click. The red line and count-in follow the audio clock.
+• With a MIDI keyboard connected, SPino detects your notes and checks timing and accuracy in unassisted readings.
 <!-- /field -->
 
 ## Other listing fields

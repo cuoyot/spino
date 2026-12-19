@@ -1,0 +1,25 @@
+<es-ES>
+• Abre o reanuda un ejercicio desde cada nivel. Al salir puedes retomarlo más tarde o terminar la práctica.
+• El metrónomo tiene un pulso más claro y uniforme. La línea roja y la cuenta de entrada siguen el reloj del audio.
+• Con un teclado MIDI conectado, SPino detecta las notas y evalúa el ritmo y los aciertos en las lecturas sin ayudas.
+</es-ES>
+<en-US>
+• Open or resume an exercise from any level. When you exit, you can finish the practice or come back later.
+• The metronome has a clearer, more even click. The red line and count-in follow the audio clock.
+• With a MIDI keyboard connected, SPino detects your notes and checks timing and accuracy in unassisted readings.
+</en-US>
+<ca>
+• Obre o reprèn un exercici des de cada nivell. Quan surtis, pots acabar la pràctica o reprendre-la més tard.
+• El metrònom té un pols més clar i uniforme. La línia vermella i el compte enrere segueixen el rellotge de l’àudio.
+• Amb un teclat MIDI connectat, SPino detecta les notes i avalua el ritme i els encerts en les lectures sense ajudes.
+</ca>
+<de-DE>
+• Öffne eine Übung direkt auf jeder Stufe oder setze sie fort. Beim Verlassen kannst du die Übungseinheit beenden oder später weitermachen.
+• Das Metronom klingt klarer und gleichmäßiger. Die rote Linie und der Einzähler folgen dem Audiotakt.
+• Mit angeschlossener MIDI-Tastatur erkennt SPino deine Töne und bewertet beim Blattspiel ohne Hilfen Rhythmus und Treffsicherheit.
+</de-DE>
+<hu-HU>
+• Minden szintről közvetlenül megnyithatod vagy folytathatod a gyakorlatot. Kilépéskor befejezheted a gyakorlást, vagy később folytathatod.
+• A metronóm hangja tisztább és egyenletesebb. A piros vonal és a beszámolás a hang lejátszását követi.
+• Csatlakoztatott MIDI-billentyűzettel az SPino felismeri a hangokat, és segítség nélküli lapról olvasáskor értékeli a ritmust és a hangok pontosságát.
+</hu-HU>

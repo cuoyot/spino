@@ -1,27 +1,74 @@
-// A study is finite. Queue the entire count-in and piece before the first
-// pulse so painting, saving or a long event handler cannot drop a click.
-export function scheduleStudy(context, clock, enabled, click, directStart) {
+// The same attack and sustained body on every beat. Only the tail changes
+// pitch on a downbeat, at a shared zero crossing, without a volume boost.
+function pulse(rate, accent) {
+  const pcm = new Float32Array(Math.round(rate * .080));
+  for (let i = 0; i < pcm.length; i++) {
+    const t = i / rate;
+    const gain = t < .001 ? t / .001 : t < .020 ? 1 :
+      .5 + .5 * Math.cos(Math.PI * (t - .020) / .060);
+    const hz = accent && t >= .020 ? 1600 : 1000;
+    pcm[i] = .15 * gain * Math.sin(2 * Math.PI * hz * t);
+  }
+  return pcm;
+}
+
+// One continuous audio source covers the count-in and the whole exercise.
+// Reuse a measure only if its boundaries fall exactly on sample frames.
+// Otherwise round every beat from the origin to avoid accumulating error.
+export function scheduleStudy(context, clock, enabled, directStart) {
   const rate = context.sampleRate;
   const period = rate * clock.pulseMs / 1000;
   const direct = directStart != null;
   const count = direct ? 0 : clock.count;
-  const first = direct ? Math.round(directStart * rate) : Math.ceil((context.currentTime + .08) * rate);
-  const clicks = [];
-  const stop = () => { for (const sound of clicks.splice(0)) sound.stop(); };
-  try {
-    const pulses = enabled ? Math.round(clock.duration / clock.pulseMs) : 0;
-    for (let step = -count; step < pulses; step++) {
-      const frame = first + Math.round((step + count) * period);
-      // A MIDI downbeat is live. Only the first click can be immediate.
-      if (direct && step > 0 && frame <= context.currentTime * rate) throw Error('Late MIDI start');
-      clicks.push(click((step + clock.pickup) % clock.perBar === 0, frame / rate, .56));
+  const total = count + (enabled ? Math.round(clock.duration / clock.pulseMs) : 0);
+  const frame = i => Math.round(i * period);
+  const sources = [];
+  function stop() {
+    for (const source of sources.splice(0)) {
+      try { source.stop(); } finally { source.disconnect(); }
     }
-    if (!direct && context.currentTime * rate >= first) throw Error('Missed audio start');
+  }
+  function play(buffer, when, length, loop = false) {
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    source.loop = loop;
+    source.connect(context.destination);
+    try { source.start(when, 0, length / rate); }
+    catch (error) { source.disconnect(); throw error; }
+    sources.push(source);
+  }
+  if (!total) return {start:directStart, stop};
+  const normal = pulse(rate, false);
+  const strong = pulse(rate, true);
+  const sound = i => (i - count + clock.pickup) % clock.perBar === 0 ? strong : normal;
+  let origin = direct ? Math.round(directStart * rate) : 0;
+  try {
+    // A live MIDI note has already sounded. Play its click immediately but
+    // keep the next downbeat anchored to the event, even on a latent device.
+    if (direct) {
+      const first = context.createBuffer(1, normal.length, rate);
+      first.getChannelData(0).set(sound(0));
+      play(first, context.currentTime, first.length);
+    }
+    const from = direct ? 1 : 0;
+    if (total > from) {
+      const loop = total - from > clock.perBar && Number.isInteger(period * clock.perBar);
+      const end = loop ? from + clock.perBar : total;
+      const length = frame(total - 1) - frame(from) + normal.length;
+      const buffer = context.createBuffer(1, loop ? frame(clock.perBar) : length, rate);
+      const data = buffer.getChannelData(0);
+      for (let i = from; i < end; i++) data.set(sound(i), frame(i) - frame(from));
+      if (!direct) origin = Math.ceil((context.currentTime + .08) * rate);
+      const when = (origin + frame(from)) / rate;
+      if (when <= context.currentTime) throw Error('Missed audio start');
+      play(buffer, when, length, loop);
+      if (when <= context.currentTime) throw Error('Missed audio start');
+    }
+    return {start:(origin + count * period) / rate, stop};
   } catch (error) {
     stop();
     throw error;
   }
-  return { start: (first + count * period) / rate, stop };
 }
 
 // Map event and animation times onto the audible audio timeline. Some

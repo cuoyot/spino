@@ -1,4 +1,4 @@
-import { ac, click, holdNote } from '../audio.js';
+import { ac, holdNote } from '../audio.js';
 import * as midi from '../midi.js';
 import { clockFor } from './flow.js';
 import { outputClock, scheduleStudy } from './transport.js';
@@ -159,7 +159,7 @@ export function createPlayer({ onBeat, onEnd, onInterrupt, onInput, onListenEnd 
       const now = performance.now();
       const directStart = direct ? (current.read(now) - (now - requested)) / 1000 : undefined;
       current.track = preview ? schedulePreview(context, study, clock, preview)
-        : scheduleStudy(context, clock, metronome, click, directStart);
+        : scheduleStudy(context, clock, metronome, directStart);
       current.origin = current.track.start * 1000;
     } catch (error) {
       if (run === current) {

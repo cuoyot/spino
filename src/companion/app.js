@@ -939,7 +939,11 @@ export async function bootCompanion(reader) {
             checkpoint();
           }
         },
-        exit:finish=>{if(finish)return stopPracticeBlock();if(data.active)go('session');}
+        exit:(finish,later)=>{
+          if(finish)return stopPracticeBlock();
+          if(later && data.active)return actions['leave-session']();
+          if(data.active)go('session');
+        }
       });
     } finally {openingPath=false;}
   }

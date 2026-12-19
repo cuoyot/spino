@@ -92,8 +92,10 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     }
     return true;
   }
+  let leaving=false;
   const stopMidiStatus=onMidi('devices',devices=>{
     if(!devices.length)pedalDown=false;
+    if(leaving)return;
     if(devices.length && !busy && ['map','prepare','play'].includes(view) && preferMidi()){
       if(view==='map')return map();
       if(view==='prepare')return prepare();
@@ -162,7 +164,13 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     settings=layout();
     paint();
   });
-  const header = (name,back='close',right='')=>`<header class="rp-header">${button(back,'‹ '+(back==='map'?t.map:back==='session'?t.session:t.back),'rp-back')}<h1>${esc(name)}</h1>${right}</header>`;
+  function header(name,back='close',right=''){
+    const label=back==='map'?t.map:back==='session'?t.session:t.back;
+    const link=back==='close'?'':button(back,'‹ '+label,'rp-back');
+    return `<header class="rp-header">${link}<h1>${esc(name)}</h1>${right}
+      <button type="button" class="rp-exit" data-rp="exit">${icon('close')}${esc(t.leave)}</button>
+    </header>`;
+  }
   const paper=()=>'<div data-paper class="rp-sheet"></div>';
   function updateMidi(devices){
     const status=$('.rp-midi [role=status]');
@@ -233,6 +241,17 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
   function positionSeries(){
     return tunesFor(level,lang).filter(item=>item.position).map(item=>tuneStudy(item.seed));
   }
+  function levelRow(n,progress){
+    const item=lesson(n,lang);
+    const label=current?.readingResume && current.readingPath.level===n?t.resume:t.practise;
+    const mark=progress.confirmed?'✓':progress.successes?progress.successes+'/3':'';
+    return `<div class="rp-level-row">
+      <button type="button" class="rp-level-info" data-rp="level:${n}" aria-pressed="${n===level}" aria-controls="rp-detail">
+        <i>${n}</i><span>${esc(item.title)}${mark?` <b>${mark}</b>`:''}<small>${esc(item.objective)}</small></span>
+      </button>
+      ${button('practise:'+n,label,'rp-practise',`aria-label="${esc(label+' · '+t.level+' '+n+' · '+item.title)}"`)}
+    </div>`;
+  }
   function map(){
     if(view==='play')acceptAfter=performance.now()+400;
     if(player.playing){
@@ -257,15 +276,16 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     const main=resume?button('resume',t.resume,'rp-primary'):
       proceed?button('advance',t.level+' '+(level+1)+' ›','rp-primary'):
       ready?button('checkLevel',anotherDay?t.tryAgain:t.checkLevel,'rp-primary'):
-      suitable?button('position:'+next.seed,'▶ '+next.bars.length+' '+t.bars.toLowerCase(),'rp-primary'):
-      button('begin:guided',t.continue,'rp-primary');
+      button(suitable?'position:'+next.seed:'begin:guided',t.openExercise,'rp-primary');
+    const summary=!resume&&!proceed&&!ready&&suitable
+      ?`<small class="rp-exercise-info">${next.bars.length} ${esc(t.bars.toLowerCase())} · ${bpm} bpm · ${playTime(next)}</small>` : '';
     show('map',header(t.path+' · '+progress.filter(p=>p.confirmed).length+'/20',current?'session':'close',button('concepts',t.concepts))+
       `<main class="rp-main">${!current?'<div class="rp-line">'+button('locate',t.locate,'rp-link')+'</div>':''}
       <nav class="rp-chapters">${[1,5,9,13,17].map((n,i)=>`<button type="button" data-rp="level:${n}" aria-pressed="${i===chapter}"><span>${n}–${n+3}</span><b>${esc(lesson(n,lang).chapter)}</b></button>`).join('')}</nav>
       <div class="rp-grid"><article><div class="rp-line"><h2>${esc(l.chapter)}</h2>${pill(list.filter(n=>progress[n-1].confirmed).length+'/4')}</div>
-      <div class="rp-list">${list.map(n=>`<button type="button" data-rp="level:${n}" aria-pressed="${n===level}"><i>${n}</i><span>${esc(lesson(n,lang).title)}<small>${esc(lesson(n,lang).objective)}</small></span><b>${progress[n-1].confirmed?'✓':progress[n-1].successes?progress[n-1].successes+'/3':'›'}</b></button>`).join('')}</div></article>
-      <article class="rp-detail"><div class="rp-line"><span class="rp-eyebrow">${t.level} ${level}</span>${pill(s.confirmed?t.confirmed:resume||has?t.inProgress:t.notStarted)}</div>
-      <h2>${esc(l.title)}</h2><p>${esc(l.objective)}</p>
+      <div class="rp-list">${list.map(n=>levelRow(n,progress[n-1])).join('')}</div></article>
+      <article class="rp-detail" id="rp-detail"><div class="rp-line"><span class="rp-eyebrow">${t.level} ${level}</span>${pill(s.confirmed?t.confirmed:resume||has?t.inProgress:t.notStarted)}</div>
+      <div><h2>${esc(l.title)}</h2>${summary}</div><p>${esc(l.objective)}</p>
       <div class="rp-fragment"></div>
       ${series.length?'<div class="rp-series">'+series.map(item=>button('position:'+item.seed,(seen.has(item.seed)?'✓ ':'')+positionLabel(item),'', 'aria-label="'+esc(tuneTitle(item.seed,lang)+' · '+positionLabel(item)+(seen.has(item.seed)?' · '+t.completed:''))+'"')).join('')+'</div>':''}
       ${meter(t,s,bpm,anotherDay)}${series.length?'':'<div class="rp-map-tip">'+tip(t.tip,l.tip)+'</div>'}
@@ -358,6 +378,11 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     if(!current||!study||study.barOffset!=null)return;
     current.readingResume={seed:study.seed,phase:stage,aid:guide,seen:true,started,assisted,beat:Math.max(0,beat)};
     save();
+  }
+  function startGuided(){
+    const played=new Set(attempts().filter(a=>!a.discarded&&a.source===source).map(a=>a.seed));
+    const first=positionSeries().find(item=>!played.has(item.seed));
+    return first?startPosition(first.seed):beginPractice('guided');
   }
   function startPosition(seed){
     const item=positionSeries().find(item=>item.seed===seed);
@@ -467,6 +492,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     $('.rp-cue').innerHTML=reason?cue(t.listen,t.listenError):cue(t.tip,interrupted?t[interrupted]:readyMessage());
     updateButtons();
   }
+  let cancelVoiceLoad=null;
   async function listen(){
     if (player.listening) { player.stop();return endListen(); }
     if (player.playing || (stage==='independent'&&!assisted)) return;
@@ -475,10 +501,13 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     const button=$('[data-rp=listen]');
     button.disabled=true;
     button.textContent='…';
+    // Exit must stay usable while the piano samples are loading.
+    const cancelled=new Promise(resolve=>{cancelVoiceLoad=resolve;});
     let voice;
-    try { voice=await prepareGrand(study); }
-    catch { return endListen('unavailable'); }
-    if (!panel.open || view!=='play') return;
+    try { voice=await Promise.race([prepareGrand(study),cancelled]); }
+    catch { if(button.isConnected && !leaving)endListen('unavailable');return; }
+    finally { cancelVoiceLoad=null; }
+    if (!button.isConnected || leaving || !button.disabled) return;
     if (document.hidden) return endListen();
     if (!player.listen(study,bpm,voice)) return endListen('unavailable');
     updateButtons();
@@ -635,12 +664,53 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     if(current?.readingResume && study)archive(current,{discarded:true});
     evals=[];pieces=[];study=null;
   }
+  function askToLeave(){
+    if(leaving)return;
+    if(!current)return close();
+    const wasPlaying=player.playing&&!player.listening;
+    const wasPaused=pausedByUser;
+    if(wasPlaying)interrupt('paused',true);
+    else {
+      if(player.listening || cancelVoiceLoad){
+        cancelVoiceLoad?.();
+        player.stop();
+        endListen();
+      }
+      pause();
+    }
+    leaving=true;
+    const multiple=data().active?.blocks.length>1;
+    const pending=view==='questions'||view==='more';
+    const prompt=document.createElement('dialog');
+    prompt.className='rp-leave';
+    prompt.setAttribute('aria-labelledby','rp-leave-title');
+    prompt.setAttribute('aria-describedby','rp-leave-hint');
+    prompt.innerHTML=`<h2 id="rp-leave-title">${esc(t.leaveTitle)}</h2>
+      <p id="rp-leave-hint">${esc(pending?t.unfinished:t.leaveHint)}</p>
+      ${button('later',t.later,'rp-primary')}
+      ${button(multiple?'session':'finish',multiple?t.goSession:t.finish)}
+      ${button('stay',t.stay,'rp-back')}`;
+    prompt.addEventListener('cancel',e=>{e.preventDefault();e.stopPropagation();stay();});
+    panel.append(prompt);
+    prompt.showModal();
+    function stay(){
+      prompt.close();
+      prompt.remove();
+      leaving=false;
+      if(!wasPlaying && !wasPaused)syncPractice();
+      updateMidi(connectedDevices());
+      acceptAfter=performance.now()+400;
+      $('[data-rp=exit]').focus({preventScroll:true});
+    }
+    prompt.querySelector('[data-rp=stay]').addEventListener('click',e=>{e.stopPropagation();stay();});
+  }
   function close(dest='close'){
     if(player.playing&&!player.listening){assisted=true;checkpoint(true);}
     if(current)pause();
     if(!panel.open)return;
+    $('.rp-leave')?.close();
     panel.close();panel.remove();observer.disconnect();stopMidiStatus();stopKeys();stopPedal();player.destroy();document.removeEventListener('visibilitychange',hidden);
-    return exit(dest==='finish');
+    return exit(dest==='finish',dest==='later');
   }
   // Count visible study time before the first exercise without creating an empty session.
   let pendingMs=0, pendingSince=null, pausedByUser=false;
@@ -654,7 +724,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
       pendingMs+=Math.max(0,now-pendingSince);
       pendingSince=null;
     }
-    if(!panel.open||document.hidden||pausedByUser){
+    if(!panel.open||document.hidden||pausedByUser||leaving){
       if(current)pause();
     }else if(current){
       resume(pendingMs);
@@ -670,9 +740,16 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
   async function action(value) {
     const [key,id,val]=value.split(':');
     switch(key){
-      case 'close':case 'session':case 'finish':return close(key);
+      case 'exit':return askToLeave();
+      case 'later':case 'session':case 'finish':return close(key);
       case 'level':select(Number(id));return map();
       case 'map':return map();
+      case 'practise':{
+        const target=Number(id);
+        if(current?.readingResume && current.readingPath.level===target)return restore();
+        if(target!==level)select(target);
+        return startGuided();
+      }
       case 'position':return startPosition(Number(id));
       case 'resume':return restore();
       case 'prepare':return prepare();
@@ -732,9 +809,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
       case 'previewLevel':select(Math.min(20,level+1));return map();
       case 'advance':{
         select(Math.min(20,level+1));
-        const played=new Set(attempts().filter(a=>a.source===source&&!a.discarded).map(a=>a.seed));
-        const first=positionSeries().find(item=>!played.has(item.seed));
-        return first?startPosition(first.seed):beginPractice('guided');
+        return startGuided();
       }
       case 'drill':{
         const focus=example;
@@ -748,7 +823,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
   }
   // Subscribe after the player so the starting key is recorded exactly once.
   function midiAction(key,timestamp){
-    if(source!=='midi'||busy||player.playing||document.hidden||!panel.open||
+    if(source!=='midi'||busy||leaving||player.playing||document.hidden||!panel.open||
        !connectedDevices().length||performance.now()<acceptAfter)return;
     if(view==='play'){
       if(key!=null&&!startsOnBeat())return;
@@ -770,7 +845,9 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
   });
   panel.addEventListener('click',async e=>{
     const button=e.target.closest('button[data-rp]');
-    if(!button||busy)return;
+    if(!button)return;
+    if(busy && button.dataset.rp==='exit' && cancelVoiceLoad)return askToLeave();
+    if(busy)return;
     busy=true;
     try{await action(button.dataset.rp);}
     catch(error){console.error(error);const msg=document.createElement('div');msg.setAttribute('role','alert');msg.textContent=t.saveError;panel.prepend(msg);}
@@ -792,7 +869,12 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     if(key){e.preventDefault();key.setPointerCapture(e.pointerId);player.press(key,e.pointerId,e.timeStamp);}
   });
   for(const name of ['pointerup','pointercancel','lostpointercapture'])panel.addEventListener(name,e=>player.release(e.pointerId,e.timeStamp));
-  panel.addEventListener('cancel',e=>{e.preventDefault();if(view==='map')close();else map();});
+  panel.addEventListener('cancel',e=>{
+    e.preventDefault();
+    if(leaving)return;
+    if(view==='map'||view==='play')askToLeave();
+    else map();
+  });
   document.addEventListener('visibilitychange',hidden);
   panel.showModal();
   observer.observe(panel);
