@@ -1,0 +1,471 @@
+import { generateStudy, variantsFor } from './studies.js';
+import { renderScore } from './notation.js';
+import { lesson, concepts, renderConcept, variantTitle } from './lessons.js';
+import { readingCopy } from './copy.js';
+import { readingAttempts, recordAttempt } from './records.js';
+import { evaluatePerformance, combinePerformances, gradeManual, progressFor } from './assessment.js';
+import { guideFor, stageOrder, canTouch, clockFor, sample, pickStudy, compactScores, pitchLabel, keyboardKeys } from './flow.js';
+import { createPlayer } from './player.js';
+import { connectedDevices, initMidi } from '../midi.js';
+import { localDate, uid } from '../companion/model.js';
+import './path.css';
+
+const esc = v=>String(v??'').replace(/[<>"'&]/g,c=>({'<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','&':'&amp;'}[c]));
+const button = (action,label,cls='',attrs='')=>`<button type="button" class="${cls}" data-rp="${esc(action)}" ${attrs}>${esc(label)}</button>`;
+const choice = (action,label,on)=>button(action,label,'',`aria-pressed="${on}"`);
+const pill = text=>`<span class="rp-pill">${esc(text)}</span>`;
+const tip = (title,detail)=>`<aside class="rp-tip"><b>${esc(title)}</b>${detail?`<span>${esc(detail)}</span>`:''}</aside>`;
+const meter = (t,s,bpm)=>`<section class="rp-progress">
+  <div class="rp-line"><strong>${esc(t.progress)} · ${s.evidenceBpm || bpm} bpm</strong>
+    <div class="rp-count" aria-label="${s.successes}/3">${[1,2,3].map(i=>`<i aria-hidden="true" class="${s.successes>=i?'rp-full':''}">${s.successes>=i?'✓':i}</i>`).join('')}</div>
+  </div>
+  <small>${esc(s.confirmed?t.confirmedText:t.goalRule)}</small>
+</section>`;
+const keyboard = (study,lang,labels=true) => {
+  const keys=keyboardKeys(study,lang);
+  const count=keys.filter(k=>!k.black).length;
+  return `<div class="rp-keys" style="--num:${count}">${keys.map(k=>`<button type="button" aria-label="${esc(k.label)}" data-pitch="${k.midi}" style="--at:${k.left}" class="${k.black?'rp-black':''} ${labels&&(k.used||!k.black)?'rp-used':''}">${labels&&(k.used||!k.black)?esc(k.black?k.label.slice(0,-1):k.label):''}</button>`).join('')}</div>`;
+};
+const randomSeed = ()=>crypto.getRandomValues(new Uint32Array(1))[0];
+const number = (v,lo,hi)=>Math.min(hi,Math.max(lo,Math.round(Number(v)||lo)));
+
+export function openPath({lang, data, block, begin, pause, resume, save, exit, custom}) {
+  const t=readingCopy(lang);
+  const all=concepts(lang);
+  const panel=document.createElement('dialog');
+  panel.className='rp';
+  panel.setAttribute('aria-label',t.course);
+  document.body.append(panel);
+  const attempts = ()=>readingAttempts(data());
+  const last = attempts().at(-1);
+  let current=block(), source=current?.readingPath.source || last?.source || (connectedDevices().length ? 'midi' : 'manual');
+  let bpm=current?.bpm || last?.bpm || 60;
+  let level=current?.readingPath.level || last?.level || 1;
+  const stats=(l=level)=>progressFor(attempts(),l,source,bpm);
+  let variant=current?.readingPath.variant || stats().nextVariant;
+  let view='map', concept, help=true, stage='guided', study, guide, assisted, beat=0, interrupted='', scoreView;
+  let answers=[],result=null,evals=[],pieces=[],previewed=new Set(),busy=false,probe=0,example=null;
+  const testLevels=[1,2,5,8];
+  const layoutKey=()=> 'spino.reading.layout.'+(innerWidth>innerHeight?'landscape':'portrait');
+  function layout() {
+    try {
+      const o=JSON.parse(localStorage.getItem(layoutKey()));
+      if(o && [10,12,14].includes(o.size))return {size:o.size,wide:!!o.wide};
+    } catch { /* Defaults also work when storage is disabled. */ }
+    const compact=innerHeight<=500 && innerWidth>innerHeight;
+    const preferred=level<=8||level===12?14:12;
+    const size=compact && level>=5 ? (innerHeight<365||level>10?10:12) : preferred;
+    return {size,wide:false};
+  }
+  let settings=layout(),metronome=true;
+  const info=()=>lesson(level,lang,variant);
+  const title=()=>t.level+' '+level+' · '+info().title;
+  const noteName=p=>pitchLabel(p,lang);
+  const pin=()=>({level,variant,source});
+  function strategy(){
+    if(stage==='independent' && !assisted)return t.test;
+    if(stage==='reduced')return t.reduce;
+    if(stage==='independent')return t.assisted;
+    return info().tip;
+  }
+  const clock=()=>clockFor(study,bpm);
+  const player=createPlayer({onBeat,onEnd:complete,onInterrupt:interrupt});
+  const $=s=>panel.querySelector(s);
+  function paint() {
+    if (view==='prepare'){
+      const preview=$('.rp-fragment');
+      if(preview.clientWidth)renderConcept(preview,all.find(c=>c.level===level).id,{lang,help:true});
+      return;
+    }
+    if (view==='map')return renderConcept($('.rp-fragment'),all.find(c=>c.level===level).id,{lang,help:false,compact:innerHeight<700||innerWidth<620});
+    if (view==='concept')return renderConcept($('.rp-fragment'),concept.id,{lang,help});
+    const node=$('[data-paper]');
+    if(!node || !node.clientWidth)return;
+    const c=example || study;
+    if(!c)return;
+    const isPlayer=view==='play';
+    scoreView=renderScore(node,c,{...settings,lang,noteName,aid:isPlayer?guide:'none',
+      ...(view==='result'?{size:10,wide:false}:{}), ...(view==='result' && result?.scores?.focusBar!=null?{mark:result.scores.focusBar}:{})});
+    const sheet=node.firstElementChild;
+    const narrow=innerHeight<=500&&innerWidth>innerHeight;
+    node.style.removeProperty('--sheet-limit');
+    if(sheet){
+      const h=sheet.getBoundingClientRect().height;
+      const row=scoreView.rowHeight;
+      if(isPlayer && narrow && h>node.clientHeight && row<=node.clientHeight){
+        node.style.setProperty('--sheet-limit',Math.ceil(row*Math.floor(node.clientHeight/row))+2+'px');
+      }else if(view==='result'){
+        node.style.setProperty('--sheet-limit',Math.ceil(narrow?row:Math.min(h,innerHeight*.38))+2+'px');
+      }
+    }
+    if(isPlayer && beat>0)scoreView.follow(beat);
+    if(view==='result' && result.scores?.focusBar!=null)scoreView.showBar(result.scores.focusBar);
+  }
+  let lastWidth=0, lastHeight=0;
+  const observer=new ResizeObserver(([e])=>{
+    const w=Math.round(e.contentRect.width);
+    if(!w||(w===lastWidth && lastHeight===innerHeight))return;
+    lastHeight=innerHeight;
+    lastWidth=w;
+    settings=layout();
+    paint();
+  });
+  const header = (name,back='close',right='')=>`<header class="rp-header">${button(back,'‹ '+(back==='map'?t.map:back==='session'?t.session:t.back),'rp-back')}<h1>${esc(name)}</h1>${right}</header>`;
+  const paper=()=>'<div data-paper class="rp-sheet"></div>';
+  function show(screen,body) {
+    example=null;
+    view=screen;
+    panel.dataset.screen=screen;
+    panel.dataset.chapter=String(Math.floor((level-1)/4));
+    panel.innerHTML=body;
+    // Anchor the main action in one place, even when the content scrolls.
+    const primary=$('main .rp-primary');
+    if(primary){
+      const dock=document.createElement('footer');
+      dock.className='rp-dock';
+      const secondary=$('main .rp-link:not([data-rp=locate]),main [data-rp=working],main [data-rp=hint],main [data-rp=map]');
+      if(secondary)dock.append(secondary);
+      dock.append(primary);
+      panel.append(dock);
+      for(const row of panel.querySelectorAll('.rp-actions:empty'))row.remove();
+    }
+    panel.scrollTop=0;
+    $('.rp-main')?.scrollTo(0,0);
+    panel.focus({preventScroll:true});
+  }
+  function select(l,v){
+    level=l;variant=v||stats().nextVariant;
+    settings=layout();
+  }
+  function map(){
+    const chapter=Math.floor((level-1)/4);
+    const history=attempts();
+    const progress=Array.from({length:20},(_,i)=>progressFor(history,i+1,source,bpm));
+    const s=progress[level-1], l=info(), has=history.some(a=>a.level===level&&a.source===source);
+    const list=Array.from({length:4},(_,j)=>chapter*4+j+1);
+    show('map',header(t.course,current?'session':'close',button('concepts',t.concepts))+
+      `<main class="rp-main"><div class="rp-line"><div><span class="rp-eyebrow">${t.path}</span> · ${progress.filter(p=>p.confirmed).length}/20 · ${t[source]}</div>${!current?button('locate',t.locate,'rp-link'):''}</div>
+      <nav class="rp-chapters">${[1,5,9,13,17].map((n,i)=>`<button type="button" data-rp="level:${n}" aria-pressed="${i===chapter}"><span>${n}–${n+3}</span><b>${esc(lesson(n,lang).chapter)}</b></button>`).join('')}</nav>
+      <div class="rp-grid"><article><div class="rp-line"><h2>${esc(l.chapter)}</h2>${pill(list.filter(n=>progress[n-1].confirmed).length+'/4')}</div>
+      <div class="rp-list">${list.map(n=>`<button type="button" data-rp="level:${n}" aria-pressed="${n===level}"><i>${n}</i><span>${esc(lesson(n,lang).title)}<small>${esc(lesson(n,lang).objective)}</small></span><b>${progress[n-1].confirmed?'✓':'›'}</b></button>`).join('')}</div></article>
+      <article class="rp-detail"><div class="rp-line"><span class="rp-eyebrow">${t.level} ${level}</span>${pill(s.confirmed?t.confirmed:has?t.inProgress:t.notStarted)}</div>
+      <h2>${esc(l.title)}</h2><p>${esc(l.objective)}</p>
+      <div class="rp-fragment"></div>
+      ${meter(t,s,bpm)}<div class="rp-map-tip">${tip(t.tip,l.tip)}</div>
+      ${button('prepare',level===1&&!has?t.startPath:t.continue,'rp-primary')}
+      </article></div>${!current?button('custom',t.custom,'rp-link'):''}</main>`);
+    // A concept illustration is never one of the learner's assessment items.
+    paint();
+  }
+  function chooseConcept(id){
+    if(!id) {
+      show('concepts',header(t.concepts,'map')+`<main class="rp-main"><div class="rp-grid rp-concept-list">${all.map(c=>`<button type="button" data-rp="concept:${esc(c.id)}"><i>${c.level}</i>${esc(c.title)}<b>›</b></button>`).join('')}</div></main>`);
+      return;
+    }
+    concept=all.find(c=>c.id===id);
+    show('concept',header(t.concepts,'concepts')+`<main class="rp-main"><span class="rp-eyebrow">${t.level} ${concept.level}</span><h2>${esc(concept.title)}</h2>
+      <p>${esc(concept.goal)}</p><div class="rp-fragment rp-large"></div>${help?tip(t.tip,concept.tip):''}
+      <div class="rp-actions">${button('hint',help?t.hide:t.show)}${button('try:'+concept.level,t.try,'rp-primary')}</div></main>`);
+    paint();
+  }
+  function placement(){
+    if(probe===testLevels.length) return recommend(9);
+    const l=testLevels[probe];
+    const ex=generateStudy(l,randomSeed());
+    previewed.add(ex.fingerprint);
+    show('placement',header(t.locate,'map')+`<main class="rp-main"><span class="rp-eyebrow">${probe+1} / 4</span><p>${t.starting}</p>${paper()}<h2>${t.probe}</h2><div class="rp-actions">${button('found',t.yes,'rp-primary')}${button('working',t.notYet)}</div></main>`);
+    example=ex;paint();
+  }
+  function recommend(n){
+    select(n);
+    show('recommend',header(t.locate,'map')+`<main class="rp-main"><article><span class="rp-eyebrow">${t.recommend}</span><h2>${esc(title())}</h2><p>${t.reason}</p>${tip(t.goal,info().goal)}${button('prepare',t.try,'rp-primary')}${button('map',t.choose)}</article></main>`);
+  }
+  function prepare(){
+    const ex=sample(level,variant), l=info();
+    const variants=variantsFor(level);
+    const playable=canTouch(ex);
+    if(!playable&&source==='touch')source='manual';
+    const pos=Object.entries(ex.windows).map(([hand,notes])=>`<div><b>${t[hand]}</b> ${notes.map(noteName).join(' – ')}</div>`).join('');
+    show('prepare',header(innerHeight<=500?title():t.setup,'map',button('options',t.options))+
+      `<main class="rp-main"><div class="rp-line rp-intro"><h2>${esc(l.title)}</h2><span class="rp-eyebrow">${t.level} ${level} · ${ex.meter} · ${ex.bars.length} ${t.bars.toLowerCase()}</span></div>
+      <div class="rp-grid"><article class="rp-position"><h3>${t.hands}</h3><div class="rp-window">${pos}</div>
+      ${ex.moves.length?`<b>${t.shift} ${ex.moves[0].to.map(noteName).join(' – ')}</b>`:''}
+      ${keyboard(ex,lang)}
+      ${tip(t.tip,l.tip)}<div class="rp-fragment"></div></article>
+      <article>${tip(t.goal,l.goal)}
+      ${variants.length>1?`<label>${t.preset}<select data-variant>${variants.map(v=>`<option value="${v}" ${v===variant?'selected':''}>${esc(variantTitle(level,lang,v))}</option>`).join('')}</select></label>`:''}
+      <div class="rp-line rp-tempo"><b>${t.tempo}</b>${button('minus','−','',`aria-label="${t.slow}"`)}<label class="rp-bpm">${ex.meter==='6/8'?'♩.':'♩'} = <input type="number" aria-label="${t.tempo}" min="30" max="160" value="${bpm}" data-tempo></label>${button('plus','+','',`aria-label="${t.fast}"`)}</div>
+      <div class="rp-choices">${['manual','midi',...(playable?['touch']:[])].map(mode=>choice('source:'+mode,t[mode],source===mode)).join('')}</div>
+      <small>${playable?t.separate:t.limited}</small>
+      ${source==='midi'&&!connectedDevices().length?tip(t.connect,t.disconnected):''}
+      <div class="rp-steps">${stageOrder.map((p,j)=>`<b>${j+1} · ${t[p]}</b>`).join('')}</div>
+      ${button('begin:guided',t.start,'rp-primary')}${button('begin:independent',t.independent,'rp-link')}</article></div></main>`);
+    paint();
+  }
+  function options(){
+    show('options',header(t.options,'prepare')+`<main class="rp-main">${paper()}
+      <article><h3>${t.size}</h3><div class="rp-choices">${[10,12,14].map((n,i)=>choice('size:'+n,[t.standard,t.comfortable,t.large][i],n===settings.size)).join('')}</div>
+      <h3>${t.spacing}</h3><div class="rp-choices">${choice('wide:0',t.standard,!settings.wide)}${choice('wide:1',t.wide,settings.wide)}</div>
+      ${button('prepare',t.done,'rp-primary')}</article></main>`);
+    example=sample(level,variant);previewed.add(example.fingerprint);paint();
+  }
+
+  function archive(active,fields={}){
+    const paths=[...pieces,study].filter(Boolean);
+    const fingerprints=[...new Set(paths.map(p=>p.fingerprint))];
+    if(!fingerprints.length)return;
+    const a={id:uid(),...active.readingPath,bpm:active.bpm,day:localDate(),phase:stage,seed:paths[0].seed,
+      eligible:false,passed:false,fingerprint:fingerprints[0],fingerprints,...fields};
+    recordAttempt(active,a);
+    delete active.readingResume;
+    save();
+    return a;
+  }
+  function checkpoint(started=false) {
+    if(!current||!study||study.barOffset!=null)return;
+    current.readingResume={seed:study.seed,phase:stage,aid:guide,seen:true,started,assisted,beat:Math.max(0,beat)};
+    save();
+  }
+  async function beginPractice(phase){
+    if(source==='midi'){
+      try{await initMidi();}catch { /* The disconnected message offers alternatives. */ }
+      if(!connectedDevices().length){prepare();return;}
+    }
+    const ex=sample(level,variant);
+    const config={...pin(),bpm,hand:Object.keys(ex.windows).length>1?'both':ex.windows.R?'right':'left',
+      target:({C:'C-major',Am:'A-natural',G:'G-major',F:'F-major'})[ex.key]};
+    if(!current) {
+      current=await begin(config);
+      if(!current)return close('session');
+    } else {
+      current.bpm=bpm;current.readingPath=pin();
+      current.hand=config.hand;current.target=config.target;
+    }
+    pause();
+    fresh(phase);
+  }
+  function fresh(phase,continuing=false){
+    if(!continuing){evals=[];pieces=[];}
+    const seen=new Set([...attempts().flatMap(a=>a.fingerprints||[a.fingerprint]),...previewed]);
+    const pick=pickStudy(level,variant,seen,randomSeed());
+    study=pick.study;stage=phase;beat=0;result=null;answers=[];
+    previewed.add(study.fingerprint);
+    guide=phase==='guided'?guideFor(level):phase==='reduced'?'start':'none';
+    assisted=phase!=='independent'||!pick.fresh;
+    interrupted=pick.fresh?'':'freshUnavailable';
+    checkpoint();
+    playScreen();
+  }
+  function playScreen(){
+    const independent=stage==='independent'&&!assisted;
+    const touch=source==='touch', active=player.playing;
+    const aids=['focus','names','pulse','intervals','none'];
+    const extra=stage==='reduced'&&guide==='start'?'start':null;
+    const caption=interrupted?t[interrupted]:strategy();
+    panel.dataset.input=source;
+    show('play',header(t.level+' '+level+' · '+t[stage],'session',button('stop',active?t.stop:t.new))+
+      `<div class="rp-controls">
+      ${button('play','▶  '+bpm+' bpm','rp-primary')}
+      ${choice('metro',t.click,metronome)}
+      ${independent?button('help',t.ask):`<label class="rp-aids"><span>${t.help}</span><select data-aid aria-label="${t.help}">${[...(extra?[extra]:[]),...aids].map(a=>`<option value="${a}" ${a===guide?'selected':''}>${esc(t[a==='start'?'startNote':a])}</option>`).join('')}</select></label>`}
+      <strong class="rp-beat" aria-live="off">${study.meter}</strong></div>
+      <div class="rp-play-goal">${tip(t.goal,info().goal)}</div>
+      ${paper()}
+      ${touch?keyboard(study,lang,!independent&&guide==='names'):''}
+      <div class="rp-cue">${tip(interrupted?t.pause:independent?t.check:t.tip,caption)}</div>
+      <footer class="rp-line"><small>${t[source]} · ${study.bars.length} ${t.bars.toLowerCase()}</small><small>${esc(variantTitle(level,lang,variant))}</small></footer>`);
+    paint();
+    updateButtons();
+  }
+  function updateButtons(){
+    const active=player.playing;
+    $('[data-rp=play]').textContent=active?'Ⅱ  '+t.pause:'▶  '+bpm+' bpm';
+    $('[data-rp=stop]').textContent=active?t.stop:t.new;
+    $('[data-rp=metro]').disabled=active;
+
+  }
+  function onBeat(pos,count){
+    if(!panel.open||view!=='play')return;
+    if(pos<0){$('.rp-beat').textContent=count?String(count):'…';return;}
+    beat=Math.min(pos,study.beats);
+    if(current?.readingResume)current.readingResume.beat=beat;
+    const c=clock();
+    if(stage==='independent'&&!assisted){
+      scoreView.follow(beat);
+      $('.rp-beat').textContent=study.meter;
+    }else{
+      scoreView.highlight(beat);
+      $('.rp-beat').textContent=String(1+Math.floor(pos/c.unit+c.pickup)%c.perBar);
+    }
+  }
+  function run(){
+    if(player.playing)return interrupt('paused');
+    if(source==='midi'&&!connectedDevices().length)return interrupt('disconnected');
+    if(interrupted && interrupted!=='freshUnavailable')interrupted='';
+    beat=0;scoreView.clear();scoreView.showBar(0);resume();
+    $('.rp-cue').innerHTML=tip(assisted?t.tip:t.check,strategy());
+    checkpoint(true);
+    player.play(study,bpm,source,metronome);
+    updateButtons();
+  }
+  function interrupt(reason){
+    player.stop();assisted=true;interrupted=reason;
+    checkpoint();pause();playScreen();
+  }
+  function complete(events){
+    pause();
+    const eligible=stage==='independent'&&!assisted;
+    if(source==='manual'){
+      result={eligible};
+      if(eligible)questions();
+      else finish(false);
+      return;
+    }
+    if(!events.length){
+      interrupt('empty');return;
+    }
+    const performance=evaluatePerformance(study,{bpm,events,completed:true,click:metronome});
+    const scores=combinePerformances([...evals,performance]);
+    if(eligible&&!scores.sufficient&&evals.length<7){
+      evals.push(performance);pieces.push(study);
+      show('more',header(t.check,'session')+`<main class="rp-main"><article><h2>${t.remaining}</h2><p>${t.notes} · ${scores.total} / 16</p>${button('more',t.continue,'rp-primary')}</article></main>`);
+      return;
+    }
+    result={scores,eligible:eligible&&scores.sufficient};
+    if(eligible&&(scores.needsReview||study.moves.length))questions();
+    else finish(scores.passed);
+  }
+  function questions(){
+    const prompts=source==='manual'?[t.question1,t.question2,t.question3]:[];
+    if(result.scores?.needsReview)prompts.push(t.hold);
+    if(study.moves.length)prompts.push(t.comfort);
+    show('questions',header(t.manualResult,'session')+`<main class="rp-main"><span class="rp-eyebrow">${esc(title())} · ${bpm} bpm</span>
+      ${tip(t.goal,info().goal)}
+      ${prompts.map((q,j)=>`<article><h3>${esc(q)}</h3><div class="rp-choices">${['yes','sometimes','notYet'].map(o=>choice('answer:'+j+':'+o,t[o],answers[j]===o)).join('')}</div></article>`).join('')}
+      ${button('grade',t.save,'rp-primary',prompts.every((_,i)=>answers[i])?'':'disabled')}</main>`);
+  }
+  function finish(ok){
+    const eligible=result.eligible, scores=result.scores;
+    const passed=eligible&&ok;
+    const event=archive(current,{passed,eligible,...(scores?{scores:compactScores(scores)}:{}),
+      ...(source==='manual'&&answers.length?{answers:answers.slice(0,3)}:{})});
+    result={...result,passed,event};
+    const s=stats(),ix=stageOrder.indexOf(stage);
+    const complete=stage==='independent'&&eligible;
+    const msg=complete?(passed?t.success:t.retry):t.practiceOnly;
+    const detail=!complete?(stage==='guided'?t.reduce:stage==='reduced'?t.test:t.assisted):!passed?info().tip:
+      s.confirmed?t.confirmedText:s.missingVariant?t.coverage:s.canAdvance?t.nextDay:t.more;
+    const bar=scores?.focusBar;
+    const focusStudy=pieces[scores?.focusStudy]||study;
+    const first=focusStudy.firstBarNumber??(clockFor(focusStudy,bpm).pickup?0:1);
+    show('result',header(t.evaluation,'session')+
+      `<main class="rp-main"><div class="rp-line"><span class="rp-eyebrow">${esc(title())}</span>${pill(t[source]+' · '+bpm+' bpm')}</div>
+      <div class="rp-grid"><article><h2>${esc(msg)}</h2>${scores?`<div class="rp-metrics">${[[scores.correct+'/'+scores.total,t.notes],[scores.onTime+'/'+scores.groups,t.timing],...(scores.targets?[[scores.targetsHit+'/'+scores.targets,t.targets]]:[])].map(([v,k])=>`<div><b>${v}</b><small>${esc(k)}</small></div>`).join('')}</div>
+      <p>${t.extra} · ${scores.extras} &nbsp; ${t.continuity} · ${scores.continuous?t.yes:t.no}</p>`:`<p>${esc(info().goal)}</p>`}
+      ${bar!=null?`<strong>${t.reviewBar} · ${bar+first} ${scores.lateBars?.includes(bar)?t.late:''}</strong>`:''}
+      ${paper()}</article>
+      <article>${complete?meter(t,s,bpm):`<div class="rp-step-done"><span>✓ ${t.completed}</span><b>${esc(t[stage==='independent'?'practice':stage])}</b></div>`}${tip(t.next,detail)}
+      ${ix<2?button('next:'+stageOrder[ix+1],t[stageOrder[ix+1]],'rp-primary'):
+        s.canAdvance&&level<20&&passed?button('advance',t.nextLevel,'rp-primary'):button('next:independent',t.tryAgain,'rp-primary')}
+      <div class="rp-result-actions">${s.canAdvance&&passed&&bpm<160?button('faster',t.newTempo+' · '+Math.min(bpm+4,160)+' bpm'):''}
+      ${passed&&variantsFor(level).length>1?button('variant',t.nextVariant):''}
+      ${bar!=null?button('drill',t.drill):''}
+      ${button('next:guided',t.review)}</div>${button('finish',t.finish,'rp-link')}</article></div></main>`);
+    example=focusStudy;paint();
+    evals=[];pieces=[];
+  }
+  function drop(){
+    player.stop();
+    if(current?.readingResume && study)archive(current);
+    evals=[];pieces=[];study=null;
+  }
+  function close(dest='close'){
+    if(player.playing){assisted=true;checkpoint(true);}
+    if(current)pause();
+    if(!panel.open)return;
+    panel.close();panel.remove();observer.disconnect();player.destroy();document.removeEventListener('visibilitychange',hidden);
+    if(dest==='custom')return custom();
+    return exit(dest==='finish');
+  }
+  const hidden=()=>{if(document.hidden&&player.playing)interrupt('paused');};
+  async function action(value) {
+    const [key,id,val]=value.split(':');
+    switch(key){
+      case 'custom':case 'close':case 'session':case 'finish':return close(key);
+      case 'level':select(Number(id));return map();
+      case 'map':return map();
+      case 'prepare':return prepare();
+      case 'locate':probe=0;return placement();
+      case 'found':probe++;return placement();
+      case 'working':return recommend(testLevels[probe]);
+      case 'try':select(Number(id));return prepare();
+      case 'concepts':return chooseConcept();
+      case 'concept':help=true;return chooseConcept(id);
+      case 'hint':help=!help;return chooseConcept(concept.id);
+      case 'options':return options();
+      case 'size':case 'wide':
+        settings[key]=key==='wide'?id==='1':+id;
+        try{localStorage.setItem(layoutKey(),JSON.stringify(settings));}catch { /* Use session-only preferences. */ }
+        return options();
+      case 'plus':case 'minus':bpm=number(bpm+(key==='plus'?4:-4),30,160);return prepare();
+      case 'source':
+        source=id;
+        if(id==='midi')try{await initMidi();}catch { /* Manual tracking stays available. */ }
+        return prepare();
+      case 'begin':return beginPractice(id);
+      case 'play':return run();
+      case 'metro':metronome=!metronome;return playScreen();
+      case 'help':assisted=true;guide=guideFor(level);checkpoint(player.playing);return playScreen();
+      case 'stop':if(player.playing){player.stop();pause();}drop();return fresh(stage);
+      case 'more':return fresh(stage,true);
+      case 'answer':{
+        answers[Number(id)]=val;
+        for(const btn of panel.querySelectorAll(`[data-rp^="answer:${id}:"]`))btn.setAttribute('aria-pressed',String(btn.dataset.rp===value));
+        $('[data-rp=grade]').disabled=panel.querySelectorAll('article').length!==answers.filter(Boolean).length;
+        return;
+      }
+      case 'grade':return finish(source==='manual'?gradeManual(answers.slice(0,3))&&answers.every(v=>v==='yes'):result.scores.passed&&answers.every(v=>v==='yes'));
+      case 'next':return fresh(id);
+      case 'variant':variant=stats().nextVariant;return prepare();
+      case 'advance':select(Math.min(20,level+1));return prepare();
+      case 'faster':bpm=number(bpm+4,30,160);return prepare();
+      case 'drill':{
+        const focus=example;
+        if(!focus)return;
+        const {drillStudy}=await import('./drill.js');
+        study=drillStudy(focus,result.scores.focusBar);
+        stage='guided';assisted=true;guide=guideFor(level);beat=0;interrupted='';
+        playScreen();scoreView.showBar(study.targetBar);return;
+      }
+    }
+  }
+  panel.addEventListener('click',async e=>{
+    const button=e.target.closest('button[data-rp]');
+    if(!button||busy)return;
+    busy=true;
+    try{await action(button.dataset.rp);}
+    catch(error){console.error(error);const msg=document.createElement('div');msg.setAttribute('role','alert');msg.textContent=t.saveError;panel.prepend(msg);}
+    finally{busy=false;}
+  });
+  panel.addEventListener('change',e=>{
+    if(e.target.matches('[data-variant]')){variant=e.target.value;prepare();}
+    if(e.target.matches('[data-tempo]')){bpm=number(e.target.value,30,160);e.target.value=bpm;}
+    if(e.target.matches('[data-aid]')){guide=e.target.value;assisted=true;checkpoint(player.playing);paint();}
+  });
+  panel.addEventListener('pointerdown',e=>{
+    const key=e.target.closest('[data-pitch]');
+    if(key){e.preventDefault();key.setPointerCapture(e.pointerId);player.press(key,e.pointerId);}
+  });
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])panel.addEventListener(name,e=>player.release(e.pointerId));
+  panel.addEventListener('cancel',e=>{e.preventDefault();close();});
+  document.addEventListener('visibilitychange',hidden);
+  panel.showModal();
+  observer.observe(panel);
+  const state=current?.readingResume;
+  if(state){
+    study=generateStudy(level,state.seed,{variant});stage=state.phase;guide=state.aid;
+    beat=state.beat;assisted=state.assisted||state.started;interrupted=state.started?'paused':'';
+    previewed.add(study.fingerprint);playScreen();
+  } else if(current)prepare();
+  else map();
+}

@@ -1,3 +1,4 @@
+import { clearReadingRuntime, validReadingBlock } from '../reading/records.js';
 import { EVENT_FREQUENCIES, validEventDate } from './event-recurrence.js';
 import { ui, APP_LANGUAGES } from './locale.js';
 import { TARGETS } from './curriculum.js';
@@ -14,6 +15,7 @@ import { WARMUP_IDS, WARMUP_SET_MAX, validWarmupPreferences } from './warmups.js
 // Versioned, local product data. Dates without times are local calendar dates.
 export const VERSION = 1;
 export const CONTEXTS = { get mobile() { return ui('On screen', 'En pantalla'); }, get piano() { return ui('With piano', 'Con piano'); }, get midi() { return ui('With piano', 'Con piano') + ' · MIDI'; } };
+export const readingContext = pin => pin.source === 'touch' ? 'mobile' : pin.source === 'midi' ? 'midi' : 'piano';
 export const ACTIVITIES = { get warmup() { return ui('Warm-up', 'Calentamiento'); }, get reading() { return ui('Sight-reading', 'Lectura'); }, get technique() { return ui('Technique', 'Técnica'); }, get repertoire() { return ui('Repertoire', 'Repertorio'); }, get free() { return ui('Free practice', 'Práctica libre'); }, get theory() { return ui('Learn', 'Aprender'); } };
 // Keep historical stored values stable; translate labels only.
 export const stageLabel = value => ui(({ 'Por empezar': 'Not started', 'En estudio': 'Learning', 'Consolidando': 'Consolidating', 'Mantenimiento': 'Maintaining', 'Archivada': 'Archived' })[value] || value, value);
@@ -37,7 +39,7 @@ export function block(type = 'reading', values = {}) {
 export function beginSession({ title, context, blocks, planId = null }, now = Date.now()) {
   if (!CONTEXTS[context] || !blocks?.length) throw new Error(ui("Choose an activity and a context.", "Elige una actividad y un contexto."));
   if (context === 'mobile' && blocks.some(b => ['free', 'repertoire', 'warmup'].includes(b.type))) throw new Error(ui("This activity needs a piano. Choose reading or technique without a piano.", "Esta actividad necesita un piano. Elige lectura o una lección sin piano."));
-  return { id: uid(), title, context, planId, blocks: copy(blocks), blockIndex: 0, results: [], startedAt: new Date(now).toISOString(), date: localDate(new Date(now)), elapsedMs: 0, blockElapsedMs: 0, runningSince: null, updatedAt: now, notes: '', next: '' };
+  return { id: uid(), title, context, planId, blocks: copy(blocks).map(clearReadingRuntime), blockIndex: 0, results: [], startedAt: new Date(now).toISOString(), date: localDate(new Date(now)), elapsedMs: 0, blockElapsedMs: 0, runningSince: null, updatedAt: now, notes: '', next: '' };
 }
 export function accrue(active, now = Date.now()) {
   if (active.runningSince != null) {
@@ -52,7 +54,10 @@ export function finishBlock(active, measurement = null, now = Date.now()) {
   pause(active, now);
   const current = active.blocks[active.blockIndex];
   const material = active.readerSnapshot ? { generator: 'scale-pattern-v1', target: current.target, notes: copy(active.readerSnapshot.line.notes), onsets: copy(active.readerSnapshot.line.onsets) } : null;
-  active.results.push({ block: copy(current), context: active.context, elapsedMs: active.blockElapsedMs, measurement: measurement ? copy(measurement) : null, material });
+  const completed = copy(current);
+  delete completed.readingResume;
+  clearReadingRuntime(current);
+  active.results.push({ block: completed, context: active.context, elapsedMs: active.blockElapsedMs, measurement: measurement ? copy(measurement) : null, material });
   active.blockIndex++; active.blockElapsedMs = 0;
 }
 // Repertoire parts in practice order (several parts can share a block when the piece changed mid-block).
@@ -68,6 +73,7 @@ export function saveSession(data, active, { title = active.title, mood = null, w
   pause(active, now);
   if (active.blockIndex < active.blocks.length) finishBlock(active, measurement, now);
   const session = { ...copy(active), title: title.trim() || active.title, mood, workIds: workIds || [...new Set(active.results.map(r => r.block.workId).filter(Boolean))], runningSince: null, endedAt: new Date(now).toISOString(), notes, next, status: partial ? 'partial' : 'completed', manual: false };
+  session.blocks.forEach(clearReadingRuntime);
   applyWorkParts(session, parts);
   data.sessions.unshift(session); if (data.active?.id === active.id) data.active = null;
   if (active.planId) {
@@ -95,7 +101,7 @@ export function summary(sessions) {
   const byType = {}; const byTarget = {};
   for (const session of sessions) for (const result of session.results || []) {
     byType[result.block.type] = (byType[result.block.type] || 0) + result.elapsedMs;
-    if (['reading', 'technique', 'theory'].includes(result.block.type)) byTarget[result.block.target] = (byTarget[result.block.target] || 0) + result.elapsedMs;
+    if (!result.block.readingPath && ['reading', 'technique', 'theory'].includes(result.block.type)) byTarget[result.block.target] = (byTarget[result.block.target] || 0) + result.elapsedMs;
   }
   return { count: sessions.length, minutes: Math.round(sessions.reduce((n, s) => n + s.elapsedMs, 0) / 60000), days: new Set(sessions.map(s => s.date)).size, byType, byTarget };
 }
@@ -117,6 +123,7 @@ const number = v => Number.isFinite(v) && v >= 0;
 const validTarget = v => TARGETS.some(t => t.id === v);
 const date = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && localDate(v) === v;
 function validBlock(b) {
+  if (!validReadingBlock(b)) return false;
   if(b?.warmupKind!==undefined&&!['free','hanon','reading','scales'].includes(b.warmupKind))return false;
   if(b?.quickPractice!==undefined&&typeof b.quickPractice!=='boolean')return false;
   if(b?.keyboardStart!==undefined&&(!Number.isInteger(b.keyboardStart)||b.keyboardStart<5||b.keyboardStart>56))return false;

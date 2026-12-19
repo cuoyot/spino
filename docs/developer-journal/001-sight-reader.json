@@ -1,0 +1,59 @@
+{
+  "id": "sight-reader",
+  "month": "2026-09",
+  "es": {
+    "title": "Tocar más y leer menos",
+    "paragraphs": [
+      "Llevo años tocando el piano y todavía me cuesta leer partituras.",
+      "La verdad es que, cada vez que me sentaba al piano, acababa dando prioridad a lo que más me apetecía. Tocar un poco más y leer un poco menos. Y así, un día tras otro, fui dejando la lectura para más adelante.",
+      "Cuando por fin decidí ponerme en serio con la lectura a primera vista, empecé a buscar. Miré libros, aplicaciones… Nada acababa de encajarme.",
+      "¿Y si me hago yo una app que me ayude a practicar?",
+      "Aquella primera app se llamaba Sight Reader. Me ponía delante una nota o una pequeña melodía de dos compases. Si fallaba mucho una nota, me la volvía a poner más a menudo.",
+      "Todo empezó con algo tan sencillo como eso. Quería practicar lo que siempre dejaba para otro día."
+    ]
+  },
+  "en": {
+    "title": "More playing, less reading",
+    "paragraphs": [
+      "I’ve been playing the piano for years and I still struggle to read music.",
+      "The truth is, whenever I sat down at the piano, I ended up doing what I felt most like doing. Playing a little more and reading a little less. Day after day, I kept putting off the reading.",
+      "When I finally decided to get serious about sight-reading, I started looking around. Books, apps… Nothing quite worked for me.",
+      "Then I thought, why don’t I make my own app to help me practise?",
+      "That first app was called Sight Reader. It would show me a note or a little two-bar tune. If I kept missing a note, it came up more often.",
+      "That’s how it all started. I wanted to practise the very thing I kept putting off until tomorrow."
+    ]
+  },
+  "ca": {
+    "title": "Tocar més i llegir manco",
+    "paragraphs": [
+      "Fa anys que toc el piano i encara em costa llegir partitures.",
+      "La veritat és que, cada vegada que m’asseia al piano, acabava fent el que em venia més de gust. Tocar un poc més i llegir un poc manco. I així, dia rere dia, vaig anar deixant la lectura per a més endavant.",
+      "Quan a la fi em vaig decidir a prendre’m seriosament la lectura a primera vista, vaig començar a cercar. Vaig mirar llibres, aplicacions… Res no m’acabava de fer el pes.",
+      "I si em faig jo una app que m’ajudi a practicar?",
+      "Aquella primera app es deia Sight Reader. Em posava al davant una nota o una petita melodia de dos compassos. Si m’equivocava moltes vegades amb una nota, me la tornava a posar més sovint.",
+      "Tot va començar amb una cosa tan senzilla com aquesta. Volia practicar allò que sempre deixava per a un altre dia."
+    ]
+  },
+  "de": {
+    "title": "Mehr spielen, weniger Noten lesen",
+    "paragraphs": [
+      "Ich spiele seit Jahren Klavier und trotzdem fällt mir das Notenlesen immer noch schwer.",
+      "Wenn ich ehrlich bin, habe ich mich jedes Mal, wenn ich mich ans Klavier gesetzt habe, für das entschieden, worauf ich mehr Lust hatte. Ein bisschen mehr spielen und ein bisschen weniger Noten lesen. Und so habe ich das Notenlesen Tag für Tag vor mir hergeschoben.",
+      "Als ich mir dann endlich vorgenommen hatte, das Spielen vom Blatt ernsthaft zu üben, habe ich mich umgesehen. Bücher, Apps … So richtig gepasst hat für mich nichts.",
+      "Und dann dachte ich mir, warum entwickle ich nicht einfach selbst eine App, die mir beim Üben hilft?",
+      "Diese erste App hieß Sight Reader. Sie zeigte mir eine einzelne Note oder eine kleine Melodie von zwei Takten. Wenn ich bei einer Note öfter danebengriff, kam sie häufiger dran.",
+      "So einfach hat alles angefangen. Ich wollte genau das üben, was ich sonst immer auf morgen verschoben hatte."
+    ]
+  },
+  "hu": {
+    "title": "Több játék, kevesebb kottaolvasás",
+    "paragraphs": [
+      "Évek óta zongorázom, és még mindig nehezen megy a kottaolvasás.",
+      "Az igazság az, hogy valahányszor leültem a zongorához, végül mindig azt csináltam, amihez több kedvem volt. Egy kicsit többet játszottam, egy kicsit kevesebbet olvastam kottát. Így aztán napról napra csak halogattam a kottaolvasást.",
+      "Amikor végre elhatároztam, hogy komolyan nekilátok a lapról játék gyakorlásának, elkezdtem keresgélni. Könyveket nézegettem, alkalmazásokat próbálgattam… Valahogy egyik sem volt az igazi.",
+      "Aztán eszembe jutott, hogy miért ne írhatnék magamnak egy appot, ami segít gyakorolni?",
+      "Az első app neve Sight Reader volt. Mutatott egy hangot vagy egy kis kétütemes dallamot. Ha egy hangot sokszor elhibáztam, gyakrabban került elém.",
+      "Ilyen egyszerűen kezdődött az egész. Azt szerettem volna gyakorolni, amit mindig másnapra hagytam."
+    ]
+  }
+}

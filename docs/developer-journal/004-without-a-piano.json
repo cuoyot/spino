@@ -1,0 +1,54 @@
+{
+  "id": "without-a-piano",
+  "month": "2026-10",
+  "es": {
+    "title": "¿Cómo practico en un avión?",
+    "paragraphs": [
+      "Hubo una época en la que viajaba bastante por trabajo y, claro, en el avión o en la habitación del hotel no tenía un piano a mano.",
+      "Pero para aprender a reconocer una nota en un pentagrama, ¿realmente necesitaba tener un piano delante?",
+      "De ahí salió la opción de practicar sin piano. Podía aprovechar un rato del vuelo o del tiempo que pasaba en el hotel para practicar la lectura de notas.",
+      "La idea me gustó tanto que acabó convirtiéndose en un juego. Y ahí me pasó algo curioso. Me gustaba el juego, pero dentro de SPino quedaba un poco «raro».",
+      "Al final decidí darle su propia app. Así nació Spino Arcade."
+    ]
+  },
+  "en": {
+    "title": "How do I practise on a plane?",
+    "paragraphs": [
+      "There was a time when I travelled quite a bit for work. Of course, I didn’t have a piano handy on the plane or in my hotel room.",
+      "But did I really need a piano in front of me to learn to recognise a note on a stave?",
+      "That’s where the option to practise without a piano came from. I could spend part of a flight or a little time at the hotel practising note reading.",
+      "I liked the idea so much that it eventually turned into a game. Then something funny happened. I liked the game, but it felt a bit “odd” inside SPino.",
+      "In the end I gave it an app of its own. That’s how Spino Arcade was born."
+    ]
+  },
+  "ca": {
+    "title": "Com puc practicar dins un avió?",
+    "paragraphs": [
+      "Hi va haver una època en què viatjava bastant per feina i, és clar, dins l’avió o a l’habitació de l’hotel no tenia cap piano a mà.",
+      "Però per aprendre a reconèixer una nota en un pentagrama, de debò necessitava tenir un piano al davant?",
+      "D’aquí va sortir l’opció de practicar sense piano. Podia aprofitar una estona del vol o del temps que passava a l’hotel per practicar la lectura de notes.",
+      "La idea em va agradar tant que es va acabar convertint en un joc. I aquí em va passar una cosa curiosa. El joc m’agradava, però dins SPino quedava una mica «estrany».",
+      "Al final vaig decidir que tendria una aplicació pròpia. Així va néixer Spino Arcade."
+    ]
+  },
+  "de": {
+    "title": "Wie übe ich im Flugzeug?",
+    "paragraphs": [
+      "Eine Zeit lang war ich beruflich viel unterwegs. Und im Flugzeug oder im Hotelzimmer hatte ich natürlich kein Klavier zur Hand.",
+      "Aber brauchte ich wirklich ein Klavier vor mir, um zu lernen, eine Note im Notensystem zu erkennen?",
+      "So entstand die Möglichkeit, ohne Klavier zu üben. Ich konnte einen Teil des Fluges oder ein paar freie Minuten im Hotel nutzen, um das Notenlesen zu üben.",
+      "Die Idee gefiel mir so gut, dass daraus mit der Zeit ein Spiel wurde. Und dann passierte etwas Merkwürdiges. Ich mochte das Spiel, aber in SPino wirkte es irgendwie „komisch“.",
+      "Schließlich gab ich dem Spiel eine eigene App. So entstand Spino Arcade."
+    ]
+  },
+  "hu": {
+    "title": "Hogyan gyakoroljak a repülőn?",
+    "paragraphs": [
+      "Volt egy időszak, amikor a munkám miatt sokat utaztam. A repülőn vagy a szállodai szobában persze nem volt kéznél zongora.",
+      "De tényleg kell hozzá zongora, hogy megtanuljak felismerni egy hangot a kottában?",
+      "Így született meg a zongora nélküli gyakorlás lehetősége. Repülés közben vagy a szállodában is tudtam egy kicsit gyakorolni a kottaolvasást.",
+      "Annyira megtetszett az ötlet, hogy végül játék lett belőle. És ekkor valami érdekes történt. Tetszett a játék, de a SPinón belül valahogy „furcsán” hatott.",
+      "Végül úgy döntöttem, hogy külön alkalmazást készítek belőle. Így született meg a Spino Arcade."
+    ]
+  }
+}

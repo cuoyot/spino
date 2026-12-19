@@ -1,5 +1,9 @@
-import { ui } from './locale.js';
-import { ACTIVITIES } from './model.js';
+import { readingCopy } from '../reading/copy.js';
+import { canTouch, sample } from '../reading/flow.js';
+import { readingPathTitle } from '../reading/record-labels.js';
+import { variantsFor } from '../reading/studies.js';
+import { getAppLanguage, ui } from './locale.js';
+import { ACTIVITIES, readingContext } from './model.js';
 import { TARGETS } from './curriculum.js';
 import { HANDS, RANGE_LEVELS } from './practice-defaults.js';
 import { rhythmOptions, rhythmLevel } from './rhythm-levels.js';
@@ -11,6 +15,32 @@ const select = (name, entries, value) => '<select name="' + name + '">' + entrie
 const number = (name, value, min, max) => '<input type="number" inputmode="numeric" name="' + name + '" min="' + min + '" max="' + max + '" step="1" value="' + value + '" required>';
 const generated = type => ['reading', 'technique', 'theory', 'warmup'].includes(type);
 
+export { readingPathTitle };
+const pathContext = (block, data) => block.readingPath ? readingContext(block.readingPath) : data.active.context;
+const levels = Array.from({length: 20}, (_, i) => i + 1);
+let mobileLevels;
+function availableLevels(context) {
+  if (context !== 'mobile') return levels;
+  return mobileLevels ??= levels.filter(level => canTouch(sample(level)));
+}
+
+export function readingPathOptions(block, context) {
+  return availableLevels(context).map(level =>
+    `<option value="${level}"${block.readingPath?.level === level ? ' selected' : ''}>${esc(readingPathTitle({readingPath:{level}}))}</option>`
+  ).join('');
+}
+
+export function readReadingPath(value, block, context) {
+  const level = Number(value);
+  if (!availableLevels(context).includes(level)) throw Error(ui('Choose valid block settings.', 'Elige ajustes válidos para el bloque.'));
+  const source = context === 'mobile' ? 'touch' : context === 'midi' ? 'midi' : 'manual';
+  const existing = block.readingPath;
+  const keepVariant = existing?.level === level && (source !== 'touch' || canTouch(sample(level, existing.variant)));
+  if (keepVariant && existing.source === source) return existing;
+  const variant = keepVariant ? existing.variant : variantsFor(level)[0];
+  return { level, variant, source };
+}
+
 export function sessionBlockEditorMarkup(block, data, {routine=false}={}) {
   const mobile = data.active.context === 'mobile';
   const warm = block.type === 'warmup';
@@ -20,6 +50,7 @@ export function sessionBlockEditorMarkup(block, data, {routine=false}={}) {
   return '<form id="session-block-form" class="cp-block-editor"><div class="cp-block-editor-grid">' +
     label(ui('Activity', 'Actividad'), select('type', types.map(type => [type, ACTIVITIES[type]]), block.type)) +
     label(ui('Minutes', 'Minutos'), number('minutes', block.minutes, 1, 600)) + '</div>' +
+    (warm || block.quickPractice || block.warmupKind ? '' : `<div data-editor-reading${block.type === 'reading' ? '' : ' hidden'}>${label(ACTIVITIES.reading, `<select name="readingPath"><option value="">${esc(readingCopy(getAppLanguage()).custom)}</option>${readingPathOptions(block, pathContext(block, data))}</select>`)}</div>`) +
     '<div data-editor-generated class="cp-block-editor-grid">' +
     (warm ? label(ui('Exercises', 'Ejercicios'), select('warmup', warmupChoices(data, block), warmupChoice(block))) : label(ui('Scale or mode', 'Escala o modo'), select('target', TARGETS.map(target => [target.id, target.label]), block.target || 'C-major'))) +
     label(ui('Hands', 'Manos'), select('hand', HANDS.filter(([hand]) => !mobile || hand !== 'both' || block.hand === 'both').map(([hand]) => [hand, { right: ui('Right hand', 'Mano derecha'), left: ui('Left hand', 'Mano izquierda'), both: ui('Both hands', 'Ambas manos') }[hand]]), block.hand)) + '</div>' +
@@ -38,12 +69,16 @@ export function sessionBlockEditorMarkup(block, data, {routine=false}={}) {
 export function bindSessionBlockEditor(form, data) {
   const fields = form.elements;
   const update = () => {
-    const isGenerated = generated(fields.type.value);
+    const reading = fields.type.value === 'reading';
+    const selector = form.querySelector('[data-editor-reading]');
+    if (selector) selector.hidden = !reading;
+    const isGenerated = generated(fields.type.value) && !(reading && fields.readingPath?.value);
     form.querySelectorAll('[data-editor-generated]').forEach(group => group.hidden = !isGenerated);
     form.querySelector('[data-editor-work]').hidden = fields.type.value !== 'repertoire';
     form.querySelector('[data-editor-tempo]').hidden = form.querySelector('[data-editor-tempo]').hasAttribute('data-routine-tempo') || isGenerated && data.active.context === 'mobile' && fields.timing?.value === 'wait';
   };
   fields.type.addEventListener('change', update);
+  fields.readingPath?.addEventListener('change', update);
   fields.timing?.addEventListener('change', update);
   fields.workId.addEventListener('change', () => {
     const work = data.works.find(work => work.id === fields.workId.value);
@@ -57,7 +92,11 @@ export function readSessionBlockEditor(form, original, data) {
   const work = data.works.find(item => item.id === form.get('workId'));
   if (type === 'repertoire' && work?.trashedAt && work.id !== original.workId) throw Error(ui('Choose a repertoire work.', 'Elige una obra del repertorio.'));
   const values = { type, minutes: Number(form.get('minutes')), bpm: Number(form.get('bpm')), passage: String(form.get('passage') || '') };
-  if (generated(type)) {
+  if (type === 'reading' && form.get('readingPath')) {
+    const pin = readReadingPath(form.get('readingPath'), original, pathContext(original, data));
+    if (pin !== original.readingPath) values.readingPath = pin;
+    if (!generated(original.type)) Object.assign(values, { workId:'', target:'C-major' });
+  } else if (generated(type)) {
     Object.assign(values, { ...(type === 'warmup' ? readWarmupChoice(form.get('warmup')) : { target: String(form.get('target')) }), hand: String(form.get('hand')), level: Number(form.get('level')), figures: String(form.get('figures')), presentation: String(form.get('presentation')) });
     if (!generated(original.type)) values.workId = '';
     if (mobile) Object.assign(values, { timing: String(form.get('timing')), input: String(form.get('input')) });
@@ -65,6 +104,7 @@ export function readSessionBlockEditor(form, original, data) {
     if (type !== original.type) Object.assign(values, { hand: 'right', workId: '', target: null });
     if (type === 'repertoire' && (type !== original.type || (work?.id || '') !== original.workId)) Object.assign(values, { workId: work?.id || '', target: work?.target ?? null });
   }
+  if (original.readingPath && (type !== 'reading' || (form.has('readingPath') && !form.get('readingPath')))) values.readingPath = undefined;
   // Default-valued controls must not restart an unchanged imported block.
   const defaults = { level: 0, presentation: 'auto', timing: 'timed' };
   return Object.fromEntries(Object.entries(values).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(original[key] ?? defaults[key] ?? (key === 'exercises' ? [original.target] : undefined))));

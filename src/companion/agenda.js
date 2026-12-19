@@ -1,3 +1,5 @@
+import {readingCopy} from '../reading/copy.js';
+import {readingAttempts} from '../reading/records.js';
 import {todayIdea} from './feature-request.js';
 import {eventDateTileMarkup} from './event-date-tile.js';
 import {eventCountdown, eventCountdownUnits} from './event-countdown.js';
@@ -91,6 +93,7 @@ export function practiceMarkup(data, icon) {
   return `<section class="cp-practice-hub${data.active ? ' cp-practice-hub-pending' : ''}"><h1>${ui('Practice', 'Practicar')}</h1><p class="muted">${data.active ? ui('Continue or finish your pending session first.', 'Continúa o termina primero tu sesión pendiente.') : ui('What would you like to work on?', '¿Qué te apetece trabajar?')}</p>
     ${pendingSessionMarkup(data.active)}
     <fieldset class="cp-practice-options" ${data.active ? 'disabled' : ''} aria-label="${ui('Choose practice','Elegir práctica')}"><div class="cp-shortcuts"><button type="button" class="cp-quick-practice" data-action="quick-practice"><span><strong>${ui('Quick practice','Práctica rápida')}</strong><small>${ui('On screen · no tempo · one hand','En pantalla · sin tempo · una mano')}</small></span><span aria-hidden="true">▶</span></button>
+    <button type="button" class="cp-quick-practice" data-action="reading-path"><span><strong>${readingCopy(getAppLanguage()).path}</strong><small>${readingCopy(getAppLanguage()).levelIntro}</small></span><span aria-hidden="true">›</span></button>
     ${['reading','technique','repertoire','free'].map(type=>button('prepare',`<span class="cp-icon">${icon(type)}</span>${ACTIVITIES[type]}`,type)).join('')}</div>
     <section class="cp-section"><div class="cp-row"><h2>${ui('Your routines', 'Tus rutinas')}</h2>${button('routines',ui('Manage routines', 'Gestionar rutinas'),'','quiet')}</div>${data.routines.length ? `<div class="cp-practice-routines">${data.routines.map(r=>button('quick-routine',`<span><strong>${esc(r.title)}</strong><small>${r.blocks.reduce((n,b)=>n+b.minutes,0)} min · ${r.blocks.map(b=>ACTIVITIES[b.type]).join(' · ')}</small></span><span aria-hidden="true">▶</span>`,r.id)).join('')}</div>` : `<p class="muted">${ui('Save a sequence of exercises to use it again.', 'Guarda una secuencia de ejercicios para repetirla.')}</p>${button('new-routine',ui('Create routine', 'Crear rutina'))}`}</section>
     ${quickRecordsMarkup(data.sessions)}
@@ -167,6 +170,7 @@ export function todayMarkup(data, icon, today = localDate(), sessionOptions = {}
     ${playBeta ? todayIdea(getAppLanguage(), true) : ''}
     ${todayWeeklyProgress(data,today)}
     ${practiceFocus(active || next,active?'active':next?'planned':'empty',true)}
+    ${!active && readingAttempts(data).length ? `<section class="cp-section"><button class="cp-quick-practice" data-action="reading-path"><span><strong>${readingCopy(getAppLanguage()).home}</strong><small>${readingCopy(getAppLanguage()).level} ${readingAttempts(data).at(-1).level} · 5 min</small></span><span aria-hidden="true">›</span></button></section>`:''}
     ${scheduled.length ? `<section class="cp-section cp-today-schedule"><h2>${ui('Also today', 'También hoy')}</h2><div class="cp-today-sessions">${scheduled.map(todayAppointmentMarkup).join('')}</div></section>` : ''}
     <section class="cp-section cp-upcoming-section"><div class="cp-row cp-upcoming-heading"><h2>${ui("Coming up", "Próximos compromisos")}</h2>${button('new-event',ui("+ Event", "+ Evento"),'','quiet')}</div>
       ${performances.length ? `<div class="cp-upcoming-featured">${performances.map(event=>upcomingEventMarkup(event,today)).join('')}</div>` : ''}

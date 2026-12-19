@@ -1,3 +1,4 @@
+import {clearReadingRuntime} from '../reading/records.js';
 import {copy} from './model.js';
 import {ui} from './locale.js';
 
@@ -14,8 +15,8 @@ export function updateSavedPractice(session, results, works, now=Date.now()) {
   });
   if(total>720*60000)throw Error(ui('Practice time cannot exceed 720 minutes.','El tiempo de práctica no puede superar 720 minutos.'));
   const edits=new Map(next.results.map(r=>[r.block.id,r.block]));
-  next.blocks=next.blocks.map(b=>copy(edits.get(b.id)||b));
-  for(const r of next.results)if(!next.blocks.some(b=>b.id===r.block.id))next.blocks.push(copy(r.block));
+  next.blocks=next.blocks.map(b=>clearReadingRuntime(copy(edits.get(b.id)||b)));
+  for(const r of next.results)if(!next.blocks.some(b=>b.id===r.block.id))next.blocks.push(clearReadingRuntime(copy(r.block)));
   const oldWorkIds=new Set(session.results.map(r=>r.block.workId).filter(Boolean));
   next.workIds=[...new Set([...(session.workIds||[]).filter(id=>!oldWorkIds.has(id)),...next.results.map(r=>r.block.workId).filter(Boolean)])];
   if(total!==session.elapsedMs)next.recordedElapsedMs ??= session.elapsedMs;

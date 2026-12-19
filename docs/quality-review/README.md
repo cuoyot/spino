@@ -1,3 +1,5 @@
+2026-12-19 READING PATH AND JOURNAL — Android website beta 7 adds 20 reading levels and eight offline stories. Responsive checks and outstanding device work are in the [review](reading-path-2026-12-19.md).
+
 2026-12-10 ANDROID TABLET SCORE CAMERA — The compatible viewfinder in the floating score controls now fits the actual picture after rotation. The red Stop glyph is centered. [Recording review and responsive evidence](recording.md#2026-12-10--score-camera-on-android-tablet).
 
 2026-12-10 CAMERA CONTROLS BESIDE RECORD — Zoom and brightness are folded into two icons beside the shutter both before and during capture. [Recording review and responsive evidence](recording.md#2026-12-10--camera-controls-beside-the-shutter).

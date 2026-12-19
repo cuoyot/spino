@@ -1,0 +1,49 @@
+{
+  "id": "free",
+  "month": "2026-10",
+  "es": {
+    "title": "¿Y si a alguien más le pasa lo mismo?",
+    "paragraphs": [
+      "Desde el principio tuve claro que quería que SPino fuera gratuita. Y eso que a mí me costó dinero publicarla en las tiendas de aplicaciones.",
+      "Hacía muy poco que era yo el que andaba buscando entre libros y aplicaciones algo que me ayudara a leer mejor. Pensé que seguramente habría más gente en mi situación.",
+      "Si me quedaba la app para mí, esas personas nunca iban a encontrarla.",
+      "Por eso decidí publicarla. Quería que, si un día alguien daba con SPino en una búsqueda parecida a la mía, pudiera descargarla y usarla gratis."
+    ]
+  },
+  "en": {
+    "title": "What if someone else feels the same way?",
+    "paragraphs": [
+      "I knew from the start that I wanted SPino to be free. Getting it into the app stores actually cost me money.",
+      "It hadn’t been long since I was the one looking through books and apps for something to help me read music better. I figured there must be other people in the same position.",
+      "If I kept the app to myself, they’d never find it.",
+      "That’s why I published it. If someone stumbled across SPino while looking for the same thing I’d been looking for, I wanted them to be able to download it and use it for free."
+    ]
+  },
+  "ca": {
+    "title": "I si a qualcú més li passa el mateix?",
+    "paragraphs": [
+      "Des del principi vaig tenir clar que volia que SPino fos gratuïta. I això que a mi em va costar doblers publicar-la a les botigues d’aplicacions.",
+      "Feia ben poc que era jo qui cercava entre llibres i aplicacions qualque cosa que m’ajudàs a llegir millor les partitures. Vaig pensar que segurament hi havia més gent en la mateixa situació que jo.",
+      "Si em quedava l’app per a mi, tota aquesta gent no la trobaria mai.",
+      "Per això vaig decidir publicar-la. Volia que, si un dia qualcú trobava SPino cercant el mateix que jo, pogués descarregar-la i fer-la servir de franc."
+    ]
+  },
+  "de": {
+    "title": "Was, wenn es anderen genauso geht?",
+    "paragraphs": [
+      "Für mich stand von Anfang an fest, dass SPino kostenlos sein sollte. Dabei hat es mich selbst Geld gekostet, die App in die App-Stores zu bringen.",
+      "Es war noch gar nicht lange her, dass ich selbst unter all den Büchern und Apps nach etwas gesucht hatte, das mir beim Notenlesen helfen würde. Ich dachte mir, es gibt bestimmt noch mehr Leute, denen es so geht wie mir.",
+      "Wenn ich die App für mich behielte, würden sie sie nie finden.",
+      "Deshalb habe ich sie veröffentlicht. Wer eines Tages etwas Ähnliches sucht wie ich damals und dabei auf SPino stößt, soll die App kostenlos herunterladen und nutzen können."
+    ]
+  },
+  "hu": {
+    "title": "És ha más is így van ezzel?",
+    "paragraphs": [
+      "Kezdettől fogva tudtam, hogy azt szeretném, ha a SPino ingyenes lenne. Pedig nekem pénzbe került, hogy feltegyem az alkalmazásboltokba.",
+      "Nem sokkal korábban még én is könyvek és appok között keresgéltem valamit, ami segít jobban kottát olvasni. Gondoltam, biztosan mások is járnak hasonló cipőben.",
+      "Ha megtartom magamnak az appot, ők sosem találnak rá.",
+      "Ezért döntöttem úgy, hogy közzéteszem. Azt szerettem volna, hogy aki ugyanazt keresi, amit én, és közben rábukkan a SPinóra, ingyen letölthesse és használhassa."
+    ]
+  }
+}

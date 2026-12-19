@@ -1,0 +1,54 @@
+{
+  "id": "studio",
+  "month": "2026-12",
+  "es": {
+    "title": "Una pianista, un reel y una idea",
+    "paragraphs": [
+      "La idea de Studio me vino viendo un reel en el que una pianista profesional explicaba cómo se preparaba una obra compleja.",
+      "Mientras la escuchaba, empecé a pensar en mis propias partituras. ¿Y si pudiera dividir una obra en bloques y dejarme anotaciones sobre lo que tengo que trabajar en cada uno?",
+      "Por ejemplo, si una frase se repite más adelante pero acaba de otra manera, me gustaría poder poner las dos una al lado de la otra y ver dónde cambia el final.",
+      "Y se me ocurrió otra cosa. Hoy en día, ¿no podría ayudarme también la inteligencia artificial con parte de ese trabajo?",
+      "De ahí salió la idea de pedirle que me propusiera cómo dividir una obra en frases y pasajes. Luego yo, con la partitura delante, podría decidir qué me sirve y qué prefiero hacer de otra manera."
+    ]
+  },
+  "en": {
+    "title": "A pianist, a reel and an idea",
+    "paragraphs": [
+      "The idea for Studio came to me while I was watching a reel in which a professional pianist explained how she went about preparing a complex piece.",
+      "As I listened, I started thinking about my own scores. What if I could break a piece into sections and leave myself notes about what to work on in each one?",
+      "For example, if a phrase comes back later with a different ending, I’d like to put the two versions side by side and see exactly where the ending changes.",
+      "Then something else occurred to me. Couldn’t artificial intelligence help me with some of that work now?",
+      "That’s how I came to ask AI for suggestions on how to divide a piece into phrases and passages. Then, with the score in front of me, I could decide what worked for me and what I’d prefer to do differently."
+    ]
+  },
+  "ca": {
+    "title": "Una pianista, un reel i una idea",
+    "paragraphs": [
+      "La idea de Studio em va venir mirant un reel en què una pianista professional explicava com es preparava una obra complexa.",
+      "Mentre l’escoltava, vaig començar a pensar en les meves partitures. I si pogués dividir una obra en blocs i deixar-me anotacions sobre què he de treballar a cadascun?",
+      "Per exemple, si una frase es repeteix més endavant però acaba d’una altra manera, m’agradaria poder posar les dues versions una devora l’altra i veure on canvia el final.",
+      "I se’m va acudir una altra cosa. Avui en dia, no em podria ajudar també la intel·ligència artificial a fer una part d’aquesta feina?",
+      "D’aquí va sortir la idea de demanar-li que em proposàs com dividir una obra en frases i passatges. Després jo, amb la partitura davant, podria decidir què em serveix i què m’estim més fer d’una altra manera."
+    ]
+  },
+  "de": {
+    "title": "Eine Pianistin, ein Reel und eine Idee",
+    "paragraphs": [
+      "Die Idee zu Studio kam mir beim Anschauen eines Reels. Darin erklärte eine Berufspianistin, wie sie sich ein komplexes Stück erarbeitet.",
+      "Während ich ihr zuhörte, dachte ich an meine eigenen Noten. Wie wäre es, wenn ich ein Stück in Abschnitte unterteilen und mir zu jedem Abschnitt notieren könnte, woran ich noch arbeiten muss?",
+      "Wenn zum Beispiel eine Phrase später mit einem anderen Schluss wiederkehrt, würde ich die beiden Fassungen gerne nebeneinanderlegen und sehen, ab welcher Stelle sich der Schluss ändert.",
+      "Und dann kam mir noch ein Gedanke. Könnte mir künstliche Intelligenz heutzutage nicht einen Teil dieser Arbeit abnehmen?",
+      "So kam ich auf die Idee, mir von der KI vorschlagen zu lassen, wie sich ein Stück in Phrasen und Passagen gliedern lässt. Mit den Noten vor mir könnte ich dann selbst entscheiden, was mir hilft und was ich lieber anders machen möchte."
+    ]
+  },
+  "hu": {
+    "title": "Egy zongorista, egy rövid videó és egy ötlet",
+    "paragraphs": [
+      "A Studio ötlete egy rövid videó láttán jutott eszembe. Egy hivatásos zongoraművésznő mesélt benne arról, hogyan készül fel egy összetett darab előadására.",
+      "Ahogy hallgattam, a saját kottáimra gondoltam. Mi lenne, ha részekre tudnám bontani a darabot, és mindegyikhez odaírhatnám magamnak, hogy mit kell még gyakorolnom?",
+      "Ha például egy zenei mondat később más befejezéssel tér vissza, szeretném egymás mellé tenni a két változatot, hogy lássam, pontosan hol kezd eltérni a kettő.",
+      "Aztán még valami eszembe jutott. Ma már a mesterséges intelligencia is segíthetne ebben a munkában, nem?",
+      "Innen jött az ötlet, hogy megkérjem, tegyen javaslatot arra, hogyan bontsam a darabot zenei mondatokra és rövidebb szakaszokra. Aztán a kottával a kezemben én dönthetném el, mi válik be nekem, és mit csinálnék inkább másképp."
+    ]
+  }
+}

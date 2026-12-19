@@ -1,3 +1,4 @@
+import { readingPathTitle } from '../reading/record-labels.js';
 import {ui} from './locale.js';
 import {ACTIVITIES, CONTEXTS, applyWorkParts, finishBlock, adjustPracticeTime} from './model.js';
 import {settleSuspendedBlocks} from './session-edit.js';
@@ -35,7 +36,7 @@ export function finishPracticeRating(active) {
   return `<fieldset class="cp-rating"><legend>${ui('How did it feel?','¿Cómo te has sentido?')} <small>${ui('Optional','Opcional')}</small></legend><div>${MOODS.map((label, i) => `<label><input type="radio" name="mood" value="${i+1}" ${active.mood === i+1 ? 'checked' : ''}><span aria-hidden="true">${FACES[i]}</span><small>${esc(label)}</small></label>`).join('')}</div></fieldset>`;
 }
 
-const performed = result => result.elapsedMs > 0 || result.measurement?.correct || result.measurement?.wrong;
+const performed = result => result.block.readingAttempts?.length || result.elapsedMs > 0 || result.measurement?.correct || result.measurement?.wrong;
 const editButton = (key, label, content, css = '') =>
   `<button type="button" class="cp-finish-control ${css}" data-finish-edit="${key}" aria-label="${esc(label)}" aria-haspopup="dialog">${content}</button>`;
 const hiddenField = (name, value) => `<input type="hidden" name="${name}" value="${esc(value)}">`;
@@ -53,7 +54,7 @@ export function finishPracticeSummaryMarkup(session, works) {
     if (!performed(result)) return;
     const {block} = result;
     const piece = works.find(work => work.id === block.workId);
-    const target = ['reading', 'technique', 'theory'].includes(block.type) ? targetById(block.target).label : '';
+    const target = block.readingPath ? readingPathTitle(block) : ['reading', 'technique', 'theory'].includes(block.type) ? targetById(block.target).label : '';
     const title = piece?.title || ACTIVITIES[block.type];
     const detail = [piece ? ACTIVITIES[block.type] : target, block.passage].filter(Boolean).join(' · ');
     const content = `<span class="cp-finish-row-copy"><strong>${esc(title)}</strong>${detail ? `<small>${esc(detail)}</small>` : ''}</span><span class="cp-finish-clock">${clock(result.elapsedMs)}</span>`;

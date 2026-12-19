@@ -1,0 +1,53 @@
+{
+  "id": "bach",
+  "es": {
+    "title": "La partitura que eché de menos",
+    "paragraphs": [
+      "Me sabía la pieza de memoria. El problema era que solo sabía tocarla de memoria.",
+      "Recuerdo la frustración de aquella audición. Tocaba una de las piezas de «El clave bien temperado», de Bach, y fallé.",
+      "Después de la audición me quedé pensando en lo que me habría ayudado tener la partitura delante.",
+      "A lo mejor solo habría necesitado echarle un vistazo en un momento concreto para saber por dónde seguir.",
+      "O a lo mejor ni siquiera la habría mirado. Creo que el simple hecho de tenerla ahí ya me habría dado más seguridad."
+    ]
+  },
+  "en": {
+    "title": "The score I wished I’d had",
+    "paragraphs": [
+      "I knew the piece by heart. The trouble was, playing from memory was the only way I knew how to play it.",
+      "I remember how frustrated I felt at that recital. I was playing a piece from Bach’s The Well-Tempered Clavier and I made a mistake.",
+      "Afterwards I kept thinking how much easier it might have been with the score in front of me.",
+      "Maybe all I’d have needed was a quick glance at one particular moment to see where to pick up.",
+      "Or maybe I wouldn’t have looked at it at all. I think just having it there would have given me more confidence."
+    ]
+  },
+  "ca": {
+    "title": "La partitura que vaig trobar a faltar",
+    "paragraphs": [
+      "Em sabia la peça de memòria. El problema era que només la sabia tocar de memòria.",
+      "Record la frustració d’aquella audició. Tocava una de les peces d’«El clave ben temperat», de Bach, i em vaig equivocar.",
+      "Després de l’audició vaig quedar pensant com m’hauria ajudat tenir la partitura davant.",
+      "Per ventura només hauria necessitat pegar-hi una ullada en un moment concret per saber per on continuar.",
+      "O per ventura ni l’hauria mirada. Crec que el simple fet de tenir-la allà ja m’hauria donat més seguretat."
+    ]
+  },
+  "de": {
+    "title": "Die Noten, die mir fehlten",
+    "paragraphs": [
+      "Ich konnte das Stück auswendig. Das Problem war, dass ich es nur auswendig spielen konnte.",
+      "Ich erinnere mich noch an meinen Frust bei diesem Vorspiel. Ich spielte ein Stück aus Bachs Wohltemperiertem Klavier und habe mich verspielt.",
+      "Danach musste ich immer wieder daran denken, wie viel leichter es mit den Noten vor mir gewesen wäre.",
+      "Vielleicht hätte an einer bestimmten Stelle ein kurzer Blick genügt, um zu sehen, wo es weitergeht.",
+      "Oder ich hätte vielleicht gar nicht hingeschaut. Ich glaube, allein die Noten vor mir zu haben, hätte mir schon mehr Sicherheit gegeben."
+    ]
+  },
+  "hu": {
+    "title": "Bárcsak előttem lett volna a kotta",
+    "paragraphs": [
+      "Fejből tudtam a darabot. Az volt a baj, hogy csak fejből tudtam eljátszani.",
+      "Emlékszem, mennyire elkeserített, ami azon a növendékhangversenyen történt. Bach Wohltemperiertes Klavier című sorozatából játszottam egy darabot, és elrontottam.",
+      "Utána egyre csak arra gondoltam, mennyivel könnyebb lett volna, ha előttem van a kotta.",
+      "Lehet, hogy egyetlen pillantás is elég lett volna a megfelelő pillanatban, hogy lássam, honnan folytassam.",
+      "De az is lehet, hogy rá sem néztem volna. Azt hiszem, már attól is nagyobb biztonságban éreztem volna magam, ha ott van előttem."
+    ]
+  }
+}

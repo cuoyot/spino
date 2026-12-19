@@ -1,3 +1,4 @@
+import { clearReadingRuntime } from '../reading/records.js';
 import { copy, emptyData, pause, validateData } from './model.js';
 import { ui } from './locale.js';
 
@@ -32,8 +33,10 @@ function runtimeOf(active) {
 
 function resultOf(block, runtime, extra = {}) {
   const snapshot = runtime.readerSnapshot;
+  const completed = copy(block);
+  delete completed.readingResume;
   return {
-    block: copy(block), context: runtime.context, elapsedMs: runtime.elapsedMs,
+    block: completed, context: runtime.context, elapsedMs: runtime.elapsedMs,
     measurement: copy(runtime.measurement ?? null),
     material: snapshot ? {
       generator: 'scale-pattern-v1', target: block.target,
@@ -46,7 +49,7 @@ function resultOf(block, runtime, extra = {}) {
 function suspendCurrent(active) {
   const runtime = runtimeOf(active);
   active.blockRuntime = (active.blockRuntime || []).filter(item => item.blockId !== runtime.blockId);
-  if (runtime.elapsedMs || runtime.measurement || runtime.readerSnapshot) active.blockRuntime.push(runtime);
+  if (runtime.elapsedMs || runtime.measurement || runtime.readerSnapshot || current(active).readingAttempts?.length) active.blockRuntime.push(runtime);
 }
 
 function restore(active) {
@@ -80,7 +83,10 @@ export function settleSuspendedBlocks(input) {
   for (const runtime of active.blockRuntime || []) {
     const block = active.blocks.find(item => item.id === runtime.blockId);
     if (!block) throw new Error(ui('A postponed block is missing from the session.', 'Falta un bloque aplazado en la sesión.'));
-    if (performed(runtime)) active.results.push(resultOf(block, runtime, { partial: true }));
+    if (performed(runtime) || block.readingAttempts?.length) {
+      active.results.push(resultOf(block, runtime, { partial: true }));
+      clearReadingRuntime(block);
+    }
   }
   delete active.blockRuntime;
   return active;
@@ -112,17 +118,19 @@ export function editSession(input, action, options = {}) {
     if (!validMinutes(action.minutes)) throw new Error(ui('Choose a duration between 1 and 600 whole minutes.', 'Elige una duración de entre 1 y 600 minutos enteros.'));
     active.blocks[index].minutes = action.minutes;
   } else if (action.type === 'update') {
-    const allowed = ['type', 'minutes', 'target', 'exercises', 'bpm', 'level', 'hand', 'figures', 'timing', 'input', 'presentation', 'workId', 'passage'];
+    const allowed = ['type', 'readingPath', 'minutes', 'target', 'exercises', 'bpm', 'level', 'hand', 'figures', 'timing', 'input', 'presentation', 'workId', 'passage'];
     if (!action.values || Object.keys(action.values).some(key => !allowed.includes(key))) throw new Error(ui('Choose valid block settings.', 'Elige ajustes válidos para el bloque.'));
     const before = active.blocks[index], updated = { ...before, ...copy(action.values) };
+    if (updated.type !== 'reading' || updated.readingPath === undefined) delete updated.readingPath;
     if (!validMinutes(updated.minutes)) throw new Error(ui('Choose a duration between 1 and 600 whole minutes.', 'Elige una duración de entre 1 y 600 minutos enteros.'));
     if (active.context === 'mobile' && !['reading', 'technique', 'theory'].includes(updated.type)) throw new Error(ui('Without a piano, choose reading or technique.', 'Sin piano, elige lectura o técnica.'));
     if (updated.type === 'theory' && before.type !== 'theory') throw new Error(ui('Choose an available activity.', 'Elige una actividad disponible.'));
-    const changedContent = allowed.some(key => key !== 'minutes' && JSON.stringify(before[key]) !== JSON.stringify(updated[key]));
+    const changedContent = allowed.some(key => key !== 'minutes' && !(key === 'passage' && before.readingPath) && JSON.stringify(before[key]) !== JSON.stringify(updated[key]));
     if (changedContent) {
       const runtime = index === active.blockIndex ? runtimeOf(active) : active.blockRuntime?.find(item => item.blockId === before.id);
       // Preserve the old exercise with its old settings, then start the edited material fresh.
-      if (runtime && performed(runtime)) active.results.push(resultOf(before, runtime, { partial: true }));
+      if (runtime && (performed(runtime) || before.readingAttempts?.length)) active.results.push(resultOf(before, runtime, { partial: true }));
+      clearReadingRuntime(updated);
       active.blockRuntime = (active.blockRuntime || []).filter(item => item.blockId !== before.id);
       if (!active.blockRuntime.length) delete active.blockRuntime;
       if (index === active.blockIndex) {
@@ -141,7 +149,7 @@ export function editSession(input, action, options = {}) {
     const removingCurrent = index === active.blockIndex;
     if (active.blocks.length - (active.flexibleBlocks ? 0 : active.blockIndex) <= 1) throw new Error(ui('Keep at least one remaining block, or finish the session.', 'Mantén al menos un bloque pendiente o termina la sesión.'));
     const runtime = index === active.blockIndex ? runtimeOf(active) : active.blockRuntime?.find(item => item.blockId === action.blockId);
-    if (runtime && performed(runtime)) {
+    if (runtime && (performed(runtime) || active.blocks[index].readingAttempts?.length)) {
       removedResult = resultOf(active.blocks[index], runtime, { removed: true });
       active.results.push(removedResult);
     }

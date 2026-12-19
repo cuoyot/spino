@@ -1,0 +1,15 @@
+<es-ES>
+Practica la lectura a primera vista en 20 niveles. Empieza con tres notas en una mano y avanza hasta tocar piezas con ambas. Usa las pistas para reconocer intervalos, seguir el pulso, interpretar signos y preparar cambios de posición. Ajusta el tamaño de las notas y el ancho de los compases. Después, prueba una pieza nueva sin ayudas y revisa tu progreso con MIDI o una autoevaluación. En Perfil encontrarás el Diario del desarrollador con ocho historias de SPino.
+</es-ES>
+<en-US>
+Practise sight-reading across 20 levels. Start with three notes in one hand and work up to playing pieces with both hands. Use hints to recognise intervals, keep the pulse, read musical signs and prepare hand shifts. Adjust note size and bar width. Then try a new piece without hints and review your progress with MIDI or self-assessment. Find eight stories in the Developer journal under Profile.
+</en-US>
+<ca>
+Practica la lectura a vista en 20 nivells. Comença amb tres notes amb una mà i avança fins a tocar peces amb totes dues. Fes servir les pistes per reconèixer intervals, seguir la pulsació, interpretar signes i preparar canvis de posició. Ajusta la mida de les notes i l’amplada dels compassos. Després, prova una peça nova sense ajudes i revisa el progrés amb MIDI o una autoavaluació. A Perfil trobaràs el Diari del desenvolupador amb vuit històries de SPino.
+</ca>
+<de-DE>
+Übe das Spielen vom Blatt in 20 Stufen. Beginne mit drei Noten in einer Hand und spiele später Stücke mit beiden Händen. Tipps helfen dir, Intervalle zu erkennen, den Puls zu halten, musikalische Zeichen zu lesen und Lagenwechsel vorzubereiten. Passe Notengröße und Taktbreite an. Probiere dann ein neues Stück ohne Hilfen und prüfe deinen Fortschritt mit MIDI oder per Selbsteinschätzung. Im Profil findest du im Entwicklertagebuch acht Geschichten über SPino.
+</de-DE>
+<hu-HU>
+Gyakorold a lapról olvasást 20 szinten. Kezdj három hanggal, egy kézzel, majd haladj a kétkezes darabok felé. A tippek segítenek felismerni a hangközöket, tartani a lüktetést, értelmezni a zenei jeleket és felkészülni a helyzetváltásokra. Állítsd be a hangjegyek méretét és az ütemek szélességét. Ezután próbálj ki egy új darabot segítség nélkül, és kövesd a haladásodat MIDI-vel vagy önértékeléssel. A profil Fejlesztői naplójában nyolc történetet olvashatsz a SPinóról.
+</hu-HU>

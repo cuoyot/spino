@@ -1,3 +1,7 @@
+import { developerJournalMarkup } from './developer-journal.js';
+import {readingCopy} from '../reading/copy.js';
+import {readingAttempts} from '../reading/records.js';
+import {canTouch,sample} from '../reading/flow.js';
 import { christmasCredit } from './christmas-editions.js';
 import { suggestedStudyMarkup } from './christmas-studies.js';
 import { requestFeature, isPlayBeta } from './feature-request.js';
@@ -69,7 +73,7 @@ import { quickPractice } from './quick-practice.js';
 import { addQuickAnswer, emptyQuickScore, quickRecords, quickHudMarkup, quickResultMarkup } from './quick-score.js';
 import './quick-game.css';
 import { routineDraft, routineForPractice } from './routine-policy.js';
-import { sessionBlockEditorMarkup, bindSessionBlockEditor, readSessionBlockEditor } from './session-block-editor.js';
+import { readReadingPath, sessionBlockEditorMarkup, bindSessionBlockEditor, readSessionBlockEditor } from './session-block-editor.js';
 import { midiIndicatorMarkup, setMidiContext } from '../midi-indicator.js';
 import { practiceDefaults, RANGE_LEVELS, HANDS } from './practice-defaults.js';
 import { parseTags, repertoireMarkup, setWorkTrashed, isOnStand, setWorkOnStand } from './repertoire.js';
@@ -89,6 +93,7 @@ import {createNotebookTransport,driveNotebookAvailable} from './notebook-transpo
 import {driveCopy,driveNotebookPickerMarkup,driveConnectionProgressMarkup} from './drive-notebook-view.js';
 import './app.css';
 import './profile.css';
+import './developer-journal.css';
 import './cloud-backup.css';
 import './instrument-view.css';
 import './dashboard.css';
@@ -106,7 +111,7 @@ import {bindExactRangeValues, syncExactRange} from './exact-range-values.js';
 import {mountPageNavigation} from './page-navigation.js';
 import { mountDialogFormActions } from './form-actions.js';
 import { openStore } from './store.js';
-import { CONTEXTS, ACTIVITIES, STAGES, stageLabel, eventTypeLabel, uid, copy, localDate, addDays, weekOf, daysUntil, block, beginSession, adjustPracticeTime, accrue, pause, finishBlock, saveSession, applyWorkParts, deleteSession, summary, validateBackup } from './model.js';
+import { CONTEXTS, readingContext, ACTIVITIES, STAGES, stageLabel, eventTypeLabel, uid, copy, localDate, addDays, weekOf, daysUntil, block, beginSession, adjustPracticeTime, accrue, pause, finishBlock, saveSession, applyWorkParts, deleteSession, summary, validateBackup } from './model.js';
 import { TARGETS, targetById } from './curriculum.js';
 import { warmupExercises, warmupChoices, warmupBlockValues, warmupPreferences, warmupSetLabel } from './warmups.js';
 import { warmupGuideMarkup, bindWarmupGuide } from './warmup-guide.js';
@@ -133,6 +138,9 @@ import { plannerMarkup, bindPlanner, cancelSeries } from './planner.js';
 import { bindCalendarDrag } from './calendar-drag.js';
 import { icon } from './icons.js';
 import { calendarMarkup, shiftCalendar, preparationMarkup, practiceModeMarkup, feedbackFields, readFeedback, FACES, MOODS } from './views.js';
+
+const journalFiles = import.meta.glob('../../docs/developer-journal/*.json', { eager: true, import: 'default' });
+const journalEntries = Object.keys(journalFiles).sort().map(path => journalFiles[path]);
 
 const $ = s => document.querySelector(s);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -438,7 +446,7 @@ export async function bootCompanion(reader) {
     if(progressSection!=='activity')return `<div class="cp-progress-page">${titleRow(ui('Progress','Progreso'))}${navigation}${progressSection==='repertoire'?repertoireProgressMarkup(data):techniqueProgressMarkup(data)}</div>`;
 
     const since = addDays(localDate(), -29); const sessions = data.sessions.filter(s=>s.date>=since && s.date<=localDate()); const stats = summary(sessions);
-    return `<div class="cp-progress-page">${titleRow(ui('Progress','Progreso'))}${navigation}${practiceTimeOverviewMarkup(data,progressTimeWeek)}${progressHighlightsMarkup(data,mediaRecords)}<section class="cp-card"><h2>${ui('Scales and modes practiced','Escalas y modos trabajados')}</h2>${Object.entries(stats.byTarget).length?Object.entries(stats.byTarget).map(([id,ms])=>`<div class="cp-row"><span>${esc(targetById(id).label)} · ${formatProgressDuration(ms)}</span>${btn('target-history',ui('View','Ver'),id)}</div>`).join(''):empty(ui('Practice reading or technique to track your musical goals.','Practica lectura o técnica para seguir tus objetivos musicales.'))}</section><h2 class="cp-section">${ui('History','Historial')}</h2>${sessionCards(data.sessions)}</div>`;
+    return `<div class="cp-progress-page">${titleRow(ui('Progress','Progreso'))}${navigation}${practiceTimeOverviewMarkup(data,progressTimeWeek)}${readingAttempts(data).length?btn('reading-path',readingCopy(getAppLanguage()).path):''}${progressHighlightsMarkup(data,mediaRecords)}<section class="cp-card"><h2>${ui('Scales and modes practiced','Escalas y modos trabajados')}</h2>${Object.entries(stats.byTarget).length?Object.entries(stats.byTarget).map(([id,ms])=>`<div class="cp-row"><span>${esc(targetById(id).label)} · ${formatProgressDuration(ms)}</span>${btn('target-history',ui('View','Ver'),id)}</div>`).join(''):empty(ui('Practice reading or technique to track your musical goals.','Practica lectura o técnica para seguir tus objetivos musicales.'))}</section><h2 class="cp-section">${ui('History','Historial')}</h2>${sessionCards(data.sessions)}</div>`;
   }
   function repertoire() {
     return `<div class="cp-repertoire-page"><header class="cp-repertoire-heading"><h1>${ui('Repertoire','Repertorio')}</h1><div class="cp-actions">${btn('add-work',ui('+ Add work','+ Añadir obra'),'','primary')}</div></header>${repertoireMarkup(data,repertoireFilters,repertoireIndex,{esc,opts,btn,canPrint:workHasScore})}</div>`;
@@ -502,7 +510,7 @@ export async function bootCompanion(reader) {
   let durationWeights = null, preparationModeChosen = false, preparationModeTotal = null;
   function preparePage() {
     durationWeights = null;
-    return draft ? preparePurpose==='routine'?routineBuilderMarkup(draft,data,{esc,opts,btn}):preparationModeChosen?preparationMarkup(draft, preparePurpose, data, {simpleRepertoire:simpleRepertoirePreparation()}):practiceModeMarkup(draft) : home();
+    return draft ? preparePurpose==='routine'?routineBuilderMarkup(draft,data,{esc,opts,btn}):preparationModeChosen?preparationMarkup(draft, preparePurpose, data, {simpleRepertoire:simpleRepertoirePreparation()}):practiceModeMarkup(draft,preparePurpose==='start' && !draft.id && draft.blocks.length===1 && !draft.routinePolicy) : home();
   }
   const extraWarmupMinutes = () => root.querySelector('[name=include-warmup]')?.checked ? preparationWarmup(draft,data).minutes : 0;
   function refreshPreparationDuration() {
@@ -529,6 +537,8 @@ export async function bootCompanion(reader) {
     draft.blocks.forEach((b,i)=>{
       for (const key of ['type','target','hand','figures','input','workId','passage','presentation','timing']) if(fields.has(`${key}-${i}`)) b[key]=String(fields.get(`${key}-${i}`));
       for (const key of ['minutes','bpm','level']) if(fields.has(`${key}-${i}`)) b[key]=Number(fields.get(`${key}-${i}`));
+      if(b.type!=='reading') delete b.readingPath;
+      else if(fields.has(`readingPath-${i}`)) b.readingPath=readReadingPath(fields.get(`readingPath-${i}`),b,draft.context);
       if(b.hand==='both' && (draft.context==='mobile' || !['reading','technique','warmup'].includes(b.type))) b.hand='right';
       if(b.type!=='warmup') delete b.exercises;
       if(b.type==='warmup' && !b.target?.startsWith('hanon-')) Object.assign(b,warmupBlockValues(data));
@@ -720,7 +730,7 @@ export async function bootCompanion(reader) {
     try {
       if(data.active){go('session');return;}
       if(source.routinePolicy) { try { await reader.refreshMidi(); } catch {} source=routineForPractice(source,data,!!reader.devices.length,{keepTempo:!!source.routinePrepared}); }
-      if(!source.routinePolicy&&source.context!=='mobile'){try{await reader.refreshMidi();}catch{}source={...source,context:reader.devices.length?'midi':'piano'};}
+      if(!source.routinePolicy&&source.context!=='mobile'&&!source.blocks.every(b=>b.readingPath)){try{await reader.refreshMidi();}catch{}source={...source,context:reader.devices.length?'midi':'piano'};}
       for (const b of source.blocks) {
         const work = data.works.find(w => w.id === b.workId);
         if (work?.libraryId && !manualPracticeState(catalogueRecords(library).find(r => r.piece_id === work.libraryId), executionFor(library, work.libraryId), library).playable) throw new Error(ui("The selected score needs validation, analysis or piano-part selection.", "La partitura seleccionada necesita validación, análisis o selección de las partes de piano."));
@@ -728,7 +738,7 @@ export async function bootCompanion(reader) {
       const planned = practiceWithWarmup(source, data);
       const next=copy(data);next.active=beginSession(planned);next.active.flexibleBlocks=true;next.active.runningSince=Date.now();
       if(source.blocks.some(b=>b.quickPractice)){next.active.quickScore=emptyQuickScore();next.active.quickBest=quickRecords(data.sessions)[0]?.quickScore.points||0;}
-      if(source.context!=='mobile')next.active.autoMidi=true;
+      if(source.context!=='mobile'&&!source.blocks.every(b=>b.readingPath))next.active.autoMidi=true;
       await store.save(next);data=next;await reminders();readerMounted=false;readerBase=null;quiz=null;go('session');
       if (currentBlock()?.type === 'repertoire' && workHasScore(resource(currentBlock().workId))) await openScorePractice();
       await afterStart?.();
@@ -845,10 +855,45 @@ export async function bootCompanion(reader) {
       finishBlock(s, s.currentMeasurement);
       s.blockIndex--;
       s.context = context;
+      for(const b of s.blocks.slice(s.blockIndex)) if(b.readingPath){
+        b.readingPath.source = context==='midi'?'midi':'manual';
+        if(b.readingResume)b.readingResume.assisted=true;
+      }
       delete s.readerSnapshot; delete s.currentMeasurement;
     })) go('session');
   }
+  let openingPath=false;
+  async function readingPath(){
+    if(openingPath || document.querySelector('dialog.rp[open]'))return;
+    if(data.active && !currentBlock()?.readingPath){go('session');return;}
+    openingPath=true;
+    try {
+      const {openPath}=await import('../reading/path.js');
+      if(data.active && !currentBlock()?.readingPath)return;
+      openPath({
+        lang:getAppLanguage(),data:()=>data,block:currentBlock,
+        begin:async ({level,variant,source,bpm,hand,target})=>{
+          const b=block('reading',{readingPath:{level,variant,source},bpm,hand,target});
+          const context=readingContext(b.readingPath);
+          await startSession({title:readingCopy(getAppLanguage()).course,context,blocks:[b]});
+          return currentBlock()?.id===b.id?currentBlock():null;
+        },
+        pause:pauseSession,
+        save:()=>{
+          // The learner can switch input between readings within one practice.
+          // Mixed routines keep their context for the other blocks.
+          const pin=currentBlock()?.readingPath;
+          if(pin && data.active.blocks.length===1)data.active.context=readingContext(pin);
+          checkpoint();
+        },
+        resume:()=>{if(data.active && data.active.runningSince==null){data.active.runningSince=Date.now();checkpoint();}},
+        custom:()=>prepare('reading'),
+        exit:finish=>{if(finish)return stopPracticeBlock();if(data.active)go('session');}
+      });
+    } finally {openingPath=false;}
+  }
   async function openReader() {
+    if(currentBlock()?.readingPath)return readingPath();
     if(data.active?.autoMidi) { try { await reader.refreshMidi(); } catch {} const context=reader.devices.length?'midi':'piano';if(context!==data.active.context)await switchSessionContext(context); }
     const s=data.active,b=currentBlock();if(!s||!b)return;
     if(s.context==='midi'){try{await reader.refreshMidi();}catch(error){toast(ui('Could not open MIDI input: ', 'No se ha podido abrir la entrada MIDI: ')+localizeMessage(error.message));return;}}
@@ -999,11 +1044,11 @@ export async function bootCompanion(reader) {
     if(root.hidden)return;
     if(view==='prepare') materialSelection=null;
     const section=['settings'].includes(view)||view.startsWith('profile-')?'settings':['progress','progress-time','session-detail'].includes(view)?'progress':view==='instrument'?'instrument':['calendar','event','planner'].includes(view)?'calendar':['practice','prepare','session','routines'].includes(view)?'practice':view==='home'?'home':'piano';
-    const pages={home,practice,calendar,planner:()=>plannerMarkup(data,selectedDate),piano:myPiano,multimedia,progress,'progress-time':progressTime,repertoire,work:workDetail,routines,catalog,'library-detail':()=>libraryDetailMarkup(library,detailId,!!materialSelection,getAppLanguage(),libraryRepertoire()),downloads:()=>downloadMarkup(data,native,library),settings:settingsPage,'profile-practice':()=>practicePreferencesMarkup(data.preferences,getAppLanguage()),'profile-backup':backupPage,'profile-files':()=>scoreFilesMarkup(profileFiles,{search:fileSearch,limit:fileLimit,lang:getAppLanguage()}),'profile-reminders':()=>remindersMarkup(reminderState,remindersAvailable,getAppLanguage(),data.preferences),instrument:()=>'<section class="cp-profile">'+profileHeading(ui("Instrument", "Instrumento"),getAppLanguage())+instrumentMarkup(instrument.state,{lang:getAppLanguage()})+'</section>',prepare:preparePage,session:sessionPage,'session-detail':sessionDetail,event:eventDetail};
+    const pages={home,practice,calendar,planner:()=>plannerMarkup(data,selectedDate),piano:myPiano,multimedia,progress,'progress-time':progressTime,repertoire,work:workDetail,routines,catalog,'library-detail':()=>libraryDetailMarkup(library,detailId,!!materialSelection,getAppLanguage(),libraryRepertoire()),downloads:()=>downloadMarkup(data,native,library),settings:settingsPage,'profile-journal':()=>developerJournalMarkup(journalEntries,detailId,getAppLanguage()),'profile-practice':()=>practicePreferencesMarkup(data.preferences,getAppLanguage()),'profile-backup':backupPage,'profile-files':()=>scoreFilesMarkup(profileFiles,{search:fileSearch,limit:fileLimit,lang:getAppLanguage()}),'profile-reminders':()=>remindersMarkup(reminderState,remindersAvailable,getAppLanguage(),data.preferences),instrument:()=>'<section class="cp-profile">'+profileHeading(ui("Instrument", "Instrumento"),getAppLanguage())+instrumentMarkup(instrument.state,{lang:getAppLanguage()})+'</section>',prepare:preparePage,session:sessionPage,'session-detail':sessionDetail,event:eventDetail};
     const studyWork = studio && view === 'studio' && data.works.find(w => w.id === detailId && !w.trashedAt);
     if (studyWork) pages.studio = () => `<h1>${studio.entryCopy().title}</h1><div data-studio></div>`;
     else if (view === 'studio') pages.studio = workDetail;
-    root.innerHTML=`<header class="cp-app-header"><div class="cp-header-profile"></div><div class="cp-header-middle"><div class="cp-header-title"></div></div><div class="cp-header-status"><span data-sync-indicator>${syncIndicatorMarkup(cloud?.state,mediaSync?.state)}</span><button type="button" class="cp-midi-status quiet" data-action="midi-settings" aria-label="${ui('MIDI instrument', 'Instrumento MIDI')}" title="${ui('MIDI instrument', 'Instrumento MIDI')}">${midiIndicatorMarkup()}</button></div></header><div class="cp-page${!materialSelection&&['home','practice','calendar','piano','repertoire','catalog','multimedia','library-detail','work','progress','progress-time','settings','profile-backup','profile-files','profile-reminders','event','downloads'].includes(view)?' cp-browse-surface':''}" data-view="${view}"><div class="cp-content">${saveError?`<p role="alert" class="cp-notice">${saveError}</p>`:''}${!['session','home','practice','calendar','piano','repertoire','catalog','multimedia','library-detail','work','downloads','progress','progress-time','event'].includes(view)?pendingSessionMarkup(data.active):''}${view==='home'?storageUI?.entryMarkup()||'':''}${(pages[view]||home)()}</div></div>${profileNavigation(icon,data.preferences.name,section,data.preferences.photo,!!data.active)}`;
+    root.innerHTML=`<header class="cp-app-header"><div class="cp-header-profile"></div><div class="cp-header-middle"><div class="cp-header-title"></div></div><div class="cp-header-status"><span data-sync-indicator>${syncIndicatorMarkup(cloud?.state,mediaSync?.state)}</span><button type="button" class="cp-midi-status quiet" data-action="midi-settings" aria-label="${ui('MIDI instrument', 'Instrumento MIDI')}" title="${ui('MIDI instrument', 'Instrumento MIDI')}">${midiIndicatorMarkup()}</button></div></header><div class="cp-page${!materialSelection&&['home','practice','calendar','piano','repertoire','catalog','multimedia','library-detail','work','progress','progress-time','settings','profile-journal','profile-backup','profile-files','profile-reminders','event','downloads'].includes(view)?' cp-browse-surface':''}" data-view="${view}"><div class="cp-content">${saveError?`<p role="alert" class="cp-notice">${saveError}</p>`:''}${!['session','home','practice','calendar','piano','repertoire','catalog','multimedia','library-detail','work','downloads','progress','progress-time','event'].includes(view)?pendingSessionMarkup(data.active):''}${view==='home'?storageUI?.entryMarkup()||'':''}${(pages[view]||home)()}</div></div>${profileNavigation(icon,data.preferences.name,section,data.preferences.photo,!!data.active)}`;
     // Keep the rotation phase when rebuilding a route or applying incoming records.
     const nextSpin = root.querySelector('.cp-sync-status svg')?.getAnimations().find(animation => animation.animationName === 'cp-sync-spin');
     if (syncPhase && nextSpin && syncPhase.time !== null) nextSpin.currentTime = syncPhase.time + performance.now() - syncPhase.capturedAt;
@@ -1233,8 +1278,8 @@ export async function bootCompanion(reader) {
   if (cloudAvailable()&&!recoveredNotebook) {
     let lastCloudKey='',lastProfileCloud='',adoptedPosition=null,adoptedRoute=null;
     cloud = createNotebookCloud({ retireProvider:true,delay:30000,dirtyDelay:1500,adapter:cloudTransport, snapshot: () => store.export(data), eligible: () => !storageCoordinator?.locked && !storageManager?.state.busy && !completeBackupBusy && !document.hidden && !downloads.busy && !libraryDownloads.busy && !restoringBackup && !importingScore && !sessionWriting && !startingPractice,
-      canApply: () => !mediaCapture?.busy && !cloudApplyBlocker({active:data.active,allowPausedPractice:cloudTransport.transport==='drive'&&!root.hidden&&!['session','free-practice'].includes(view)&&!sessionDrag?.active,startingPractice,dialog:connectionFeedback&&dialog.querySelector('[data-drive-progress]')?{open:false}:dialog,scoreViewer,openingScore,document}),
-      applyBlocker: () => mediaCapture?.busy ? 'Finish the recording first.' : cloudApplyBlocker({active:data.active,allowPausedPractice:cloudTransport.transport==='drive'&&!root.hidden&&!['session','free-practice'].includes(view)&&!sessionDrag?.active,startingPractice,dialog:connectionFeedback&&dialog.querySelector('[data-drive-progress]')?{open:false}:dialog,scoreViewer,openingScore,document}),
+      canApply: () => !mediaCapture?.busy && !cloudApplyBlocker({active:data.active,allowPausedPractice:cloudTransport.transport==='drive'&&!root.hidden&&!['session','free-practice'].includes(view)&&!sessionDrag?.active,startingPractice:startingPractice||openingPath,dialog:connectionFeedback&&dialog.querySelector('[data-drive-progress]')?{open:false}:dialog,scoreViewer,openingScore,document}),
+      applyBlocker: () => mediaCapture?.busy ? 'Finish the recording first.' : cloudApplyBlocker({active:data.active,allowPausedPractice:cloudTransport.transport==='drive'&&!root.hidden&&!['session','free-practice'].includes(view)&&!sessionDrag?.active,startingPractice:startingPractice||openingPath,dialog:connectionFeedback&&dialog.querySelector('[data-drive-progress]')?{open:false}:dialog,scoreViewer,openingScore,document}),
       readBase: () => store.syncBase(), saveBase: value => store.saveSyncBase(value),
       apply: async (text, syncBase) => { adoptedRoute=view;adoptedPosition={scroll:root.querySelector('.cp-page')?.scrollTop||0,calendar:view==='calendar'?captureCalendarPosition(root):null};root.inert=true;sessionWriting=true; try { const incoming=JSON.parse(text);if(cloudTransport.transport==='drive'){incoming.data.active=copy(data.active);for(const key of ['theme','wifiOnly','notificationsEnabled','practiceSuggestions'])incoming.data.preferences[key]=data.preferences[key];}if(incoming.library)incoming.library.report=library.report; text=JSON.stringify(incoming);
         data = await store.restore(text, { syncBase }); library=await store.library();reader.refreshSavedState?.();setAppLanguage(data.preferences.language);reader.setLanguage?.(getAppLanguage());await refreshProfileFiles();await reminders(); } finally {root.inert=false;sessionWriting=false;} },
@@ -1529,6 +1574,7 @@ export async function bootCompanion(reader) {
   const actions={
     'prepare-mode': mode => {
       if(!['mobile','piano'].includes(mode)||mode==='mobile'&&draft.blocks.some(b=>!['reading','technique'].includes(b.type)))return;
+      if(mode==='mobile' && draft.blocks.some(b=>b.readingPath && !canTouch(sample(b.readingPath.level,b.readingPath.variant))))return toast(readingCopy(getAppLanguage()).limited);
       if(mode==='piano')void preloadMetronome().catch(()=>{});
       const wasMobile=draft.context==='mobile';
       const total=preparationModeTotal??practiceMinutes(draft.blocks)+(draft.includeWarmup&&draft.context!=='mobile'?preparationWarmup(draft,data).minutes:0);
@@ -1747,6 +1793,7 @@ export async function bootCompanion(reader) {
     'lesson-recordings':lessonRecordingForm,
     'record-lesson':recordLesson,
     'manual-session':manualForm,
+    'reading-path':readingPath,
     'open-reader':openReader,
     'toggle-session':()=>{if(!data.active)return;if(data.active.runningSince==null){data.active.runningSince=Date.now();checkpoint();}else pauseSession();render();},
     'toggle-metronome':()=>{if(metro)stopMetro();else startMetro();render();},
@@ -1780,6 +1827,14 @@ export async function bootCompanion(reader) {
     'edit-session-notes':id=>{const s=data.sessions.find(s=>s.id===id);showDialog(ui("Session feedback", "Valoración de la sesión"),`<form>${feedbackFields(s,data.works)}${formEnd()}</form>`,async f=>{const {parts,...feedback}=readFeedback(f);Object.assign(s,feedback);applyWorkParts(s,parts);await persist();dialog.close();render();});},
     'use-midi':()=>switchSessionContext('midi'),
     'profile-back':()=>navigateBack(),
+    'profile-journal': id => {
+      // Reading on replaces the current entry so Back always returns to the index.
+      if (view === 'profile-journal' && detailId && id) {
+        detailId = id;
+        render();
+      } else go('profile-journal', id);
+      root.querySelector('.cp-journal h2')?.focus({ preventScroll: true });
+    },
     'profile-practice':()=>go('profile-practice'),
     'sync-settings':()=>{if(cloud?.state.status==='conflict')return actions['cloud-conflicts']();pauseSession();hideReader();go('profile-backup');},
     'profile-backup':()=>go('profile-backup'),

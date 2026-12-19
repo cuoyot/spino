@@ -58,6 +58,33 @@ const STUDIO_NEWS = {
   de: [["Studio", "Mit Studio kannst du Stücke in Abschnitte gliedern, verwandte Stellen vergleichen und Übungsvorschläge vor der Übernahme prüfen."], ["Weihnachtslieder", "Übe 11 Weihnachtslieder mit 22 kostenlosen Offline-Notenausgaben nach Spielniveau und 10-Minuten-Übungsplänen auf Englisch."]],
   hu: [["Studio", "A Studio segítségével szakaszokra bonthatod a darabokat, összehasonlíthatod a kapcsolódó részeket, és alkalmazás előtt áttekintheted a gyakorlási javaslatokat."], ["Karácsonyi dalok", "Gyakorolj 11 karácsonyi dalt 22 ingyenes, offline kottával, nehézségi szint és 10 perces angol gyakorlási terv alapján."]],
 };
+const READING_NEWS = {
+  en: [
+    ['20 sight-reading levels', 'Start with three notes in one hand. Add a simple bass line and learn to prepare changes of hand position.'],
+    ['From guided to independent reading', 'Adjust note size and bar width. Use interval and pulse hints, then try a new piece without help. Review your progress with MIDI or self-assessment.'],
+    ["Developer journal", "Open Profile to read eight stories about how SPino grew."],
+  ],
+  es: [
+    ['20 niveles de lectura a primera vista', 'Empieza con tres notas en una mano. Añade un bajo sencillo y aprende a preparar los cambios de posición.'],
+    ['De la lectura guiada a la autónoma', 'Ajusta el tamaño de las notas y el ancho de los compases. Usa las pistas de intervalos y pulso, y prueba una pieza nueva sin ayudas. Revisa tu progreso con MIDI o una autoevaluación.'],
+    ["Diario del desarrollador", "Lee las ocho historias sobre el origen de SPino en Perfil."],
+  ],
+  ca: [
+    ['20 nivells de lectura a vista', 'Comença amb tres notes amb una mà. Afegeix un baix senzill i aprèn a preparar els canvis de posició.'],
+    ['De la lectura guiada a l’autònoma', 'Ajusta la mida de les notes i l’amplada dels compassos. Fes servir les pistes d’intervals i pulsació i prova una peça nova sense ajudes. Revisa el progrés amb MIDI o una autoavaluació.'],
+    ["Diari del desenvolupador", "Llegeix les vuit històries sobre els orígens de SPino al Perfil."],
+  ],
+  de: [
+    ['Vom Blatt spielen in 20 Stufen', 'Beginne mit drei Noten in einer Hand. Ergänze einen einfachen Bass und lerne, Lagenwechsel vorzubereiten.'],
+    ['Schritt für Schritt selbstständig lesen', 'Passe Notengröße und Taktbreite an. Nutze Hinweise zu Intervallen und Puls und probiere dann ein neues Stück ohne Hilfen. Prüfe deinen Fortschritt mit MIDI oder per Selbsteinschätzung.'],
+    ["Entwicklertagebuch", "Lies im Profil acht Geschichten über die Entstehung von SPino."],
+  ],
+  hu: [
+    ['Lapról olvasás 20 szinten', 'Kezdj három hanggal, egy kézzel. Adj hozzá egyszerű basszust, és tanuld meg előkészíteni a helyzetváltásokat.'],
+    ['Segítséggel, majd önállóan', 'Állítsd be a hangjegyméretet és az ütemszélességet. Használd a hangközök és a lüktetés jelöléseit, majd próbálj ki egy új darabot segítség nélkül. Kövesd a haladásodat MIDI-vel vagy önértékeléssel.'],
+    ["Fejlesztői napló", "A profilban nyolc történetet olvashatsz a SPino születéséről."],
+  ],
+};
 export function releaseNoticeMarkup(version, language, {nativeReview = false} = {}) {
   const c = releaseNoticeCopy(language);
   if (version === INDEPENDENT_RELEASE) {
@@ -72,8 +99,9 @@ export function releaseNoticeMarkup(version, language, {nativeReview = false} = 
       </div>
     </section>`;
   }
-  const news = /^6\.3\./.test(version)
-    ? STUDIO_NEWS[language] || STUDIO_NEWS.en
+  const seriesNews = /^7\.0\./.test(version) ? READING_NEWS : /^6\.3\./.test(version) ? STUDIO_NEWS : null;
+  const news = seriesNews
+    ? seriesNews[language] || seriesNews.en
     : [[c.interface,c.interfaceText],[c.catalogue,c.catalogueText],[c.xml,c.xmlText]];
   return `<section class="cp-release-notice" data-release-notice><p class="cp-release-version">SPino ${esc(version)}</p><ul class="cp-release-list">${news.map(([title,text])=>`<li><strong>${esc(title)}</strong><p>${esc(text)}</p></li>`).join('')}</ul><p class="cp-release-feedback">${esc(c.feedback)}</p><div class="cp-actions cp-release-actions"><button type="button" class="primary" data-action="close-dialog">${esc(c.next)}</button><button type="button" data-action="release-notice-rate">${esc(c.rate)}</button><button type="button" data-action="feature-request">${esc(featureLabel(language))}</button></div></section>`;
 }

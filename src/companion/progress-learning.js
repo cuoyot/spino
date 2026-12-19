@@ -9,7 +9,7 @@ export function techniqueComparisons(sessions,today=localDate()) {
  const groups=new Map();
  for(const s of [...sessions].filter(s=>s.date<=today).sort((a,b)=>a.date.localeCompare(b.date)||(a.startedAt||'').localeCompare(b.startedAt||'')))for(const r of s.results){
   const b=r.block,m=r.measurement;
-  if(!['reading','technique'].includes(b.type)||!m||!(m.correct+m.wrong>0))continue;
+  if(b.readingPath||!['reading','technique'].includes(b.type)||!m||!(m.correct+m.wrong>0))continue;
   const settings=[b.type,b.target,b.hand,b.level??0,b.figures,r.context,m.source,m.timing||b.timing||'timed',m.bpm??b.bpm,m.guide??'unknown',b.input,b.passage||''];
   const key=JSON.stringify(settings);
   if(!groups.has(key))groups.set(key,{block:b,context:r.context,source:m.source,timing:settings[7],bpm:settings[8],guide:settings[9],samples:[]});

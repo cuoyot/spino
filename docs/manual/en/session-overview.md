@@ -193,3 +193,17 @@ Included in website beta 6.2.4-beta.6/build134. Earlier synthetic responsive beh
 ## Finish a practice in beta 6.2.4-beta.7
 
 Review the recorded time and activities, then select a face if you wish and tap **Save**. Tap the suggested name or the total duration to correct it. Tap a repertoire row to change its piece or passage, or use **+** to associate another piece with the session. The notes and next-step tiles open their own editors. **Done** returns to the summary. The original timing is preserved until you change it.
+
+## Reading path in Android beta 7
+
+Choose **Practice → Reading path**. Select a chapter and a level, or use **Find my level** for a starting suggestion. A preview is an example. The first independent piece will be different. The previous generator remains available through **Custom reading**.
+
+1. Check the starting notes, the goal and the tempo. In **Score settings**, choose note size and bar width. SPino remembers separate settings for portrait and landscape.
+2. Choose acoustic piano for self-assessment, a connected MIDI piano, or the on-screen keys where available. Each input keeps its own progress.
+3. Start with help. Use the menu to see note names, intervals, pulses or the exercise focus. The next step reduces the markings to the starting notes.
+4. Choose **Without help** for a fresh reading. An interruption or a request for help turns that piece into practice. Practising still counts towards session time.
+5. Review your playing. Answer the questions yourself for acoustic piano. MIDI and on-screen practice report detected notes and timing. A suggested review bar may include the approach to a hand change or the continuation of a tie.
+
+Two successful independent readings at the same tempo let you try the next level. Confirmation requires three passes in the last four eligible readings across at least two days and coverage of the level’s required exercises. The marks show the strongest result achieved at a single tempo. Changing tempo does not erase it. **Finish and review** takes you to the normal notebook save screen.
+
+For the stories behind the app, open **Profile → Developer journal**. Choose the latest story or a title in the index. Use **Older entry** to read on and **All entries** to return. The eight stories in this beta are included offline.

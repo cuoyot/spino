@@ -1,0 +1,61 @@
+{
+  "version": "7.0.0-beta.1",
+  "build": 157,
+  "date": "2026-12-19",
+  "base": "7769dfaf858e476ec1744d46660497d3b968c8d0",
+  "distribution": "website-beta",
+  "nativeEvidence": {
+    "package": "com.miguecoll.spino.beta",
+    "replacement": true,
+    "previousVersionCode": 156,
+    "versionCode": 157,
+    "foreground": "com.miguecoll.spino.MainActivity",
+    "emulator": "Pixel 3a API 34 arm64",
+    "notebookFilesUnchangedBySHA256": 23,
+    "physicalDevice": false
+  },
+  "tests": {
+    "targeted": 152,
+    "passed": 150,
+    "knownBaselineFailures": [
+      "Catalan catalogue translation (christmas-jingle-bells: reason)",
+      "calendar translation (Editar práctica)"
+    ],
+    "androidUnit": 18,
+    "site": 9,
+    "webFilesMatchedInEachSignedPackage": 747,
+    "offlineJournalEntries": 8,
+    "apkSignersMatchPreviousBetaAndRelease": true,
+    "signedAabAndNotesVerifiedInZip": true
+  },
+  "responsiveBrowser": {
+    "tabletPortrait": [
+      [
+        800,
+        1280
+      ],
+      [
+        768,
+        1024
+      ]
+    ],
+    "phoneLandscape": [
+      [
+        844,
+        390
+      ],
+      [
+        740,
+        360
+      ]
+    ],
+    "review": "docs/quality-review/reading-path-2026-12-19.md"
+  },
+  "websiteWidths": [
+    390,
+    800,
+    844,
+    1280
+  ],
+  "physicalPianoAcceptance": false
+}

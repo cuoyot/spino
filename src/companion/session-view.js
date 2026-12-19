@@ -1,5 +1,6 @@
+import { readingPathTitle } from '../reading/record-labels.js';
 import { ui } from './locale.js';
-import { ACTIVITIES, CONTEXTS } from './model.js';
+import { ACTIVITIES, CONTEXTS, readingContext } from './model.js';
 import { targetById } from './curriculum.js';
 import { practiceMinutes } from './practice-duration.js';
 import { warmupExercises, warmupFocus, warmupSetLabel } from './warmups.js';
@@ -29,7 +30,7 @@ function blockTitle(block, workName) {
   if (block.type === 'repertoire') return block.workId ? workName(block.workId) : ui('Piece chosen when you practise', 'Obra a elegir al practicar');
   if (block.type === 'free') return block.passage || ui('Time at the piano', 'Tiempo al piano');
   if (block.type === 'warmup') return warmupSetLabel(warmupExercises(block).map(exercise => exercise.id));
-  return targetById(block.target).label;
+  return readingPathTitle(block) || targetById(block.target).label;
 }
 
 function scoreOrientation(context, presentation, width, height, hasScore) {
@@ -73,18 +74,19 @@ export function sessionMarkup(data, { readerDevices = [], totalMs = 0, blockMs =
   const generated = ['reading', 'technique', 'warmup'].includes(block?.type);
   const warmup = block?.type === 'warmup' ? warmupExercises(block)[0] : null;
   const warmupCount = block?.type === 'warmup' ? warmupExercises(block).length : 0;
-  const midiNeeded = generated && session.context === 'midi' && !readerDevices.length;
+  const context = block?.readingPath ? readingContext(block.readingPath) : session.context;
+  const midiNeeded = generated && context === 'midi' && !readerDevices.length;
   const running = session.runningSince != null;
   const state = midiNeeded ? 'midi-needed' : running ? 'running' : blockMs > 0 || session.currentMeasurement || session.readerSnapshot ? 'paused' : 'ready';
   const stateLabel = { 'midi-needed': ui('MIDI needed', 'Falta MIDI'), running: ui('Practising', 'En práctica'), paused: ui('Paused', 'En pausa'), ready: ui('Ready', 'Listo') }[state];
   const work = data.works.find(work => work.id === block?.workId);
   const hasScore = generated || block?.type === 'repertoire' && workHasScore(work);
   const choosing = block?.type === 'repertoire' && !block.workId;
-  const advice = scoreOrientation(session.context, block?.presentation, width, height, hasScore);
-  const selfPaced = session.context === 'mobile' && block?.timing === 'wait';
+  const advice = scoreOrientation(context, block?.presentation, width, height, hasScore);
+  const selfPaced = !block?.readingPath && context === 'mobile' && block?.timing === 'wait';
   const primary = midiNeeded ? button('midi-settings', ui('Connect instrument', 'Conectar instrumento'), { css: 'primary' }) : generated ? button('open-reader', state === 'ready' ? ui('Start exercise', 'Empezar ejercicio') : ui('Continue exercise', 'Continuar ejercicio'), { symbol: 'play', css: 'primary' }) : block.type === 'repertoire' && workHasScore(work) ? button('open-score-practice', state === 'ready' ? ui('Start practice', 'Empezar práctica') : ui('Continue practice', 'Continuar práctica'), { symbol: 'play', css: 'primary' }) : button(block.type === 'free' ? 'open-free-practice' : 'toggle-session', `<b data-block-clock>${clock(sessionBlockMs(session, block.id, blockMs))}</b>`, { symbol: running ? 'pause' : 'play', css: 'primary', label: block.type==='free' ? ui('Open free practice','Abrir práctica libre') : running ? ui('Pause practice','Pausar práctica') : ui('Continue practice','Continuar práctica') });
   const target = targetById(block?.target);
-  return `<section class="cp-session"><header class="cp-session-heading"><div class="cp-session-summary"><h1>${esc(session.title || ui('Practice session', 'Sesión de práctica'))}</h1><div class="cp-session-total"><span>${ui('Total practice time', 'Tiempo total de práctica')}</span><b data-session-clock>${clock(totalMs)}</b></div><p>${CONTEXTS[session.context]}</p></div>${button('leave-session', ui('Continue later', 'Continuar después'), { css: 'cp-session-finish quiet' })}</header>
+  return `<section class="cp-session"><header class="cp-session-heading"><div class="cp-session-summary"><h1>${esc(session.title || ui('Practice session', 'Sesión de práctica'))}</h1><div class="cp-session-total"><span>${ui('Total practice time', 'Tiempo total de práctica')}</span><b data-session-clock>${clock(totalMs)}</b></div><p>${CONTEXTS[context]}</p></div>${button('leave-session', ui('Continue later', 'Continuar después'), { css: 'cp-session-finish quiet' })}</header>
     <div class="cp-session-layout"><div class="cp-session-current-column">${block ? `<article class="cp-card cp-session-card" aria-labelledby="session-current-title"><div class="cp-session-current-heading"><p class="eyebrow">${ui('Current activity', 'Actividad actual')} <span aria-hidden="true">·</span> ${block.warmupKind ? ui('Warm-up','Calentamiento') + ' · ' : ''}${ACTIVITIES[block.type]}</p><span class="cp-session-state" data-session-state="${state}" role="status"><i aria-hidden="true"></i>${stateLabel}</span></div>
       <h2 id="session-current-title">${esc(blockTitle(block, workName))}</h2>${block.passage && block.type !== 'free' ? `<p class="cp-session-passage">${esc(block.passage)}</p>` : ''}
       <div class="cp-session-timing">${generated || block.type === 'repertoire' && hasScore ? `<div><span>${ui('Block time', 'Tiempo del bloque')}</span><strong data-block-clock>${clock(sessionBlockMs(session, block.id, blockMs))}</strong></div>` : ''}<div class="cp-session-duration"><b>${block.minutes} min</b><span>${ui('suggested', 'orientativos')}</span></div>${block.type !== 'repertoire' ? `<div class="cp-session-tempo">${selfPaced ? ui('No tempo', 'Sin tempo') : `${block.bpm} <span>BPM</span>`}</div>` : ''}</div>
@@ -92,7 +94,7 @@ export function sessionMarkup(data, { readerDevices = [], totalMs = 0, blockMs =
       ${block.type==='technique'?scalePreviewMarkup(block.target):''}
       ${warmup ? `<div class="cp-session-warmup">${warmupAnimationPosterMarkup(warmup, { hand: block.hand })}<p>${warmupCount > 1 ? `${ui(`${warmupCount} exercises, one after another, each one octave up and back. First:`, `${warmupCount} ejercicios seguidos, cada uno una octava arriba y abajo. Primero:`)} ` : ''}${esc(warmupFocus(warmup))}</p></div>` : ''}
       <div class="cp-session-primary-actions">${primary}${warmup ? button('warmup-guide', ui('How to play', 'Cómo se toca'), { css: 'quiet' }) : ''}${block.type === 'repertoire' && block.workId ? button('record-work', ui('Record', 'Grabar'), { id:block.workId, css:'quiet' }) : ''}${block.type === 'repertoire' && block.workId ? button('session-change-work', ui('Change piece', 'Cambiar obra'), { css: 'quiet' }) : ''}</div>
-      ${midiNeeded ? `<div class="cp-session-midi-note"><span>${ui('Input disconnected', 'Entrada desconectada')}</span>${button('continue-piano', ui('Use manual tracking', 'Usar registro manual'), { css: 'quiet' })}</div>` : generated && session.context !== 'midi' && readerDevices.length ? `<div class="cp-session-midi-note"><span>${ui('MIDI connected', 'MIDI conectado')}</span>${button('use-midi', ui('Use MIDI', 'Usar MIDI'), { css: 'quiet' })}</div>` : ''}
+      ${midiNeeded ? `<div class="cp-session-midi-note"><span>${ui('Input disconnected', 'Entrada desconectada')}</span>${button('continue-piano', ui('Use manual tracking', 'Usar registro manual'), { css: 'quiet' })}</div>` : generated && context !== 'midi' && readerDevices.length ? `<div class="cp-session-midi-note"><span>${ui('MIDI connected', 'MIDI conectado')}</span>${button('use-midi', ui('Use MIDI', 'Usar MIDI'), { css: 'quiet' })}</div>` : ''}
       ${block.type === 'theory' ? `<div class="cp-session-theory"><p>${esc(target.detail)}</p><div class="cp-notes">${target.notes.map(note => `<span>${esc(note.label)}</span>`).join('')}</div><h3>${esc(target.question)}</h3><div class="cp-actions">${target.options.map(option => button('quiz-answer', esc(option), { id: option })).join('')}</div><div class="cp-feedback" id="quiz-feedback" role="status">${session.currentMeasurement?.correct ? ui('Correct. Continue when ready.', 'Correcto. Continúa cuando quieras.') : ''}</div></div>` : ''}
       ${!generated && block.type !== 'theory' ? `<div class="cp-session-manual-tools">${block.type === 'free' ? button('toggle-metronome', metronomeRunning ? ui('Stop metronome', 'Detener metrónomo') : ui('Metronome', 'Metrónomo'), { css: 'quiet', extra: `aria-pressed="${metronomeRunning}"` }) : ''}<details class="cp-session-timer-options"><summary>${ui('Timer options', 'Opciones de tiempo')}</summary><label class="check"><input id="background-timer" type="checkbox"${session.keepTimeInBackground ? ' checked' : ''} />${ui('Keep timing in the background', 'Seguir contando en segundo plano')}</label><p>${ui('Manual tracking · no accuracy score', 'Registro manual · sin puntuación de aciertos')}</p></details></div>` : ''}
       </article>` : `<article class="cp-card cp-session-card"><h2>${ui('Blocks completed', 'Bloques completados')}</h2><p>${ui('Finish the session or add another block.', 'Termina la sesión o añade otro bloque.')}</p></article>`}

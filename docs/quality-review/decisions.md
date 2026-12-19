@@ -1,3 +1,5 @@
+2026-12-19 OWNER DIRECTION — Check alignment, button size, link affordance, consistent action placement and unused space across screens. Use the Today palette for selective colour. Prioritise portrait tablets and landscape phones. [Review evidence](reading-path-2026-12-19.md).
+
 ## 2026-12-01 — Easier score paging and deliberate framing
 
 Accepted owner objective: prevent accidental score movement while turning pages, enlarge both edge targets and support quick directional swipes. Local implementation uses a shared PDF/MusicXML gesture policy: approximately 24% screen-edge targets (64–220 CSS px, capped at one third), 14 px tap drift, and quick left/right swipes. PDF panning starts after 20 px, with a 350 ms horizontal flick window and no jump when dragging starts. Annotation, pinch and cancelled gestures cannot turn pages. [Responsive evidence](captures/session/2026-12-01-score-page-gestures-01/README.md) covers four phone/tablet orientations and existing annotation/framing/clock behavior. These exact thresholds await owner feedback; native acceptance, release integration and packaging remain open.

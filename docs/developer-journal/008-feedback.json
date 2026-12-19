@@ -1,0 +1,59 @@
+{
+  "id": "feedback",
+  "date": "2026-12-19",
+  "es": {
+    "title": "¿Y tú, qué echas de menos?",
+    "paragraphs": [
+      "Cada vez que entro en la Play Store veo que hay más gente usando SPino. Y me quedo con las ganas de saber qué os parece.",
+      "Cuando añadí las escalas o el lector de partituras, sabía perfectamente a quién le iban a venir bien. A mí.",
+      "Me encantaría que SPino te resultara más útil a ti también. Pero por mucho que mire las cifras de la Play Store, no voy a averiguar qué echas de menos cuando te sientas al piano.",
+      "Y entonces caí en la cuenta. Cuando actualizas SPino, yo te cuento qué he cambiado. ¿Por qué no aprovechar ese momento para que tú me cuentes qué cambiarías?",
+      "El 29 de noviembre añadí «Enviar sugerencias» al aviso de novedades para que pudieras escribirme un correo. El 14 de diciembre añadí «Proponer una función» y lo dejé también en Perfil, por si la idea se te ocurre otro día.",
+      "Así que aprovecho para preguntártelo aquí también. La última vez que te sentaste a tocar, ¿qué te habría gustado poder hacer con SPino?"
+    ]
+  },
+  "en": {
+    "title": "What do you wish SPino could do?",
+    "paragraphs": [
+      "Every time I check the Play Store, I see more people using SPino. I’m always left wondering what you all think of it.",
+      "When I added scales and the sheet music reader, I knew exactly who would find them useful. Me.",
+      "I’d love to make SPino more useful for you too. But however long I spend looking at the Play Store numbers, they won’t tell me what you’re missing when you sit down at the piano.",
+      "Then it occurred to me. When you update the app, I tell you what I’ve changed. Why not give you a chance to tell me what you’d change while we’re at it?",
+      "On 29 November I added “Send feedback” to the update notice so you could email me. On 14 December I added “Request a feature” and put it in Profile too, in case the idea comes to you another day.",
+      "So let me ask you here too. The last time you sat down to play, what did you wish you could do with SPino?"
+    ]
+  },
+  "ca": {
+    "title": "I tu, què trobes a faltar?",
+    "paragraphs": [
+      "Cada vegada que entr a la Play Store veig que hi ha més gent que fa servir SPino. I em qued amb les ganes de saber què en pensau.",
+      "Quan hi vaig afegir les escales o el lector de partitures, sabia perfectament a qui li anirien bé. A mi.",
+      "M’encantaria que SPino et fos més útil a tu també. Però per molt que miri les xifres de la Play Store, no sabré què trobes a faltar quan t’asseus al piano.",
+      "I llavors hi vaig caure. Quan actualitzes SPino, jo et cont què he canviat. Per què no aprofitar aquell moment perquè tu em contis què canviaries?",
+      "El 29 de novembre vaig afegir «Envia suggeriments» a l’avís de novetats perquè em poguessis escriure un correu. El 14 de desembre hi vaig afegir «Proposa una funció» i ho vaig deixar també a Perfil, per si la idea et ve un altre dia.",
+      "Així que aprofit per demanar-t’ho aquí també. La darrera vegada que et vares asseure a tocar, què t’hauria agradat poder fer amb SPino?"
+    ]
+  },
+  "de": {
+    "title": "Und was fehlt dir?",
+    "paragraphs": [
+      "Jedes Mal, wenn ich im Play Store nachschaue, sehe ich, dass immer mehr Menschen SPino nutzen. Und jedes Mal frage ich mich, wie euch die App gefällt.",
+      "Als ich die Tonleitern und die Notenansicht eingebaut habe, wusste ich ganz genau, wem das helfen würde. Mir.",
+      "Ich würde SPino gern auch für dich nützlicher machen. Aber ich kann mir die Zahlen im Play Store noch so lange anschauen. Was dir fehlt, wenn du dich ans Klavier setzt, verraten sie mir nicht.",
+      "Dann kam mir eine Idee. Wenn du die App aktualisierst, erzähle ich dir, was ich geändert habe. Warum dir nicht gleich die Gelegenheit geben, mir zu erzählen, was du ändern würdest?",
+      "Am 29. November habe ich „Feedback senden“ in den Hinweis zu den Neuerungen aufgenommen, damit du mir eine E-Mail schreiben kannst. Am 14. Dezember kam „Funktion vorschlagen“ dazu. Das findest du auch im Profil, falls dir erst später etwas einfällt.",
+      "Also frage ich dich hier gleich auch noch mal. Als du das letzte Mal am Klavier saßt, was hättest du da gerne mit SPino machen können?"
+    ]
+  },
+  "hu": {
+    "title": "És neked mi hiányzik?",
+    "paragraphs": [
+      "Valahányszor megnézem a Play Áruházat, azt látom, hogy egyre többen használjátok a SPinót. És mindig ott motoszkál bennem a kérdés, hogy vajon mit gondoltok róla.",
+      "Amikor beépítettem a skálákat és a kottaolvasót, pontosan tudtam, kinek jönnek majd jól. Nekem.",
+      "Nagyon szeretném, ha neked is hasznosabb lenne a SPino. De hiába nézegetem a Play Áruház számait, azokból sosem fogom megtudni, mi hiányzik neked, amikor leülsz a zongorához.",
+      "Aztán eszembe jutott valami. Amikor frissíted az appot, elmesélem, min változtattam. Miért ne mondhatnád el rögtön te is, hogy min változtatnál?",
+      "November 29-én az újdonságokról szóló értesítőbe bekerült a „Visszajelzés küldése” gomb, hogy írhass nekem e-mailt. December 14-én hozzáadtam a „Funkció javaslata” lehetőséget. Ezt a profilodban is megtalálod, hátha csak később jut eszedbe valami.",
+      "Úgyhogy itt is megkérdezem. Amikor legutóbb leültél zongorázni, mit szerettél volna megtenni a SPinóval, amire még nincs lehetőség?"
+    ]
+  }
+}

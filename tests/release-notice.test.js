@@ -52,3 +52,23 @@ test('6.3 highlights Studio and offline scores in every language', () => {
     assert.match(releaseNoticeMarkup('6.3.0', language), /Studio.*11.*22/);
   }
 });
+
+test('7.0 introduces sight-reading once across the website beta and subsequent updates', () => {
+  const storage = memory();
+  storage.setItem(RELEASE_NOTICE_KEY, '6.3');
+  const upgrade = createReleaseNoticeState({storage, version: '7.0.0-beta.1', existingNotebook: true});
+  assert.equal(upgrade.pending, true);
+  upgrade.acknowledge();
+  assert.equal(storage.getItem(RELEASE_NOTICE_KEY), '7.0');
+  assert.equal(createReleaseNoticeState({storage, version: '7.0.0', existingNotebook: true}).pending, false);
+  for (const [language, phrase] of Object.entries({
+    en: 'sight-reading', es: 'lectura a primera vista', ca: 'lectura a vista',
+    de: 'Vom Blatt spielen', hu: 'Lapról olvasás',
+  })) {
+    const html = releaseNoticeMarkup('7.0.0-beta.1', language);
+    assert.ok(html.includes(phrase));
+    assert.match(html, /20.*MIDI/);
+    assert.doesNotMatch(html, /Studio|MusicXML/);
+    assert.match(html, /data-action="feature-request"/);
+  }
+});

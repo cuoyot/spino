@@ -2,7 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {openBrowser} from './browser.js';
 import {readFile} from 'node:fs/promises';
-const stableUpdate = JSON.parse(await readFile('package.json','utf8')).version === '6.2.4';
+const version = JSON.parse(await readFile('package.json','utf8')).version;
+const stableUpdate = version === '6.2.4';
 const simulateUpgrade = `localStorage.setItem('spino.release-notice.v1','5.9.9'); ${stableUpdate ? "localStorage.removeItem('spino.release-6.2.4')" : ''}`;
 test('update notice is once per installation, defers active practice and opens the existing store listing', {timeout:60000}, async t=>{
  const {send,evaluate,url,errors}=await openBrowser(t,{companion:true,releaseNotice:true});
@@ -13,7 +14,7 @@ test('update notice is once per installation, defers active practice and opens t
  const before=await data();
  await evaluate(simulateUpgrade);
  await send('Page.reload');await wait(`document.querySelector('[data-release-notice]')`);
- assert.match(await evaluate(`document.querySelector('[data-release-notice]').textContent`),stableUpdate ? /independiente|independently/ : /Studio|MusicXML/);
+ assert.match(await evaluate(`document.querySelector('[data-release-notice]').textContent`),stableUpdate ? /independiente|independently/ : version.startsWith('7.0.') ? /20[\s\S]*MIDI/ : /Studio|MusicXML/);
  assert.equal(await evaluate(`document.activeElement.id`),'cp-dialog-title');
  assert.equal(await evaluate(`getComputedStyle(document.querySelector('#cp-dialog-title')).outlineStyle`),'none');
  await evaluate(`document.querySelector('[data-release-notice] [data-action=close-dialog]').click()`);

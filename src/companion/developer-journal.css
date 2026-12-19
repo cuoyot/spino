@@ -1,0 +1,66 @@
+.cp-journal {
+  --journal-type: Georgia, 'Times New Roman', serif;
+  max-width: 640px;
+  margin: 0 auto;
+  overflow-wrap: anywhere;
+}
+.cp-journal-bar, .cp-journal-date {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cp-journal-bar {
+  justify-content: space-between;
+  color: var(--subtle);
+  font-size: 13px;
+  margin-bottom: clamp(16px, 3vh, 30px);
+}
+.cp-journal-bar time { text-align: right; }
+.cp-journal-motif { width: min(35%, 132px); color: var(--browse-teal); }
+.cp-journal-byline { display: flex; align-items: center; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; }
+#app-shell :is(.cp-journal-back, .cp-journal-latest) { display: flex; align-items: center; padding-inline: 0; gap: 7px; color: var(--theme-link); font-size: 14px; }
+.cp-journal button svg { width: 21px; height: 21px; flex: none; }
+.cp-journal-back svg { transform: rotate(180deg); }
+#app-shell .cp-journal h2 {
+  font: 700 clamp(30px, 5vw, 42px)/1.1 var(--journal-type);
+  text-wrap: balance;
+  letter-spacing: -.03em;
+  margin: 0 0 16px;
+  outline: none;
+}
+#app-shell .cp-journal p { font: 400 clamp(18px, 2.4vw, 20px)/1.58 var(--journal-type); margin: 0 0 1em; }
+#app-shell .cp-journal-intro p, #app-shell .cp-journal article p:first-of-type {
+  font-size: clamp(20px, 2.7vw, 23px);
+  line-height: 1.42;
+}
+.cp-journal-author { display: flex; align-items: center; gap: 10px; font: italic 18px var(--journal-type); }
+.cp-journal-author::before { content: ''; width: 26px; height: 2px; background: var(--browse-teal); }
+.cp-journal ol, .cp-journal-end { margin: 18px 0 0; padding: 0; list-style: none; }
+.cp-journal li, .cp-journal-end { border-top: 1px solid var(--line); }
+#app-shell .cp-journal .cp-journal-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 7px 14px;
+  width: 100%;
+  padding: 21px 0;
+  text-align: left;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+.cp-journal-link > :not(svg) { grid-column: 1; }
+.cp-journal-link svg { grid-area: 1 / 2 / 3; align-self: center; color: var(--theme-link); }
+.cp-journal-date { color: var(--browse-teal); font-size: 13px; font-weight: 600; }
+.cp-journal-date span { border-right: 1px solid var(--theme-border); padding-right: 12px; font-variant-numeric: tabular-nums; }
+.cp-journal-link strong { font: 700 clamp(22px, 3.2vw, 27px)/1.18 var(--journal-type); letter-spacing: -.02em; }
+.cp-journal-excerpt { color: var(--subtle); font: 400 15px/1.5 system-ui, sans-serif; }
+.cp-journal-end .cp-journal-back { margin-top: 12px; }
+@media (max-height: 480px) {
+  .cp-journal-bar { margin-bottom: 8px; }
+  #app-shell .cp-journal h2 { font-size: 30px; margin-bottom: 10px; }
+  #app-shell .cp-journal-intro p { font-size: 18px; margin-bottom: 10px; }
+  .cp-journal ol { margin-top: 16px; }
+}
+@media (hover: hover) {
+  #app-shell .cp-journal-link:hover strong, #app-shell .cp-journal .quiet:hover { color: var(--theme-link); text-decoration: underline; text-underline-offset: .15em; }
+}

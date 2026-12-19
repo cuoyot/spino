@@ -1,0 +1,54 @@
+{
+  "id": "back-to-reading",
+  "month": "2026-12",
+  "es": {
+    "title": "¿Y la lectura?",
+    "paragraphs": [
+      "Me ha pasado algo curioso. He vuelto a dejar la lectura para más adelante. Esta vez, dentro de mi propia app.",
+      "Fui añadiendo un lector de PDF, la posibilidad de hacer anotaciones en las partituras y una forma de organizar mi repertorio. Ya podía elegir una obra, abrir la partitura y escribir encima sin salir de SPino.",
+      "En algún momento de ese proceso empecé a sentir que tenía el compañero ideal para aprender a tocar el piano.",
+      "Y mientras tanto, la lectura a primera vista, que era el motivo por el que había empezado todo esto, se había quedado un poco abandonada.",
+      "Así que en la versión 7 quiero volver al principio. Sigo queriendo leer mejor."
+    ]
+  },
+  "en": {
+    "title": "And what about the reading?",
+    "paragraphs": [
+      "A funny thing happened. I put reading off again. This time, in my own app.",
+      "I added a PDF reader, a way to make notes on my scores and a place to organise my repertoire. I could pick a piece, open the score and write on it without leaving SPino.",
+      "Somewhere along the way I started to feel I’d found the ideal companion for learning to play the piano.",
+      "Meanwhile, sight-reading, the very reason I’d started all this, had fallen by the wayside.",
+      "So with version 7 I want to go back to where I started. I still want to get better at reading music."
+    ]
+  },
+  "ca": {
+    "title": "I la lectura?",
+    "paragraphs": [
+      "M’ha passat una cosa curiosa. He tornat a deixar la lectura per a més endavant. Aquesta vegada, dins la meva pròpia app.",
+      "Hi vaig anar afegint un lector de PDF, la possibilitat de fer anotacions a les partitures i una manera d’organitzar el meu repertori. Ja podia triar una obra, obrir la partitura i escriure-hi damunt sense sortir de SPino.",
+      "En qualque moment de tot aquest procés vaig començar a tenir la sensació que havia trobat el company ideal per aprendre a tocar el piano.",
+      "I, mentrestant, la lectura a primera vista, que era el motiu pel qual havia començat tot això, havia quedat un poc abandonada.",
+      "Així que a la versió 7 vull tornar al principi. Encara vull llegir millor les partitures."
+    ]
+  },
+  "de": {
+    "title": "Und das Notenlesen?",
+    "paragraphs": [
+      "Mir ist etwas Kurioses passiert. Ich habe das Notenlesen schon wieder auf später verschoben. Diesmal in meiner eigenen App.",
+      "Nach und nach habe ich einen PDF-Reader eingebaut, eine Funktion für Anmerkungen in den Noten und eine Möglichkeit, mein Repertoire zu ordnen. Jetzt konnte ich ein Stück auswählen, die Noten öffnen und direkt hineinschreiben, ohne SPino zu verlassen.",
+      "Irgendwann hatte ich das Gefühl, mit SPino den idealen Begleiter fürs Klavierlernen gefunden zu haben.",
+      "Und währenddessen war das Spielen vom Blatt, mit dem das alles überhaupt erst angefangen hatte, ein bisschen zu kurz gekommen.",
+      "Mit Version 7 möchte ich deshalb zurück zu den Anfängen. Ich möchte immer noch besser Noten lesen können."
+    ]
+  },
+  "hu": {
+    "title": "És a kottaolvasás?",
+    "paragraphs": [
+      "Furcsa dolog történt velem. Megint későbbre hagytam a kottaolvasást. Ezúttal a saját appomban.",
+      "Apránként beépítettem egy PDF-olvasót, megoldottam, hogy jegyzetelhessek a kottákba, és a repertoáromat is rendszerezni tudjam. Már úgy is kiválaszthattam egy darabot, megnyithattam a kottáját és beleírhattam, hogy közben ki sem kellett lépnem a SPinóból.",
+      "Egy idő után kezdtem úgy érezni, hogy megtaláltam az ideális társat a zongoratanuláshoz.",
+      "Közben pedig épp a lapról játékot hanyagoltam el egy kicsit, ami miatt az egészbe belevágtam.",
+      "Úgyhogy a 7-es verzióval szeretnék visszatérni oda, ahonnan elindultam. Még mindig szeretnék jobban kottát olvasni."
+    ]
+  }
+}
