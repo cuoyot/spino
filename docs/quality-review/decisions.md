@@ -1,3 +1,5 @@
+2026-12-19 FIRST USE — The owner chose reading, PDF practice and repertoire management as first actions, with optional profile editing. [The local layout](first-use-2026-12-19.md) awaits owner review.
+
 2026-12-19 OWNER DIRECTION — Check alignment, button size, link affordance, consistent action placement and unused space across screens. Use the Today palette for selective colour. Prioritise portrait tablets and landscape phones. [Review evidence](reading-path-2026-12-19.md).
 
 ## 2026-12-01 — Easier score paging and deliberate framing

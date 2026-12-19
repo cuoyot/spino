@@ -4,7 +4,19 @@ In the 6.0.0 beta, open Profile and choose Appearance to select Light theme, Dar
 
 Android beta 10 appearance (2026-10-15): navigation screens use a quiet background with softly raised weekly summaries and content cards. Headings, context, routine rows and repertoire tables stay flat. Existing activity colors remain. Dark mode uses a deeper background, lighter cards and a subtle light edge to keep the same visual separation. This hierarchy is verified in both themes in responsive browsers and published in Android beta 10/build49. Physical/native visual acceptance remains open; the iOS Simulator download remains beta 9/build48.
 
-The first launch offers a six-screen introduction: Today, Practice, Calendar, Library, Progress and Profile. Choose Skip to exit, or Back and Next to explore. Finish returns to the previous screen. Profile → App tour starts it again. The completion marker belongs to this device; it does not change practice records.
+## Getting started in the local SPino 7 preview
+
+A new notebook uses the first supported language on your device. Choose **Edit my profile** to change the language, level or weekly goal. You can also skip this step. Existing notebooks keep their settings.
+
+- **I want to learn to read music** opens the first lesson with an on-screen keyboard. Start the guided exercise when you are ready.
+- **I want to practise a piece** opens the file picker. Choose a PDF and save the piece to open it for annotation. Close the form to return to the start screen.
+- **I want to organise my repertoire** opens the library so you can add and tag pieces.
+
+**Skip** takes you to Today. You can explore the six main screens later through **Profile → App tour**. Closing the tour returns you to the previous screen.
+
+## Ratings and sharing
+
+In this preview, SPino can ask Google Play for a rating prompt once on this device after you save practices on three different days. Manual entries and sessions with no elapsed time do not count. The request is limited to Google Play installs. Google decides whether to show the prompt.
 
 Rate app opens Google Play on Android or requests Apple's in-app review on iOS. Apple decides whether to display its review panel. Share app opens the system sharing sheet with the public SPino website; notebook contents are not included.
 
