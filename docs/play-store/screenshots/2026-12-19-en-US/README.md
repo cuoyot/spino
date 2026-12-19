@@ -1,8 +1,8 @@
-# English store listing experiment · 19 December 2026
+# English Google Play listing · 19 December 2026
 
-[Play Console submission](https://play.google.com/console/u/0/developers/5810146646828567054/app/4975350856482164945/publishing) showed **Changes in review** for the single change to start **Sight-reading, PDF scores and recordings | EN**. This records submission only. Confirm the start date in the experiment before assessing the results.
+The [experiment](https://play.google.com/console/u/0/developers/5810146646828567054/app/4975350856482164945/store-listings/0/experiments/5356127799899523571/details) started and ended on 19 December. Play Console displayed **Applied** and recorded the stop date. The owner selected the variant for all eligible visitors to the English (US) listing before the experiment collected results. No conversion effect can be inferred.
 
-The existing en-US listing receives 50% of eligible traffic. The other 50% sees **Read, annotate, record and track practice**. The target metric is unique user install clicks. At 90% confidence and a minimum detectable effect of 6%, Play estimated 8,173 clicks. A small sample may remain inconclusive. The two changes are tested together, so the results cannot distinguish the effect of the text from that of the screenshots.
+The [publication summary](https://play.google.com/console/u/0/developers/5810146646828567054/app/4975350856482164945/publishing) confirmed the three changes submitted together for review on 19 December. They change the English short description, replace the phone screenshots and stop the experiment.
 
 ## Short description
 
@@ -21,4 +21,4 @@ The first four phone images are unedited 1080 × 1920 screenshots from the produ
 7. Calendar
 8. Warm-up
 
-Both tablet galleries were imported from the current listing. The app binary, default listing and other locales were left unchanged.
+Both tablet galleries were imported from the current listing. Other locales were left unchanged. The listing changes are independent of the beta rollout.

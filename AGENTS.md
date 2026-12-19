@@ -45,4 +45,6 @@ For release operations, use the Codex in-app browser. Do not use the owner’s C
 
 ## Standing release authorization
 
+Use full (100%) rollouts for every beta and final release within the intended track. Keep beta distribution separate from production. Apply listing updates to the full intended locale without percentage-based experiments. Miguel confirmed this preference on 19 December 2026.
+
 When the owner asks for a release, that request authorizes the routine release commit, version tag, push, Play Console upload/submission/rollout and coordinated website deployment. Do not request a separate confirmation for those steps. Verify acceptance in Play Console directly. This standing preference was explicitly confirmed on 23 October 2026. Use the Codex in-app browser for release operations. Preserve unrelated work and verify the exact published revision.

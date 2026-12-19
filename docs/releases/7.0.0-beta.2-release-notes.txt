@@ -1,0 +1,15 @@
+<es-ES>
+Practica la lectura a primera vista en 20 niveles. En un cuaderno nuevo puedes empezar con tres notas, anotar un PDF u organizar tu repertorio. SPino detecta tu idioma y te permite ajustarlo en el perfil.
+</es-ES>
+<en-US>
+Practise sight-reading across 20 levels. In a new notebook, start with three notes, annotate a PDF or organise your repertoire. SPino detects your language. You can change it in your profile.
+</en-US>
+<ca>
+Practica la lectura a vista en 20 nivells. En un quadern nou pots començar amb tres notes, anotar un PDF o organitzar el repertori. SPino detecta el teu idioma i el pots canviar al perfil.
+</ca>
+<de-DE>
+Übe das Blattspiel in 20 Stufen. Starte im neuen Notizbuch mit drei Tönen, mache Notizen in einer PDF oder ordne dein Repertoire. SPino erkennt deine Sprache. Du kannst sie im Profil ändern.
+</de-DE>
+<hu-HU>
+Gyakorold a lapról olvasást 20 szinten. Új füzetben három hanggal kezdhetsz, PDF-kottába jegyzetelhetsz vagy rendezheted a repertoárodat. A SPino felismeri a nyelvedet. A profilodban módosíthatod.
+</hu-HU>
