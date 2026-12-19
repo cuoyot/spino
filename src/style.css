@@ -6,7 +6,7 @@
   --accent: var(--theme-accent, #4f8cff);
   --ok: #43a047;
   --bad: #e53935;
-  --paper: #fbfaf6;
+  --score-paper: #fff;
   --wk: 40px;
   --bk: 26px;
   color-scheme: dark;
@@ -35,13 +35,13 @@ header { display: flex; align-items: center; gap: 8px; padding: 8px 12px; flex-w
 .hud b { color: var(--text); font-variant-numeric: tabular-nums; }
 #midi-pill { font-size: 13px; color: var(--muted); max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #midi-pill.on { color: #b9f6ca; border-color: #2e7d32; }
-#start { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+#start { background: var(--accent); border-color: var(--accent); color: var(--theme-on-accent, #fff); font-weight: 600; }
 
 main { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 12px; }
-#staff-wrap { position: relative; flex: 1; min-height: 150px; background: var(--paper); border-radius: 14px; overflow: hidden; }
+#staff-wrap { position: relative; flex: 1; min-height: 150px; background: var(--score-paper); border-radius: 14px; overflow: hidden; }
 #staff { position: absolute; inset: 0; }
 #staff svg { display: block; }
-#playhead { position: absolute; width: 3px; margin-left: -1.5px; background: rgba(229, 57, 53, 0.7); border-radius: 2px; display: none; pointer-events: none; }
+#playhead { position: absolute; width: 3px; margin-left: -1.5px; z-index: 3; background: rgba(229, 57, 53, 0.55); border-radius: 2px; display: none; pointer-events: none; }
 #feedback { height: 34px; line-height: 34px; text-align: center; font-size: 18px; font-weight: 600; color: var(--muted); }
 #feedback.ok { color: var(--ok); }
 #feedback.bad { color: var(--bad); }
@@ -53,14 +53,14 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-co
 #kb-auto { padding: 4px 10px; }
 .keys { position: relative; height: 100%; display: flex; margin: 0 auto; }
 .key { border-radius: 0 0 6px 6px; padding: 0; touch-action: manipulation; }
-.key.white { width: var(--wk); height: 100%; background: #f4f4f2; border: 1px solid #999; color: #777; font-size: 11px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; flex: none; }
+.key.white { width: var(--wk); height: 100%; background: #f5f7fb; border: 1px solid #999; color: #777; font-size: 11px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; flex: none; }
 .key.black { position: absolute; top: 0; width: var(--bk); height: 60%; background: #1b1b1b; border: 1px solid #000; z-index: 1; }
 .key.down, .key:active { background: var(--accent) !important; }
 
 #names { display: flex; gap: 6px; padding: 8px 12px 14px; }
 #names button { flex: 1; min-width: 0; height: var(--name-h, 64px); font-size: min(22px, 4.4vw); font-weight: 600; padding: 0; }
 #names [data-mod] { flex: 0.7; color: var(--muted); }
-#names [data-mod].on { background: var(--accent); color: #fff; }
+#names [data-mod].on { background: var(--accent); color: var(--theme-on-accent, #fff); }
 
 dialog { background: var(--panel); color: var(--text); border: 1px solid var(--theme-raised, #2c3038); border-radius: 16px; width: min(460px, 94vw); max-height: 90vh; padding: 0; }
 dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
@@ -74,14 +74,14 @@ dialog input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--acc
 dialog ul { margin: 0; padding-left: 18px; }
 #ble-list { display: flex; flex-direction: column; gap: 6px; }
 .muted { color: var(--muted); margin: 0; }
-.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; padding: 12px; }
+.primary { background: var(--accent); border-color: var(--accent); color: var(--theme-on-accent, #fff); font-weight: 600; padding: 12px; }
 .subtle { align-self: flex-start; font-size: 13px; color: var(--muted); }
 [hidden] { display: none !important; }
 
 
 /* scrolling score: the strip slides under the fixed clef/key header */
 .score-strip { position: absolute; top: 0; left: 0; height: 100%; will-change: transform; }
-.score-header { position: absolute; top: 0; left: 0; height: 100%; background: var(--paper); box-shadow: 6px 0 8px -4px rgba(0, 0, 0, 0.12); }
+.score-header { position: absolute; top: 0; left: 0; height: 100%; background: var(--score-paper); }
 .score-header svg, .score-strip svg { display: block; }
 
 /* chosen key + time signature, top of the score card */
@@ -95,32 +95,24 @@ dialog ul { margin: 0; padding-left: 18px; }
 dialog label.chip { flex-direction: row; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--theme-raised, #2c3038); border-radius: 999px; color: var(--text); font-size: 14px; }
 dialog label.chip input { width: 16px; height: 16px; accent-color: var(--accent); }
 
-/* reading window: highlights the notes coming next, starting at the one to play */
-/* Reading zone as light, not as an object: the paper is a dim warm off-white everywhere and a pool of
-   pure white sits under the notes you should be reading. It lives behind the score, so it lights the paper. */
-:root { --paper-dim: #e4dfcf; }
-:root[data-light='soft'] { --paper-dim: #f0ede4; }
-:root[data-light='strong'] { --paper-dim: #d6cfb9; }
-#staff-wrap { background: var(--paper-dim); }
-.score-header { background: var(--paper-dim); box-shadow: none; }
+/* Keep the paper and engraving independent of the app theme. */
+#staff-wrap, #scale-staff { color-scheme: light; color: #000; }
+#staff svg, #scale-staff svg, .reading-staves svg { fill: #000; stroke: #000; }
+
+/* Only the guide behind the upcoming notes changes intensity. */
+:root { --score-light: #e3eeff; }
+:root[data-light='soft'] { --score-light: #f1f6ff; }
+:root[data-light='strong'] { --score-light: #cedfff; }
 #staff { z-index: 1; }
 #read-window { position: absolute; display: none; pointer-events: none; z-index: 0;
   -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 0%, #000 22%, #000 78%, rgba(0,0,0,0) 100%);
   mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 0%, #000 22%, #000 78%, rgba(0,0,0,0) 100%); }
-/* a whisper of shade at the card edges so the pool reads as light, not the rest as dirt */
-#staff-wrap::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2; border-radius: 14px;
-  box-shadow: inset 0 0 60px 10px rgba(60, 50, 30, 0.10); }
-#playhead { z-index: 3; background: rgba(229, 57, 53, 0.55); }
-
-/* note states (recoloured in place, no re-render) */
-.st-current * { fill: #0d47a1 !important; stroke: #0d47a1 !important; }
-.st-correct * { fill: #2e7d32 !important; stroke: #2e7d32 !important; }
-.st-late * { fill: #ef6c00 !important; stroke: #ef6c00 !important; }
-.st-missed * { fill: #c62828 !important; stroke: #c62828 !important; }
-/* ink weight: full black in the light, greyed once passed, a touch lighter far ahead */
-.tier-past { opacity: 0.38; }
-.tier-far { opacity: 0.62; }
-.vf-stavenote { transition: opacity 0.3s; }
+/* Feedback surrounds the notehead without changing the printed music. */
+.note-feedback { fill: none; stroke: none; pointer-events: none; stroke-width: 2; }
+.st-current .note-feedback { stroke: #155eca; }
+.st-correct .note-feedback { stroke: #21834d; }
+.st-late .note-feedback { stroke: #c26000; }
+.st-missed .note-feedback { stroke: #c62828; }
 
 /* ===== settings: tabs and sections ===== */
 .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -170,8 +162,7 @@ label.check.big small { display: block; font-size: 12px; line-height: 1.3; }
 /* ===== scale viewer ===== */
 #scale-dialog { padding: 16px 18px; display: none; flex-direction: column; gap: 12px; width: min(720px, 96vw); }
 #scale-dialog[open] { display: flex; }
-#scale-staff { position: relative; height: 150px; background: var(--paper-dim); border-radius: 12px; overflow: hidden; }
-#scale-staff .score-header { background: var(--paper-dim); }
+#scale-staff { position: relative; height: 150px; background: var(--score-paper); border-radius: 12px; overflow: hidden; }
 #scale-names { display: flex; flex-wrap: wrap; gap: 6px; }
 #scale-names span { padding: 4px 10px; border-radius: 999px; background: var(--bg); border: 1px solid var(--theme-raised, #2c3038); font-size: 14px; }
 #scale-names span.tonic { border-color: var(--accent); color: var(--theme-link, #cfe0ff); font-weight: 700; }
@@ -180,7 +171,7 @@ label.check.big small { display: block; font-size: 12px; line-height: 1.3; }
 .piano.mini .key.white { color: #999; font-size: 12px; }
 .piano.mini .key.in-scale { background: #dbe8ff; color: #0d47a1; font-weight: 600; }
 .piano.mini .key.black.in-scale { background: #3b6fd6; color: #fff; }
-.piano.mini .key.tonic { background: var(--theme-accent, #4f8cff) !important; color: #fff !important; }
+.piano.mini .key.tonic { background: var(--theme-accent, #4f8cff) !important; color: var(--theme-on-accent, #fff) !important; }
 #key-scale { background: none; border: 0; color: #1565c0; font-size: 15px; padding: 2px 6px; }
 #key-label.warm { background: rgba(239, 108, 0, 0.14); color: #7a3e00; }
 
@@ -202,7 +193,7 @@ label.check.big small { display: block; font-size: 12px; line-height: 1.3; }
 .seg-label { font-size: 13px; color: var(--muted); margin-left: 8px; white-space: nowrap; }
 .seg { display: inline-flex; border: 1px solid var(--theme-raised, #2c3038); border-radius: 999px; overflow: hidden; }
 .seg button { border: 0; border-radius: 0; padding: 5px 10px; font-size: 13px; background: var(--panel); color: var(--muted); }
-.seg button.on { background: var(--accent); color: #fff; }
+.seg button.on { background: var(--accent); color: var(--theme-on-accent, #fff); }
 /* falling-lights lane above the keyboard */
 #lights { display: block; width: calc(100% - 24px); margin: 0 12px; height: 120px; background: var(--theme-control, #0e1014); border-radius: 10px 10px 0 0; }
 #lights[hidden] { display: none; }

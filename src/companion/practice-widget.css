@@ -69,11 +69,10 @@
 .practice-turn-zone[data-side=prev] { left:0; }
 .practice-turn-zone[data-side=next] { right:0; }
 .show-turn-zones .practice-turn-zone { opacity:1 !important; }
-.managed-practice.managed-practice-floating:is([data-context=piano],[data-context=midi]):has(#reader-view:not([hidden])) { padding:0;background:var(--paper-dim); }
+.managed-practice.managed-practice-floating:is([data-context=piano],[data-context=midi]):has(#reader-view:not([hidden])) { padding:0;background:var(--score-paper); }
 .managed-practice.managed-practice-floating:is([data-context=piano],[data-context=midi]) #reader-view > header { display:none !important; }
 .managed-practice.managed-practice-floating:is([data-context=piano],[data-context=midi]) #reader-view > main { position:fixed;inset:0;display:block;padding:0; }
 .managed-practice.managed-practice-floating:is([data-context=piano],[data-context=midi]) #staff-wrap { width:100%;height:100%;min-height:0;border:0;border-radius:0;margin:0; }
-.managed-practice.managed-practice-floating:is([data-context=piano],[data-context=midi]) #staff-wrap::after { border-radius:0;box-shadow:none; }
 .managed-practice.managed-practice-floating:is([data-context=piano],[data-context=midi]) #staff { top:0;bottom:max(120px,calc(env(safe-area-inset-bottom) + 112px));left:0;right:0; }
 .managed-practice.managed-practice-floating:is([data-context=piano],[data-context=midi]) #score-pages { bottom:max(8px,env(safe-area-inset-bottom)); }
 .managed-practice.managed-practice-floating:is([data-context=piano],[data-context=midi]) .practice-turn-zone { bottom:0; }

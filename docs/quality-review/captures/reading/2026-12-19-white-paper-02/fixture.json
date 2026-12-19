@@ -1,0 +1,61 @@
+{
+  "localSource": {
+    "base": "752b80db695b8f11cc02235d865da2ed325286dc",
+    "worktree": "reading-integrated-v7",
+    "scope": "Local changes above the base, including work in progress"
+  },
+  "fixture": {
+    "language": "es",
+    "sessions": [],
+    "readingBlock": {
+      "type": "reading",
+      "bpm": 60,
+      "readingPath": {
+        "level": 5,
+        "variant": "beatRelay",
+        "source": "manual"
+      },
+      "readingResume": {
+        "phase": "guided",
+        "seed": -501,
+        "aid": "focus",
+        "beat": 0,
+        "assisted": true,
+        "started": false
+      }
+    },
+    "browserWorktree": "reading-integrated-v7",
+    "themes": [
+      "dark",
+      "light"
+    ],
+    "viewports": [
+      [
+        390,
+        844
+      ],
+      [
+        844,
+        390
+      ],
+      [
+        768,
+        1024
+      ],
+      [
+        1180,
+        820
+      ],
+      [
+        1150,
+        1314
+      ]
+    ]
+  },
+  "productionAssets": {
+    "app-BZmcDLUC.js": "f22d4b91b46239840db47e0cff31d9fb6a7ce475d3919aed027f4b1be85d93a1",
+    "app-DyHvqBZF.css": "64faf5530eb5d7b8f1212c66517c15e80eddb74fd43db1f5d847ab8225455f69",
+    "path-DBZzuRwe.js": "a824314260cfd7d576b3749560cda7b39e8cd6af65df9f15aba081137e2c3d30",
+    "path-DIvoI6-6.css": "0af1ce4084fd3209003ad06a50f25b8692ad0510b78c8944f2ed60c76f0a92b3"
+  }
+}

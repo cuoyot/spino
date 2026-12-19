@@ -123,6 +123,18 @@ test('real engraving keeps the written score stable and retires movement hints',
   };
   const marked = draw(12,'twoRests');
   assert(marked.labels.includes('Mueve'));
+  // Hints may highlight the paper, but even a focused note keeps black ink.
+  assert.doesNotMatch(host.children[0].style.cssText, /background/);
+  assert(marked.nodes.some(n => n.nodeName === 'rect' && n.attrs.fill === '#d6e5ff'));
+  const notes = marked.nodes.filter(n => n.attrs.class === 'vf-stavenote');
+  assert(notes.length > 0);
+  for (const note of notes) {
+    for (const node of note.flat()) {
+      for (const color of [node.attrs.fill, node.attrs.stroke]) {
+        if (color) assert.match(color, /^(black|#000(?:000)?|none)$/);
+      }
+    }
+  }
   const plain = draw(12,'twoRests','none');
   assert(!plain.labels.includes('Mueve'));
   assert.deepEqual(marked.glyphs,plain.glyphs);

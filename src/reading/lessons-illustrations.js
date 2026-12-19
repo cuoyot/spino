@@ -95,8 +95,8 @@ const captions = {
   tremolo: [['Written', 'Como se escribe', 'Com s’escriu', 'Notiert', 'Leírás'], ['Played', 'Como suena', 'Com sona', 'Gespielt', 'Játék']],
 };
 
-const ink = '#191c21';
-const blue = '#174da6';
+const ink = '#000';
+const guide = '#174da6';
 const space = 11;
 const top = 62;
 const bottom = top + 4 * space;
@@ -124,14 +124,14 @@ function drawSigns(container, item, lang, help) {
     return child;
   };
   const host = document.createElement('div');
-  host.style.cssText = 'background:#f9f6ed;flex:0 0 auto;width:100%;margin:auto';
+  host.style.cssText = 'flex:0 0 auto;width:100%;margin:auto';
   const svg = el(host, 'svg', {
     role: 'img', 'aria-label': [item.title, help && item.tip, help && route?.join(' → ')].filter(Boolean).join('. '),
     viewBox: '0 0 ' + width + ' ' + height,
     style: 'display:block;width:100%;height:auto;max-width:' + width * 1.25 + 'px;margin:auto',
   });
   const staff = el(svg, 'g', { fill: ink, 'font-family': 'Bravura', 'font-size': 4 * space });
-  const guides = el(svg, 'g', { fill: blue, 'font-family': 'system-ui, sans-serif', 'font-size': 14, 'font-weight': 650, 'text-anchor': 'middle' });
+  const guides = el(svg, 'g', { fill: guide, 'font-family': 'system-ui, sans-serif', 'font-size': 14, 'font-weight': 650, 'text-anchor': 'middle' });
   function stroke(x1,y1,x2,y2,weight = 1) {
     el(staff, 'line', { x1, y1, x2, y2, stroke: ink, 'stroke-width': weight });
   }

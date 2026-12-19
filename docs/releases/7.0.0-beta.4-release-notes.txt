@@ -1,0 +1,15 @@
+<es-ES>
+En lectura con MIDI, toca la primera nota para empezar o pisa el pedal para contar antes. Al terminar, avanza con una tecla o el pedal. Comprueba la conexión y compara la nota indicada con la que has tocado. Escucha las piezas con el piano de cola de Arcade. Partituras blancas y menos pausas inesperadas.
+</es-ES>
+<en-US>
+In MIDI sight-reading, play the first note to start or press the pedal for a count-in. After each exercise, use a key or the pedal to continue. Check the connection and compare the suggested note with the one you played. Listen to pieces on Arcade’s grand piano. Scores now have white backgrounds, with fewer unexpected pauses during practice.
+</en-US>
+<ca>
+En lectura amb MIDI, toca la primera nota per començar o prem el pedal per comptar abans. En acabar, avança amb una tecla o el pedal. Comprova la connexió i compara la nota indicada amb la que has tocat. Escolta les peces amb el piano de cua d’Arcade. Partitures blanques i menys pauses inesperades.
+</ca>
+<de-DE>
+Beim Blattspiel mit MIDI startest du mit der ersten Note oder nutzt das Pedal zum Einzählen. Nach der Übung geht es per Taste oder Pedal weiter. Prüfe die Verbindung und vergleiche die angezeigte mit der gespielten Note. Höre die Stücke mit dem Flügel aus Arcade. Weiße Notenblätter und weniger unerwartete Pausen.
+</de-DE>
+<hu-HU>
+MIDI-s lapról olvasáskor kezdj az első hanggal, vagy nyomd meg a pedált a beszámoláshoz. A gyakorlat végén billentyűvel vagy pedállal léphetsz tovább. Ellenőrizd a kapcsolatot, és hasonlítsd össze a jelzett és a leütött hangot. Hallgasd meg a darabokat az Arcade hangversenyzongoráján. Fehér kottaháttér és kevesebb váratlan szünet.
+</hu-HU>

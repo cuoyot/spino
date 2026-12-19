@@ -1,3 +1,11 @@
+2026-12-19 PRACTICE-02 · [Hands-free MIDI progression](captures/reading/2026-12-19-midi-flow-02/README.md). Responsive browser with simulated notes and CC64. Next, verify a physical sustain pedal and the first attack on Android.
+
+2026-12-19 PRACTICE-02 · [MIDI connection, guided cues and Arcade grand](captures/reading/2026-12-19-midi-cues-01/README.md). Responsive browser checks passed. Next, check startup and note feedback with a physical MIDI keyboard on Android.
+
+2026-12-19 SCORE PAPER — [White score paper in both themes](captures/reading/2026-12-19-white-paper-02/README.md) supersedes the first palette preview for notation. Check the reading path, scales and generator on a physical phone and tablet.
+
+2026-12-19 SCORE CONTRAST — Review the [score palette in both themes](captures/reading/2026-12-19-contrast-01/README.md) on a physical phone and tablet. Browser checks cover five sizes.
+
 2026-12-19 INTEGRATED SIGHT-READING — [Beta 159 browser checks](reading-integrated-2026-12-19.md) cover the single Practice entry, graded scores and saved progress. Next check the same flow with a physical MIDI piano.
 
 2026-12-19 FIRST USE — Three starting points, language detection and optional profile editing are ready for [responsive review](first-use-2026-12-19.md). The next check is the Android file picker and Back behavior.

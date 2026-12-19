@@ -4,7 +4,7 @@ import {
 } from 'vexflow/bravura';
 import { beatMarks, scoreLayout, writtenInterval } from './notation-layout.js';
 
-const BLUE = '#174da6';
+const GUIDE = '#174da6';
 const CLEFS = { R:'treble', L:'bass' };
 const DURATION = { .5:'8', 1:'4', 1.5:'4', 2:'2', 3:'2', 4:'1' };
 const COPY = {
@@ -23,7 +23,7 @@ function shape(parent, name, attrs = {}, text) {
   return elem;
 }
 
-function label(parent,x,y,text,{color = BLUE,size = 12,max = 60} = {}) {
+function label(parent,x,y,text,{color = GUIDE,size = 12,max = 60} = {}) {
   const attrs = {
     x, y, 'text-anchor':'middle', fill:color, stroke:'none',
     'font-family':'system-ui, sans-serif', 'font-size':size, 'font-weight':650,
@@ -67,7 +67,7 @@ function drawStaves(ctx, study, plan, row) {
 }
 
 // Accidentals have separate state for each staff, octave and written bar.
-function noteAt(ctx, key, staff, event, x, state, focused) {
+function noteAt(ctx, key, staff, event, x, state) {
   const rest = !event.notes.length;
   const keys = rest ? ['r/4'] : event.notes.map(p => p.slice(0,-1) + '/' + p.at(-1));
   const dotted = event.dur === 1.5 || event.dur === 3;
@@ -76,6 +76,7 @@ function noteAt(ctx, key, staff, event, x, state, focused) {
     clef:CLEFS[event.hand], keys, duration, dots:dotted ? 1 : 0, autoStem:true,
   });
   sn.setStave(staff).setContext(ctx);
+  sn.setLedgerLineStyle({ strokeStyle:'#000' });
   if (dotted) Dot.buildAndAttach([sn], { all:true });
   if (event.detached) {
     const modifier = new Articulation('a.').setPosition(sn.getStemDirection() > 0 ? Modifier.Position.BELOW : Modifier.Position.ABOVE);
@@ -90,7 +91,6 @@ function noteAt(ctx, key, staff, event, x, state, focused) {
     }
     if (!event.tieIn) state[slot] = accidental;
   });
-  if (focused) sn.setStyle({ fillStyle:BLUE, strokeStyle:BLUE });
   sn.addToModifierContext(new ModifierContext());
   const tick = new TickContext().addTickable(sn).preFormat().setX(0);
   tick.setX(x - (sn.getNoteHeadBeginX() + sn.getNoteHeadEndX()) / 2);
@@ -155,7 +155,7 @@ function markMove(overlay, previous, current, text) {
   const y = previous.top - 23;
   shape(overlay, 'path', {
     d:'M' + left + ' ' + (y + 5) + 'v-5H' + right + 'v5',
-    fill:'none', stroke:BLUE, 'stroke-width':1.7, 'stroke-linecap':'round',
+    fill:'none', stroke:GUIDE, 'stroke-width':1.7, 'stroke-linecap':'round',
   });
   label(overlay, center, y - 5, text, { size:11, max:44 });
 }
@@ -166,12 +166,12 @@ function drawEvent({ ctx, study, plan, bar, staff, event, previous, first, mode,
   const x = wholeRest ? bar.left + bar.width / 2 : bar.xAt(event.at);
   const text = cueFor(study, mode, event, previous?.event, first, noteName);
   const focus = !!text && (mode === 'focus' || mode === 'start');
-  const sn = noteAt(ctx,study.key,staff,event,x,state,focus);
+  const sn = noteAt(ctx,study.key,staff,event,x,state);
   const current = { sn, event, x, top, bar };
   if (event.dynamic) {
     shape(overlay, 'text', {
       x, y:top + 73, 'text-anchor':'middle', 'font-family':'Bravura',
-      'font-size':36, fill:'#151c27', stroke:'none',
+      'font-size':36, fill:'#000', stroke:'none',
     }, event.dynamic === 'p' ? '\ue520' : '\ue522');
   }
   if (mode === 'focus' && event.move) {
@@ -206,10 +206,10 @@ function paint(ctx,svg,study,plan,{ aid,mark,lang,noteName = p => p }) {
       if (mark === bar.index) {
         shape(underlay, 'rect', {
           x:bar.left + 1, y:row.top + plan.staffTop - 14, width:bar.width - 2,
-          height:plan.staffBottom - plan.staffTop + 29, rx:7, fill:'#ffedc8',
+          height:plan.staffBottom - plan.staffTop + 29, rx:7, fill:'#dbeafe',
         });
       }
-      if (bar.number) label(overlay,bar.left + 8,row.top + 16,bar.number,{ color:'#566277',size:10 });
+      if (bar.number) label(overlay,bar.left + 8,row.top + 16,bar.number,{ color:'#000',size:10 });
       description.push(copy[0] + ' ' + bar.number);
       for (const hand of plan.hands) {
         const events = raw.events.filter(e => e.hand === hand).sort((a,b) => a.at - b.at);
@@ -232,7 +232,7 @@ function paint(ctx,svg,study,plan,{ aid,mark,lang,noteName = p => p }) {
       if (mode === 'pulse') {
         const y = row.top + plan.staffBottom + 32 + (plan.hasDynamics && plan.hands.length === 1 ? 23 : 0);
         for (const { at,label:text } of beatMarks(study,bar)) {
-          label(overlay,bar.xAt(at),y,text,{ color:text === '1' ? BLUE : '#485e77' });
+          label(overlay,bar.xAt(at),y,text,{ color:text === '1' ? GUIDE : '#485e77' });
         }
       }
     }
@@ -322,7 +322,7 @@ export function renderScore(container, study, options = {}) {
   const svg = sheet.querySelector('svg');
   const widthPx = plan.logicalWidth * plan.scale + 'px';
   const heightPx = height * plan.scale + 'px';
-  sheet.style.cssText = 'background:#f9f6ed;width:' + widthPx + ';height:' + heightPx + ';flex:none;margin:auto';
+  sheet.style.cssText = 'width:' + widthPx + ';height:' + heightPx + ';flex:none;margin:auto';
   svg.style.cssText = 'display:block;width:' + widthPx + ';height:' + heightPx + ';max-width:none';
   paint(renderer.getContext(),svg,study,plan,{ aid:'none', ...options });
   container.replaceChildren(sheet);

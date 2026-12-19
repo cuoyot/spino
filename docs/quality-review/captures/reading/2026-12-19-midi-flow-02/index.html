@@ -1,0 +1,19 @@
+<!doctype html><html lang="es" data-theme="light"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SPino · La campanilla · MIDI demo</title>
+<body><script type="module">
+import '/src/style.css';
+import '/src/companion/appearance.css';
+import {openPath} from '/src/reading/path.js';
+import {simulateDevices,simulateNote,simulateControl} from '/src/midi.js';
+import {block,emptyData} from '/src/companion/model.js';
+simulateDevices(['Demo']); window.demoDevices=simulateDevices;
+const data=emptyData();
+Object.defineProperty(navigator,'requestMIDIAccess',{value:undefined});
+const b=block('reading',{bpm:60,readingPath:{level:1,variant:'steps',source:'midi'}});
+data.active={blocks:[b],results:[]}; b.readingResume={seed:-101,phase:'guided',aid:'names',beat:0,assisted:true};
+openPath({lang:'es',data:()=>data,block:()=>b,pause(){},resume(){},save(){},exit(){location.reload()}});
+const keys={a:60,s:62,d:64};
+for(const name of ['keydown','keyup'])addEventListener(name,e=>{
+  if(e.key==='p'&&!e.repeat)simulateControl(64,name==='keydown'?127:0);
+  if(keys[e.key]&&!e.repeat)simulateNote(keys[e.key],name==='keydown');
+});
+</script></body></html>

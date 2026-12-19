@@ -4,6 +4,12 @@ The current-block panel shows what to practise and whether it is Ready, Paused, 
 
 Long companion dialogs keep **Close** in their title bar while the content scrolls. Closing the warm-up guide stops its demonstration. Close waits while a form or confirmation is being saved. Recording retains its own **Stop and review**, **Save** and **Discard** actions. Closing a pending take first keeps its audio/video and edited title on this device; reopen it from Multimedia or its lesson to review and save it. A failed local write keeps the take open.
 
+## Reading in light and dark themes
+
+Scores use black notes and staff lines on white paper in both themes. Switching themes changes the surrounding controls and keeps the music in place. In the reading path, select **No markings** to hide the blue hints. The exercise generator highlights the upcoming passage and uses colored rings to mark notes. Imported PDFs keep their original colors and annotations.
+
+In guided reading, **MIDI connected** and the device name appear beside the keyboard icon. **Choose piece** returns to the piece selector. **Listen** plays the score on the sampled grand piano. With MIDI, play the first note to start immediately. That note counts. For a count-in, press the sustain pedal or ▶. Use the count-in when the score begins with a rest. On the result screen, press a key or the sustain pedal to follow the highlighted action. During playback the pedal does not advance the exercise. With note names enabled, compare the suggested note with the key you played and keep going through mistakes. Pressing ▶ after a pause starts the piece again as practice.
+
 ## Prepare repertoire practice
 
 Choose **Repertoire**, then **With piano**. Set the total duration and optional **Warm-up**, then tap one or more pieces on your stand. Tap a selected piece again to remove it. **Search your repertoire** finds other pieces by title or composer; you can select several before choosing **Done**. Pieces selected from the rest of the repertoire remain visible in preparation without moving them onto your stand.
@@ -14,7 +20,7 @@ This preparation flow is verified in the responsive browser on the current sourc
 
 ## Start or resume
 
-Sight-reading has its own controls for listening, playing and reviewing. Other activities use the floating control bar, initially at the lower right, with **Move controls**, the block's play/pause clock, the stop square and **Options**. PDF, MusicXML, note names, technique and free practice keep these four controls in the same positions. Drag the grip to move the bar; double-tap it, or activate it with the keyboard, to minimize or expand it. Reopening a block starts from the standard position. The small **Total** clock remains at the upper left. With a physical piano or MIDI, the generated score fills the viewport without an outer header, rounded card or side/footer frame. An internal bottom margin keeps the last notation clear of the floating controls.
+Every live practice uses the same floating control bar, initially at the lower right: **Move controls**, the block's play/pause clock, the stop square and **Options**. PDF, MusicXML, generated reading, note names, technique, warm-up and free practice keep these four controls in the same positions. Drag the grip to move the bar; double-tap it, or activate it with the keyboard, to minimize or expand it. Reopening a block starts from the standard position. The small **Total** clock remains at the upper left. With a physical piano or MIDI, the generated score fills the viewport without an outer header, rounded card or side/footer frame. An internal bottom margin keeps the last notation clear of the floating controls.
 
 **Options** contains the controls for the current activity. Generated practice offers tempo, Practice settings, the warm-up guide when applicable and MIDI. Free practice keeps its metronome on the main surface and background timing in Options. Scores keep annotation/framing controls, with page navigation and recording where available above the common bar on tablets. On phones, recording joins the common row and score-edge taps turn pages; a small lower-left badge shows the page. On very narrow phones it is raised to keep recording clear. Opening options pauses practice. The floating bar has reserved space below the generated on-screen keyboard, so it does not cover playable keys.
 
@@ -22,9 +28,9 @@ Starting a planned practice from Today opens this overview. Resuming an unfinish
 
 A saved routine can enter its first reading or technique exercise directly when the required input is available. Returning from an exercise pauses it and opens this overview.
 
-The on-screen piano retains ivory white keys and dark black keys in light and dark appearance. Press shading and red black-key guides remain visible. This correction is included in published website Android beta 6.1.0-beta.5/build58 and verified in responsive browsers; native visual acceptance remains pending.
+The on-screen piano keeps white and black keys in both themes. Press shading and red black-key guides remain visible. This correction is included in published website Android beta 6.1.0-beta.5/build58 and verified in responsive browsers; native visual acceptance remains pending.
 
-In technique practice, the exercise title stays at the top and the on-screen input stays below the score. The floating bar replaces the earlier top toolbar and phone-landscape side controls. Open Options for tempo, sound, guide/lights, fingering, score presentation and keyboard settings.
+Inside generated reading or technique, the exercise title stays at the top and the on-screen input stays below the score. The floating bar replaces the earlier top toolbar and phone-landscape side controls. Open Options for tempo, sound, guide/lights, fingering, score presentation and keyboard settings.
 
 ## Read the time
 
@@ -92,7 +98,7 @@ If MIDI disconnects during practice, evaluation pauses and the session overview 
 
 Return to **In this practice** and tap any block to continue it. Switching retains the previous block under its stable ID instead of completing it. **Finish session** opens feedback, including on the final block. For each repertoire piece practised, **Part of the piece you worked on** records the passage (for example "bars 1–16, section B"). It appears in the session details and in the work's session list, and can be changed later with **Edit feedback**. **Keep practising** closes feedback and leaves the current block available; saving records it once and returns to Today. Quick practice keeps its result dialog, with Today shown after closing it.
 
-In PDF practice, elapsed time appears inside the play/pause button. On the floating bar, the stop square returns to the practice menu when the session has several blocks, keeping their accumulated time. With one block it opens finish feedback directly. MusicXML follows the same rule. Open tools and choose **Return to session** to leave the score without finishing. Previous/next arrows only turn score pages. Score page navigation sits above the shared controls; MIDI status is available in the tools panel.
+In PDF practice, elapsed time appears inside the play/pause button. In every practice type, the stop-square returns to the practice menu when the session has several blocks, keeping their accumulated time. With one block it opens finish feedback directly. MusicXML follows the same rule. Open tools and choose **Return to session** to leave the score without finishing. Previous/next arrows only turn score pages. Score page navigation sits above the shared controls; MIDI status is available in the tools panel.
 
 PDF annotation tools collapse after selecting a tool, finger or color, leaving a current-tool button that reopens options. Adjust number/text size and line thickness there; percentages are relative to the PDF page width, not the zoom level. Choose **Select** and drag an existing mark to move it. For highlights, lines, arrows, circles and rectangles, drag a blue endpoint to resize it. Selected numbers/text also support size changes. Edits save locally, retain the mark ID, and support undo/redo. Arrow keys move the selected mark or focused endpoint. Editing is disabled while practice is running.
 
@@ -196,16 +202,14 @@ Review the recorded time and activities, then select a face if you wish and tap 
 
 ## Reading path in Android beta 7
 
-Choose **Practice → Sight-reading**. The tile shows your level and opens the reading path. Select a chapter and a level, or use **Find my level** for a starting suggestion. The first independent piece will be different from the preview.
-
-To combine reading with technique or repertoire, add a **Sight-reading** block to a routine. Keep **Follow my progress** to use your current level each time you start the routine, or select a specific level to revisit it.
+Choose **Practice → Reading path**. Select a chapter and a level, or use **Find my level** for a starting suggestion. A preview is an example. The first independent piece will be different. The previous generator remains available through **Custom reading**.
 
 1. Check the starting notes, the goal and the tempo. In **Score settings**, choose note size and bar width. SPino remembers separate settings for portrait and landscape.
 2. Choose acoustic piano for self-assessment, a connected MIDI piano, or the on-screen keys where available. Each input keeps its own progress.
-3. Start with help. Choose a melody under **Music** and use **Listen** to hear it before playing. Listening adds no practice time. Use the menu to see note names, intervals, pulses or the exercise focus. The next step reduces the markings to the starting notes.
+3. Start with help. Use the menu to see note names, intervals, pulses or the exercise focus. The next step reduces the markings to the starting notes.
 4. Choose **Without help** for a fresh reading. An interruption or a request for help turns that piece into practice. Practising still counts towards session time.
 5. Review your playing. Answer the questions yourself for acoustic piano. MIDI and on-screen practice report detected notes and timing. A suggested review bar may include the approach to a hand change or the continuation of a tie.
 
 Two successful independent readings at the same tempo let you try the next level. Confirmation requires three passes in the last four eligible readings across at least two days and coverage of the level’s required exercises. The marks show the strongest result achieved at a single tempo. Changing tempo does not erase it. **Finish and review** takes you to the normal notebook save screen.
 
-For the stories behind the app, open **Profile → Developer journal**. Choose the latest story or a title in the index. Use **Older entry** to read on and **All entries** to return. You can read the stories offline.
+For the stories behind the app, open **Profile → Developer journal**. Choose the latest story or a title in the index. Use **Older entry** to read on and **All entries** to return. The eight stories in this beta are included offline.

@@ -31,7 +31,7 @@ function listeningCues(study) {
 
 // The score and the assessment share one clock. UI updates can miss frames
 // without changing the scheduled tempo or generating extra expected notes.
-export function createPlayer({ onBeat, onEnd, onInterrupt, onListenEnd }) {
+export function createPlayer({ onBeat, onInput, onEnd, onInterrupt, onListenEnd }) {
   let timer = null, start, clock, events, down, source, tickNumber, clickOn, frame, last;
   let preview = null;
   const voices = new Map(), pending = new Set();
@@ -41,6 +41,7 @@ export function createPlayer({ onBeat, onEnd, onInterrupt, onListenEnd }) {
     const e = { midi, time:time-start };
     events.push(e);
     down.set(midi,e);
+    onInput?.(midi,e.time/clock.quarterMs);
   }
   function noteOff(midi, time = performance.now()) {
     if (!timer || !down.has(midi)) return;
@@ -84,7 +85,7 @@ export function createPlayer({ onBeat, onEnd, onInterrupt, onListenEnd }) {
     while (cues[preview.next]?.at <= beat) {
       const cue = cues[preview.next++];
       if (cue.end <= beat) continue;
-      for (const key of cue.keys) held.set(holdNote(key, cue.gain), cue.end);
+      for (const key of cue.keys) held.set(preview.voice(key, cue.gain, (cue.end-beat)*clock.quarterMs/1000), cue.end);
     }
   }
   function endPreview(reason) {
@@ -94,10 +95,9 @@ export function createPlayer({ onBeat, onEnd, onInterrupt, onListenEnd }) {
   function tick() {
     if (timer === null) return;
     const now=performance.now(), elapsed=now-start, beat=elapsed/clock.quarterMs;
-    if(now-last>750) {
-      if (preview) return endPreview('paused');
-      onInterrupt('paused');return;
-    }
+    // A delayed repaint is not a pause. Keep the original performance clock
+    // and skip stale clicks. Visibility and MIDI loss have explicit handlers.
+    if(preview && now-last>750) return endPreview('paused');
     last=now;
     if (preview) {
       if (elapsed >= clock.duration) return endPreview();
@@ -123,23 +123,28 @@ export function createPlayer({ onBeat, onEnd, onInterrupt, onListenEnd }) {
   return {
     get playing(){return timer!==null;},
     get listening(){return preview!==null;},
-    listen(study,bpm) {
+    listen(study,bpm,voice=holdNote) {
       stop();
       events=[];
       if (!Number.isFinite(bpm) || bpm <= 0) return false;
       try { if (ac().state === 'closed') return false; } catch { return false; }
       clock=clockFor(study,bpm);
-      preview={cues:listeningCues(study),next:0,held:new Map()};
+      preview={voice,cues:listeningCues(study),next:0,held:new Map()};
       start=last=performance.now();
       frame=null;timer=setInterval(tick,10);tick();
       return preview!==null;
     },
-    play(study,bpm,input,metronome) {
+    play(study,bpm,input,metronome,firstKey) {
       stop();
       try { ac(); } catch { /* Touch and MIDI still work without Web Audio. */ }
       source=input;clock=clockFor(study,bpm);clickOn=metronome;events=[];down=new Map();
-      last=performance.now();start=last+clock.count*clock.pulseMs+80;
-      tickNumber=-clock.count;frame=null;timer=setInterval(tick,20);tick();
+      const direct=input==='midi' && Number.isInteger(firstKey);
+      last=performance.now();
+      start=direct?last:last+clock.count*clock.pulseMs+80;
+      tickNumber=direct?0:-clock.count;
+      frame=null;timer=setInterval(tick,20);
+      if(direct)noteOn(firstKey,start);
+      tick();
     },
     press(element,pointerId){
       if (preview) return;

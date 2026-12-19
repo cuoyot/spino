@@ -1,0 +1,34 @@
+{
+  "localSource": {
+    "base": "752b80db",
+    "worktree": "reading-integrated-v7",
+    "scope": "Local changes above the base, including work in progress"
+  },
+  "fixture": {
+    "language": "es",
+    "sessions": [],
+    "readingBlock": {
+      "type": "reading",
+      "bpm": 60,
+      "readingPath": {
+        "level": 5,
+        "variant": "beatRelay",
+        "source": "manual"
+      },
+      "readingResume": {
+        "phase": "guided",
+        "seed": -501,
+        "aid": "focus",
+        "beat": 0,
+        "assisted": true,
+        "started": false
+      }
+    }
+  },
+  "productionAssets": {
+    "app-BCjj3bNx.css": "764208b8e605912035c3bd2d731809519ee9482985c281479aa4c433bcd9bb8e",
+    "app-CI9sBULn.js": "1475bdd52d6f7113c9efb19f926ede5bfd0fc6125b89388f7dcd7d7279d8e2a2",
+    "path-Bq_4QxdL.js": "43e02ded8fc2617a79e15e9ff45425bea387c2af98eca135506785e49ee6be39",
+    "path-C0TwF5d6.css": "0c5baaa0601caa90241a44e407f6d684902038b12e0ee4a19dc78deacb880e0e"
+  }
+}

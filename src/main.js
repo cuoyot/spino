@@ -487,19 +487,10 @@ function draw(animate = false) {
   showGuides();
 }
 
-// Colour and ink weight for every drawn note: notes already played fade back, notes in the light are
-// full black, notes beyond the light pool a little lighter, so the eye lands where the light is.
 function paintStates() {
   updateGuide();
   if (!layout) return;
-  const cur = readingBeat();
-  const lightBeats = layout.lightBeats || 4;
-  for (let i = layout.from; i < layout.to; i++) {
-    const st = line.states[i];
-    const b = line.onsets[i];
-    const tier = st !== 'pending' && st !== 'current' && b < cur ? 'past' : b <= cur + lightBeats ? 'near' : 'far';
-    layout.setState(i, st, tier);
-  }
+  for (let i = layout.from; i < layout.to; i++) layout.setState(i, line.states[i]);
 }
 
 // Keyboard guide: the next note(s) to play glow on the screen keyboard — blue on white keys, red on black.
@@ -810,7 +801,7 @@ function lightAt(x, width, top, height, transition) {
     width: `${width}px`,
     top: `${top - (lightHeight - height) / 2}px`,
     height: `${lightHeight}px`,
-    background: `linear-gradient(to right, rgba(255,255,255,0) 0px, #ffffff ${LIGHT_BEHIND / 2}px, #ffffff 40%, #fffdf8 62%, rgba(255,255,255,0) 100%)`,
+    background: `linear-gradient(to right, transparent, var(--score-light) ${LIGHT_BEHIND / 2}px 62%, transparent)`,
   });
 }
 
@@ -831,7 +822,6 @@ function showGuides() {
     const bars = 1.5 * beatsPerBar();
     const barPx = Math.abs(row.xAt(row.sysStart + bars) - row.xAt(row.sysStart));
     lightAt(x, Math.max(220, (barPx + LIGHT_BEHIND) / 0.62), row.top + row.staffTop, row.staffH, transition);
-    layout.lightBeats = bars + 0.5;
     paintStates();
     return;
   }
@@ -847,7 +837,6 @@ function showGuides() {
   const barPx = layout.xOf(bars) - layout.xOf(0);
   const w = Math.max(220, ahead * 0.7, (barPx + LIGHT_BEHIND) / 0.62);
   lightAt(layout.readX, w, layout.top, layout.height, 'none');
-  layout.lightBeats = Math.max(bars + 0.5, (w * 0.55) / (layout.ppb * layout.zoom)); // full ink in the light
   paintStates();
 }
 
@@ -1553,7 +1542,7 @@ function openScaleView() {
   scaleDialog.showModal();
   const lay = renderScore(staffEl2, { notes, onsets: notes.map((_, i) => i), states: notes.map(() => 'pending'), clef: hand, key, beatsPerBar: 4, ppb: 58, from: 0, to: notes.length, scrollBeat: 0 });
   lay.strip.style.transform = `translate3d(${(lay.headerW + 24 - lay.xOf(0)).toFixed(1)}px,0,0)`;
-  for (let i = 0; i < notes.length; i++) lay.setState(i, i % 7 === 0 ? 'current' : 'pending', 'near');
+  for (let i = 0; i < notes.length; i++) lay.setState(i, i % 7 === 0 ? 'current' : 'pending');
   // names with degrees
   const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
   $('#scale-names').innerHTML = sc.map((s, i) => `<span class="${i === 0 ? 'tonic' : ''}">${pitchName(s.letter, s.acc, false)}<small>${ROMAN[i]}</small></span>`).join('');

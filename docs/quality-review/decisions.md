@@ -1,3 +1,7 @@
+2026-12-19 SCORE PAPER — Miguel confirmed that scores should always use black ink on white paper, like PDFs. The theme applies to surrounding controls. [Browser evidence](captures/reading/2026-12-19-white-paper-02/README.md) covers the local implementation. The exact guide styling awaits review.
+
+2026-12-19 SCORE CONTRAST — Miguel requested stronger contrast in dark mode and removal of ivory backgrounds. The [local palette](captures/reading/2026-12-19-contrast-01/README.md) uses the introduction as a reference. Exact colors and native rendering await review.
+
 2026-12-19 OWNER DIRECTION — Use one Sight-reading activity for standalone practice and routines. Keep progress alongside the other practice activities. [Browser evidence](reading-integrated-2026-12-19.md) covers the combined entry and saved results. Physical piano review remains open.
 
 2026-12-19 FIRST USE — The owner chose reading, PDF practice and repertoire management as first actions, with optional profile editing. [The local layout](first-use-2026-12-19.md) awaits owner review.

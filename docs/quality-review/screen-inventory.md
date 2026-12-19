@@ -1,3 +1,7 @@
+2026-12-19 SCORE PAPER — PRACTICE-02 and SCORE-01 · [Black notation on white paper](captures/reading/2026-12-19-white-paper-02/README.md) checked in the integrated browser build. PDF content and annotations are unchanged. Native review remains open.
+
+2026-12-19 SCORE CONTRAST — PRACTICE-02, TODAY-01 and PROFILE-01 reopened for the shared palette. [Reading evidence](captures/reading/2026-12-19-contrast-01/README.md) separates the guided introduction from the integrated reading build. Saved-session structure and imported score contents are unchanged.
+
 2026-12-19 HUB-01 / PRACTICE-02 / PRACTICE-04 / PIANO-02 / PIANO-04 — [Integrated sight-reading](reading-integrated-2026-12-19.md) connects the Practice tile, routines and Progress. Responsive checks cover the entry, score layout and saved self-assessments. Physical MIDI remains open.
 
 2026-12-19 PROFILE-01 / PRACTICE-02 / SCORE-01 — [First-use choices and responsive evidence](first-use-2026-12-19.md) cover language, profile, touch lesson, PDF import and repertoire entry. Native review remains open.

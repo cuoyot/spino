@@ -23,11 +23,11 @@
 .wg-set button[aria-current="step"] { border-color: #2f6fe0; background: #2f6fe0; color: #fff; }
 
 .hanon-animation { display: grid; gap: 8px; min-width: 0; }
-.ha-stage { position: relative; aspect-ratio: 1.8; overflow: hidden; border-radius: 12px; background: #f2f0eb; }
+.ha-stage { position: relative; aspect-ratio: 1.8; overflow: hidden; border-radius: 12px; background: var(--score-paper); }
 .ha-stage canvas, .ha-stage > .ha-poster { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ha-stage canvas { display: block; }
 .ha-stage canvas[hidden], .ha-poster[hidden] { display: none; }
-.ha-poster { overflow: hidden; aspect-ratio: 1.8; border-radius: 12px; background: #f2f0eb; }
+.ha-poster { overflow: hidden; aspect-ratio: 1.8; border-radius: 12px; background: var(--score-paper); }
 .ha-poster img { display: block; width: 100%; height: auto; user-select: none; }
 .ha-reading { display: flex; gap: 4px 16px; flex-wrap: wrap; justify-content: space-between; color: var(--theme-muted, #aeb7c4); font-size: 12px; }
 .ha-reading b { color: var(--theme-text, #e8eaed); white-space: nowrap; }

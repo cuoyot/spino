@@ -139,3 +139,30 @@ test('all generated lesson variants play one attack per untied pitch', t=>{
   assert.deepEqual(takes,[]);
   assert.equal(clicks,0);
 });
+
+test('a late frame during MIDI practice preserves the clock and the take', t=>{
+  const {player,advance,takes}=setup(t);
+  player.play({meter:'4/4',beats:4,bars:[{beats:4}]},60,'midi',false);
+  advance(4080);
+  simulateNote(60);
+  advance(1000);
+  simulateNote(62);
+  assert.ok(player.playing);
+  advance(3100);
+  assert.deepEqual(takes[0].map(e=>[e.midi,e.time]),[[60,0],[62,1000]]);
+  assert.equal(player.playing,false);
+});
+
+test('a MIDI key can start the clock and counts once, including a chord at zero', t=>{
+  const {player,advance,takes}=setup(t);
+  const study={meter:'4/4',beats:4,bars:[{beats:4}]};
+  player.play(study,60,'midi',false,60);
+  simulateNote(64);
+  advance(500);
+  simulateNote(60,false);
+  advance(500);
+  simulateNote(62);
+  advance(3100);
+  assert.deepEqual(takes[0].map(e=>[e.midi,e.time]),[[60,0],[64,0],[62,1000]]);
+  assert.equal(takes[0][0].duration,500);
+});

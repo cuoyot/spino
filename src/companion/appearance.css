@@ -1,14 +1,14 @@
-/* Shared palette: soft practice-inspired surfaces by day, warmer color in the evening. */
+/* Midnight surfaces with distinct accents for actions, practice and reminders. */
 :root {
-  --theme-bg:#1b2640; --theme-panel:#273650; --theme-raised:#344461;
-  --theme-text:#f1f2fa; --theme-muted:#b9c5dc; --theme-hint:#b9c5dc;
-  --theme-line:#40516d; --theme-border:#526381; --theme-control:#2d3e5c;
-  --theme-accent:#abbaf3; --theme-link:#c0cdfb; --theme-tint:#35476b; --theme-selected:#405779;
-  --theme-floating:#283852f5; --theme-warning:#f4c69c; --theme-success:#9fe0cc; --theme-secondary:#b9c5dc;
-  --palette-blue:#becdf8; --palette-blue-tint:#33486c; --palette-teal:#98dfcf; --palette-teal-tint:#2a4b52;
-  --palette-purple:#d4c1f2; --palette-purple-tint:#493b61; --palette-gold:#f4c69c; --palette-gold-tint:#594451;
-  --palette-shadow:0 3px 8px #0b142226,0 9px 22px #0b142212;
-  --performance-bg:linear-gradient(120deg,#61445f,#49394f); --performance-text:#fff4ed; --performance-muted:#f1d6da;
+  --theme-bg:#090f1d; --theme-panel:#152239; --theme-raised:#21334e;
+  --theme-text:#f5f8ff; --theme-muted:#b1c2dc; --theme-hint:#b1c2dc;
+  --theme-line:#304462; --theme-border:#486284; --theme-control:#1c2d48;
+  --theme-accent:#78adff; --theme-on-accent:var(--theme-bg); --theme-link:#93bfff; --theme-tint:#1b365e; --theme-selected:#234875;
+  --theme-floating:#14223af7; --theme-warning:#ffbf69; --theme-success:#58e1c5; --theme-secondary:#b1c2dc;
+  --palette-blue:#8bbcff; --palette-blue-tint:#193861; --palette-teal:#58e1c5; --palette-teal-tint:#103d40;
+  --palette-purple:#c6a5ff; --palette-purple-tint:#332653; --palette-gold:#ffc271; --palette-gold-tint:#452f20;
+  --palette-shadow:0 2px 6px #02061333,0 8px 22px #02061321;
+  --performance-bg:linear-gradient(120deg,#532941,#301f39); --performance-text:#fff4ed; --performance-muted:#ffd7df;
   --performance-date-bg:#ffdcc2; --performance-date-head:#f2bb9e; --performance-date-text:#563b43;
   --performance-type-bg:#ffdbc51c; --performance-edge:#d9b9cc30; --performance-rule:#efd0d42b;
 }
@@ -16,7 +16,7 @@
   --theme-bg:#f7f7fb; --theme-panel:#ffffff; --theme-raised:#edf0f7;
   --theme-text:#303b50; --theme-muted:#626e85; --theme-hint:#626e85;
   --theme-line:#dce2ed; --theme-border:#cbd5e4; --theme-control:#f2f4fa;
-  --theme-accent:#5c70a6; --theme-link:#52679d; --theme-tint:#e9edf9; --theme-selected:#dfe6f6;
+  --theme-accent:#5c70a6; --theme-on-accent:#fff; --theme-link:#52679d; --theme-tint:#e9edf9; --theme-selected:#dfe6f6;
   --theme-floating:#fffffff5; --theme-warning:#8b5e36; --theme-success:#377464; --theme-secondary:#626e85;
   --palette-blue:#52679d; --palette-blue-tint:#e9eefb; --palette-teal:#3c746c; --palette-teal-tint:#e8f4ee;
   --palette-purple:#735d95; --palette-purple-tint:#f0eafb; --palette-gold:#916447; --palette-gold-tint:#fcf0e5;
@@ -43,7 +43,7 @@
 }
 :root[data-theme] #app-shell .cp-calendar-today { background:var(--palette-blue-tint); color:var(--palette-blue); border-color:var(--theme-line); }
 :root[data-theme] :is(#app-shell,#cp-dialog) .primary,
-:root[data-theme] #start { background:#abbaf3; border-color:#abbaf3; color:#273655; }
+:root[data-theme] #start { background:var(--theme-accent); border-color:var(--theme-accent); color:var(--theme-on-accent); }
 :root[data-theme=light] :is(#app-shell,#cp-dialog) .primary,
 :root[data-theme=light] #start { background:#e3eafb; border-color:#d3ddf1; color:#405a90; }
 :root[data-theme] #app-shell .cp-today .cp-today-quick-actions .primary { background:var(--palette-blue-tint); color:var(--palette-blue); border-color:var(--theme-line); }
@@ -51,7 +51,7 @@
 :root[data-theme] #app-shell .cp-today-progress-track > span { background:linear-gradient(90deg,#9cabdc,#8ac8bb); }
 :root[data-theme] #app-shell .cp-today .cp-today-days [aria-current=date] b { background:var(--theme-selected); color:var(--theme-text); }
 :root[data-theme] #app-shell .cp-upcoming-featured .cp-upcoming-event[data-event-type=Concierto] {
-  --performance-bg:linear-gradient(120deg,#424f7c,#3c3f65); --performance-text:#f6f1ff; --performance-muted:#d6d4f0;
+  --performance-bg:linear-gradient(120deg,#283f72,#27214a); --performance-text:#f6f1ff; --performance-muted:#d6d4f0;
   --performance-date-bg:#ddd8f8; --performance-date-head:#c6c0eb; --performance-date-text:#454267;
   --performance-type-bg:#d6cff523; --performance-edge:#aaa2d43d; --performance-rule:#d6d2f12b;
 }

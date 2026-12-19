@@ -2,13 +2,6 @@ import { Renderer, Stave, StaveNote, TickContext, ModifierContext, Accidental, A
 import { clefOf, keyAccidentals } from './music.js';
 import { pageRows, pageBeatGrid } from './page-layout.js';
 
-const COLORS = {
-  pending: '#1a1a1a',
-  current: '#1565c0',
-  correct: '#2e7d32',
-  late: '#ef6c00',
-  missed: '#c62828',
-};
 const STAVE_GAP = 120; // logical px between treble and bass staves
 const PAD = 24; // logical px before the first rendered beat
 
@@ -48,7 +41,7 @@ function accidentalsToShow(notes, key, perNote) {
   });
 }
 
-function makeStaveNote(n, clef, accSym, color, fingering = false) {
+function makeStaveNote(n, clef, accSym, fingering = false) {
   const dotted = n.dur.endsWith('d');
   const note = new StaveNote({ keys: [`${n.letter}${n.acc}/${n.octave}`], duration: n.dur.replace('d', ''), dots: dotted ? 1 : 0, clef, autoStem: true });
   if (dotted) Dot.buildAndAttach([note], { all: true });
@@ -58,11 +51,24 @@ function makeStaveNote(n, clef, accSym, color, fingering = false) {
     const a = new Annotation((n.shift ? '→' : '') + n.finger);
     a.setVerticalJustification(clef === 'bass' ? Annotation.VerticalJustify.BOTTOM : Annotation.VerticalJustify.TOP);
     a.setFont('Arial', 11, 'bold');
-    if (n.shift) a.setStyle({ fillStyle: '#ef6c00', strokeStyle: '#ef6c00' });
+    if (n.shift) a.setStyle({ fillStyle: '#af5000', strokeStyle: '#af5000' });
     note.addModifier(a, 0);
   }
-  note.setStyle({ fillStyle: color, strokeStyle: color });
+  note.setLedgerLineStyle({ strokeStyle: '#000' });
   return note;
+}
+
+// Keep feedback separate from the notehead, stem, accidentals and fingering.
+function noteGroup(note) {
+  const group = note.getSVGElement();
+  const marker = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+  marker.setAttribute('class', 'note-feedback');
+  marker.setAttribute('cx', headCentre(note));
+  marker.setAttribute('cy', note.getYs()[0]);
+  marker.setAttribute('rx', 10);
+  marker.setAttribute('ry', 8);
+  group.prepend(marker);
+  return group;
 }
 
 function svgSize(target, W, H, cw, ch) {
@@ -198,7 +204,7 @@ export function renderScore(container, { notes, onsets, states, clef, key, beats
   const drawn = slice.map((n, j) => {
     const i = from + j;
     const c = clefOf(n, clef);
-    const sn = makeStaveNote(n, c, accs[j], COLORS.pending, fingering);
+    const sn = makeStaveNote(n, c, accs[j], fingering);
     sn.setStave(staves[clefs.indexOf(c)]).setContext(ctx);
     sn.addToModifierContext(new ModifierContext());
     placeNote(sn, xLocal(onsets[i]) + headOffset);
@@ -222,13 +228,11 @@ export function renderScore(container, { notes, onsets, states, clef, key, beats
   drawn.forEach((d) => d.sn.draw());
   beams.forEach((b) => b.setContext(ctx).draw());
 
-  // Note states are CSS classes on each note's SVG group, so progress only recolours notes (no re-render).
-  const groups = drawn.map((d) => d.sn.getSVGElement());
+  const groups = drawn.map((d) => noteGroup(d.sn));
   const painted = new Map();
-  // tier: 'past' | 'near' | 'far' — how far the note is from the reading zone (drives ink weight)
-  const setState = (i, state, tier = 'near') => {
+  const setState = (i, state) => {
     const g = groups[i - from];
-    const cls = `vf-stavenote st-${state} tier-${tier}`;
+    const cls = `vf-stavenote st-${state}`;
     if (g && painted.get(i) !== cls) {
       g.setAttribute('class', cls);
       painted.set(i, cls);
@@ -319,7 +323,7 @@ export function renderPage(container, { notes, onsets, states, clef, key, beatsP
     const drawn = idx.map((i, j) => {
       const n = notes[i];
       const c = clefOf(n, clef);
-      const sn = makeStaveNote(n, c, accs[j], COLORS.pending, fingering);
+      const sn = makeStaveNote(n, c, accs[j], fingering);
       sn.setStave(staves[clefs.indexOf(c)]).setContext(ctx);
       sn.addToModifierContext(new ModifierContext());
       placeNote(sn, xLocal(onsets[i]));
@@ -341,7 +345,7 @@ export function renderPage(container, { notes, onsets, states, clef, key, beatsP
     drawn.forEach((d) => d.sn.draw());
     beams.forEach((b) => b.setContext(ctx).draw());
     drawn.forEach((d) => {
-      groups[d.i] = d.sn.getSVGElement();
+      groups[d.i] = noteGroup(d.sn);
       posOf.set(d.i, headCentre(d.sn) * zoom);
     });
     rows.push({ top: offset+s * rowH, height: rowH, sysStart, xAt: (beat) => xLocal(beat) * zoom, ...staffGuide(staves, zoom) });
@@ -349,9 +353,9 @@ export function renderPage(container, { notes, onsets, states, clef, key, beatsP
 
   const systemOf = (beat) => Math.max(0, Math.min(systems - 1, Math.floor((beat - startBeat) / beatsPerSystem)));
   const painted = new Map();
-  const setState = (i, state, tier = 'near') => {
+  const setState = (i, state) => {
     const g = groups[i];
-    const cls = `vf-stavenote st-${state} tier-${tier}`;
+    const cls = `vf-stavenote st-${state}`;
     if (g && painted.get(i) !== cls) {
       g.setAttribute('class', cls);
       painted.set(i, cls);
