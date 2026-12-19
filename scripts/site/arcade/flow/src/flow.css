@@ -1,0 +1,85 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* Flow preview. Keep the tempo and timer clear of the streak panel. */
+@media (orientation:landscape) {
+  body.flow .keyboard-info { grid-column:2 }
+  body.flow .game-sidebar { grid-row:1/4 }
+}
+@media (orientation:landscape) and (max-height:450px) {
+  body.flow.playing header { display:none }
+  body.flow.playing #game { height:100% }
+  body.flow #result { padding:14px 20px }
+  body.flow #result :is(p,h2) { margin:4px 0 }
+  body.flow #final-score { font-size:32px }
+  body.flow #result button { margin-top:8px; padding:6px 12px }
+}
+
+body.flow {
+  --night:#191631;
+  --aura:#9c65f8;
+  --light:#ff9e92;
+  --day:#ffdf80;
+}
+body.flow[data-stage="1"] { --night:#102238; --aura:#339cb5; --light:#65f4d0; --day:#8acbff }
+body.flow[data-stage="2"] { --night:#341b38; --aura:#ef6380; --light:#ffba76; --day:#ffe781 }
+body.flow[data-stage="3"] { --night:#23153c; --aura:#c552db; --light:#ffe482; --day:#ffac80 }
+body.flow .floating-background > span, .night-sky { display:none }
+.stage-lit .night-sky {
+  display:block;
+  position:absolute; inset:0;
+  background:radial-gradient(ellipse at 98% 4%, color-mix(in srgb,var(--aura) 36%,transparent), transparent 49%),
+    radial-gradient(ellipse at 0% 95%, color-mix(in srgb,var(--aura) 40%,transparent), transparent 48%),var(--night);
+}
+.stars {
+  position:absolute; inset:0;
+  background:radial-gradient(circle at 27px 32px,#fff9 1px, transparent 1.7px) 0 0/143px 181px,
+    radial-gradient(circle at 63px 5px,#ffeacc91 .8px,transparent 1.5px) 0 0/97px 79px,
+    radial-gradient(circle at 95px 71px,#fff4 1px,transparent 1.4px) 0 0/131px 117px;
+}
+.moon {
+  position:absolute; right:6%; bottom:6vh; width:clamp(48px,7vw,100px); aspect-ratio:1;
+  background:linear-gradient(165deg,var(--day),var(--light));
+  border-radius:50%; box-shadow:0 0 48px var(--aura);
+}
+.moon::after { content:""; position:absolute; inset:0; transform:translate(24%,-16%); border-radius:50%; background:var(--night) }
+[data-stage="1"] .moon::after { transform:translate(55%,-15%) }
+[data-stage="2"] .moon::after, [data-stage="3"] .moon::after { display:none }
+.night-sky svg { position:absolute; bottom:0; width:125%; height:clamp(95px,17vh,220px) }
+.stage-lit .staff-wrap { box-shadow:0 4px 0 var(--light),0 4px 24px color-mix(in srgb,var(--aura) 26%,transparent) }
+.stage-lit #combo { background:linear-gradient(110deg,var(--light),var(--day)) }
+.stage-lit .streak-goal { color:#352441 }
+.stage-lit .recharge-track { background:#31224a4d }
+.stage-lit .recharge-track i { background:#332046 }
+.flow #pause-copy label { cursor:pointer; padding:8px; color:#fff5ee }
+.flow #pause-copy input { accent-color:var(--light); width:18px; height:18px; vertical-align:middle }
+.flow .keyboard-info { position:relative }
+.flow .keyboard-info::after {
+  content:""; position:absolute; inset:auto 0 0; height:3px; border-radius:4px;
+  background:linear-gradient(90deg, transparent 33%,var(--night) 33% 33.6%,transparent 33.6% 66.3%,var(--night) 66.3% 66.9%,transparent 66.9%),
+    linear-gradient(90deg, var(--light) var(--played), #ffffff2b var(--played));
+}
+@media (orientation:portrait) { .flow .keyboard-info::after { bottom:-5px } }
+
+.key-glow {
+  position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0;
+  background:linear-gradient(currentColor 0%,transparent 83%);
+  box-shadow:inset 0 5px 0 currentColor,inset 0 10px 20px currentColor;
+  transform-origin:top; animation:key-beam 640ms ease-out;
+}
+.key-glow::before {
+  content:""; position:absolute; top:12%; left:50%; transform:translateX(-50%);
+  width:clamp(12px,2vw,24px); aspect-ratio:1; background:white;
+  clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+}
+@keyframes key-beam {
+  0% { opacity:1; transform:scaleY(.28) }
+  30% { opacity:1; transform:scaleY(1) }
+  100% { opacity:0; transform:scaleY(1) }
+}
+@keyframes drift { to { transform:translateX(-19%) } }
+@media (prefers-reduced-motion:no-preference) {
+  .night-sky svg { animation:drift 20s ease-in-out infinite alternate }
+  .flow .keyboard-info::after { transition:background .3s }
+}
+.flow:has(dialog[open]) :is(.key-glow,.night-sky svg) { animation-play-state:paused }
+@media (prefers-reduced-motion:reduce) { .key-glow { display:none } }

@@ -1,0 +1,27 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* Loaded only by the car activity or an explicit responsive browser preview. */
+body.car-display main {max-width:none}
+body.car-display button, body.car-display summary {min-height:48px}
+body.car-display #midi-toggle {display:none}
+body.car-display #language-toggle {width:56px;height:48px}
+body.car-display dialog {max-height:calc(100dvh - 24px);overflow:auto}
+body.car-display .key {font-size:16px}
+body.car-display .key small {display:none}
+@media (orientation:landscape) {
+  body.car-display.playing main {height:100dvh;padding:8px 12px}
+  body.car-display.playing header {display:none}
+  body.car-display.playing #game {height:100%;grid-template-columns:clamp(155px,21vw,240px) minmax(0,1fr);grid-template-rows:30px minmax(100px,1fr) 24px minmax(130px,39dvh);gap:8px 14px}
+  body.car-display .game-sidebar .hud button {height:48px;min-height:48px;font-size:16px}
+  body.car-display .game-sidebar .hud strong {font-size:24px}
+  body.car-display .game-sidebar .hud small {font-size:10px}
+  body.car-display .game-sidebar .hud #lives {font-size:19px}
+  body.car-display #phrase-line #phrase-banner {font-size:14px}
+  body.car-display #piano {width:100%;margin:0;border-width:4px}
+  body.car-display #home {max-width:1100px}
+  body.car-display #difficulty-toggle, body.car-display #difficulty-menu button {min-height:48px;font-size:16px}
+}
+@media (orientation:portrait) {
+  body.car-display.playing main {padding:12px}
+  body.car-display #staff {height:clamp(190px,30dvh,350px)}
+  body.car-display #piano {height:30dvh;min-height:160px}
+}
