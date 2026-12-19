@@ -44,7 +44,7 @@ function panel(t) {
   const tools = ['read','select','pen','highlight','underline','text','erase','line','arrow','ellipse','rectangle'];
   const paused = ui('Paused','En pausa').toLocaleUpperCase(t.lang);
   const tabSize = t.lang === 'de' ? 21 : t.lang === 'ca' || t.lang === 'hu' ? 23 : 27;
-  return `<g transform="translate(634 157)" text-anchor="middle" fill="#f3f6ff" color="#f3f6ff" font-weight="550">
+  return `<g transform="translate(706 244) scale(.82)" text-anchor="middle" fill="#f3f6ff" color="#f3f6ff" font-weight="550">
     <rect width="402" height="483" rx="28" fill="#162137" fill-opacity=".99" stroke="#435471" stroke-width="2"/>
     <rect x="15" y="15" width="183" height="56" rx="13" fill="#355782" stroke="#96c6ff" stroke-width="2"/>
     <rect x="205" y="15" width="182" height="56" rx="13" fill="#202f49" stroke="#51627d"/>
