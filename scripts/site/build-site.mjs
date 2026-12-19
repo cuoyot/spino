@@ -1,4 +1,7 @@
-import {buildJournal, journalLink, journalBases} from './journal.mjs';
+import {navigation,overview,gallery,footer} from './showcase.mjs';
+import {themeHead} from './theme.mjs';
+import {readingDemo} from './reading-demo.mjs';
+import {buildJournal, journalBases} from './journal.mjs';
 import {constants as fsConstants} from 'node:fs';
 import {extraCopy} from '../../src/companion/locale-extra.js';
 // Builds the public website in site/ (served by the Cloudflare Worker): landing page in Spanish (/) and
@@ -69,34 +72,6 @@ header.top{display:flex;align-items:center;justify-content:space-between;padding
 .journal-link:hover,.journal-link:focus-visible{color:white}
 @media(max-width:450px){.journal-link{font-size:.815rem;margin-inline:10px}.brand{gap:7px;font-size:18px}.brand img{width:32px;height:32px}}
 `;
-const STYLE = SHARED_STYLE + `
-.lang{color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px}
-.hero{display:grid;grid-template-columns:1.1fr .9fr;column-gap:40px;row-gap:0;align-items:center;padding:40px 0 56px}
-.hero h1{grid-column:1;grid-row:1;font-size:clamp(36px,6vw,58px);line-height:1.05;margin:0 0 16px;letter-spacing:-.02em}
-.hero h1 span{color:var(--accent)}.hero p.lead{color:var(--muted);font-size:19px;margin:0 0 28px}
-.cta{display:inline-flex;align-items:center;gap:10px;background:#2563eb;color:#fff;text-decoration:none;font-weight:650;border-radius:14px;padding:14px 22px}.cta:hover{background:#1d4ed8}.cta:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-#downloads{display:grid;gap:16px}#downloads h3{margin-top:0}.download-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:18px}.download-links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:14px}
-#downloads h2{font-size:22px;margin:0}.download-note{color:var(--muted);margin:0}.faq{max-width:800px}.faq article{padding:20px 0;border-top:1px solid var(--line);scroll-margin-top:24px}.faq h3{font-size:20px;line-height:1.4;margin:0 0 10px}.faq p{margin:0;color:var(--muted)}
-.cta-note{display:block;color:var(--muted);font-size:14px;margin-top:10px}
-.hero-copy{grid-column:1;grid-row:2;min-width:0}.hero .phone{grid-column:2;grid-row:1 / span 2;justify-self:center;width:min(300px,80vw);border-radius:28px;border:6px solid #2a2e36;box-shadow:0 30px 60px rgba(0,0,0,.45)}
-h2{font-size:clamp(26px,4vw,36px);margin:0 0 24px;letter-spacing:-.01em}
-section{padding:48px 0}
-.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
-.feature{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
-.feature svg{width:30px;height:30px;color:var(--accent)}.feature h3{margin:12px 0 6px;font-size:19px}.feature p{margin:0;color:var(--muted);font-size:16px}
-.catalogue-intro,.catalogue-credit{max-width:800px;color:var(--muted)}.catalogue-beta{color:var(--accent);font-size:14px;margin:0 0 10px}.catalogue-stats{display:flex;flex-wrap:wrap;align-items:center;gap:16px 32px;margin:26px 0}.catalogue-stats div{display:flex;gap:12px;align-items:center}.catalogue-stats strong{font-size:36px;color:var(--accent);line-height:1}.catalogue-stats span{max-width:120px;font-size:15px}.catalogue-stats p{color:var(--muted);font-size:15px}.catalogue-albeniz{border-left:3px solid var(--accent);padding:12px 18px;margin:24px 0}.catalogue-shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;max-width:900px;margin:30px auto}.catalogue-shots figure{margin:0;min-width:0}.catalogue-shots img{width:100%;border:1px solid var(--line);border-radius:18px}.catalogue-shots figcaption{font-size:14px;color:var(--muted);margin-top:12px}.catalogue-credit{font-size:14px}.catalogue-section .feature h3{margin-top:0}@media(max-width:600px){.catalogue-shots{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:16px;gap:16px}.catalogue-shots figure{flex:0 0 min(260px,78vw);scroll-snap-align:start}}
-.hanon-demo>p{max-width:760px;color:var(--muted)}.hanon-demo figure{margin:24px 0 0}.hanon-demo video{display:block;width:100%;height:auto;aspect-ratio:1920/804;background:#111a21;border:1px solid var(--line);border-radius:18px}.hanon-demo figcaption{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:12px;color:var(--muted);font-size:14px}
-.shots{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
-.shots img{flex:0 0 auto;width:min(240px,62vw);border-radius:20px;border:1px solid var(--line);scroll-snap-align:start}
-.wide{margin-top:24px;border-radius:18px;border:1px solid var(--line)}
-.privacy{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:28px;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start}
-.privacy svg{width:40px;height:40px;color:var(--accent)}.privacy h2{margin:0 0 8px}.privacy p{margin:0 0 12px;color:var(--muted)}
-footer{border-top:1px solid var(--line);margin-top:24px;padding:28px 0 40px;color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
-footer a{color:var(--muted)}
-.release-open,.release-dialog button{font:inherit;min-height:44px;cursor:pointer;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);padding:8px 14px}.release-open{color:var(--accent)}.release-dialog{width:min(850px,calc(100% - 24px));max-height:85dvh;padding:0;border:1px solid var(--line);border-radius:20px;background:var(--panel);color:var(--text);overflow:hidden}.release-dialog[open]{display:flex;flex-direction:column}.release-dialog::backdrop{background:#000a}.release-dialog header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;border-bottom:1px solid var(--line);flex:none}.release-dialog h2{font-size:22px;margin:0}.release-dialog header button{min-width:44px;font-size:26px;padding:0;flex:none}.release-body{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:0 20px 20px}.release-body>p{color:var(--muted)}.release-dialog details{border-bottom:1px solid var(--line);padding:12px 0}.release-dialog summary{cursor:pointer;min-height:44px;align-content:center;font-weight:650}.release-dialog p,.release-dialog li{overflow-wrap:anywhere}.release-dialog code{font-size:.9em}.release-open:focus-visible,.release-dialog :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-@media (min-width:761px) and (max-width:1000px){.hero h1{grid-column:1 / -1;margin-bottom:24px}.hero .phone{grid-row:2}}
-@media (max-width:760px){.hero h1,.hero-copy,.hero .phone{grid-column:auto;grid-row:auto}.hero{grid-template-columns:1fr;padding-top:16px}.hero .phone{width:min(260px,72vw)}.privacy{grid-template-columns:1fr}}`;
-
 function page(t) {
   const shot = (name, i) => `<img src="${t.root}img/${t.lang}/${name}.png?v=2026-11-07-calendar-library-progress-01" alt="${t.shotAlt[i]}" width="1080" height="1920" loading="lazy">`;
   return `<!doctype html>
@@ -110,29 +85,27 @@ ${metadata({path:localizedPath(t.lang),lang:t.lang,title:t.title,description:t.d
 ${structuredData(t)}
 <link rel="icon" href="${t.root}img/icon.png">
 <link rel="apple-touch-icon" href="${t.root}img/icon.png">
-<style>${STYLE}</style>
+${themeHead}
+<link rel="stylesheet" href="${t.root}theme.css">
+<link rel="stylesheet" href="${t.root}showcase.css">
+<link rel="stylesheet" href="${t.root}reading-demo.css">
+<script src="${t.root}showcase.js" defer></script>
 </head>
 <body>
-<div class="wrap">
-<header class="top"><a class="brand" href="./"><img src="${t.root}img/icon.png" alt="" width="36" height="36">SPino</a>${journalLink(t.lang,"journal/")}${languagePicker(t.lang,t.root)}</header>
-<main>
-<section class="hero">
-<h1>SPino<br><span>${t.tagline}</span></h1>
-<div class="hero-copy"><p class="lead">${t.lead}</p>
-${downloads(t)}<p><a href="#catalogue">${t.lang==='de'?'Katalog entdecken':t.lang==='hu'?'Katalógus böngészése':t.lang==='es'?'Explorar el catálogo':t.lang==='ca'?'Explorar el catàleg':'Explore the catalogue'} →</a> · <a href="#faq">${t.faqTitle}</a></p></div>
-<img class="phone" src="${t.root}img/${t.lang}/01-today.png?v=2026-10-23-de-hu-04" alt="${t.shotAlt[0]}" width="1080" height="1920">
-</section>
+${navigation(t, languagePicker)}
+<main class="shell">
+${overview(t,SHOTS)}
+${downloads(t)}
+${readingDemo(t,releasePlan.beta)}
 ${catalogueSection(t)}
 <section id="hanon" class="hanon-demo" aria-labelledby="hanon-title"><h2 id="hanon-title">${t.hanon.title}</h2><p>${t.hanon.description}</p><figure><video controls playsinline preload="none" width="1920" height="804" poster="${t.root}media/hanon-warmups-2026-10-20.jpg" aria-label="${t.hanon.label}" aria-describedby="hanon-caption"><source src="${t.root}media/hanon-warmups-2026-10-20.mp4" type="video/mp4"><a href="${t.root}media/hanon-warmups-2026-10-20.mp4">${t.hanon.fallback}</a></video><figcaption id="hanon-caption"><span>${t.hanon.caption}</span><a href="${t.root}media/hanon-warmups-2026-10-20-credits.txt">${t.hanon.credits}</a></figcaption></figure></section>
-<section id="features"><h2>${t.featuresTitle}</h2><div class="features">${t.features.map(([k, h, p]) => `<article class="feature">${ICONS[k]}<h3>${h}</h3><p>${p}</p></article>`).join('')}</div></section>
-<section><h2>${t.shotsTitle}</h2><p class="shots-note">${t.shotsNote}</p><div class="shots">${SHOTS.map(shot).join('')}</div>
-<img class="wide" src="${t.root}img/${t.lang}/wide-reading.png?v=2026-10-23-de-hu-04" alt="${t.wideAlt}" width="2560" height="1600" loading="lazy">
-<figure style="margin:24px 0 0"><img class="wide" src="${t.root}img/${t.lang}/landscape-reading.png?v=2026-10-23-de-hu-04" alt="${t.landscapeAlt}" width="844" height="390" loading="lazy"><figcaption>${t.landscapeAlt}</figcaption></figure></section>
+<section id="features"><h2>${t.featuresTitle}</h2><div class="features">${t.features.map(([k, h, p]) => `<article class="feature"><details name="tools"><summary>${ICONS[k]}<h3>${h}</h3></summary><p>${p}</p></details></article>`).join('')}</div></section>
+${gallery(t, SHOTS, shot)}
+<div id="help">
 ${faqSection(t)}
-<section><div class="privacy">${ICONS.lock}<div><h2>${t.privacyTitle}</h2><p>${t.privacy}</p><a href="${t.root}privacy/">${t.privacyLink}</a></div></div></section>
+<div class="privacy">${ICONS.lock}<div><h2>${t.privacyTitle}</h2><p>${t.privacy}</p><a href="${t.root}privacy/">${t.privacyLink}</a></div></div></div>
 <section id="arcade"><div class="feature"><h2>Spino Arcade · ${t.lang==='de'?'Spiellabor':t.lang==='hu'?'Zenei játéklabor':t.lang==='ca'?'Laboratori de joc':t.lang==='en'?'Play lab':'Laboratorio de juego'}</h2><p>${t.lang==='de'?'Ein Musikspiel aus der SPino-Familie. Lies bewegte Noten, halte den Rhythmus und sammle Serien — mit gesampelten Instrumenten und schrittweisem Fortschritt.':t.lang==='hu'?'Zenei játék a SPino családból. Olvass mozgó hangjegyeket, tartsd a ritmust, és építs sorozatokat, mintavételezett hangszerekkel és fokozatos fejlődéssel.':t.lang==='ca'?'Un joc musical nascut de Spino: Smart Piano Notebook. Llegeix notes en moviment, segueix el ritme i encadena ratxes, amb instruments amb mostres i progressió gradual.':t.lang==='en'?'A musical game born from Spino: Smart Piano Notebook. Read moving notes, keep the rhythm and build streaks, with sampled instruments and gentle progression.':'Un juego musical nacido de Spino: Smart Piano Notebook. Lee notas en movimiento, sigue el ritmo y encadena rachas, con instrumentos con muestras y progresión gradual.'}</p><p><a href="${t.root+'arcade/'+(t.lang==='es'?'':(['de','hu'].includes(t.lang)?'en':t.lang)+'/')}">${t.lang==='de'?'Spino Arcade 1.0 entdecken (Englisch)':t.lang==='hu'?'Fedezd fel a Spino Arcade 1.0-t (angol)':t.lang==='ca'?'Descobreix Spino Arcade 1.0':t.lang==='en'?'Discover Spino Arcade 1.0':'Descubre Spino Arcade 1.0'} →</a></p></div></section></main>
-<footer><span>© ${new Date().getFullYear()} ${t.footer}</span><span><a href="mailto:support@spinoapp.com">${t.contact}</a> · <a href="${t.root}privacy/">${t.privacyLink}</a></span></footer>
-</div>
+${footer(t)}
 ${releaseDialog(t.lang)}
 </body>
 </html>
@@ -201,6 +174,9 @@ for (const lang of ['es','en','ca']) {
 const arcadePrivacy = join(OUT, 'arcade/privacy/index.html');
 await writeFile(arcadePrivacy, enhanceStaticPage(await readFile(arcadePrivacy, 'utf8'), {path:'/arcade/privacy/',lang:'en'}));
 await writeFile(join(OUT, 'robots.txt'), ROBOTS);
+for (const name of ['showcase.css','showcase.js','theme.css','reading-demo.css']) {
+  await copyFile(join('scripts/site',name),join(OUT,name));
+}
 await buildJournal(OUT, languagePicker, SHARED_STYLE);
 await writeFile(join(OUT, 'sitemap.xml'), sitemap(journalBases));
 await cp('scripts/site/media', join(OUT, 'media'), { recursive: true, mode:fsConstants.COPYFILE_FICLONE });

@@ -18,7 +18,7 @@ test('website video waits for playback, decodes and seeks in every language', as
       await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
       assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth + 1`), true);
       for (const section of ['downloads', 'hanon']) {
-        await evaluate(`document.getElementById('${section}').scrollIntoView()`);
+        await evaluate(`location.hash = '${section}'; document.getElementById('${section}').scrollIntoView()`);
         if (evidence) await writeFile(`${evidence}/${language}-${section}-${width}x${height}.png`, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
       }
     }

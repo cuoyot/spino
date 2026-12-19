@@ -34,7 +34,8 @@ test('SEO content and FAQ answers are readable without JavaScript across respons
       await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 1100 });
       assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth + 1`), true, `${language} ${width}x${height}`);
       for (const section of ['hero', 'faq']) {
-        await evaluate(section === 'hero' ? 'window.scrollTo(0,0)' : `document.querySelector('#faq').scrollIntoView()`);
+        await evaluate(section === 'hero' ? "location.hash='home'" : "location.hash='faq'");
+        assert.equal(await evaluate(`document.querySelector('${section === 'hero' ? '#home' : '#faq'}').getBoundingClientRect().width > 0`), true);
         if (evidence) await writeFile(`${evidence}/${language}-${section}-${width}x${height}.png`, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
       }
     }

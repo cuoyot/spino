@@ -1,0 +1,10 @@
+{
+  "commit": "4584b4caf72534952ebb999844fa41e4c0333761",
+  "exitCode": 0,
+  "versionId": "e8b54880-dc5a-4790-98ba-74532a03745a",
+  "log": "docs/releases/7.0.0-beta.1-wrangler-deploy.log",
+  "logSHA256": "3d745ef98d6962a2a8c26670ef3c50779977383053e8cd2d3e2c71e508c067e9",
+  "wrangler": "4.151.3",
+  "verifiedAt": "2026-12-19T10:09:20.276298+00:00",
+  "detailsURL": "https://dash.cloudflare.com/546011d1072de05b93dda100285c2f9a/workers/services/view/spino/production"
+}

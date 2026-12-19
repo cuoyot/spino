@@ -3,6 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+(() => {
+  const root = document.documentElement, key = 'spino.site.theme';
+  function apply(theme) {
+    const light = theme === 'light';
+    root.dataset.theme = light ? 'light' : 'dark';
+    document.querySelectorAll('.theme-toggle').forEach(button => {
+      button.title = light ? button.dataset.dark : button.dataset.light;
+      button.setAttribute('aria-label', button.title);
+    });
+  }
+  function restore() {
+    try { apply(localStorage.getItem(key)); } catch { apply(root.dataset.theme); }
+  }
+  restore();
+  document.addEventListener('DOMContentLoaded', () => {
+    apply(root.dataset.theme);
+    document.querySelectorAll('.theme-toggle').forEach(button => button.addEventListener('click', () => {
+      apply(root.dataset.theme === 'light' ? 'dark' : 'light');
+      try { localStorage.setItem(key, root.dataset.theme); } catch {}
+    }));
+  });
+  window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+  window.addEventListener('storage', event => { if (event.key === key) restore(); });
+})();
+</script>
 <title>Entre dos teclados · Diario del desarrollador · SPino</title>
 <meta name="description" content="Quería aprender a leer mejor las partituras. Aquí te cuento cómo acabé programando mi propio cuaderno de piano.">
 <link rel="canonical" href="https://spinoapp.com/journal/">
@@ -33,10 +59,16 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Blog","url":"https://spinoapp.com/journal/","inLanguage":"es","description":"Quería aprender a leer mejor las partituras. Aquí te cuento cómo acabé programando mi propio cuaderno de piano.","author":{"@type":"Person","name":"Miguel Coll"},"name":"Entre dos teclados","blogPost":[{"@type":"BlogPosting","headline":"¿Y tú, qué echas de menos?","url":"https://spinoapp.com/journal/feedback/"},{"@type":"BlogPosting","headline":"¿Y la lectura?","url":"https://spinoapp.com/journal/back-to-reading/"},{"@type":"BlogPosting","headline":"Una pianista, un reel y una idea","url":"https://spinoapp.com/journal/studio/"},{"@type":"BlogPosting","headline":"La partitura que eché de menos","url":"https://spinoapp.com/journal/bach/"},{"@type":"BlogPosting","headline":"¿Cómo practico en un avión?","url":"https://spinoapp.com/journal/without-a-piano/"},{"@type":"BlogPosting","headline":"¿Y si a alguien más le pasa lo mismo?","url":"https://spinoapp.com/journal/free/"},{"@type":"BlogPosting","headline":"¿Un Strava para el piano?","url":"https://spinoapp.com/journal/practice-notebook/"},{"@type":"BlogPosting","headline":"Tocar más y leer menos","url":"https://spinoapp.com/journal/sight-reader/"}]}</script>
 <link rel="icon" href="/img/icon.png">
 <link rel="stylesheet" href="/journal.css">
+<link rel="stylesheet" href="/theme.css">
 </head>
 <body>
 <div class="wrap">
-<header class="top"><a class="brand" href="/"><img src="/img/icon.png" alt="" width="36" height="36">SPino</a><details class="language-picker"><summary aria-label="Español — Cambiar idioma" title="Español"><span class="flag flag-es" aria-hidden="true"></span></summary><div class="language-options"><a href="/en/journal/" lang="en" hreflang="en"><span class="flag flag-en" aria-hidden="true"></span>English</a><a href="/ca/journal/" lang="ca" hreflang="ca"><span class="flag flag-ca" aria-hidden="true"></span>Català</a><a href="/de/journal/" lang="de" hreflang="de"><span class="flag flag-de" aria-hidden="true"></span>Deutsch</a><a href="/hu/journal/" lang="hu" hreflang="hu"><span class="flag flag-hu" aria-hidden="true"></span>Magyar</a></div></details></header>
+<header class="top"><a class="brand" href="/"><img src="/img/icon.png" alt="" width="36" height="36">SPino</a><button class="theme-toggle" type="button" aria-label="Cambiar al modo claro" data-light="Cambiar al modo claro" data-dark="Cambiar al modo oscuro">
+    <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <g class="theme-sun"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></g>
+      <path class="theme-moon" d="M20.9 14.1A9.2 9.2 0 0 1 9.9 3.1a9.2 9.2 0 1 0 11 11Z"/>
+    </svg>
+  </button><details class="language-picker"><summary aria-label="Español — Cambiar idioma" title="Español"><span class="flag flag-es" aria-hidden="true"></span></summary><div class="language-options"><a href="/en/journal/" lang="en" hreflang="en"><span class="flag flag-en" aria-hidden="true"></span>English</a><a href="/ca/journal/" lang="ca" hreflang="ca"><span class="flag flag-ca" aria-hidden="true"></span>Català</a><a href="/de/journal/" lang="de" hreflang="de"><span class="flag flag-de" aria-hidden="true"></span>Deutsch</a><a href="/hu/journal/" lang="hu" hreflang="hu"><span class="flag flag-hu" aria-hidden="true"></span>Magyar</a></div></details></header>
 <main><div class="intro">
       <div class="mast"><span>Diario del desarrollador</span><svg aria-hidden="true" class="motif" viewBox="0 0 152 42" fill="currentColor">
   <path d="M1 10h150M1 15h150M1 20h150M1 25h150M1 30h150M76 10v20M144 10v20" stroke="currentColor" opacity=".55"/>

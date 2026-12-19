@@ -12,7 +12,7 @@ test('public site distinguishes stable and beta in every language',{timeout:4500
  const stableVersion=manifest.stable.version,stableBuild=manifest.stable.build;
  const stableManifest=JSON.parse(await readFile(`site/downloads/spino-${stableVersion}-checksums.json`,'utf8'));
  const stableAPK=stableManifest.artifacts[0].file;
- const {send,evaluate,url,errors}=await openBrowser(t,{rootDirectory:'site'});
+ const {send,evaluate,url,errors}=await openBrowser(t,{rootDirectory:'site',companion:true});
  for(const language of ['es','en','ca','de','hu']){
   await send('Page.navigate',{url:url.replace(/\?.*$/,'')+(language==='es'?'':language+'/')});
   await evaluate(`new Promise(resolve=>{const timer=setInterval(()=>{if(document.querySelector('#downloads')){clearInterval(timer);resolve()}},20)})`);

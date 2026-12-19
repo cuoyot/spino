@@ -3,6 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+(() => {
+  const root = document.documentElement, key = 'spino.site.theme';
+  function apply(theme) {
+    const light = theme === 'light';
+    root.dataset.theme = light ? 'light' : 'dark';
+    document.querySelectorAll('.theme-toggle').forEach(button => {
+      button.title = light ? button.dataset.dark : button.dataset.light;
+      button.setAttribute('aria-label', button.title);
+    });
+  }
+  function restore() {
+    try { apply(localStorage.getItem(key)); } catch { apply(root.dataset.theme); }
+  }
+  restore();
+  document.addEventListener('DOMContentLoaded', () => {
+    apply(root.dataset.theme);
+    document.querySelectorAll('.theme-toggle').forEach(button => button.addEventListener('click', () => {
+      apply(root.dataset.theme === 'light' ? 'dark' : 'light');
+      try { localStorage.setItem(key, root.dataset.theme); } catch {}
+    }));
+  });
+  window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+  window.addEventListener('storage', event => { if (event.key === key) restore(); });
+})();
+</script>
 <title>Ein Strava fürs Klavier? · Entwicklertagebuch · SPino</title>
 <meta name="description" content="Zwei Dinge haben mich besonders inspiriert. Eine App, die ich beim Sport nutze, und ein Heft, das ich noch aus der Zeit meines Pianote-Abos hatte.">
 <link rel="canonical" href="https://spinoapp.com/de/journal/practice-notebook/">
@@ -33,10 +59,16 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","url":"https://spinoapp.com/de/journal/practice-notebook/","inLanguage":"de","description":"Zwei Dinge haben mich besonders inspiriert. Eine App, die ich beim Sport nutze, und ein Heft, das ich noch aus der Zeit meines Pianote-Abos hatte.","author":{"@type":"Person","name":"Miguel Coll"},"headline":"Ein Strava fürs Klavier?","isPartOf":{"@type":"Blog","url":"https://spinoapp.com/de/journal/","name":"Zwischen zwei Tastaturen"}}</script>
 <link rel="icon" href="/img/icon.png">
 <link rel="stylesheet" href="/journal.css">
+<link rel="stylesheet" href="/theme.css">
 </head>
 <body>
 <div class="wrap">
-<header class="top"><a class="brand" href="/de/"><img src="/img/icon.png" alt="" width="36" height="36">SPino</a><a class="journal-link back" href="/de/journal/"><span aria-hidden="true">←</span> Alle Einträge</a><details class="language-picker"><summary aria-label="Deutsch — Sprache ändern" title="Deutsch"><span class="flag flag-de" aria-hidden="true"></span></summary><div class="language-options"><a href="/journal/practice-notebook/" lang="es" hreflang="es"><span class="flag flag-es" aria-hidden="true"></span>Español</a><a href="/en/journal/practice-notebook/" lang="en" hreflang="en"><span class="flag flag-en" aria-hidden="true"></span>English</a><a href="/ca/journal/practice-notebook/" lang="ca" hreflang="ca"><span class="flag flag-ca" aria-hidden="true"></span>Català</a><a href="/hu/journal/practice-notebook/" lang="hu" hreflang="hu"><span class="flag flag-hu" aria-hidden="true"></span>Magyar</a></div></details></header>
+<header class="top"><a class="brand" href="/de/"><img src="/img/icon.png" alt="" width="36" height="36">SPino</a><a class="journal-link back" href="/de/journal/"><span aria-hidden="true">←</span><span>Alle Einträge</span></a><button class="theme-toggle" type="button" aria-label="Zum hellen Modus wechseln" data-light="Zum hellen Modus wechseln" data-dark="Zum dunklen Modus wechseln">
+    <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <g class="theme-sun"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></g>
+      <path class="theme-moon" d="M20.9 14.1A9.2 9.2 0 0 1 9.9 3.1a9.2 9.2 0 1 0 11 11Z"/>
+    </svg>
+  </button><details class="language-picker"><summary aria-label="Deutsch — Sprache ändern" title="Deutsch"><span class="flag flag-de" aria-hidden="true"></span></summary><div class="language-options"><a href="/journal/practice-notebook/" lang="es" hreflang="es"><span class="flag flag-es" aria-hidden="true"></span>Español</a><a href="/en/journal/practice-notebook/" lang="en" hreflang="en"><span class="flag flag-en" aria-hidden="true"></span>English</a><a href="/ca/journal/practice-notebook/" lang="ca" hreflang="ca"><span class="flag flag-ca" aria-hidden="true"></span>Català</a><a href="/hu/journal/practice-notebook/" lang="hu" hreflang="hu"><span class="flag flag-hu" aria-hidden="true"></span>Magyar</a></div></details></header>
 <main><article lang="de">
       <div class="meta"><span class="byline">Miguel Coll</span> · <time datetime="2026-09">September 2026</time></div>
       <h1>Ein Strava fürs Klavier?</h1>

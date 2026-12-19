@@ -5,11 +5,11 @@ import {openBrowser} from './browser.js';
 import {STABLE_RELEASE} from '../scripts/site/seo.mjs';
 
 test('localized catalogue website section explains the released catalogue across four layouts',async t=>{
- const {send,evaluate,url,errors}=await openBrowser(t,{rootDirectory:'site'});
+ const {send,evaluate,url,errors}=await openBrowser(t,{rootDirectory:'site',companion:true});
  const {version}=JSON.parse(await readFile('package.json','utf8'));
  const folder=`artifacts/releases/${version}/site-catalogue`;await mkdir(folder,{recursive:true});
  for(const language of ['es','en','ca']){
-  await send('Page.navigate',{url:url.replace(/\?.*$/,'')+(language==='es'?'':language+'/')});
+  await send('Page.navigate',{url:url.replace(/\?.*$/,'')+(language==='es'?'':language+'/')+'#catalogue'});
   assert.equal(await evaluate(`document.querySelector('#catalogue .catalogue-stats strong').textContent`),'117');
   assert.match(await evaluate(`document.querySelector('#catalogue').textContent`),/151/);
   assert.match(await evaluate(`document.querySelector('#catalogue').textContent`),/Rumores de la Caleta/);

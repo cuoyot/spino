@@ -66,7 +66,7 @@ def report():
             raise RuntimeError(f'{prefix} article IDs differ from /journal/')
         journal.append(prefix)
         journal.extend(prefix + slug + '/' for slug in sorted(articles))
-    paths = [*HOMES, *journal, '/journal.css', '/sitemap.xml']
+    paths = [*HOMES, *journal, '/journal.css', '/sitemap.xml', '/theme.css', '/reading-demo.css', '/showcase.js', '/showcase.css']
     if (SITE / 'arcade/flow/build-info.json').is_file():
         paths.append('/arcade/flow/build-info.json')
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:

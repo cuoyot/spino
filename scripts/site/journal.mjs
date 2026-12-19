@@ -1,6 +1,7 @@
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { journalCopy } from '../../src/companion/developer-journal.js';
+import { themeButton, themeHead } from './theme.mjs';
 import { LANGUAGES, localizedPath, absoluteUrl, metadata, jsonLd, escapeHtml as esc } from './seo.mjs';
 
 const directory = new URL('../../docs/developer-journal/', import.meta.url);
@@ -51,7 +52,7 @@ function renderPage(lang, current, picker) {
     : {name:t.heading, blogPost:entries.map(item => ({'@type':'BlogPosting',headline:story(item).title,url:absoluteUrl(href(item))}))}),
   };
   const arrow = '<span class="arrow" aria-hidden="true">→</span>';
-  const all = `<a class="journal-link back" href="${href()}"><span aria-hidden="true">←</span> ${esc(t.index)}</a>`;
+  const all = `<a class="journal-link back" href="${href()}"><span aria-hidden="true">←</span><span>${esc(t.index)}</span></a>`;
   const body = current ? `<article lang="${contentLanguage(current)}">
       <div class="meta">${byline} · ${date(current)}</div>
       <h1>${esc(text.title)}</h1>
@@ -78,16 +79,18 @@ function renderPage(lang, current, picker) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+${themeHead}
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 ${metadata({ path, lang, title, description, translationBase:route(current), type:current?'article':'website' })}
 ${jsonLd(data)}
 <link rel="icon" href="/img/icon.png">
 <link rel="stylesheet" href="/journal.css">
+<link rel="stylesheet" href="/theme.css">
 </head>
 <body>
 <div class="wrap">
-<header class="top"><a class="brand" href="${localizedPath(lang)}"><img src="/img/icon.png" alt="" width="36" height="36">SPino</a>${current?all:''}${picker(lang,'/',route(current).slice(1))}</header>
+<header class="top"><a class="brand" href="${localizedPath(lang)}"><img src="/img/icon.png" alt="" width="36" height="36">SPino</a>${current?all:''}${themeButton(lang)}${picker(lang,'/',route(current).slice(1))}</header>
 <main>${body}</main>
 </div>
 </body>

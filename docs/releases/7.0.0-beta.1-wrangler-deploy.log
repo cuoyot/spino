@@ -1,0 +1,96 @@
+
+ ⛅️ wrangler 4.151.3 (update available 4.176.0)
+───────────────────────────────────────────────
+🌀 Building list of assets...
+✨ Read 1079 files from the assets directory /Volumes/Source/Development/Source/spino/tmp/reading7-157/web-V4SvKA/site
+🌀 Starting asset upload...
+🌀 Found 71 new or modified static assets to upload. Proceeding with upload...
++ /downloads/spino-7.0.0-beta.1-checksums.json
++ /de/journal/bach/index.html
++ /hu/journal/bach/index.html
++ /en/journal/sight-reader/index.html
++ /ca/journal/sight-reader/index.html
++ /journal/free/index.html
++ /en/journal/without-a-piano/index.html
++ /de/journal/without-a-piano/index.html
++ /en/journal/practice-notebook/index.html
++ /journal/studio/index.html
++ /ca/journal/studio/index.html
++ /de/journal/studio/index.html
++ /journal/practice-notebook/index.html
++ /de/journal/practice-notebook/index.html
++ /hu/journal/practice-notebook/index.html
++ /ca/journal/index.html
++ /sitemap.xml
++ /en/index.html
++ /downloads/parts/spino-7.0.0-beta.1-157-beta-android.apk.004.bin
++ /downloads/parts/spino-7.0.0-beta.1-157-android.apk.003.bin
++ /downloads/parts/spino-7.0.0-beta.1-157-android.aab.002.bin
++ /downloads/7.0.0-beta.1-release-notes.txt
++ /en/journal/bach/index.html
++ /en/journal/back-to-reading/index.html
++ /journal.css
++ /hu/journal/free/index.html
++ /hu/journal/back-to-reading/index.html
++ /hu/journal/sight-reader/index.html
++ /ca/journal/back-to-reading/index.html
++ /journal/without-a-piano/index.html
++ /hu/journal/without-a-piano/index.html
++ /ca/journal/without-a-piano/index.html
++ /journal/feedback/index.html
++ /de/journal/feedback/index.html
++ /hu/journal/studio/index.html
++ /en/journal/index.html
++ /de/journal/index.html
++ /ca/index.html
++ /de/index.html
++ /downloads/parts/spino-7.0.0-beta.1-play-console-handoff.zip.003.bin
++ /downloads/parts/spino-7.0.0-beta.1-157-android.aab.000.bin
++ /journal/bach/index.html
++ /ca/journal/bach/index.html
++ /en/journal/free/index.html
++ /journal/sight-reader/index.html
++ /journal/back-to-reading/index.html
++ /de/journal/free/index.html
++ /ca/journal/free/index.html
++ /de/journal/back-to-reading/index.html
++ /de/journal/sight-reader/index.html
++ /en/journal/studio/index.html
++ /en/journal/feedback/index.html
++ /ca/journal/feedback/index.html
++ /ca/journal/practice-notebook/index.html
++ /hu/journal/feedback/index.html
++ /journal/index.html
++ /hu/journal/index.html
++ /index.html
++ /hu/index.html
++ /downloads/parts/spino-7.0.0-beta.1-157-android.aab.003.bin
++ /downloads/parts/spino-7.0.0-beta.1-157-android.aab.001.bin
++ /downloads/parts/spino-7.0.0-beta.1-157-android.apk.000.bin
++ /downloads/parts/spino-7.0.0-beta.1-157-android.apk.001.bin
++ /downloads/parts/spino-7.0.0-beta.1-157-android.apk.002.bin
++ /downloads/parts/spino-7.0.0-beta.1-157-beta-android.apk.000.bin
++ /downloads/parts/spino-7.0.0-beta.1-157-beta-android.apk.001.bin
++ /downloads/parts/spino-7.0.0-beta.1-157-beta-android.apk.002.bin
++ /downloads/parts/spino-7.0.0-beta.1-157-beta-android.apk.003.bin
++ /downloads/parts/spino-7.0.0-beta.1-play-console-handoff.zip.000.bin
++ /downloads/parts/spino-7.0.0-beta.1-play-console-handoff.zip.001.bin
++ /downloads/parts/spino-7.0.0-beta.1-play-console-handoff.zip.002.bin
+Uploaded 20 of 71 assets
+Uploaded 41 of 71 assets
+Uploaded 61 of 71 assets
+Uploaded 64 of 71 assets
+Uploaded 65 of 71 assets
+Uploaded 68 of 71 assets
+Uploaded 71 of 71 assets
+✨ Success! Uploaded 71 files (932 already uploaded) (33.55 sec)
+
+Total Upload: 132.90 KiB / gzip: 29.69 KiB
+Your Worker has access to the following bindings:
+Binding            Resource      
+env.ASSETS         Assets        
+
+Uploaded spino (86.76 sec)
+Deployed spino triggers (1.94 sec)
+  https://spino.cuoyot.workers.dev
+Current Version ID: e8b54880-dc5a-4790-98ba-74532a03745a

@@ -58,7 +58,7 @@ export function structuredData(t) {
 }
 
 export function faqSection(t) {
-  return `<section id="faq" class="faq" aria-labelledby="faq-title"><h2 id="faq-title">${escapeHtml(t.faqTitle)}</h2>${t.faq.map(([question, answer], index) => `<article id="faq-${index + 1}"><h3>${escapeHtml(question)}</h3><p>${escapeHtml(answer)}</p></article>`).join('')}</section>`;
+  return `<section id="faq" class="faq" aria-labelledby="faq-title"><h2 id="faq-title">${escapeHtml(t.faqTitle)}</h2>${t.faq.map(([question, answer], index) => `<article id="faq-${index + 1}"><details name="answers"><summary><h3>${escapeHtml(question)}</h3></summary><p>${escapeHtml(answer)}</p></details></article>`).join('')}</section>`;
 }
 
 // Existing Arcade and privacy documents keep their reviewed content and receive the same metadata.
