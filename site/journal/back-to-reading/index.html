@@ -58,27 +58,67 @@
 <meta name="twitter:image:alt" content="¿Y la lectura? · Diario del desarrollador · SPino">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","url":"https://spinoapp.com/journal/back-to-reading/","inLanguage":"es","description":"Me ha pasado algo curioso. He vuelto a dejar la lectura para más adelante. Esta vez, dentro de mi propia app.","author":{"@type":"Person","name":"Miguel Coll"},"headline":"¿Y la lectura?","isPartOf":{"@type":"Blog","url":"https://spinoapp.com/journal/","name":"Entre dos teclados"}}</script>
 <link rel="icon" href="/img/icon.png">
-<link rel="stylesheet" href="/journal.css">
+<link rel="stylesheet" href="/showcase.css">
 <link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/journal.css">
+<script src="/showcase.js" defer></script>
 </head>
 <body>
-<div class="wrap">
-<header class="top"><a class="brand" href="/"><img src="/img/icon.png" alt="" width="36" height="36">SPino</a><a class="journal-link back" href="/journal/"><span aria-hidden="true">←</span><span>Todas las entradas</span></a><button class="theme-toggle" type="button" aria-label="Cambiar al modo claro" data-light="Cambiar al modo claro" data-dark="Cambiar al modo oscuro">
+<header class="masthead">
+    <nav class="shell" aria-label="SPino">
+      <a class="brand" href="/"><img src="/img/icon.png" width="34" height="34" alt="">SPino</a>
+      <details class="explore">
+        <summary><span>Explorar</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><svg class="hamburger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></summary>
+        <div class="flyout">
+          <a href="/">Inicio</a><a href="/#features">Funciones</a>
+          <a href="/#beta">Lectura a primera vista · Beta 7</a>
+          <a href="/#catalogue">Catálogo</a>
+          <a href="/#hanon">Hanon</a><a href="/journal/" aria-current="location">Diario</a>
+          <a href="/#arcade">SPino Arcade</a><a href="/#faq">Ayuda</a>
+        </div>
+      </details>
+      <div class="shortcuts"><a href="/#features">Funciones</a><a href="/#catalogue">Catálogo</a><a href="/journal/" aria-current="location">Diario</a><a href="/#beta">Beta 7</a></div>
+      <div class="utilities"><button class="theme-toggle" type="button" aria-label="Cambiar al modo claro" data-light="Cambiar al modo claro" data-dark="Cambiar al modo oscuro">
     <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
       <g class="theme-sun"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></g>
       <path class="theme-moon" d="M20.9 14.1A9.2 9.2 0 0 1 9.9 3.1a9.2 9.2 0 1 0 11 11Z"/>
     </svg>
-  </button><details class="language-picker"><summary aria-label="Español — Cambiar idioma" title="Español"><span class="flag flag-es" aria-hidden="true"></span></summary><div class="language-options"><a href="/en/journal/back-to-reading/" lang="en" hreflang="en"><span class="flag flag-en" aria-hidden="true"></span>English</a><a href="/ca/journal/back-to-reading/" lang="ca" hreflang="ca"><span class="flag flag-ca" aria-hidden="true"></span>Català</a><a href="/de/journal/back-to-reading/" lang="de" hreflang="de"><span class="flag flag-de" aria-hidden="true"></span>Deutsch</a><a href="/hu/journal/back-to-reading/" lang="hu" hreflang="hu"><span class="flag flag-hu" aria-hidden="true"></span>Magyar</a></div></details></header>
-<main><article lang="es">
-      <div class="meta"><span class="byline">Miguel Coll</span> · <time datetime="2026-12">diciembre de 2026</time></div>
-      <h1>¿Y la lectura?</h1>
-      <p>Me ha pasado algo curioso. He vuelto a dejar la lectura para más adelante. Esta vez, dentro de mi propia app.</p>
+  </button><details class="language-picker"><summary aria-label="Español — Cambiar idioma" title="Español"><span class="flag flag-es" aria-hidden="true"></span></summary><div class="language-options"><a href="/en/journal/back-to-reading/" lang="en" hreflang="en"><span class="flag flag-en" aria-hidden="true"></span>English</a><a href="/ca/journal/back-to-reading/" lang="ca" hreflang="ca"><span class="flag flag-ca" aria-hidden="true"></span>Català</a><a href="/de/journal/back-to-reading/" lang="de" hreflang="de"><span class="flag flag-de" aria-hidden="true"></span>Deutsch</a><a href="/hu/journal/back-to-reading/" lang="hu" hreflang="hu"><span class="flag flag-hu" aria-hidden="true"></span>Magyar</a></div></details></div>
+      <a href="/#downloads" class="cta nav-download">Descargar</a>
+    </nav>
+  </header>
+<main class="shell journal"><div class="page-links"><a class="return" href="/journal/"><svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>Todas las entradas</a><span>Diario del desarrollador</span></div>
+    <article lang="es">
+      <div class="title-page">
+        <div>
+          <div class="meta" lang="es"><span class="byline">Miguel Coll</span> · <time datetime="2026-12">diciembre de 2026</time></div>
+          <h1>¿Y la lectura?</h1>
+        </div>
+        <svg class="cover" viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="sky-back-to-reading" x1="0" y1="0" x2=".95" y2=".6">
+      <stop stop-color="#161737"/><stop offset=".54" stop-color="#03688c"/><stop offset="1" stop-color="#51dec7"/>
+    </linearGradient></defs>
+    <path d="M0 0H400V320H0Z" fill="url(#sky-back-to-reading)"/>
+    <circle cx="235" cy="111" r="117" fill="#51dec7" opacity=".66"/>
+    <g fill="none" stroke="white" opacity=".35" stroke-width="1.5">
+      <path d="M-10 82q90-114 210-22T410 35"/><path d="M-10 96q90-114 210-22T410 49"/><path d="M-10 110q90-114 210-22T410 63"/><path d="M-10 124q90-114 210-22T410 77"/><path d="M-10 138q90-114 210-22T410 91"/>
+    </g>
+    <g class="symbol" transform="translate(202 105) rotate(-8)" fill="#fffdf8"><path d="M-84-40Q-35-56-5-27V59Q-40 36-84 50ZM84-40Q35-56 5-27V59Q40 36 84 50Z"/><path d="M-67-18Q-49-24-25-13M-67 1Q-49-5-25 6M-67 20Q-49 14-25 25" stroke="#085569" fill="none" stroke-width="6"/><path fill="#085569" d="M47-20L66-27V-9L53-6V20A14 11-20 1 1 47 11Z"/></g>
+    <g transform="translate(-65 257) rotate(-10)" fill="#12142c">
+      <path d="M0 0H540V180H0Z"/>
+      <rect x="0" y="7" width="34" height="167" fill="#fffcf6"/><rect x="36" y="7" width="34" height="167" fill="#fffcf6"/><rect x="72" y="7" width="34" height="167" fill="#fffcf6"/><rect x="108" y="7" width="34" height="167" fill="#fffcf6"/><rect x="144" y="7" width="34" height="167" fill="#fffcf6"/><rect x="180" y="7" width="34" height="167" fill="#fffcf6"/><rect x="216" y="7" width="34" height="167" fill="#fffcf6"/><rect x="252" y="7" width="34" height="167" fill="#fffcf6"/><rect x="288" y="7" width="34" height="167" fill="#51dec7"/><rect x="324" y="7" width="34" height="167" fill="#fffcf6"/><rect x="360" y="7" width="34" height="167" fill="#fffcf6"/><rect x="396" y="7" width="34" height="167" fill="#fffcf6"/><rect x="432" y="7" width="34" height="167" fill="#fffcf6"/><rect x="468" y="7" width="34" height="167" fill="#fffcf6"/><rect x="504" y="7" width="34" height="167" fill="#fffcf6"/>
+      <rect x="24" width="22" height="85" rx="3"/><rect x="60" width="22" height="85" rx="3"/><rect x="132" width="22" height="85" rx="3"/><rect x="168" width="22" height="85" rx="3"/><rect x="204" width="22" height="85" rx="3"/><rect x="276" width="22" height="85" rx="3"/><rect x="312" width="22" height="85" rx="3"/><rect x="384" width="22" height="85" rx="3"/><rect x="420" width="22" height="85" rx="3"/><rect x="456" width="22" height="85" rx="3"/>
+    </g></svg>
+      </div>
+      <div class="prose"><p>Me ha pasado algo curioso. He vuelto a dejar la lectura para más adelante. Esta vez, dentro de mi propia app.</p>
       <p>Fui añadiendo un lector de PDF, la posibilidad de hacer anotaciones en las partituras y una forma de organizar mi repertorio. Ya podía elegir una obra, abrir la partitura y escribir encima sin salir de SPino.</p>
       <p>En algún momento de ese proceso empecé a sentir que tenía el compañero ideal para aprender a tocar el piano.</p>
       <p>Y mientras tanto, la lectura a primera vista, que era el motivo por el que había empezado todo esto, se había quedado un poco abandonada.</p>
-      <p>Así que en la versión 7 quiero volver al principio. Sigo queriendo leer mejor.</p>
+      <p>Así que en la versión 7 quiero volver al principio. Sigo queriendo leer mejor.</p></div>
     </article>
-    <footer><a class="next" href="/journal/studio/"><span>Entrada anterior<strong lang="es">Una pianista, un reel y una idea</strong></span><span class="arrow" aria-hidden="true">→</span></a></footer></main>
-</div>
+    <footer>
+      <nav aria-label="Diario del desarrollador"><a href="/journal/studio/"><span>Entrada anterior<svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span><strong lang="es">Una pianista, un reel y una idea</strong></a><a href="/journal/feedback/"><span>Entrada siguiente<svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span><strong lang="es">¿Y tú, qué echas de menos?</strong></a></nav>
+      <div class="page-links"><a class="return" href="/journal/"><svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>Todas las entradas</a><a class="return" href="/"><svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>Volver a SPino</a></div>
+    </footer></main>
 </body>
 </html>

@@ -1,7 +1,8 @@
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { journalCopy } from '../../src/companion/developer-journal.js';
-import { themeButton, themeHead } from './theme.mjs';
+import { navigation } from './showcase.mjs';
+import { themeHead } from './theme.mjs';
 import { LANGUAGES, localizedPath, absoluteUrl, metadata, jsonLd, escapeHtml as esc } from './seo.mjs';
 
 const directory = new URL('../../docs/developer-journal/', import.meta.url);
@@ -16,11 +17,45 @@ const author = 'Miguel Coll';
 const route = entry => entry ? `/journal/${entry.id}/` : '/journal/';
 export const journalBases = [route(), ...entries.map(route)];
 export const journalLink = (lang, path = localizedPath(lang,route())) => `<a class="journal-link" href="${path}">${esc(journalCopy(lang).title)}</a>`;
-const motif = `<svg aria-hidden="true" class="motif" viewBox="0 0 152 42" fill="currentColor">
-  <path d="M1 10h150M1 15h150M1 20h150M1 25h150M1 30h150M76 10v20M144 10v20" stroke="currentColor" opacity=".55"/>
-  <path d="M149 10v20" stroke="currentColor" stroke-width="3"/>
-  ${[30,25,20,15,17.5,22.5,27.5].map((y,i) => `<g transform="translate(${12 + i*19 + (i>3?4:0)} ${y})"><ellipse rx="3.7" ry="2.55" transform="rotate(-22)" stroke="currentColor" ${i===6?'fill="none"':''}/><path d="${y<=20?'M-3.5 0v16':'M3.5 0v-16'}" stroke="currentColor" stroke-width="1.25"/></g>`).join('')}
-</svg>`;
+const copy = {
+  en: ['Read entry', 'Newer entry', 'Back to SPino'],
+  es: ['Leer entrada', 'Entrada siguiente', 'Volver a SPino'],
+  ca: ['Llegeix l’entrada', 'Entrada següent', 'Torna a SPino'],
+  de: ['Eintrag lesen', 'Neuerer Eintrag', 'Zurück zu SPino'],
+  hu: ['Bejegyzés olvasása', 'Újabb bejegyzés', 'Vissza a SPinóhoz'],
+};
+
+// The same illustrated cover identifies each story in the archive and on its own page.
+const covers = {
+  feedback: ['#6762de','#fd97bd', '<path d="M-65 -43h82q19 0 19 19V9q0 17-17 17H-20L-48 47l3-21h-20q-16 0-16-17v-35q0-17 16-17Z"/><g fill="#28234e"><circle cx="-49" cy="-8" r="6"/><circle cx="-23" cy="-8" r="6"/><circle cx="3" cy="-8" r="6"/></g><path fill="#29234d" d="M-3 15H69Q83 15 83 29V57Q83 71 69 71H63L65 86L44 71H-3Q-17 71-17 57V29Q-17 15-3 15Z"/><path d="M2 42h5m8-10v20m9-28v36m9-23v10m9-19v28m9-24v20m8-10h5" stroke="white" stroke-width="4" stroke-linecap="round"/>'],
+  'back-to-reading': ['#03688c','#51dec7','<path d="M-84-40Q-35-56-5-27V59Q-40 36-84 50ZM84-40Q35-56 5-27V59Q40 36 84 50Z"/><path d="M-67-18Q-49-24-25-13M-67 1Q-49-5-25 6M-67 20Q-49 14-25 25" stroke="#085569" fill="none" stroke-width="6"/><path fill="#085569" d="M47-20L66-27V-9L53-6V20A14 11-20 1 1 47 11Z"/>'],
+  studio: ['#b14775','#ffc17a','<rect x="-79" y="-48" width="158" height="106" rx="18"/><path d="M-17-25L31 5L-17 35Z" fill="#822758"/>'],
+  bach: ['#4141a0','#b3acff','<path d="M-43-40L58-57V30A23 17-23 1 1 47 17V-21L-32-7V46A23 17-23 1 1-43 33ZM-32-25L47-38V-46L-32-33Z" fill-rule="evenodd"/>'],
+  'without-a-piano': ['#04649c','#8ed8ff','<path d="M-88 5L85-56L-12 79L-23 22L57-37L-33 10ZM3 40L38 64L85-56Z"/>'],
+  free: ['#b33254','#fda29a','<path d="M0 65C-132-10-47-87 0-37C47-87 132-10 0 65Z"/>'],
+  'practice-notebook': ['#06795e','#d1e87c','<rect x="-53" y="-55" width="111" height="128" rx="13"/><path d="M-63-31h20M-63-5h20M-63 21h20M-63 47h20M-18 17l16 16L35-10" stroke="#0f5945" fill="none" stroke-linecap="round" stroke-width="10"/>'],
+  'sight-reader': ['#4248ad','#e796ff','<path d="M-99 4Q0-106 99 4Q0 114-99 4Z"/><circle cy="4" r="40" fill="#262258"/><circle cx="12" cy="-9" r="11"/>'],
+};
+
+function cover(item) {
+  const [ink, sky, symbol] = covers[item.id] || covers.bach;
+  const id = 'sky-' + item.id;
+  return `<svg class="cover" viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2=".95" y2=".6">
+      <stop stop-color="#161737"/><stop offset=".54" stop-color="${ink}"/><stop offset="1" stop-color="${sky}"/>
+    </linearGradient></defs>
+    <path d="M0 0H400V320H0Z" fill="url(#${id})"/>
+    <circle cx="235" cy="111" r="117" fill="${sky}" opacity=".66"/>
+    <g fill="none" stroke="white" opacity=".35" stroke-width="1.5">
+      ${[0,14,28,42,56].map(y => `<path d="M-10 ${82+y}q90-114 210-22T410 ${35+y}"/>`).join('')}
+    </g>
+    <g class="symbol" transform="translate(202 105) rotate(-8)" fill="#fffdf8">${symbol}</g>
+    <g transform="translate(-65 257) rotate(-10)" fill="#12142c">
+      <path d="M0 0H540V180H0Z"/>
+      ${Array.from({length:15},(_,i) => `<rect x="${i*36}" y="7" width="34" height="167" fill="${i===8?sky:'#fffcf6'}"/>`).join('')}
+      ${[1,2,4,5,6,8,9,11,12,13].map(i => `<rect x="${i*36-12}" width="22" height="85" rx="3"/>`).join('')}
+    </g></svg>`;
+}
 
 function renderPage(lang, current, picker) {
   const t = journalCopy(lang);
@@ -43,7 +78,6 @@ function renderPage(lang, current, picker) {
     return `<time datetime="${esc(stamp)}">${esc(label)}</time>`;
   }
   const byline = `<span class="byline">${author}</span>`;
-  const number = i => String(entries.length-i).padStart(2,'0');
   const data = {
     '@context':'https://schema.org', '@type':current?'BlogPosting':'Blog',
     url, inLanguage:lang, description, author:{'@type':'Person', name:author},
@@ -51,29 +85,45 @@ function renderPage(lang, current, picker) {
       ...(current.date ? {datePublished:current.date} : {}) }
     : {name:t.heading, blogPost:entries.map(item => ({'@type':'BlogPosting',headline:story(item).title,url:absoluteUrl(href(item))}))}),
   };
-  const arrow = '<span class="arrow" aria-hidden="true">→</span>';
-  const all = `<a class="journal-link back" href="${href()}"><span aria-hidden="true">←</span><span>${esc(t.index)}</span></a>`;
-  const body = current ? `<article lang="${contentLanguage(current)}">
-      <div class="meta">${byline} · ${date(current)}</div>
-      <h1>${esc(text.title)}</h1>
-      ${text.paragraphs.map(p => `<p>${esc(p)}</p>`).join('\n      ')}
+  const [read, newerLabel, homeLabel] = copy[lang];
+  const newer = entries[position-1];
+  const arrow = '<svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>';
+  const all = `<a class="return" href="${href()}">${arrow}${esc(t.index)}</a>`;
+  const home = `<a class="return" href="${localizedPath(lang)}">${arrow}${esc(homeLabel)}</a>`;
+  function adjacent(item,label) {
+    return item ? `<a href="${href(item)}"><span>${esc(label)}${arrow}</span><strong lang="${contentLanguage(item)}">${esc(story(item).title)}</strong></a>` : '';
+  }
+  const body = current ? `<div class="page-links">${all}<span>${esc(t.title)}</span></div>
+    <article lang="${contentLanguage(current)}">
+      <div class="title-page">
+        <div>
+          <div class="meta" lang="${lang}">${byline} · ${date(current)}</div>
+          <h1>${esc(text.title)}</h1>
+        </div>
+        ${cover(current)}
+      </div>
+      <div class="prose">${text.paragraphs.map(p => `<p>${esc(p)}</p>`).join('\n      ')}</div>
     </article>
-    <footer>${older ? `<a class="next" href="${href(older)}"><span>${esc(t.older)}<strong lang="${contentLanguage(older)}">${esc(story(older).title)}</strong></span>${arrow}</a>` : all}</footer>`
+    <footer>
+      <nav aria-label="${esc(t.title)}">${adjacent(older,t.older)}${adjacent(newer,newerLabel)}</nav>
+      <div class="page-links">${all}${home}</div>
+    </footer>`
     : `<div class="intro">
-      <div class="mast"><span>${esc(t.title)}</span>${motif}</div>
-      <h1>${esc(t.heading)}</h1>
-      <p>${esc(t.intro)}</p>${byline}
+      <div><span class="kicker">${esc(t.title)}</span><h1>${esc(t.heading)}</h1></div>
+      <div><p>${esc(t.intro)}</p>${byline}</div>
     </div>
     <ol reversed>${entries.map((item,i) => `
-      <li><a class="story" href="${href(item)}">
-        <span class="number" aria-hidden="true">${number(i)}</span>
+      <li><a class="story ${i?'archive':'latest'}" href="${href(item)}">
+        ${cover(item)}
         <div lang="${contentLanguage(item)}">
           <div class="meta" lang="${lang}">${i===0?`<span>${esc(t.latest)}</span> · `:''}${date(item)}</div>
           <h2>${esc(story(item).title)}</h2>
           <p>${esc(story(item).paragraphs[0])}</p>
-        </div>${arrow}
+${i===0?`          <span class="read" lang="${lang}">${esc(read)}${arrow}</span>`:''}
+        </div>${i?arrow:''}
       </a></li>`).join('')}
-    </ol>`;
+    </ol>
+    <div class="page-links">${home}</div>`;
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -85,22 +135,22 @@ ${themeHead}
 ${metadata({ path, lang, title, description, translationBase:route(current), type:current?'article':'website' })}
 ${jsonLd(data)}
 <link rel="icon" href="/img/icon.png">
-<link rel="stylesheet" href="/journal.css">
+<link rel="stylesheet" href="/showcase.css">
 <link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/journal.css">
+<script src="/showcase.js" defer></script>
 </head>
 <body>
-<div class="wrap">
-<header class="top"><a class="brand" href="${localizedPath(lang)}"><img src="/img/icon.png" alt="" width="36" height="36">SPino</a>${current?all:''}${themeButton(lang)}${picker(lang,'/',route(current).slice(1))}</header>
-<main>${body}</main>
-</div>
+${navigation({lang,root:'/'}, picker, route(current).slice(1))}
+<main class="shell journal">${body}</main>
 </body>
 </html>
 `;
 }
 
-export async function buildJournal(out, picker, sharedStyles) {
+export async function buildJournal(out, picker) {
   const styles = await readFile(new URL('./journal.css',import.meta.url), 'utf8');
-  await writeFile(join(out,'journal.css'), sharedStyles + '\n' + styles);
+  await writeFile(join(out,'journal.css'), styles);
   for (const lang of LANGUAGES) {
     for (const item of [null, ...entries]) {
       const dir = join(out, localizedPath(lang,route(item)));

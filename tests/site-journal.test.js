@@ -49,7 +49,17 @@ function checkMetadata(doc, lang, entry) {
     assert.equal(alternate?.getAttribute('href'), journal(language === 'x-default' ? 'es' : language, entry?.id), url);
   }
   const header = elements(doc, 'header')[0];
-  assert.ok(links(header, url).includes(home(lang)), 'Missing home link from ' + url);
+  const menu = links(header, url);
+  for (const section of ['', '#features', '#catalogue', '#beta', '#downloads', '#faq', 'journal/']) {
+    assert.ok(menu.includes(home(lang) + section), 'Missing navigation to ' + section + ' from ' + url);
+  }
+  assert.ok(elements(header, 'a').some(a => a.getAttribute('aria-current') === 'location' &&
+    new URL(a.getAttribute('href'), url).href === journal(lang)), url);
+  assert.equal(elements(header, 'button').filter(button => button.getAttribute('class') === 'theme-toggle').length, 1, url);
+  assert.ok(elements(doc, 'script').some(script => script.getAttribute('src') === '/showcase.js'), url);
+  for (const css of ['/showcase.css', '/theme.css', '/journal.css']) {
+    assert.ok(tags.some(tag => tag.getAttribute('href') === css), url);
+  }
   const picker = elements(header, 'a').filter(a => a.hasAttribute('hreflang'));
   assert.equal(picker.length, languages.length - 1);
   for (const language of languages.filter(code => code !== lang)) {
@@ -112,7 +122,7 @@ for (const lang of languages) {
     }
   });
 
-  test('Journal articles retain the original paragraphs, dates and links to older entries · ' + lang, () => {
+  test('Journal articles retain the original paragraphs and dates with two-way navigation · ' + lang, () => {
     for (const [i, entry] of entries.entries()) {
       const url = journal(lang, entry.id);
       const doc = page(url);
@@ -125,9 +135,13 @@ for (const lang of languages) {
       assert.deepEqual(elements(article, 'p').map(text), story(entry, lang).paragraphs, url);
       assert.ok(links(elements(doc, 'header')[0], url).includes(journal(lang)), 'Missing return link from ' + url);
       const footer = elements(body, 'footer')[0];
-      const older = entries[i + 1];
-      assert.deepEqual(links(footer, url), [journal(lang, older?.id)], url);
-      assert.ok(text(footer).includes(older ? story(older, lang).title : journalCopy(lang).index), url);
+      const neighbors = [entries[i + 1], entries[i - 1]].filter(Boolean);
+      assert.deepEqual(links(footer, url), [
+        ...neighbors.map(entry => journal(lang, entry.id)), journal(lang), home(lang)
+      ], url);
+      for (const neighbor of neighbors) assert.ok(text(footer).includes(story(neighbor, lang).title), url);
+      assert.ok(text(footer).includes(journalCopy(lang).index), url);
+      assert.equal(links(body, url).filter(link => link === journal(lang)).length, 2, url);
     }
   });
 }

@@ -1,4 +1,5 @@
-import {navigation,overview,gallery,footer} from './showcase.mjs';
+import {arcadePreview} from './arcade-preview.mjs';
+import {navigation,overview,features,footer} from './showcase.mjs';
 import {themeHead} from './theme.mjs';
 import {readingDemo} from './reading-demo.mjs';
 import {buildJournal, journalBases} from './journal.mjs';
@@ -62,16 +63,6 @@ function downloads(t){
 }
 
 function languagePicker(lang,root,trail=''){const names={"es":"Español","en":"English","ca":"Català","de":"Deutsch","hu":"Magyar"};return `<details class="language-picker"><summary aria-label="${names[lang]} — ${lang==='de'?'Sprache ändern':lang==='hu'?'Nyelv módosítása':lang==='ca'?'Canvia l’idioma':lang==='es'?'Cambiar idioma':'Change language'}" title="${names[lang]}"><span class="flag flag-${lang}" aria-hidden="true"></span></summary><div class="language-options">${['es','en','ca','de','hu'].filter(l=>l!==lang).map(l=>`<a href="${root}${l==='es'?'':l+'/'}${trail}" lang="${l}" hreflang="${l}"><span class="flag flag-${l}" aria-hidden="true"></span>${names[l]}</a>`).join('')}</div></details>`; }
-const SHARED_STYLE = `.flag-de{background:linear-gradient(#171717 33.33%,#ce2028 33.33% 66.66%,#ffce36 66.66%)}.flag-hu{background:linear-gradient(#ce293e 33.33%,#fff 33.33% 66.66%,#477050 66.66%)}.language-picker{position:relative;z-index:5}.language-picker summary{list-style:none;cursor:pointer;border:1px solid #615b72;border-radius:10px;padding:10px;display:flex;align-items:center;background:#29263a}.language-picker summary::-webkit-details-marker{display:none}.language-picker summary:focus-visible,.language-picker a:focus-visible{outline:3px solid #ffdf69;outline-offset:3px}.language-options{position:absolute;right:0;top:100%;margin-top:8px;min-width:160px;background:#29263a;border:1px solid #615b72;border-radius:12px;padding:5px;box-shadow:0 8px 24px #0005}.language-options a{display:flex;align-items:center;gap:10px;color:#fff5ee;text-decoration:none;padding:10px;border-radius:7px;white-space:nowrap}.language-options a:hover{background:#454057}.flag{display:inline-block;width:30px;height:21px;border-radius:3px;box-shadow:0 0 0 1px #ffffff40;flex-shrink:0}.flag-es{background:linear-gradient(#b72730 25%,#ffd451 25% 75%,#b72730 75%)}.flag-ca{background:repeating-linear-gradient(to bottom,#f5ce43 0 11.11%,#c9353d 11.11% 22.22%)}.flag-en{background:linear-gradient(90deg,transparent 41%,#c83041 41% 59%,transparent 59%),linear-gradient(transparent 35%,#c83041 35% 65%,transparent 65%),linear-gradient(90deg,transparent 32%,#fff 32% 68%,transparent 68%),linear-gradient(transparent 25%,#fff 25% 75%,transparent 75%),linear-gradient(33deg,transparent 43%,#fff 43% 48%,#c83041 48% 52%,#fff 52% 57%,transparent 57%),linear-gradient(-33deg,transparent 43%,#fff 43% 48%,#c83041 48% 52%,#fff 52% 57%,transparent 57%),#253d88}:root{--bg:#14161a;--panel:#1d2027;--line:#2c313a;--text:#e8eaed;--muted:#a3abb7;--accent:#4f8cff}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-a{color:var(--accent)}img{max-width:100%;height:auto;display:block}
-.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
-header.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
-.brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:700;font-size:20px}.brand img{width:36px;height:36px}
-.journal-link{display:flex;align-items:center;margin-left:auto;margin-right:clamp(10px,2.5vw,26px);min-height:44px;text-align:right;font-size:.925rem;line-height:1.3;color:#98dfd1;text-underline-offset:4px;text-decoration-thickness:1px;text-wrap:balance}
-.journal-link:hover,.journal-link:focus-visible{color:white}
-@media(max-width:450px){.journal-link{font-size:.815rem;margin-inline:10px}.brand{gap:7px;font-size:18px}.brand img{width:32px;height:32px}}
-`;
 function page(t) {
   const shot = (name, i) => `<img src="${t.root}img/${t.lang}/${name}.png?v=2026-11-07-calendar-library-progress-01" alt="${t.shotAlt[i]}" width="1080" height="1920" loading="lazy">`;
   return `<!doctype html>
@@ -99,17 +90,16 @@ ${downloads(t)}
 ${readingDemo(t,releasePlan.beta)}
 ${catalogueSection(t)}
 <section id="hanon" class="hanon-demo" aria-labelledby="hanon-title"><h2 id="hanon-title">${t.hanon.title}</h2><p>${t.hanon.description}</p><figure><video controls playsinline preload="none" width="1920" height="804" poster="${t.root}media/hanon-warmups-2026-10-20.jpg" aria-label="${t.hanon.label}" aria-describedby="hanon-caption"><source src="${t.root}media/hanon-warmups-2026-10-20.mp4" type="video/mp4"><a href="${t.root}media/hanon-warmups-2026-10-20.mp4">${t.hanon.fallback}</a></video><figcaption id="hanon-caption"><span>${t.hanon.caption}</span><a href="${t.root}media/hanon-warmups-2026-10-20-credits.txt">${t.hanon.credits}</a></figcaption></figure></section>
-<section id="features"><h2>${t.featuresTitle}</h2><div class="features">${t.features.map(([k, h, p]) => `<article class="feature"><details name="tools"><summary>${ICONS[k]}<h3>${h}</h3></summary><p>${p}</p></details></article>`).join('')}</div></section>
-${gallery(t, SHOTS, shot)}
+${features(t, SHOTS, shot, ICONS)}
 <div id="help">
 ${faqSection(t)}
 <div class="privacy">${ICONS.lock}<div><h2>${t.privacyTitle}</h2><p>${t.privacy}</p><a href="${t.root}privacy/">${t.privacyLink}</a></div></div></div>
-<section id="arcade"><div class="feature"><h2>Spino Arcade · ${t.lang==='de'?'Spiellabor':t.lang==='hu'?'Zenei játéklabor':t.lang==='ca'?'Laboratori de joc':t.lang==='en'?'Play lab':'Laboratorio de juego'}</h2><p>${t.lang==='de'?'Ein Musikspiel aus der SPino-Familie. Lies bewegte Noten, halte den Rhythmus und sammle Serien — mit gesampelten Instrumenten und schrittweisem Fortschritt.':t.lang==='hu'?'Zenei játék a SPino családból. Olvass mozgó hangjegyeket, tartsd a ritmust, és építs sorozatokat, mintavételezett hangszerekkel és fokozatos fejlődéssel.':t.lang==='ca'?'Un joc musical nascut de Spino: Smart Piano Notebook. Llegeix notes en moviment, segueix el ritme i encadena ratxes, amb instruments amb mostres i progressió gradual.':t.lang==='en'?'A musical game born from Spino: Smart Piano Notebook. Read moving notes, keep the rhythm and build streaks, with sampled instruments and gentle progression.':'Un juego musical nacido de Spino: Smart Piano Notebook. Lee notas en movimiento, sigue el ritmo y encadena rachas, con instrumentos con muestras y progresión gradual.'}</p><p><a href="${t.root+'arcade/'+(t.lang==='es'?'':(['de','hu'].includes(t.lang)?'en':t.lang)+'/')}">${t.lang==='de'?'Spino Arcade 1.0 entdecken (Englisch)':t.lang==='hu'?'Fedezd fel a Spino Arcade 1.0-t (angol)':t.lang==='ca'?'Descobreix Spino Arcade 1.0':t.lang==='en'?'Discover Spino Arcade 1.0':'Descubre Spino Arcade 1.0'} →</a></p></div></section></main>
+${arcadePreview(t)}</main>
 ${footer(t)}
 ${releaseDialog(t.lang)}
 </body>
 </html>
-`;
+`.replace(/[ \t]+$/gm,'');
 }
 
 export {page,COPY};
@@ -174,10 +164,14 @@ for (const lang of ['es','en','ca']) {
 const arcadePrivacy = join(OUT, 'arcade/privacy/index.html');
 await writeFile(arcadePrivacy, enhanceStaticPage(await readFile(arcadePrivacy, 'utf8'), {path:'/arcade/privacy/',lang:'en'}));
 await writeFile(join(OUT, 'robots.txt'), ROBOTS);
-for (const name of ['showcase.css','showcase.js','theme.css','reading-demo.css']) {
+await cp('scripts/site/arcade-preview-assets', join(OUT, 'arcade-preview-assets'), { recursive:true });
+const sheets = ['showcase','score-hero','feature-tour','arcade-preview'];
+const css = await Promise.all(sheets.map(name => readFile(join('scripts/site',name+'.css'),'utf8')));
+await writeFile(join(OUT,'showcase.css'),css.join('\n'));
+for (const name of ['showcase.js','theme.css','reading-demo.css']) {
   await copyFile(join('scripts/site',name),join(OUT,name));
 }
-await buildJournal(OUT, languagePicker, SHARED_STYLE);
+await buildJournal(OUT, languagePicker);
 await writeFile(join(OUT, 'sitemap.xml'), sitemap(journalBases));
 await cp('scripts/site/media', join(OUT, 'media'), { recursive: true, mode:fsConstants.COPYFILE_FICLONE });
 console.log('site/ built');

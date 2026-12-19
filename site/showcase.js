@@ -1,4 +1,4 @@
-// The site is fully linked without JavaScript. Enhance navigation and the two galleries.
+// The site is fully linked without JavaScript. Enhance the shared menu, product tour and image viewer.
 (() => {
   const menus = Array.from(document.querySelectorAll('.masthead details'));
   function closeOthers(target) {
@@ -15,6 +15,8 @@
   });
   document.addEventListener('focusin', event => closeOthers(event.target.closest('details')));
 
+  if (!document.getElementById('home')) return;
+
   const links = document.querySelectorAll('.masthead a[href^="#"]');
   const translations = document.querySelectorAll('.language-options a');
   function navigate(moveFocus) {
@@ -27,6 +29,7 @@
     }
     for (const link of translations) link.hash = target ? location.hash : '';
     if (hash !== '#hanon') document.querySelector('#hanon video').pause();
+    if (hash === '#features') schedule();
     if (moveFocus) {
       const heading = section.querySelector('h1,h2') || section;
       heading.tabIndex = -1;
@@ -40,7 +43,7 @@
     }
   }
   addEventListener('hashchange', () => navigate(true));
-  navigate(false);
+
 
   const controls = document.querySelector('.selector');
   const buttons = controls.querySelectorAll('button');
@@ -53,31 +56,100 @@
     });
   }));
 
-  const slides = document.querySelector('.slides');
-  const steppers = document.querySelector('.steppers');
-  const [back, next] = steppers.querySelectorAll('button');
-  const items = Array.from(slides.children);
-  let index = 0;
-  function show(i) {
-    index = (i + items.length) % items.length;
-    items.forEach((item,j) => item.hidden = index !== j);
-    steppers.querySelector('output').textContent = (index+1) + ' / ' + items.length;
+  // Follow normal scrolling. Keep the matching device on screen only when
+  // there is room for the story and its screenshot side by side.
+  const tour = document.querySelector('.tour');
+  const scenes = Array.from(tour.querySelectorAll('.scene'));
+  const wide = matchMedia('(min-width:700px) and (orientation:landscape),(min-width:1025px)');
+  const motion = matchMedia('(prefers-reduced-motion:no-preference)');
+  const header = document.querySelector('.masthead');
+  let scheduled = false;
+  function followScroll() {
+    scheduled = false;
+    if (!tour.getClientRects().length) return;
+    const center = (innerHeight + header.offsetHeight) / 2;
+    const rects = scenes.map(scene => scene.firstElementChild.getBoundingClientRect());
+    const index = rects.findIndex(r => r.bottom >= center);
+    const active = index < 0 ? scenes.length - 1 : index;
+    scenes.forEach((scene,i) => {
+      const current = i === active;
+      scene.classList.toggle('active', current);
+      scene.querySelector('figure').inert = wide.matches && !current;
+      if (current && motion.matches && wide.matches) {
+        const rect = rects[i];
+        const dy = (rect.top + rect.height/2 - center) / Math.max(rect.height,1);
+        scene.style.setProperty('--drift', Math.round(32 * dy) + 'px');
+      }
+    });
   }
-  back.onclick = () => show(index-1);
-  next.onclick = () => show(index+1);
-  document.getElementById('gallery').addEventListener('keydown', event => {
-    if (event.key === 'ArrowLeft') show(index-1);
-    if (event.key === 'ArrowRight') show(index+1);
-  });
-  let origin;
-  slides.addEventListener('touchstart', event => origin = event.touches[0], {passive:true});
-  slides.addEventListener('touchend', event => {
-    if (!origin || event.touches.length) return;
-    const dx = event.changedTouches[0].clientX - origin.clientX;
-    const dy = event.changedTouches[0].clientY - origin.clientY;
-    if (Math.abs(dx) > Math.max(50, Math.abs(dy)*1.5)) show(index + (dx < 0 ? 1 : -1));
-    origin = null;
-  }, {passive:true});
-  steppers.hidden = false;
-  show(0);
+  function schedule() {
+    if (scheduled || !tour.getClientRects().length) return;
+    scheduled = true;
+    requestAnimationFrame(followScroll);
+  }
+  if ('inert' in HTMLElement.prototype) {
+    tour.classList.add('enhanced');
+    addEventListener('scroll', schedule, {passive:true});
+    addEventListener('resize', schedule);
+    addEventListener('pageshow', schedule);
+    tour.addEventListener('toggle', schedule, true);
+    scenes.forEach((scene, i) => {
+      const button = scene.querySelector('.advance');
+      if (!button) return;
+      button.hidden = false;
+      button.onclick = () => {
+        const heading = scenes[i+1].querySelector('h3');
+        heading.tabIndex = -1;
+        heading.focus({preventScroll:true});
+        scenes[i+1].firstElementChild.scrollIntoView({block:'start',behavior:motion.matches?'smooth':'instant'});
+      };
+    });
+  }
+
+  const zoom = document.querySelector('.zoom');
+  if (zoom.showModal) {
+    const images = Array.from(tour.querySelectorAll('.frames img'));
+    const large = zoom.querySelector('img');
+    let index = 0;
+    function enlarge(i) {
+      index = (i + images.length) % images.length;
+      const image = images[index];
+      large.parentNode.scrollTop = 0;
+      large.src = image.src;
+      large.alt = image.alt;
+      zoom.querySelector('figcaption').textContent = (index+1) + ' / ' + images.length + ' · ' + image.alt;
+      if (!zoom.open) zoom.showModal();
+    }
+    scenes.forEach(scene => {
+      const button = scene.querySelector('.enlarge');
+      button.hidden = false;
+      button.onclick = () => enlarge(images.indexOf(scene.querySelector('img')));
+    });
+    images.forEach((image,i) => image.parentNode.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      enlarge(i);
+    }));
+    zoom.querySelector('.zoom-prev').onclick = () => enlarge(index-1);
+    zoom.querySelector('.zoom-next').onclick = () => enlarge(index+1);
+    zoom.querySelector('.zoom-close').onclick = () => zoom.close();
+    zoom.addEventListener('click', event => {
+      if (event.target === zoom) zoom.close();
+    });
+    zoom.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft') enlarge(index-1);
+      if (event.key === 'ArrowRight') enlarge(index+1);
+    });
+    let origin;
+    zoom.addEventListener('touchstart', event => origin = event.touches[0], {passive:true});
+    zoom.addEventListener('touchend', event => {
+      if (!origin || event.touches.length) return;
+      const dx = event.changedTouches[0].clientX - origin.clientX;
+      const dy = event.changedTouches[0].clientY - origin.clientY;
+      if (Math.abs(dx) > Math.max(50, Math.abs(dy)*1.5)) enlarge(index + (dx < 0 ? 1 : -1));
+      origin = null;
+    }, {passive:true});
+    addEventListener('hashchange', () => { if (zoom.open) zoom.close(); });
+  }
+  navigate(false);
 })();

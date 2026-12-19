@@ -58,28 +58,68 @@
 <meta name="twitter:image:alt" content="És neked mi hiányzik? · Fejlesztői napló · SPino">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","url":"https://spinoapp.com/hu/journal/feedback/","inLanguage":"hu","description":"Valahányszor megnézem a Play Áruházat, azt látom, hogy egyre többen használjátok a SPinót. És mindig ott motoszkál bennem a kérdés, hogy vajon mit gondoltok róla.","author":{"@type":"Person","name":"Miguel Coll"},"headline":"És neked mi hiányzik?","isPartOf":{"@type":"Blog","url":"https://spinoapp.com/hu/journal/","name":"Két billentyűzet között"},"datePublished":"2026-12-19"}</script>
 <link rel="icon" href="/img/icon.png">
-<link rel="stylesheet" href="/journal.css">
+<link rel="stylesheet" href="/showcase.css">
 <link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/journal.css">
+<script src="/showcase.js" defer></script>
 </head>
 <body>
-<div class="wrap">
-<header class="top"><a class="brand" href="/hu/"><img src="/img/icon.png" alt="" width="36" height="36">SPino</a><a class="journal-link back" href="/hu/journal/"><span aria-hidden="true">←</span><span>Összes bejegyzés</span></a><button class="theme-toggle" type="button" aria-label="Váltás világos módra" data-light="Váltás világos módra" data-dark="Váltás sötét módra">
+<header class="masthead">
+    <nav class="shell" aria-label="SPino">
+      <a class="brand" href="/hu/"><img src="/img/icon.png" width="34" height="34" alt="">SPino</a>
+      <details class="explore">
+        <summary><span>Felfedezés</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><svg class="hamburger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></summary>
+        <div class="flyout">
+          <a href="/hu/">Kezdőlap</a><a href="/hu/#features">Funkciók</a>
+          <a href="/hu/#beta">Lapról olvasás · Beta 7</a>
+          <a href="/hu/#catalogue">Katalógus</a>
+          <a href="/hu/#hanon">Hanon</a><a href="/hu/journal/" aria-current="location">Napló</a>
+          <a href="/hu/#arcade">SPino Arcade</a><a href="/hu/#faq">Súgó</a>
+        </div>
+      </details>
+      <div class="shortcuts"><a href="/hu/#features">Funkciók</a><a href="/hu/#catalogue">Katalógus</a><a href="/hu/journal/" aria-current="location">Napló</a><a href="/hu/#beta">Beta 7</a></div>
+      <div class="utilities"><button class="theme-toggle" type="button" aria-label="Váltás világos módra" data-light="Váltás világos módra" data-dark="Váltás sötét módra">
     <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
       <g class="theme-sun"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></g>
       <path class="theme-moon" d="M20.9 14.1A9.2 9.2 0 0 1 9.9 3.1a9.2 9.2 0 1 0 11 11Z"/>
     </svg>
-  </button><details class="language-picker"><summary aria-label="Magyar — Nyelv módosítása" title="Magyar"><span class="flag flag-hu" aria-hidden="true"></span></summary><div class="language-options"><a href="/journal/feedback/" lang="es" hreflang="es"><span class="flag flag-es" aria-hidden="true"></span>Español</a><a href="/en/journal/feedback/" lang="en" hreflang="en"><span class="flag flag-en" aria-hidden="true"></span>English</a><a href="/ca/journal/feedback/" lang="ca" hreflang="ca"><span class="flag flag-ca" aria-hidden="true"></span>Català</a><a href="/de/journal/feedback/" lang="de" hreflang="de"><span class="flag flag-de" aria-hidden="true"></span>Deutsch</a></div></details></header>
-<main><article lang="hu">
-      <div class="meta"><span class="byline">Miguel Coll</span> · <time datetime="2026-12-19">2026. december 19.</time></div>
-      <h1>És neked mi hiányzik?</h1>
-      <p>Valahányszor megnézem a Play Áruházat, azt látom, hogy egyre többen használjátok a SPinót. És mindig ott motoszkál bennem a kérdés, hogy vajon mit gondoltok róla.</p>
+  </button><details class="language-picker"><summary aria-label="Magyar — Nyelv módosítása" title="Magyar"><span class="flag flag-hu" aria-hidden="true"></span></summary><div class="language-options"><a href="/journal/feedback/" lang="es" hreflang="es"><span class="flag flag-es" aria-hidden="true"></span>Español</a><a href="/en/journal/feedback/" lang="en" hreflang="en"><span class="flag flag-en" aria-hidden="true"></span>English</a><a href="/ca/journal/feedback/" lang="ca" hreflang="ca"><span class="flag flag-ca" aria-hidden="true"></span>Català</a><a href="/de/journal/feedback/" lang="de" hreflang="de"><span class="flag flag-de" aria-hidden="true"></span>Deutsch</a></div></details></div>
+      <a href="/hu/#downloads" class="cta nav-download">Letöltés</a>
+    </nav>
+  </header>
+<main class="shell journal"><div class="page-links"><a class="return" href="/hu/journal/"><svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>Összes bejegyzés</a><span>Fejlesztői napló</span></div>
+    <article lang="hu">
+      <div class="title-page">
+        <div>
+          <div class="meta" lang="hu"><span class="byline">Miguel Coll</span> · <time datetime="2026-12-19">2026. december 19.</time></div>
+          <h1>És neked mi hiányzik?</h1>
+        </div>
+        <svg class="cover" viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="sky-feedback" x1="0" y1="0" x2=".95" y2=".6">
+      <stop stop-color="#161737"/><stop offset=".54" stop-color="#6762de"/><stop offset="1" stop-color="#fd97bd"/>
+    </linearGradient></defs>
+    <path d="M0 0H400V320H0Z" fill="url(#sky-feedback)"/>
+    <circle cx="235" cy="111" r="117" fill="#fd97bd" opacity=".66"/>
+    <g fill="none" stroke="white" opacity=".35" stroke-width="1.5">
+      <path d="M-10 82q90-114 210-22T410 35"/><path d="M-10 96q90-114 210-22T410 49"/><path d="M-10 110q90-114 210-22T410 63"/><path d="M-10 124q90-114 210-22T410 77"/><path d="M-10 138q90-114 210-22T410 91"/>
+    </g>
+    <g class="symbol" transform="translate(202 105) rotate(-8)" fill="#fffdf8"><path d="M-65 -43h82q19 0 19 19V9q0 17-17 17H-20L-48 47l3-21h-20q-16 0-16-17v-35q0-17 16-17Z"/><g fill="#28234e"><circle cx="-49" cy="-8" r="6"/><circle cx="-23" cy="-8" r="6"/><circle cx="3" cy="-8" r="6"/></g><path fill="#29234d" d="M-3 15H69Q83 15 83 29V57Q83 71 69 71H63L65 86L44 71H-3Q-17 71-17 57V29Q-17 15-3 15Z"/><path d="M2 42h5m8-10v20m9-28v36m9-23v10m9-19v28m9-24v20m8-10h5" stroke="white" stroke-width="4" stroke-linecap="round"/></g>
+    <g transform="translate(-65 257) rotate(-10)" fill="#12142c">
+      <path d="M0 0H540V180H0Z"/>
+      <rect x="0" y="7" width="34" height="167" fill="#fffcf6"/><rect x="36" y="7" width="34" height="167" fill="#fffcf6"/><rect x="72" y="7" width="34" height="167" fill="#fffcf6"/><rect x="108" y="7" width="34" height="167" fill="#fffcf6"/><rect x="144" y="7" width="34" height="167" fill="#fffcf6"/><rect x="180" y="7" width="34" height="167" fill="#fffcf6"/><rect x="216" y="7" width="34" height="167" fill="#fffcf6"/><rect x="252" y="7" width="34" height="167" fill="#fffcf6"/><rect x="288" y="7" width="34" height="167" fill="#fd97bd"/><rect x="324" y="7" width="34" height="167" fill="#fffcf6"/><rect x="360" y="7" width="34" height="167" fill="#fffcf6"/><rect x="396" y="7" width="34" height="167" fill="#fffcf6"/><rect x="432" y="7" width="34" height="167" fill="#fffcf6"/><rect x="468" y="7" width="34" height="167" fill="#fffcf6"/><rect x="504" y="7" width="34" height="167" fill="#fffcf6"/>
+      <rect x="24" width="22" height="85" rx="3"/><rect x="60" width="22" height="85" rx="3"/><rect x="132" width="22" height="85" rx="3"/><rect x="168" width="22" height="85" rx="3"/><rect x="204" width="22" height="85" rx="3"/><rect x="276" width="22" height="85" rx="3"/><rect x="312" width="22" height="85" rx="3"/><rect x="384" width="22" height="85" rx="3"/><rect x="420" width="22" height="85" rx="3"/><rect x="456" width="22" height="85" rx="3"/>
+    </g></svg>
+      </div>
+      <div class="prose"><p>Valahányszor megnézem a Play Áruházat, azt látom, hogy egyre többen használjátok a SPinót. És mindig ott motoszkál bennem a kérdés, hogy vajon mit gondoltok róla.</p>
       <p>Amikor beépítettem a skálákat és a kottaolvasót, pontosan tudtam, kinek jönnek majd jól. Nekem.</p>
       <p>Nagyon szeretném, ha neked is hasznosabb lenne a SPino. De hiába nézegetem a Play Áruház számait, azokból sosem fogom megtudni, mi hiányzik neked, amikor leülsz a zongorához.</p>
       <p>Aztán eszembe jutott valami. Amikor frissíted az appot, elmesélem, min változtattam. Miért ne mondhatnád el rögtön te is, hogy min változtatnál?</p>
       <p>November 29-én az újdonságokról szóló értesítőbe bekerült a „Visszajelzés küldése” gomb, hogy írhass nekem e-mailt. December 14-én hozzáadtam a „Funkció javaslata” lehetőséget. Ezt a profilodban is megtalálod, hátha csak később jut eszedbe valami.</p>
-      <p>Úgyhogy itt is megkérdezem. Amikor legutóbb leültél zongorázni, mit szerettél volna megtenni a SPinóval, amire még nincs lehetőség?</p>
+      <p>Úgyhogy itt is megkérdezem. Amikor legutóbb leültél zongorázni, mit szerettél volna megtenni a SPinóval, amire még nincs lehetőség?</p></div>
     </article>
-    <footer><a class="next" href="/hu/journal/back-to-reading/"><span>Korábbi bejegyzés<strong lang="hu">És a kottaolvasás?</strong></span><span class="arrow" aria-hidden="true">→</span></a></footer></main>
-</div>
+    <footer>
+      <nav aria-label="Fejlesztői napló"><a href="/hu/journal/back-to-reading/"><span>Korábbi bejegyzés<svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span><strong lang="hu">És a kottaolvasás?</strong></a></nav>
+      <div class="page-links"><a class="return" href="/hu/journal/"><svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>Összes bejegyzés</a><a class="return" href="/hu/"><svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>Vissza a SPinóhoz</a></div>
+    </footer></main>
 </body>
 </html>

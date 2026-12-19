@@ -1,3 +1,6 @@
+import { featureTour } from './feature-tour.mjs';
+import { scoreHero } from './score-hero.mjs';
+import { localizedPath } from './seo.mjs';
 import { themeButton } from './theme.mjs';
 
 const labels = {
@@ -29,25 +32,27 @@ const labels = {
 };
 const chevron = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>';
 
-export function navigation(t, picker) {
+export function navigation(t, picker, trail = '') {
   const c = labels[t.lang];
-  const quickLinks = `<a href="#catalogue">${c.scores}</a><a href="journal/">${c.journal}</a><a href="#beta">Beta 7</a>`;
+  const root = trail ? localizedPath(t.lang) : '';
+  const journal = `<a href="${root}journal/"${trail?' aria-current="location"':''}>${c.journal}</a>`;
+  const quickLinks = `<a href="${root}#features">${c.tools}</a><a href="${root}#catalogue">${c.scores}</a>${journal}<a href="${root}#beta">Beta 7</a>`;
   return `<header class="masthead">
     <nav class="shell" aria-label="SPino">
-      <a class="brand" href="#home"><img src="${t.root}img/icon.png" width="34" height="34" alt="">SPino</a>
+      <a class="brand" href="${root || '#home'}"><img src="${t.root}img/icon.png" width="34" height="34" alt="">SPino</a>
       <details class="explore">
         <summary><span>${c.explore}</span>${chevron}<svg class="hamburger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></summary>
         <div class="flyout">
-          <a href="#home">${c.home}</a><a href="#features">${c.tools}</a>
-          <a href="#beta">${c.reading} · Beta 7</a>
-          <a href="#catalogue">${c.scores}</a><a href="#gallery">${c.gallery}</a>
-          <a href="#hanon">Hanon</a><a href="journal/">${c.journal}</a>
-          <a href="#arcade">SPino Arcade</a><a href="#faq">${c.help}</a>
+          <a href="${root || '#home'}">${c.home}</a><a href="${root}#features">${c.tools}</a>
+          <a href="${root}#beta">${c.reading} · Beta 7</a>
+          <a href="${root}#catalogue">${c.scores}</a>
+          <a href="${root}#hanon">Hanon</a>${journal}
+          <a href="${root}#arcade">SPino Arcade</a><a href="${root}#faq">${c.help}</a>
         </div>
       </details>
       <div class="shortcuts">${quickLinks}</div>
-      <div class="utilities">${themeButton(t.lang)}${picker(t.lang,t.root)}</div>
-      <a href="#downloads" class="cta nav-download">${c.download}</a>
+      <div class="utilities">${themeButton(t.lang)}${picker(t.lang,t.root,trail)}</div>
+      <a href="${root}#downloads" class="cta nav-download">${c.download}</a>
     </nav>
   </header>`;
 }
@@ -64,7 +69,7 @@ export function overview(t, shots) {
     </div>
     <div class="product">
       <div class="devices">
-        <div class="tablet"><img src="${photo('wide-reading')}" alt="${t.wideAlt}" width="2560" height="1600" fetchpriority="high"></div>
+        <div class="tablet">${scoreHero(t)}</div>
         <div class="mobile">
           ${[0,2,5].map((idx,i)=>`<img class="phone" width="1080" height="1920" src="${photo(shots[idx])}" alt="${t.shotAlt[idx]}" ${i?'hidden':'fetchpriority="high"'}>`).join('')}
         </div>
@@ -76,25 +81,15 @@ export function overview(t, shots) {
   </section>`;
 }
 
-export function gallery(t, shots, shot) {
-  const c = labels[t.lang];
-  return `<section id="gallery">
-    <div class="gallery-head"><h2>${t.shotsTitle}</h2><div class="steppers" hidden>
-      <button aria-label="${c.previous}">${chevron}</button><output></output><button aria-label="${c.next}">${chevron}</button>
-    </div></div>
-    <div class="slides">
-      ${shots.map((name,i)=>`<figure>${shot(name,i)}<figcaption>${t.shotAlt[i]}</figcaption></figure>`).join('')}
-      ${['wide','landscape'].map(name=>`<figure><img src="${t.root}img/${t.lang}/${name}-reading.png?v=2026-10-23-de-hu-04" alt="${t[name+'Alt']}" loading="lazy"><figcaption>${t[name+'Alt']}</figcaption></figure>`).join('')}
-    </div>
-    <p class="shots-note">${t.shotsNote}</p>
-  </section>`;
+export function features(t, shots, shot, icons) {
+  return featureTour(t, shots, shot, icons, labels[t.lang], chevron);
 }
 
 export function footer(t) {
   const c = labels[t.lang];
   return `<footer class="shell">
     <span>© ${new Date().getFullYear()} ${t.footer}</span>
-    <nav><a href="#features">${c.tools}</a><a href="#gallery">${c.gallery}</a><a href="#faq">${c.help}</a>
+    <nav><a href="#features">${c.tools}</a><a href="journal/">${c.journal}</a><a href="#arcade">SPino Arcade</a><a href="#faq">${c.help}</a>
     <a href="mailto:support@spinoapp.com">${t.contact}</a><a href="${t.root}privacy/">${t.privacyLink}</a></nav>
   </footer>`;
 }

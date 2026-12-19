@@ -5,7 +5,7 @@ import { DOMParser } from '@xmldom/xmldom';
 import { COPY, page } from '../scripts/site/build-site.mjs';
 
 for (const copy of Object.values(COPY)) {
-  test('Product navigation, gallery, theme and reading examples · ' + copy.lang, () => {
+  test('Product navigation, illustrated tour, theme and reading examples · ' + copy.lang, () => {
     const html = page(copy);
     const dir = copy.lang === 'es' ? 'site' : 'site/' + copy.lang;
     assert.equal(html, readFileSync(dir+'/index.html','utf8'));
@@ -16,11 +16,24 @@ for (const copy of Object.values(COPY)) {
     const ids = elements('*').filter(el=>el.hasAttribute('id')).map(el=>el.getAttribute('id'));
     assert.equal(new Set(ids).size, ids.length);
     for (const link of links.filter(h=>h.startsWith('#'))) assert.ok(find(link.slice(1)),link);
-    for (const name of ['home','downloads','catalogue','beta','features','gallery','hanon','arcade','faq']) {
+    for (const name of ['home','downloads','catalogue','beta','features','hanon','arcade','faq']) {
       assert.ok(links.includes('#'+name), name);
     }
     assert.ok(links.includes('journal/'));
-    assert.equal(elements('figure',find('gallery')).length, copy.shotAlt.length+2);
+    const tour = find('features');
+    assert.equal(find('gallery').parentNode, tour, 'Old links lead to the tour');
+    assert.ok(!links.includes('#gallery'));
+    assert.equal(elements('details',tour).length,5);
+    assert.equal(elements('article',tour).length,copy.features.length);
+    assert.equal(elements('dialog',tour).length,1);
+    const images = elements('figure',tour).flatMap(f => elements('img',f)).filter(img=>img.hasAttribute('src'));
+    assert.equal(images.length,10);
+    for(const alt of copy.shotAlt) assert.ok(images.some(img=>img.getAttribute('alt')===alt));
+    assert.ok(images.every(img=>img.parentNode.getAttribute('href') === img.getAttribute('src').split('?')[0]));
+    const score = elements('svg',find('home')).find(el=>el.getAttribute('class')==='score-hero');
+    assert.ok(score.getAttribute('aria-label'));
+    assert.equal(elements('g',score).filter(el=>el.getAttribute('class')==='sh-strike').length,5);
+    for (const glyph of elements('use',score)) assert.ok(find(glyph.getAttribute('href').slice(1)));
     const beta = find('beta');
     assert.equal(elements('a',beta)[0].getAttribute('href'), elements('a',find('downloads')).find(a=>a.getAttribute('href').endsWith('beta-android.apk')).getAttribute('href'));
     assert.equal(elements('input',beta).filter(el=>el.getAttribute('type')==='radio').length,3);

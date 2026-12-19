@@ -58,26 +58,66 @@
 <meta name="twitter:image:alt" content="I si a qualcú més li passa el mateix? · Diari del desenvolupador · SPino">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","url":"https://spinoapp.com/ca/journal/free/","inLanguage":"ca","description":"Des del principi vaig tenir clar que volia que SPino fos gratuïta. I això que a mi em va costar doblers publicar-la a les botigues d’aplicacions.","author":{"@type":"Person","name":"Miguel Coll"},"headline":"I si a qualcú més li passa el mateix?","isPartOf":{"@type":"Blog","url":"https://spinoapp.com/ca/journal/","name":"Entre dos teclats"}}</script>
 <link rel="icon" href="/img/icon.png">
-<link rel="stylesheet" href="/journal.css">
+<link rel="stylesheet" href="/showcase.css">
 <link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/journal.css">
+<script src="/showcase.js" defer></script>
 </head>
 <body>
-<div class="wrap">
-<header class="top"><a class="brand" href="/ca/"><img src="/img/icon.png" alt="" width="36" height="36">SPino</a><a class="journal-link back" href="/ca/journal/"><span aria-hidden="true">←</span><span>Totes les entrades</span></a><button class="theme-toggle" type="button" aria-label="Canvia al mode clar" data-light="Canvia al mode clar" data-dark="Canvia al mode fosc">
+<header class="masthead">
+    <nav class="shell" aria-label="SPino">
+      <a class="brand" href="/ca/"><img src="/img/icon.png" width="34" height="34" alt="">SPino</a>
+      <details class="explore">
+        <summary><span>Explora</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><svg class="hamburger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></summary>
+        <div class="flyout">
+          <a href="/ca/">Inici</a><a href="/ca/#features">Funcions</a>
+          <a href="/ca/#beta">Lectura a vista · Beta 7</a>
+          <a href="/ca/#catalogue">Catàleg</a>
+          <a href="/ca/#hanon">Hanon</a><a href="/ca/journal/" aria-current="location">Diari</a>
+          <a href="/ca/#arcade">SPino Arcade</a><a href="/ca/#faq">Ajuda</a>
+        </div>
+      </details>
+      <div class="shortcuts"><a href="/ca/#features">Funcions</a><a href="/ca/#catalogue">Catàleg</a><a href="/ca/journal/" aria-current="location">Diari</a><a href="/ca/#beta">Beta 7</a></div>
+      <div class="utilities"><button class="theme-toggle" type="button" aria-label="Canvia al mode clar" data-light="Canvia al mode clar" data-dark="Canvia al mode fosc">
     <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
       <g class="theme-sun"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></g>
       <path class="theme-moon" d="M20.9 14.1A9.2 9.2 0 0 1 9.9 3.1a9.2 9.2 0 1 0 11 11Z"/>
     </svg>
-  </button><details class="language-picker"><summary aria-label="Català — Canvia l’idioma" title="Català"><span class="flag flag-ca" aria-hidden="true"></span></summary><div class="language-options"><a href="/journal/free/" lang="es" hreflang="es"><span class="flag flag-es" aria-hidden="true"></span>Español</a><a href="/en/journal/free/" lang="en" hreflang="en"><span class="flag flag-en" aria-hidden="true"></span>English</a><a href="/de/journal/free/" lang="de" hreflang="de"><span class="flag flag-de" aria-hidden="true"></span>Deutsch</a><a href="/hu/journal/free/" lang="hu" hreflang="hu"><span class="flag flag-hu" aria-hidden="true"></span>Magyar</a></div></details></header>
-<main><article lang="ca">
-      <div class="meta"><span class="byline">Miguel Coll</span> · <time datetime="2026-10">octubre del 2026</time></div>
-      <h1>I si a qualcú més li passa el mateix?</h1>
-      <p>Des del principi vaig tenir clar que volia que SPino fos gratuïta. I això que a mi em va costar doblers publicar-la a les botigues d’aplicacions.</p>
+  </button><details class="language-picker"><summary aria-label="Català — Canvia l’idioma" title="Català"><span class="flag flag-ca" aria-hidden="true"></span></summary><div class="language-options"><a href="/journal/free/" lang="es" hreflang="es"><span class="flag flag-es" aria-hidden="true"></span>Español</a><a href="/en/journal/free/" lang="en" hreflang="en"><span class="flag flag-en" aria-hidden="true"></span>English</a><a href="/de/journal/free/" lang="de" hreflang="de"><span class="flag flag-de" aria-hidden="true"></span>Deutsch</a><a href="/hu/journal/free/" lang="hu" hreflang="hu"><span class="flag flag-hu" aria-hidden="true"></span>Magyar</a></div></details></div>
+      <a href="/ca/#downloads" class="cta nav-download">Descarrega</a>
+    </nav>
+  </header>
+<main class="shell journal"><div class="page-links"><a class="return" href="/ca/journal/"><svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>Totes les entrades</a><span>Diari del desenvolupador</span></div>
+    <article lang="ca">
+      <div class="title-page">
+        <div>
+          <div class="meta" lang="ca"><span class="byline">Miguel Coll</span> · <time datetime="2026-10">octubre del 2026</time></div>
+          <h1>I si a qualcú més li passa el mateix?</h1>
+        </div>
+        <svg class="cover" viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="sky-free" x1="0" y1="0" x2=".95" y2=".6">
+      <stop stop-color="#161737"/><stop offset=".54" stop-color="#b33254"/><stop offset="1" stop-color="#fda29a"/>
+    </linearGradient></defs>
+    <path d="M0 0H400V320H0Z" fill="url(#sky-free)"/>
+    <circle cx="235" cy="111" r="117" fill="#fda29a" opacity=".66"/>
+    <g fill="none" stroke="white" opacity=".35" stroke-width="1.5">
+      <path d="M-10 82q90-114 210-22T410 35"/><path d="M-10 96q90-114 210-22T410 49"/><path d="M-10 110q90-114 210-22T410 63"/><path d="M-10 124q90-114 210-22T410 77"/><path d="M-10 138q90-114 210-22T410 91"/>
+    </g>
+    <g class="symbol" transform="translate(202 105) rotate(-8)" fill="#fffdf8"><path d="M0 65C-132-10-47-87 0-37C47-87 132-10 0 65Z"/></g>
+    <g transform="translate(-65 257) rotate(-10)" fill="#12142c">
+      <path d="M0 0H540V180H0Z"/>
+      <rect x="0" y="7" width="34" height="167" fill="#fffcf6"/><rect x="36" y="7" width="34" height="167" fill="#fffcf6"/><rect x="72" y="7" width="34" height="167" fill="#fffcf6"/><rect x="108" y="7" width="34" height="167" fill="#fffcf6"/><rect x="144" y="7" width="34" height="167" fill="#fffcf6"/><rect x="180" y="7" width="34" height="167" fill="#fffcf6"/><rect x="216" y="7" width="34" height="167" fill="#fffcf6"/><rect x="252" y="7" width="34" height="167" fill="#fffcf6"/><rect x="288" y="7" width="34" height="167" fill="#fda29a"/><rect x="324" y="7" width="34" height="167" fill="#fffcf6"/><rect x="360" y="7" width="34" height="167" fill="#fffcf6"/><rect x="396" y="7" width="34" height="167" fill="#fffcf6"/><rect x="432" y="7" width="34" height="167" fill="#fffcf6"/><rect x="468" y="7" width="34" height="167" fill="#fffcf6"/><rect x="504" y="7" width="34" height="167" fill="#fffcf6"/>
+      <rect x="24" width="22" height="85" rx="3"/><rect x="60" width="22" height="85" rx="3"/><rect x="132" width="22" height="85" rx="3"/><rect x="168" width="22" height="85" rx="3"/><rect x="204" width="22" height="85" rx="3"/><rect x="276" width="22" height="85" rx="3"/><rect x="312" width="22" height="85" rx="3"/><rect x="384" width="22" height="85" rx="3"/><rect x="420" width="22" height="85" rx="3"/><rect x="456" width="22" height="85" rx="3"/>
+    </g></svg>
+      </div>
+      <div class="prose"><p>Des del principi vaig tenir clar que volia que SPino fos gratuïta. I això que a mi em va costar doblers publicar-la a les botigues d’aplicacions.</p>
       <p>Feia ben poc que era jo qui cercava entre llibres i aplicacions qualque cosa que m’ajudàs a llegir millor les partitures. Vaig pensar que segurament hi havia més gent en la mateixa situació que jo.</p>
       <p>Si em quedava l’app per a mi, tota aquesta gent no la trobaria mai.</p>
-      <p>Per això vaig decidir publicar-la. Volia que, si un dia qualcú trobava SPino cercant el mateix que jo, pogués descarregar-la i fer-la servir de franc.</p>
+      <p>Per això vaig decidir publicar-la. Volia que, si un dia qualcú trobava SPino cercant el mateix que jo, pogués descarregar-la i fer-la servir de franc.</p></div>
     </article>
-    <footer><a class="next" href="/ca/journal/practice-notebook/"><span>Entrada anterior<strong lang="ca">Un Strava per al piano?</strong></span><span class="arrow" aria-hidden="true">→</span></a></footer></main>
-</div>
+    <footer>
+      <nav aria-label="Diari del desenvolupador"><a href="/ca/journal/practice-notebook/"><span>Entrada anterior<svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span><strong lang="ca">Un Strava per al piano?</strong></a><a href="/ca/journal/without-a-piano/"><span>Entrada següent<svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span><strong lang="ca">Com puc practicar dins un avió?</strong></a></nav>
+      <div class="page-links"><a class="return" href="/ca/journal/"><svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>Totes les entrades</a><a class="return" href="/ca/"><svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>Torna a SPino</a></div>
+    </footer></main>
 </body>
 </html>
