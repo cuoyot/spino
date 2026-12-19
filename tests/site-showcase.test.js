@@ -34,6 +34,17 @@ for (const copy of Object.values(COPY)) {
     assert.ok(score.getAttribute('aria-label'));
     assert.equal(elements('g',score).filter(el=>el.getAttribute('class')==='sh-strike').length,5);
     for (const glyph of elements('use',score)) assert.ok(find(glyph.getAttribute('href').slice(1)));
+    const warmup = find('hanon');
+    const patterns = elements('table',warmup);
+    assert.equal(elements('video',warmup)[0].getAttribute('preload'),'none');
+    assert.equal(elements('li',warmup).length,3);
+    assert.equal(patterns.length,2);
+    for(const [i,pattern] of patterns.entries()) {
+      assert.equal(find('hn-start-'+i).hasAttribute('checked'),i===0);
+      assert.equal(elements('td',pattern).map(el=>el.textContent).join(''),'1234543254321234');
+      const first = elements('th',pattern)[1].textContent;
+      assert.equal(first,(['es','ca'].includes(copy.lang) ? ['Do','Re'] : ['C','D'])[i]);
+    }
     const beta = find('beta');
     assert.equal(elements('a',beta)[0].getAttribute('href'), elements('a',find('downloads')).find(a=>a.getAttribute('href').endsWith('beta-android.apk')).getAttribute('href'));
     assert.equal(elements('input',beta).filter(el=>el.getAttribute('type')==='radio').length,3);

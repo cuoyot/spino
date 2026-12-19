@@ -1,3 +1,4 @@
+import {hanon} from './hanon.mjs';
 import {arcadePreview} from './arcade-preview.mjs';
 import {navigation,overview,features,footer} from './showcase.mjs';
 import {themeHead} from './theme.mjs';
@@ -89,7 +90,7 @@ ${overview(t,SHOTS)}
 ${downloads(t)}
 ${readingDemo(t,releasePlan.beta)}
 ${catalogueSection(t)}
-<section id="hanon" class="hanon-demo" aria-labelledby="hanon-title"><h2 id="hanon-title">${t.hanon.title}</h2><p>${t.hanon.description}</p><figure><video controls playsinline preload="none" width="1920" height="804" poster="${t.root}media/hanon-warmups-2026-10-20.jpg" aria-label="${t.hanon.label}" aria-describedby="hanon-caption"><source src="${t.root}media/hanon-warmups-2026-10-20.mp4" type="video/mp4"><a href="${t.root}media/hanon-warmups-2026-10-20.mp4">${t.hanon.fallback}</a></video><figcaption id="hanon-caption"><span>${t.hanon.caption}</span><a href="${t.root}media/hanon-warmups-2026-10-20-credits.txt">${t.hanon.credits}</a></figcaption></figure></section>
+${hanon(t)}
 ${features(t, SHOTS, shot, ICONS)}
 <div id="help">
 ${faqSection(t)}
@@ -165,7 +166,7 @@ const arcadePrivacy = join(OUT, 'arcade/privacy/index.html');
 await writeFile(arcadePrivacy, enhanceStaticPage(await readFile(arcadePrivacy, 'utf8'), {path:'/arcade/privacy/',lang:'en'}));
 await writeFile(join(OUT, 'robots.txt'), ROBOTS);
 await cp('scripts/site/arcade-preview-assets', join(OUT, 'arcade-preview-assets'), { recursive:true });
-const sheets = ['showcase','score-hero','feature-tour','arcade-preview'];
+const sheets = ['showcase','score-hero','feature-tour','arcade-preview','hanon'];
 const css = await Promise.all(sheets.map(name => readFile(join('scripts/site',name+'.css'),'utf8')));
 await writeFile(join(OUT,'showcase.css'),css.join('\n'));
 for (const name of ['showcase.js','theme.css','reading-demo.css']) {
