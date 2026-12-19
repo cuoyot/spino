@@ -1,6 +1,8 @@
 import { developerJournalMarkup } from './developer-journal.js';
 import {readingCopy} from '../reading/copy.js';
-import {readingAttempts} from '../reading/records.js';
+import {readingProgressMarkup} from '../reading/progress.js';
+import '../reading/progress.css';
+import {pathReading, resolveReadingBlock} from '../reading/recommend.js';
 import {canTouch,sample} from '../reading/flow.js';
 import { christmasCredit } from './christmas-editions.js';
 import { suggestedStudyMarkup } from './christmas-studies.js';
@@ -74,7 +76,7 @@ import { quickPractice } from './quick-practice.js';
 import { addQuickAnswer, emptyQuickScore, quickRecords, quickHudMarkup, quickResultMarkup } from './quick-score.js';
 import './quick-game.css';
 import { routineDraft, routineForPractice } from './routine-policy.js';
-import { readReadingPath, sessionBlockEditorMarkup, bindSessionBlockEditor, readSessionBlockEditor } from './session-block-editor.js';
+import { readingPathOptions, readReadingPath, sessionBlockEditorMarkup, bindSessionBlockEditor, readSessionBlockEditor } from './session-block-editor.js';
 import { midiIndicatorMarkup, setMidiContext } from '../midi-indicator.js';
 import { practiceDefaults, RANGE_LEVELS, HANDS } from './practice-defaults.js';
 import { parseTags, repertoireMarkup, setWorkTrashed, isOnStand, setWorkOnStand } from './repertoire.js';
@@ -447,7 +449,7 @@ export async function bootCompanion(reader) {
     if(progressSection!=='activity')return `<div class="cp-progress-page">${titleRow(ui('Progress','Progreso'))}${navigation}${progressSection==='repertoire'?repertoireProgressMarkup(data):techniqueProgressMarkup(data)}</div>`;
 
     const since = addDays(localDate(), -29); const sessions = data.sessions.filter(s=>s.date>=since && s.date<=localDate()); const stats = summary(sessions);
-    return `<div class="cp-progress-page">${titleRow(ui('Progress','Progreso'))}${navigation}${practiceTimeOverviewMarkup(data,progressTimeWeek)}${readingAttempts(data).length?btn('reading-path',readingCopy(getAppLanguage()).path):''}${progressHighlightsMarkup(data,mediaRecords)}<section class="cp-card"><h2>${ui('Scales and modes practiced','Escalas y modos trabajados')}</h2>${Object.entries(stats.byTarget).length?Object.entries(stats.byTarget).map(([id,ms])=>`<div class="cp-row"><span>${esc(targetById(id).label)} · ${formatProgressDuration(ms)}</span>${btn('target-history',ui('View','Ver'),id)}</div>`).join(''):empty(ui('Practice reading or technique to track your musical goals.','Practica lectura o técnica para seguir tus objetivos musicales.'))}</section><h2 class="cp-section">${ui('History','Historial')}</h2>${sessionCards(data.sessions)}</div>`;
+    return `<div class="cp-progress-page">${titleRow(ui('Progress','Progreso'))}${navigation}${practiceTimeOverviewMarkup(data,progressTimeWeek)}${readingProgressMarkup(data,getAppLanguage())}${progressHighlightsMarkup(data,mediaRecords)}<section class="cp-card"><h2>${ui('Scales and modes practiced','Escalas y modos trabajados')}</h2>${Object.entries(stats.byTarget).length?Object.entries(stats.byTarget).map(([id,ms])=>`<div class="cp-row"><span>${esc(targetById(id).label)} · ${formatProgressDuration(ms)}</span>${btn('target-history',ui('View','Ver'),id)}</div>`).join(''):empty(ui('Practice reading or technique to track your musical goals.','Practica lectura o técnica para seguir tus objetivos musicales.'))}</section><h2 class="cp-section">${ui('History','Historial')}</h2>${sessionCards(data.sessions)}</div>`;
   }
   function repertoire() {
     return `<div class="cp-repertoire-page"><header class="cp-repertoire-heading"><h1>${ui('Repertoire','Repertorio')}</h1><div class="cp-actions">${btn('add-work',ui('+ Add work','+ Añadir obra'),'','primary')}</div></header>${repertoireMarkup(data,repertoireFilters,repertoireIndex,{esc,opts,btn,canPrint:workHasScore})}</div>`;
@@ -511,7 +513,7 @@ export async function bootCompanion(reader) {
   let durationWeights = null, preparationModeChosen = false, preparationModeTotal = null;
   function preparePage() {
     durationWeights = null;
-    return draft ? preparePurpose==='routine'?routineBuilderMarkup(draft,data,{esc,opts,btn}):preparationModeChosen?preparationMarkup(draft, preparePurpose, data, {simpleRepertoire:simpleRepertoirePreparation()}):practiceModeMarkup(draft,preparePurpose==='start' && !draft.id && draft.blocks.length===1 && !draft.routinePolicy) : home();
+    return draft ? preparePurpose==='routine'?routineBuilderMarkup(draft,data,{esc,opts,btn}):preparationModeChosen?preparationMarkup(draft, preparePurpose, data, {simpleRepertoire:simpleRepertoirePreparation()}):practiceModeMarkup(draft) : home();
   }
   const extraWarmupMinutes = () => root.querySelector('[name=include-warmup]')?.checked ? preparationWarmup(draft,data).minutes : 0;
   function refreshPreparationDuration() {
@@ -538,8 +540,15 @@ export async function bootCompanion(reader) {
     draft.blocks.forEach((b,i)=>{
       for (const key of ['type','target','hand','figures','input','workId','passage','presentation','timing']) if(fields.has(`${key}-${i}`)) b[key]=String(fields.get(`${key}-${i}`));
       for (const key of ['minutes','bpm','level']) if(fields.has(`${key}-${i}`)) b[key]=Number(fields.get(`${key}-${i}`));
+      if (pathReading(b)) {
+        b.workId='';
+        b.target ||= 'C-major';
+      }
       if(b.type!=='reading') delete b.readingPath;
-      else if(fields.has(`readingPath-${i}`)) b.readingPath=readReadingPath(fields.get(`readingPath-${i}`),b,draft.context);
+      else if(fields.has(`readingPath-${i}`)) {
+        const pin=readReadingPath(fields.get(`readingPath-${i}`),b,draft.context);
+        if(pin)b.readingPath=pin;else delete b.readingPath;
+      }
       if(b.hand==='both' && (draft.context==='mobile' || !['reading','technique','warmup'].includes(b.type))) b.hand='right';
       if(b.type!=='warmup') delete b.exercises;
       if(b.type==='warmup' && !b.target?.startsWith('hanon-')) Object.assign(b,warmupBlockValues(data));
@@ -589,7 +598,7 @@ export async function bootCompanion(reader) {
   }
   function planForm(existing=null, source=draft) {
     if(preparePurpose==='edit-plan'&&!existing) throw Error(ui("This planned practice is no longer available.", "Esta práctica planificada ya no está disponible."));
-    const p=existing ? {...existing, ...(preparePurpose==='edit-plan' && source?.id===existing.id ? {title:source.title,context:source.context,includeWarmup:source.includeWarmup,warmupBlock:copy(source.warmupBlock),blocks:copy(source.blocks)} : {})} : { title:source.title,context:source.context,includeWarmup:source.includeWarmup,warmupBlock:copy(source.warmupBlock),blocks:copy(source.blocks),...(source.routinePolicy?{routinePolicy:copy(source.routinePolicy)}:{}),date:selectedDate,time:'',reminder:false,status:'planned' };
+    const p=existing ? {...existing, ...(preparePurpose==='edit-plan' && source?.id===existing.id ? {title:source.title,context:source.context,includeWarmup:source.includeWarmup,warmupBlock:copy(source.warmupBlock),blocks:copy(source.blocks),...(source.routinePolicy?{routinePolicy:copy(source.routinePolicy)}:{})} : {})} : { title:source.title,context:source.context,includeWarmup:source.includeWarmup,warmupBlock:copy(source.warmupBlock),blocks:copy(source.blocks),...(source.routinePolicy?{routinePolicy:copy(source.routinePolicy)}:{}),date:selectedDate,time:'',reminder:false,status:'planned' };
     showDialog(existing?ui("Reschedule practice", "Reprogramar práctica"):ui("Schedule practice", "Planificar práctica"),`${ui("<form><label>Title<input name=\"title\" maxlength=\"200\" required value=\"", "<form><label>Título<input name=\"title\" maxlength=\"200\" required value=\"")}${esc(p.title)}${ui("\" /></label><div class=\"cp-fields\"><label>Date<input name=\"date\" type=\"date\" required value=\"", "\" /></label><div class=\"cp-fields\"><label>Fecha<input name=\"date\" type=\"date\" required value=\"")}${p.date}${ui("\" /></label><label>Time (optional)<input name=\"time\" type=\"time\" value=\"", "\" /></label><label>Hora (opcional)<input name=\"time\" type=\"time\" value=\"")}${esc(p.time)}" /></label></div><label class="check"><input name="reminder" type="checkbox" ${p.reminder?'checked':''}${ui(" /> Reminder 15 minutes before</label><p class=\"muted\">", " /> Recordatorio 15 minutos antes</label><p class=\"muted\">")}${p.blocks.length}${ui(" blocks · ", " bloques · ")}${p.blocks.reduce((n,b)=>n+b.minutes,0)}${ui(" planned min · ", " min previstos · ")}${CONTEXTS[p.context]}</p>${formEnd()}</form>`,async f=>{
       const time=String(f.get('time')); if(f.has('reminder')&&!time) throw new Error(ui("Enter a time for the reminder.", "Indica una hora para el recordatorio."));
       const value={...p,id:p.id||uid(),title:String(f.get('title')).trim(),date:String(f.get('date')),time,reminder:f.has('reminder')};
@@ -739,7 +748,9 @@ export async function bootCompanion(reader) {
         if (work?.libraryId && !manualPracticeState(catalogueRecords(library).find(r => r.piece_id === work.libraryId), executionFor(library, work.libraryId), library).playable) throw new Error(ui("The selected score needs validation, analysis or piano-part selection.", "La partitura seleccionada necesita validación, análisis o selección de las partes de piano."));
       }
       const planned = practiceWithWarmup(source, data);
-      const next=copy(data);next.active=beginSession(planned);next.active.flexibleBlocks=true;next.active.runningSince=Date.now();
+      const next=copy(data);next.active=beginSession(planned);
+      next.active.blocks=next.active.blocks.map(b=>resolveReadingBlock(b,data,planned.context));
+      next.active.flexibleBlocks=true;next.active.runningSince=next.active.blocks[0].readingPath ? null : Date.now();
       if(source.blocks.some(b=>b.quickPractice)){next.active.quickScore=emptyQuickScore();next.active.quickBest=quickRecords(data.sessions)[0]?.quickScore.points||0;}
       if(source.context!=='mobile'&&!source.blocks.every(b=>b.readingPath))next.active.autoMidi=true;
       await store.save(next);data=next;await reminders();readerMounted=false;readerBase=null;quiz=null;go('session');
@@ -823,6 +834,11 @@ export async function bootCompanion(reader) {
     pauseSession(); render();
     showDialog(ui('Edit block', 'Editar bloque'), sessionBlockEditorMarkup(original, data), async f => {
       const values = readSessionBlockEditor(f, original, data);
+      const edited={...original,...values};
+      if(pathReading(edited) && (!edited.readingPath || values.readingPath)) {
+        const {readingPath,hand,target,bpm}=resolveReadingBlock(edited,data,edited.readingPath?readingContext(edited.readingPath):data.active.context);
+        Object.assign(values,{readingPath,hand,target,bpm});
+      }
       const work = data.works.find(item => item.id === (values.workId ?? original.workId));
       if ((values.type ?? original.type) === 'repertoire' && work?.libraryId && !manualPracticeState(catalogueRecords(library).find(r => r.piece_id === work.libraryId), executionFor(library, work.libraryId), library).playable) throw Error(ui('This score is not ready to practise.', 'Esta partitura todavía no está lista para practicar.'));
       if (await changeSession({ type: 'update', blockId: id, values })) dialog.close();
@@ -834,19 +850,21 @@ export async function bootCompanion(reader) {
     pauseSession(); render();
     const types = data.active.context === 'mobile' ? ['reading', 'technique'] : ['warmup', 'reading', 'technique', 'repertoire', 'free'];
     const works = data.works.filter(w => !w.trashedAt);
-    const body = '<form id="session-add-form"><div class="cp-grid"><label>'+ui('Activity', 'Actividad')+'<select name="type">'+opts(types.map(type => [type, ACTIVITIES[type]]), 'reading')+'</select></label><label>'+ui('Minutes', 'Minutos')+'<input name="minutes" type="number" min="1" max="600" step="1" value="10" required></label></div><label data-session-target>'+ui('Scale or mode', 'Escala o modo')+'<select name="target">'+targets(TARGETS.some(t=>t.id===currentBlock()?.target) ? currentBlock().target : 'C-major')+'</select></label><label data-session-warmup hidden>'+ui('Exercises', 'Ejercicios')+'<select name="warmup">'+opts(warmupChoices(data), warmupChoices(data)[0][0])+'</select></label><label data-session-work hidden>'+ui('Work', 'Obra')+'<select name="workId"><option value="">'+ui('Choose when practising', 'Elegir al practicar')+'</option>'+opts(works.map(w => [w.id, w.title]), '')+'</select></label>'+formEnd(ui('Add block', 'Añadir bloque'))+'</form>';
+    const body = '<form id="session-add-form"><div class="cp-grid"><label>'+ui('Activity', 'Actividad')+'<select name="type">'+opts(types.map(type => [type, ACTIVITIES[type]]), 'reading')+'</select></label><label>'+ui('Minutes', 'Minutos')+'<input name="minutes" type="number" min="1" max="600" step="1" value="10" required></label></div><label data-session-reading>'+readingCopy(getAppLanguage()).path+'<select name="readingPath">'+readingPathOptions({},data.active.context,data)+'</select></label><label data-session-target hidden>'+ui('Scale or mode', 'Escala o modo')+'<select name="target">'+targets(TARGETS.some(t=>t.id===currentBlock()?.target) ? currentBlock().target : 'C-major')+'</select></label><label data-session-warmup hidden>'+ui('Exercises', 'Ejercicios')+'<select name="warmup">'+opts(warmupChoices(data), warmupChoices(data)[0][0])+'</select></label><label data-session-work hidden>'+ui('Work', 'Obra')+'<select name="workId"><option value="">'+ui('Choose when practising', 'Elegir al practicar')+'</option>'+opts(works.map(w => [w.id, w.title]), '')+'</select></label>'+formEnd(ui('Add block', 'Añadir bloque'))+'</form>';
     showDialog(ui('Add a block', 'Añadir un bloque'), body, async f => {
       const type = String(f.get('type'));
       if (!types.includes(type)) throw Error(ui('Choose an available activity.', 'Elige una actividad disponible.'));
       const work = works.find(w => w.id === f.get('workId'));
       if (type === 'repertoire' && work?.libraryId && !manualPracticeState(catalogueRecords(library).find(r => r.piece_id === work.libraryId), executionFor(library, work.libraryId), library).playable) throw Error(ui('This score is not ready to practise.', 'Esta partitura todavía no está lista para practicar.'));
       const added = type === 'warmup' ? block('warmup', { ...warmupBlockValues(data, String(f.get('warmup'))), minutes: Number(f.get('minutes')) }) : block(type, { ...practiceDefaults(data.preferences, type), minutes: Number(f.get('minutes')), target: type === 'repertoire' ? work?.target ?? null : String(f.get('target')), ...(type === 'repertoire' ? { workId: work?.id || '', bpm: work?.bpm || 60, passage: work?.passage || '' } : {}) });
-      if (await changeSession({ type: 'add', block: added })) dialog.close();
+      if(pathReading(added)) added.readingPath=readReadingPath(f.get('readingPath'),added,data.active.context);
+      if (await changeSession({ type: 'add', block: resolveReadingBlock(added,data,data.active.context) })) dialog.close();
     });
     const form = dialog.querySelector('form');
     form.elements.type.addEventListener('change', () => {
       const type = form.elements.type.value;
-      form.querySelector('[data-session-target]').hidden = !['reading', 'technique'].includes(type);
+      form.querySelector('[data-session-target]').hidden = type !== 'technique';
+      form.querySelector('[data-session-reading]').hidden = type !== 'reading';
       form.querySelector('[data-session-warmup]').hidden = type !== 'warmup';
       form.querySelector('[data-session-work]').hidden = type !== 'repertoire';
     });
@@ -873,6 +891,7 @@ export async function bootCompanion(reader) {
     try {
       const {openPath}=await import('../reading/path.js');
       if(data.active && !currentBlock()?.readingPath)return;
+      if (currentBlock()) pauseSession();
       openPath({
         firstLesson,lang:getAppLanguage(),data:()=>data,block:currentBlock,
         begin:async ({level,variant,source,bpm,hand,target})=>{
@@ -890,7 +909,6 @@ export async function bootCompanion(reader) {
           checkpoint();
         },
         resume:()=>{if(data.active && data.active.runningSince==null){data.active.runningSince=Date.now();checkpoint();}},
-        custom:()=>prepare('reading'),
         exit:finish=>{if(finish)return stopPracticeBlock();if(data.active)go('session');}
       });
     } finally {openingPath=false;}
@@ -1624,7 +1642,7 @@ export async function bootCompanion(reader) {
     'library-page':id=>{libraryPage=Number(id);render();root.querySelector('.cp-page')?.scrollTo(0,0);},
     home:()=>go('home'),practice:()=>go('practice'),'today-calendar':()=>{selectedDate=localDate();calendarMode='week';go('calendar');},calendar:()=>go('calendar'),piano:()=>go(libraryPane==='multimedia'?'multimedia':libraryPane==='catalog'?'catalog':'piano'),settings:async()=>{go('settings');await refreshProfileFiles();},progress:()=>go('progress'),repertoire:()=>go('repertoire'),routines:()=>go('routines'),catalog:()=>{filteredTarget='';go('catalog');},
     'quick-practice':async()=>{if(dialog.open)dialog.close();if(data.active){go('session');toast(ui('Continue or finish your pending session first.','Continúa o termina primero tu sesión pendiente.'));return;}await startSession(quickPractice(data.preferences),()=>openReader());},
-    prepare:id=>prepare(id||'reading'),
+    prepare:id=>id==='reading'?readingPath():prepare(id||'reading'),
     'multimedia':async()=>{if(mediaStore)await refreshMedia();go('multimedia');},
     'record-work':recordWork,
     'record-media':()=>{if(!mediaCapture)throw Error(ui('Local recording storage is unavailable. Reopen the app and try again.','El almacenamiento local de grabaciones no está disponible. Abre de nuevo la app y vuelve a intentarlo.'));mediaCapture.openStandalone(view==='multimedia'?mediaCalendar.workId:'');},
@@ -1745,7 +1763,7 @@ export async function bootCompanion(reader) {
     'prepare-more':()=>{readDraft();showDialog(ui("Organize your practice", "Organiza tu práctica"),`<div class="cp-actions">${simpleRepertoirePreparation()?btn('prepare-customize',ui('Adjust individual pieces','Ajustar piezas por separado')):''}${btn('block-add',ui("+ Add block", "+ Añadir bloque"))}${btn('save-routine',ui("Save routine", "Guardar rutina"))}${btn('schedule-draft',ui("Schedule", "Planificar"))}${btn('close-dialog',ui("Close", "Cerrar"))}</div>`);},
     'save-routine':()=>{if(!validDraft())return;showDialog(ui("Save routine", "Guardar rutina"),`${ui("<form><label>Name<input name=\"title\" maxlength=\"200\" required value=\"", "<form><label>Nombre<input name=\"title\" maxlength=\"200\" required value=\"")}${esc(draft.title)}" /></label>${formEnd()}</form>`,async f=>{draft.title=String(f.get('title')).trim();const existing=data.routines.find(r=>r.id===draft.id);if(existing)Object.assign(existing,copy(draft));else data.routines.push({id:uid(),title:draft.title,context:draft.context,blocks:copy(draft.blocks)});await persist();dialog.close();go('routines');toast(ui("Routine saved.", "Rutina guardada."));});},
     'schedule-draft':()=>{if(validDraft())planForm(preparePurpose==='edit-plan'?data.plans.find(p=>p.id===draft.id):null,draft);},
-    'start-plan':id=>{dialog.close();const p=data.plans.find(p=>p.id===id);return startSession({title:p.title,context:p.context,blocks:p.blocks,planId:p.id});},
+    'start-plan':id=>{dialog.close();const p=data.plans.find(p=>p.id===id);return startSession({...p,planId:p.id});},
     'edit-plan':id=>{const plan=data.plans.find(p=>p.id===id);if(!plan||plan.status!=='planned'||data.active?.planId===id)throw Error(ui("Only pending practices can be edited.", "Solo puedes editar prácticas pendientes."));dialog.close();prepare(plan.blocks[0].type,plan,'edit-plan');},
     'reschedule-plan':id=>{preparePurpose='plan';planForm(data.plans.find(p=>p.id===id));},
     'apply-plan-routine':id=>{const routine=data.routines.find(r=>r.id===id);if(!routine)return;readDraft();draft={...draft,title:routine.title,context:routine.context,blocks:copy(routine.blocks),...(routine.routinePolicy?{routinePolicy:copy(routine.routinePolicy)}:{})};render();},

@@ -1,0 +1,80 @@
+import { studyFingerprint, validateStudy } from './studies.js';
+import { translations } from './lessons-terms.js';
+import { tunes as coreTunes } from './tunes-library.js';
+import { researchTunes } from './tunes-research.js';
+
+const tunes = [...coreTunes, ...researchTunes];
+
+// Seeds below zero are permanent notebook references. Never select by array
+// position or translation. Publish a new seed if the written music changes.
+const bySeed = new Map(tunes.map(tune => [tune.seed, tune]));
+export function tunesFor(level, lang = 'en') {
+  return tunes.filter(t => t.level === level).map(({seed, title, variant, kind}) =>
+    ({seed, title:translations(title, lang), variant, kind}));
+}
+
+export function tuneTitle(seed, lang = 'en') {
+  return translations(bySeed.get(seed)?.title, lang) || '';
+}
+
+function addVoice(study, hand, voice) {
+  const part = voice.split('|');
+  if (part.length !== study.bars.length) throw new RangeError('Unequal voice lengths');
+  let tied = false;
+  part.forEach((text, i) => {
+    let at = 0;
+    for (const token of text.trim().split(/\s+/)) {
+      const match = /^(-|(?:[A-G][#b]?'?){1,2})(?::(0\.5|1|1\.5|[234]))?(\*?)(~?)$/.exec(token);
+      if (!match) throw new RangeError('Invalid tune event ' + token);
+      const [, pitches, duration, target, tieOut] = match;
+      const notes = [...pitches.matchAll(/([A-G][#b]?)('?)/g)].map(([,note,high]) =>
+        note + ((hand === 'R' ? 4 : 3) + Number(!!high)));
+      const event = {hand, at, dur:Number(duration || 1), notes};
+      if (target) event.target = true;
+      if (tied) event.tieIn = true;
+      if (tieOut) event.tieOut = true;
+      tied = !!tieOut;
+      study.bars[i].events.push(event);
+      at += event.dur;
+    }
+  });
+}
+
+// Planned shifts only. The landing starts a bar. Its finger, destination,
+// preparation, travel time and following two notes travel with the study.
+function markShift(study, {bar, hand, to, finger}) {
+  const attacks = part => part.flatMap(b => b.events).filter(e => e.hand === hand && e.notes.length);
+  const old = study.bars.slice(0, bar - 1);
+  const before = attacks(old).at(-1);
+  const [landing, second, third] = attacks(study.bars.slice(bar - 1));
+  const from = study.moves.filter(m => m.hand === hand).at(-1)?.to ?? study.windows[hand];
+  const at = old.reduce((n, b) => n + b.beats, 0);
+  const prepare = at - old.at(-1).beats + before.at;
+  const travel = at - prepare - before.dur;
+  const distance = hand === 'R' ? (finger === 5 ? 1 : -1) : (finger === 1 ? 1 : -1);
+  if (!travel) before.detached = true;
+  Object.assign(landing, {move:true, target:true, to:to.slice(), finger});
+  study.moves.push({hand, from, to:to.slice(), distance, prepare, travel, at, finger, note:landing.notes[0],
+    following:[second.notes[0],third.notes[0]], unmarked:study.variant === 'unmarked'});
+}
+
+export function tuneStudy(seed) {
+  const tune = bySeed.get(seed);
+  if (!tune) throw new RangeError('Unknown reading tune');
+  const {level, variant, key = 'C', meter = '4/4', windows, R, L} = tune;
+  const count = (R || L).split('|').length;
+  const bars = Array.from({length:count}, (_, i) => ({
+    events:[], beats:variant === 'pickup' && !i ? 1 :
+      (variant === 'pickup' && i === count - 1) || meter !== '4/4' ? 3 : 4,
+  }));
+  const study = {version:1, level, seed, variant, meter, key, windows:structuredClone(windows), moves:[], bars,
+    beats:bars.reduce((sum,b) => sum + b.beats, 0)};
+  if (R) addVoice(study, 'R', R);
+  if (L) addVoice(study, 'L', L);
+  for (const b of bars) b.events.sort((a,b) => a.at - b.at || (a.hand === 'R' ? -1 : 1));
+  for (const shift of tune.shifts || []) markShift(study, shift);
+  for (const [bar, dynamic] of tune.dynamics || []) bars[bar - 1].events.find(e => e.notes.length).dynamic = dynamic;
+  validateStudy(study);
+  study.fingerprint = studyFingerprint(study);
+  return study;
+}

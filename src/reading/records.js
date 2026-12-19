@@ -32,7 +32,9 @@ function validResume(r) {
 
 function validAttempt(a) {
   return fields(a, ['id', 'level', 'variant', 'source', 'bpm', 'day', 'passed', 'eligible', 'fingerprint',
-    'seed', 'phase', 'scores', 'answers', 'fingerprints', 'recordedAt']) &&
+    'seed', 'phase', 'scores', 'answers', 'fingerprints', 'recordedAt', 'discarded']) &&
+    (a.discarded === undefined || (a.discarded === true && !a.eligible && !a.passed)) &&
+    !(a.seed < 0 && a.eligible) &&
     typeof a.id === 'string' && /^[a-zA-Z0-9_-]{1,100}$/.test(a.id) && validPath(a) && tempo(a.bpm) && validEventDate(a.day) &&
     typeof a.passed === 'boolean' && typeof a.eligible === 'boolean' && fingerprint(a.fingerprint) &&
     (a.phase === undefined || (phases.includes(a.phase) && (!a.eligible || a.phase === 'independent'))) &&
@@ -46,7 +48,7 @@ function validAttempt(a) {
 export function validReadingBlock(block) {
   if (block?.readingPath === undefined) return block?.readingResume === undefined && block?.readingAttempts === undefined;
   const {readingPath: pin, readingAttempts: attempts, readingResume: resume} = block;
-  return block.type === 'reading' && !block.quickPractice && !block.warmupKind && tempo(block.bpm) &&
+  return block.type === 'reading' && !block.quickPractice && (!block.warmupKind || block.warmupKind === 'reading') && tempo(block.bpm) &&
     fields(pin, ['level', 'variant', 'source']) && validPath(pin) &&
     (resume === undefined || validResume(resume)) &&
     (attempts === undefined || (Array.isArray(attempts) && attempts.length <= 10000 &&

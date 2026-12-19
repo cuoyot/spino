@@ -210,15 +210,10 @@ export function gradeManual(answers) {
   return Array.isArray(answers) && answers.length === 3 && [0, 1, 2].every(i => answers[i] === 'yes');
 }
 
-/**
- * Rebuild a level from chronological notebook evidence. Reservations on other
- * devices, guided takes and failed attempts also expose a piece to the learner.
- */
-export function progressFor(attempts, level, source, bpm) {
-  const variants = variantsFor(level);
-  const seen = new Set(), exposed = new Set(), tempos = new Map();
-  const createTrack = tempo => ({ bpm: tempo, recent: [], covered: new Set(), passes: 0, successes: 0, confirmed: false });
-  let best = createTrack(bpm);
+// Check exposure before filtering on level, day or input. Seeing even one
+// fragment of a group during practice makes that group a repeat.
+export function* freshEligibleReadings(attempts) {
+  const seen = new Set(), exposed = new Set();
   for (const attempt of attempts) {
     if (!attempt?.id || seen.has(attempt.id)) continue;
     seen.add(attempt.id);
@@ -226,8 +221,19 @@ export function progressFor(attempts, level, source, bpm) {
     if (!Array.isArray(pieces) || pieces.some(p => typeof p !== 'string' || !p)) continue;
     const fresh = new Set(pieces).size === pieces.length && pieces.every(p => !exposed.has(p));
     for (const piece of pieces) exposed.add(piece);
-    if (!fresh || attempt.eligible !== true || attempt.level !== level || attempt.source !== source ||
+    if (!fresh || attempt.discarded || attempt.eligible !== true ||
       !(attempt.bpm > 0) || !Number.isFinite(attempt.bpm) || !/^\d{4}-\d\d-\d\d$/.test(attempt.day)) continue;
+    yield attempt;
+  }
+}
+
+export function progressFor(attempts, level, source, bpm) {
+  const variants = variantsFor(level);
+  const tempos = new Map();
+  const createTrack = tempo => ({ bpm: tempo, recent: [], covered: new Set(), passes: 0, successes: 0, confirmed: false });
+  let best = createTrack(bpm);
+  for (const attempt of freshEligibleReadings(attempts)) {
+    if (attempt.level !== level || attempt.source !== source) continue;
     if (!tempos.has(attempt.bpm)) tempos.set(attempt.bpm, createTrack(attempt.bpm));
     const track = tempos.get(attempt.bpm);
     track.recent.push(attempt);

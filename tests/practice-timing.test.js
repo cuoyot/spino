@@ -34,10 +34,10 @@ test('legacy blocks stay compatible and unknown timing values fail backup valida
   }
 });
 
-test('preparation offers self-paced mobile exercises and preserves timed piano controls', () => {
+test('quick games and technique retain self-paced mobile and timed piano controls', () => {
   const data = emptyData();
   for (const type of ['reading', 'technique']) {
-    const draft = { context: 'mobile', blocks: [block(type, { bpm: 82, presentation: 'scroll' })] };
+    const draft = { context: 'mobile', blocks: [block(type, { ...(type === 'reading' ? {quickPractice:true} : {}), bpm: 82, presentation: 'scroll' })] };
     const timed = preparationMarkup(draft, 'start', data);
     assert.match(timed, /name="timing-0"/);
     assert.match(timed, /value="timed" selected/);

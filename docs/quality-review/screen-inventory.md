@@ -1,3 +1,5 @@
+2026-12-19 HUB-01 / PRACTICE-02 / PRACTICE-04 / PIANO-02 / PIANO-04 — [Integrated sight-reading](reading-integrated-2026-12-19.md) connects the Practice tile, routines and Progress. Responsive checks cover the entry, score layout and saved self-assessments. Physical MIDI remains open.
+
 2026-12-19 PROFILE-01 / PRACTICE-02 / SCORE-01 — [First-use choices and responsive evidence](first-use-2026-12-19.md) cover language, profile, touch lesson, PDF import and repertoire entry. Native review remains open.
 
 2026-12-01: PRACTICE-05 / SCORE-01 / SCORE-02 and C-SCORE reopened for wider page-turn edges, drift tolerance, quick horizontal swipes and deliberate PDF panning. [Responsive browser evidence](captures/session/2026-12-01-score-page-gestures-01/README.md) covers phone/tablet portrait/landscape for PDF and MusicXML, plus retained annotations, framing and clock controls. Owner gesture/native acceptance and release integration remain open; no package/publication.

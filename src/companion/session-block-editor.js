@@ -1,3 +1,4 @@
+import { recommendReading, sourceFor } from '../reading/recommend.js';
 import { readingCopy } from '../reading/copy.js';
 import { canTouch, sample } from '../reading/flow.js';
 import { readingPathTitle } from '../reading/record-labels.js';
@@ -24,16 +25,19 @@ function availableLevels(context) {
   return mobileLevels ??= levels.filter(level => canTouch(sample(level)));
 }
 
-export function readingPathOptions(block, context) {
-  return availableLevels(context).map(level =>
+export function readingPathOptions(block, context, data={}) {
+  const t = readingCopy(getAppLanguage());
+  const current = recommendReading(data, sourceFor(context));
+  return `<option value="auto"${block.readingPath?'':' selected'}>${esc(t.follow)} · ${esc(t.level)} ${current.level}</option>` + availableLevels(context).map(level =>
     `<option value="${level}"${block.readingPath?.level === level ? ' selected' : ''}>${esc(readingPathTitle({readingPath:{level}}))}</option>`
   ).join('');
 }
 
 export function readReadingPath(value, block, context) {
+  if (value === 'auto') return undefined;
   const level = Number(value);
   if (!availableLevels(context).includes(level)) throw Error(ui('Choose valid block settings.', 'Elige ajustes válidos para el bloque.'));
-  const source = context === 'mobile' ? 'touch' : context === 'midi' ? 'midi' : 'manual';
+  const source = sourceFor(context);
   const existing = block.readingPath;
   const keepVariant = existing?.level === level && (source !== 'touch' || canTouch(sample(level, existing.variant)));
   if (keepVariant && existing.source === source) return existing;
@@ -50,7 +54,7 @@ export function sessionBlockEditorMarkup(block, data, {routine=false}={}) {
   return '<form id="session-block-form" class="cp-block-editor"><div class="cp-block-editor-grid">' +
     label(ui('Activity', 'Actividad'), select('type', types.map(type => [type, ACTIVITIES[type]]), block.type)) +
     label(ui('Minutes', 'Minutos'), number('minutes', block.minutes, 1, 600)) + '</div>' +
-    (warm || block.quickPractice || block.warmupKind ? '' : `<div data-editor-reading${block.type === 'reading' ? '' : ' hidden'}>${label(ACTIVITIES.reading, `<select name="readingPath"><option value="">${esc(readingCopy(getAppLanguage()).custom)}</option>${readingPathOptions(block, pathContext(block, data))}</select>`)}</div>`) +
+    (warm || block.quickPractice || block.warmupKind ? '' : `<div data-editor-reading${block.type === 'reading' ? '' : ' hidden'}>${label(ACTIVITIES.reading, `<select name="readingPath">${readingPathOptions(block, pathContext(block, data), data)}</select>`)}</div>`) +
     '<div data-editor-generated class="cp-block-editor-grid">' +
     (warm ? label(ui('Exercises', 'Ejercicios'), select('warmup', warmupChoices(data, block), warmupChoice(block))) : label(ui('Scale or mode', 'Escala o modo'), select('target', TARGETS.map(target => [target.id, target.label]), block.target || 'C-major'))) +
     label(ui('Hands', 'Manos'), select('hand', HANDS.filter(([hand]) => !mobile || hand !== 'both' || block.hand === 'both').map(([hand]) => [hand, { right: ui('Right hand', 'Mano derecha'), left: ui('Left hand', 'Mano izquierda'), both: ui('Both hands', 'Ambas manos') }[hand]]), block.hand)) + '</div>' +
@@ -75,7 +79,7 @@ export function bindSessionBlockEditor(form, data) {
     const isGenerated = generated(fields.type.value) && !(reading && fields.readingPath?.value);
     form.querySelectorAll('[data-editor-generated]').forEach(group => group.hidden = !isGenerated);
     form.querySelector('[data-editor-work]').hidden = fields.type.value !== 'repertoire';
-    form.querySelector('[data-editor-tempo]').hidden = form.querySelector('[data-editor-tempo]').hasAttribute('data-routine-tempo') || isGenerated && data.active.context === 'mobile' && fields.timing?.value === 'wait';
+    form.querySelector('[data-editor-tempo]').hidden = form.querySelector('[data-editor-tempo]').hasAttribute('data-routine-tempo') || (reading && fields.readingPath?.value === 'auto') || isGenerated && data.active.context === 'mobile' && fields.timing?.value === 'wait';
   };
   fields.type.addEventListener('change', update);
   fields.readingPath?.addEventListener('change', update);

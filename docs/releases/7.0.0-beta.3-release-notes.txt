@@ -1,0 +1,15 @@
+<es-ES>
+Lectura se integra en tus prácticas y rutinas. Prueba 85 ejercicios en 20 niveles, escucha las melodías y retira las ayudas poco a poco. Comprueba tu soltura con música nueva y consulta tu evolución en Progreso.
+</es-ES>
+<en-US>
+Add sight-reading to your practice and routines. Try 85 studies across 20 levels, listen to the music and gradually reduce hints. Check your fluency with unfamiliar scores and track your results in Progress.
+</en-US>
+<ca>
+Integra la lectura a vista en les pràctiques i rutines. Prova 85 exercicis en 20 nivells, escolta les melodies i redueix els ajuts de mica en mica. Posa’t a prova amb música nova i consulta la teva evolució a Progrés.
+</ca>
+<de-DE>
+Integriere Blattspiel in deine Übungsroutinen. Probiere 85 Übungen auf 20 Stufen aus, höre die Melodien an und reduziere die Hilfen nach und nach. Teste dich mit unbekannten Noten und verfolge deine Ergebnisse unter Fortschritt.
+</de-DE>
+<hu-HU>
+A lapról olvasást beépítheted a gyakorlásodba és a rutinjaidba. Próbálj ki 85 gyakorlatot 20 szinten, hallgasd meg a dallamokat, majd fokozatosan hagyd el a segítséget. Tedd próbára magad új kottákkal, és kövesd a fejlődésedet.
+</hu-HU>

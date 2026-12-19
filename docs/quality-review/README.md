@@ -1,3 +1,5 @@
+2026-12-19 INTEGRATED SIGHT-READING — [Beta 159 browser checks](reading-integrated-2026-12-19.md) cover the single Practice entry, graded scores and saved progress. Next check the same flow with a physical MIDI piano.
+
 2026-12-19 FIRST USE — Three starting points, language detection and optional profile editing are ready for [responsive review](first-use-2026-12-19.md). The next check is the Android file picker and Back behavior.
 
 2026-12-19 READING PATH AND JOURNAL — Android website beta 7 adds 20 reading levels and eight offline stories. Responsive checks and outstanding device work are in the [review](reading-path-2026-12-19.md).

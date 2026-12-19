@@ -4,7 +4,7 @@ import { ACTIVITIES, CONTEXTS } from './model.js';
 import { FACES, MOODS } from './views.js';
 import { icon } from './icons.js';
 import { ui, getAppLanguage } from './locale.js';
-import { formatProgressDuration } from './progress-duration.js';
+import { formatSessionDuration } from './progress-duration.js';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -16,7 +16,7 @@ export function savedSessionsMarkup(sessions, works = [], options = {}) {
 
 export function savedSessionCardMarkup(session, works = [], { assetFor = work => work.assetId, workId = null, entryId = '', time = '', plannedMinutes = null, notes = false, compact = false } = {}) {
   const blocks = session.results?.length ? session.results.map(result => result.block) : session.blocks || [];
-  const lastReading = blocks.some(block => block.readingAttempts?.length) ? readingAttempts({sessions:[session]}).at(-1) : null;
+  const lastReading = blocks.some(block => block.readingAttempts?.length) ? readingAttempts({sessions:[session]}).findLast(a=>!a.discarded) : null;
   const reading = lastReading ? readingResultLabel(lastReading) : '';
   const types = [...new Set(blocks.map(block => block.type).filter(type => ACTIVITIES[type]))];
   const activity = types.find(type => type !== 'warmup') || types[0] || 'free';
@@ -29,8 +29,8 @@ export function savedSessionCardMarkup(session, works = [], { assetFor = work =>
   const context = session.manual ? ui('Manual entry', 'Registro manual') : CONTEXTS[session.context] || '';
   const detail = [compact && session.status !== 'partial' ? ui('Completed','Realizada') : '', time, plannedMinutes != null ? `${plannedMinutes} ${ui('min planned', 'min previstos')}` : '', context, session.status === 'partial' ? ui('Partial', 'Parcial') : ''].filter(Boolean).join(' · ');
   if (compact) return `<article class="cp-card cp-history-card cp-history-card-compact" data-activity="${activity}"${entryId ? ` data-entry-id="${esc(entryId)}"` : ''}>
-    <button type="button" class="cp-history-open" data-action="session-detail" data-id="${esc(session.id)}" aria-label="${esc([session.title, date, formatProgressDuration(session.elapsedMs), detail, reading, ...pieces.map(w=>w.title)].filter(Boolean).join(' · '))}">
-      <span class="cp-compact-icon" aria-hidden="true">${icon(activity)}</span><span class="cp-compact-copy"><strong class="cp-history-title">${esc(session.title)}</strong><small>${time ? esc(time)+' · ' : ''}${formatProgressDuration(session.elapsedMs)}${plannedMinutes != null ? ` · ${plannedMinutes} ${ui('min planned','min previstos')}` : ''}${session.status === 'partial' ? ` · ${ui('Partial','Parcial')}` : ''}${lastReading ? ` · ${ui('Level','Nivel')} ${lastReading.level}` : ''}</small></span><span class="cp-compact-status${session.status === 'partial' ? ' is-partial' : ''}" aria-label="${session.status === 'partial' ? ui('Partial','Parcial') : ui('Completed','Realizada')}">${session.status === 'partial' ? '◐' : '✓'}</span>
+    <button type="button" class="cp-history-open" data-action="session-detail" data-id="${esc(session.id)}" aria-label="${esc([session.title, date, formatSessionDuration(session.elapsedMs), detail, reading, ...pieces.map(w=>w.title)].filter(Boolean).join(' · '))}">
+      <span class="cp-compact-icon" aria-hidden="true">${icon(activity)}</span><span class="cp-compact-copy"><strong class="cp-history-title">${esc(session.title)}</strong><small>${time ? esc(time)+' · ' : ''}${formatSessionDuration(session.elapsedMs)}${plannedMinutes != null ? ` · ${plannedMinutes} ${ui('min planned','min previstos')}` : ''}${session.status === 'partial' ? ` · ${ui('Partial','Parcial')}` : ''}${lastReading ? ` · ${ui('Level','Nivel')} ${lastReading.level}` : ''}</small></span><span class="cp-compact-status${session.status === 'partial' ? ' is-partial' : ''}" aria-label="${session.status === 'partial' ? ui('Partial','Parcial') : ui('Completed','Realizada')}">${session.status === 'partial' ? '◐' : '✓'}</span>
     </button></article>`;
   return `<article class="cp-card cp-history-card${compact ? ' cp-history-card-compact' : ''}" data-activity="${activity}"${entryId ? ` data-entry-id="${esc(entryId)}"` : ''}>
     <button type="button" class="cp-history-open" data-action="session-detail" data-id="${esc(session.id)}">
@@ -40,7 +40,7 @@ export function savedSessionCardMarkup(session, works = [], { assetFor = work =>
       <span class="cp-history-types">${types.map(type => `<span data-activity="${type}">${icon(type)}${esc(ACTIVITIES[type])}</span>`).join('')}</span>
       ${reading ? `<span class="cp-history-reading">${esc(reading)}</span>` : ''}
       ${notes && session.notes ? `<span class="cp-history-note">${esc(session.notes)}</span>` : ''}
-      <span class="cp-history-footer"><span class="cp-history-duration">${formatProgressDuration(session.elapsedMs)}</span><span class="cp-history-context">${esc(detail)}</span><span class="cp-history-link">${ui('View session', 'Ver sesión')} <span aria-hidden="true">›</span></span></span>
+      <span class="cp-history-footer"><span class="cp-history-duration">${formatSessionDuration(session.elapsedMs)}</span><span class="cp-history-context">${esc(detail)}</span><span class="cp-history-link">${ui('View session', 'Ver sesión')} <span aria-hidden="true">›</span></span></span>
     </button>
   </article>`;
 }

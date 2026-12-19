@@ -1,5 +1,6 @@
 import {getAppLanguage} from '../companion/locale.js';
 import {lessons} from './lessons-copy.js';
+import {tuneTitle} from './tunes.js';
 import {readingCopy} from './copy.js';
 
 export function readingPathTitle(block) {
@@ -15,5 +16,5 @@ export function readingResultLabel(attempt) {
   const status = !attempt.eligible ? text.practice : attempt.passed ? text.success : text.review;
   const notes = attempt.source !== 'manual' && attempt.scores?.total
     ? text.notes + ' ' + attempt.scores.correct + '/' + attempt.scores.total : '';
-  return [readingPathTitle({readingPath:attempt}), source, attempt.bpm + ' BPM', notes, status].filter(Boolean).join(' · ');
+  return [readingPathTitle({readingPath:attempt}), tuneTitle(attempt.seed,getAppLanguage()), source, attempt.bpm + ' BPM', notes, status].filter(Boolean).join(' · ');
 }

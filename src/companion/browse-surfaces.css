@@ -324,3 +324,10 @@
 #app-shell .cp-event-summary > button { flex-shrink: 0; }
 #app-shell .cp-work-overview > .cp-detail-title { margin-bottom: 12px; }
 #app-shell .cp-header-context { font-size: 20px; font-weight: 700; letter-spacing: -.025em; line-height: 1.2; }
+
+#app-shell .cp-practice-hub .cp-shortcuts .cp-reading-level {
+  color:var(--browse-blue);
+  font-size:12px;
+  font-weight:650;
+  line-height:1.2;
+}

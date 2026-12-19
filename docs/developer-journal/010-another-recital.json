@@ -1,0 +1,49 @@
+{
+  "id": "another-recital",
+  "date": "2026-12-19",
+  "es": {
+    "title": "Otra audición, otra decepción",
+    "paragraphs": [
+      "Otra audición, otra decepción. Y esta vez llevaba meses usando SPino.",
+      "Lo he usado muchísimo. Me encanta tener las partituras a mano, organizar el repertorio, grabarme y ver cuánto tiempo dedico a cada obra. Y, sin embargo, he fallado en lo que lo inició todo. Leer partituras.",
+      "Quiero que cuando me siente al piano pueda incluir unos minutos de lectura junto a la técnica y las piezas que estoy estudiando. Y que al volver al día siguiente SPino sepa por dónde iba.",
+      "También quiero que lo que toque suene a música. Si al final me sé Estrellita de memoria, ¿cómo sabré si leo mejor? Tendré que probar con otra partitura que no haya visto antes."
+    ]
+  },
+  "en": {
+    "title": "Another recital, another disappointment",
+    "paragraphs": [
+      "Another recital, another disappointment. And this time I’d been using SPino for months.",
+      "I’ve used it a lot. I love having my scores handy, organising my repertoire, recording myself and seeing how much time I spend on each piece. Yet I’ve fallen short at the very thing that started it all. Reading music.",
+      "When I sit down at the piano I want to fit a few minutes of reading in alongside technique and the pieces I’m studying. And when I come back the next day I want SPino to remember where I left off.",
+      "I also want what I play to sound like music. If I end up knowing Twinkle, Twinkle, Little Star by heart, how will I know whether my reading has improved? I’ll have to try a score I’ve never seen before."
+    ]
+  },
+  "ca": {
+    "title": "Una altra audició, una altra decepció",
+    "paragraphs": [
+      "Una altra audició, una altra decepció. I aquest cop ja feia mesos que utilitzava SPino.",
+      "L’he fet servir moltíssim. M’encanta tenir les partitures a mà, organitzar el repertori, gravar-me i veure quant de temps dedico a cada obra. I, tanmateix, he fallat en allò que ho va engegar tot. Llegir partitures.",
+      "Quan m’assec al piano vull poder dedicar uns minuts a la lectura, a més de la tècnica i les peces que estic estudiant. I que quan hi torni l’endemà SPino sàpiga on ho havia deixat.",
+      "També vull que el que toco soni a música. Si al final em sé Estrelleta de memòria, com sabré si llegeixo millor? Hauré de provar amb una partitura que no hagi vist mai."
+    ]
+  },
+  "de": {
+    "title": "Wieder ein Vorspiel, wieder eine Enttäuschung",
+    "paragraphs": [
+      "Wieder ein Vorspiel, wieder eine Enttäuschung. Und diesmal hatte ich SPino schon monatelang benutzt.",
+      "Ich nutze SPino sehr viel. Ich habe meine Noten zur Hand, ordne mein Repertoire, nehme mich auf und sehe, wie viel Zeit ich jedem Stück widme. Aber ausgerechnet das, womit alles anfing, klappt immer noch nicht. Notenlesen.",
+      "Wenn ich mich ans Klavier setze, möchte ich neben der Technik und meinen Stücken auch ein paar Minuten vom Blatt spielen. Und am nächsten Tag soll SPino wissen, wo ich aufgehört habe.",
+      "Was ich spiele, soll auch nach Musik klingen. Wenn ich aber am Ende Morgen kommt der Weihnachtsmann auswendig kann, woran merke ich dann, ob ich besser vom Blatt spiele? Dafür brauche ich Noten, die ich noch nie gesehen habe."
+    ]
+  },
+  "hu": {
+    "title": "Újabb fellépés, újabb csalódás",
+    "paragraphs": [
+      "Újabb fellépés, újabb csalódás. Pedig ekkor már hónapok óta használtam a SPinót.",
+      "Rengeteget használom. Szeretem, hogy kéznél vannak a kottáim, rendszerezhetem a repertoáromat, felvehetem a játékomat és láthatom, mennyi időt szánok egy-egy darabra. Mégis pont az nem megy, amivel az egész kezdődött. A kottaolvasás.",
+      "Amikor leülök a zongorához, a technika és a tanult darabok mellett a lapról olvasásra is szeretnék néhány percet szánni. Másnap pedig jó lenne, ha a SPino tudná, hol tartottam.",
+      "Azt is szeretném, hogy amit játszom, az zenének hangozzon. Ha már kívülről tudom a Ragyogj, ragyogj, kis csillag dallamát, honnan tudhatnám, hogy jobban olvasok-e kottát? Ki kell próbálnom egy olyan darabbal, amelynek még nem láttam a kottáját."
+    ]
+  }
+}

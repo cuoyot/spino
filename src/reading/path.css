@@ -324,3 +324,28 @@ dialog.rp[open]{display:flex;flex-direction:column;overflow:hidden}
  .rp[data-screen=result] .rp-main .rp-tip b{display:inline;margin-right:6px}
  .rp[data-screen=result] .rp-main .rp-tip{display:block}
 }
+
+.rp .rp-music{grid-column:1/-1;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}
+.rp .rp-music select{color:var(--good);border-color:var(--good);text-overflow:ellipsis;white-space:nowrap}
+.rp .rp-listen{color:var(--good);border-color:var(--good)}
+.rp .rp-listen[aria-pressed=true]{background:var(--palette-teal-tint)}
+.rp[data-screen=play] .rp-header h1{min-width:0;overflow-wrap:anywhere}
+@media(min-height:900px) and (orientation:portrait) and (min-width:600px){
+ .rp .rp-position:has(.rp-music) .rp-keys{grid-row:2/4}
+ .rp .rp-position:has(.rp-music) h3{align-self:end}
+ .rp .rp-position:has(.rp-music) .rp-window{align-self:start}
+ .rp .rp-position:has(.rp-music) .rp-fragment{width:100%;min-width:0;align-self:stretch}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .rp[data-screen=play] .rp-header h1{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ .rp[data-screen=play] .rp-controls:has(.rp-listen) .rp-aids{flex:1 1 98px;min-width:60px}
+ .rp[data-screen=play] .rp-controls:has(.rp-listen) button{padding-inline:7px;white-space:nowrap}
+ .rp[data-screen=prepare] .rp-main .rp-position:has(.rp-music) .rp-keys{height:60px}
+ .rp[data-screen=prepare] .rp-main .rp-variant{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}
+ .rp[data-screen=prepare] .rp-variant select,.rp[data-screen=prepare] .rp-music select{min-height:40px;padding-block:5px;min-width:0}
+ .rp[data-screen=prepare] .rp-main .rp-grid article{justify-content:space-evenly}
+ .rp[data-screen=prepare] .rp-main .rp-position .rp-keys{margin-block:0}
+ .rp[data-screen=prepare] .rp-main .rp-steps{display:none}
+ .rp[data-screen=prepare] .rp-main .rp-grid article small{line-height:1.26}
+ .rp[data-screen=prepare] .rp-main .rp-grid .rp-tip{line-height:1.25;padding-block:5px}
+}

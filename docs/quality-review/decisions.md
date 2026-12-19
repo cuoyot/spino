@@ -1,3 +1,5 @@
+2026-12-19 OWNER DIRECTION — Use one Sight-reading activity for standalone practice and routines. Keep progress alongside the other practice activities. [Browser evidence](reading-integrated-2026-12-19.md) covers the combined entry and saved results. Physical piano review remains open.
+
 2026-12-19 FIRST USE — The owner chose reading, PDF practice and repertoire management as first actions, with optional profile editing. [The local layout](first-use-2026-12-19.md) awaits owner review.
 
 2026-12-19 OWNER DIRECTION — Check alignment, button size, link affordance, consistent action placement and unused space across screens. Use the Today palette for selective colour. Prioritise portrait tablets and landscape phones. [Review evidence](reading-path-2026-12-19.md).

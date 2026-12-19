@@ -1,6 +1,6 @@
-import { generateStudy, variantsFor } from './studies.js';
+import { generateStudy, variantsFor, pitchToMidi as pitchNumber } from './studies.js';
+import { phraseScore } from './phrasing.js';
 
-import {pitchToMidi as pitchNumber} from './studies.js';
 export function pitchLabel(note, lang) {
   const name = ['es', 'ca'].includes(lang) ? { C:'Do', D:'Re', E:'Mi', F:'Fa', G:'Sol', A:'La', B:'Si' }[note[0]] : note[0];
   if (['de','hu'].includes(lang) && note.startsWith('B')) return (note.includes('b') ? 'B' : 'H') + note.at(-1);
@@ -35,12 +35,22 @@ function setup(study) {
 }
 export function pickStudy(level,variant,seen,seed) {
   const model=sample(level,variant), plan=setup(model);
+  // Compare spaced seeds so adjacent starting seeds have different shortlists.
+  // Keep the sequential collision search, including wraparound and exhaustion.
   let fallback=model;
   for (let i=0; i<96; i++) {
     const study = generateStudy(level,(seed+i)>>>0,{variant});
     if (setup(study)!==plan) continue;
-    if (!seen.has(study.fingerprint)) return {study, fresh:true};
-    fallback=study;
+    if (seen.has(study.fingerprint)) { fallback=study; continue; }
+    if (i > 0) return {study, fresh:true};
+    let best=study, score=phraseScore(study);
+    for (let offset=16; offset<96; offset+=16) {
+      const alternative=generateStudy(level,(seed+offset)>>>0,{variant});
+      if (seen.has(alternative.fingerprint) || setup(alternative)!==plan) continue;
+      const rank=phraseScore(alternative);
+      if (rank>score) { best=alternative; score=rank; }
+    }
+    return {study:best,fresh:true};
   }
   return {study:fallback,fresh:false};
 }
