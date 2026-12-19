@@ -112,3 +112,19 @@ test('stored scores retain exact zeros and omit raw keys, timing streams and dev
     ...evidence, events: [{ midi: 60, time: 160 }], device: 'private', answers: ['yes'], total: undefined,
   }), evidence);
 });
+
+test('new checks cover sixteen notes without changing saved two-bar recipes',async()=>{
+  const {generateStudy,variantsFor}=await import('../src/reading/studies.js');
+  const {pickStudy}=await import('../src/reading/flow.js');
+  for(const level of [1,2]){
+    const variant=variantsFor(level)[0];
+    for(const seed of [0,103,4294967295]){
+      const old=generateStudy(level,seed);
+      assert.equal(old.bars.length,2);
+      const {study}=pickStudy(level,variant,new Set(),seed,true);
+      assert.equal(study.beats,16);
+      assert.deepEqual(study,generateStudy(level,study.seed,{variant}));
+      assert.equal(old.fingerprint,generateStudy(level,seed).fingerprint);
+    }
+  }
+});

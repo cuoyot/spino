@@ -1,3 +1,5 @@
+2026-12-19 PRACTICE-02 · [Reading time and progression](captures/reading/2026-12-19-level-path-04/README.md). Next, repeat the timed journey with a real Android keyboard and verify persisted session totals.
+
 2026-12-19 PRACTICE-02 · [Hands-free MIDI progression](captures/reading/2026-12-19-midi-flow-02/README.md). Responsive browser with simulated notes and CC64. Next, verify a physical sustain pedal and the first attack on Android.
 
 2026-12-19 PRACTICE-02 · [MIDI connection, guided cues and Arcade grand](captures/reading/2026-12-19-midi-cues-01/README.md). Responsive browser checks passed. Next, check startup and note feedback with a physical MIDI keyboard on Android.

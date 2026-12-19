@@ -5,7 +5,7 @@ import { renderScore } from './notation.js';
 import { lesson, concepts, renderConcept, variantTitle } from './lessons.js';
 import { readingCopy } from './copy.js';
 import { readingAttempts, recordAttempt } from './records.js';
-import { evaluatePerformance, combinePerformances, gradeManual, progressFor } from './assessment.js';
+import { evaluatePerformance, combinePerformances, gradeManual, progressFor, needsAnotherDay } from './assessment.js';
 import { guideFor, stageOrder, canTouch, clockFor, sample, pickStudy, compactScores, pitchLabel, keyboardKeys } from './flow.js';
 import { prepareGrand } from './grand-piano.js';
 import { createPlayer } from './player.js';
@@ -22,11 +22,11 @@ const choice = (action,label,on)=>button(action,label,'',`aria-pressed="${on}"`)
 const pill = text=>`<span class="rp-pill">${esc(text)}</span>`;
 const tip = (title,detail,symbol)=>`<aside class="rp-tip">${symbol?icon(symbol):''}<b>${esc(title)}</b>${detail?`<span>${esc(detail)}</span>`:''}</aside>`;
 const cue = (title,detail)=>tip(title,detail,'reading');
-const meter = (t,s,bpm)=>`<section class="rp-progress">
+const meter = (t,s,bpm,anotherDay=false)=>`<section class="rp-progress">
   <div class="rp-line"><strong>${esc(t.progress)} · ${s.evidenceBpm || bpm} bpm</strong>
     <div class="rp-count" aria-label="${s.successes}/3">${[1,2,3].map(i=>`<i aria-hidden="true" class="${s.successes>=i?'rp-full':''}">${s.successes>=i?'✓':i}</i>`).join('')}</div>
   </div>
-  <small>${esc(s.confirmed?t.confirmedText:t.goalRule)}</small>
+  <small>${esc(s.confirmed?t.levelPassed:s.missingVariant?t.coverage:anotherDay?t.nextDay:t.levelRule)}</small>
 </section>`;
 const keyboard = (study,lang,labels=true) => {
   const keys=keyboardKeys(study,lang);
@@ -89,6 +89,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     }
   });
   function strategy(){
+    if(study?.position)return positionLabel(study);
     if(stage==='independent' && !assisted)return t.test;
     if(stage==='reduced')return t.reduce;
     if(stage==='independent')return t.assisted;
@@ -161,7 +162,18 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     panel.dataset.screen=screen;
     panel.dataset.chapter=String(Math.floor((level-1)/4));
     panel.innerHTML=body;
-    if(source==='midi' && ['prepare','play'].includes(screen)){
+    const heading=$('.rp-header h1');
+    if(['prepare','options','play','more','questions','result'].includes(screen)){
+      const step=screen==='play'?(study.position?t.practice+' '+study.position+'/3':t[stage]):heading.textContent;
+      heading.className='rp-trail';
+      heading.innerHTML='<span>'+esc(t.level+' '+level)+'</span><span aria-hidden="true"> › </span><span aria-current="page">'+esc(step)+'</span>';
+      if(screen==='play' && (study.position||study.seed<0)){
+        const caption=study.position?positionLabel(study):tuneTitle(study.seed,lang);
+        $('.rp-play-goal b').textContent=caption;
+        $('.rp-cue b').textContent=caption;
+      }
+    }
+    if(source==='midi' && ['map','prepare','play'].includes(screen)){
       const title=$('.rp-header h1');
       const group=document.createElement('div');
       group.className='rp-heading';
@@ -177,7 +189,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
       dock.className='rp-dock';
       const secondary=$('main .rp-link:not([data-rp=locate]),main [data-rp=working],main [data-rp=hint],main [data-rp=map]');
       if(secondary)dock.append(secondary);
-      if(source==='midi' && ['prepare','result','more'].includes(screen)){
+      if(source==='midi' && ['map','prepare','result','more'].includes(screen)){
         const hint=document.createElement('span');
         hint.className='rp-midi-next';
         hint.textContent=t.midiNext;
@@ -197,22 +209,50 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     tune=chooseTune();checkSetup=false;
     settings=layout();
   }
+  function positionLabel(item){
+    return Object.values(item.windows).map(notes=>notes.map(noteName).join('–')).join(' / ');
+  }
+  function positionSeries(){
+    return tunesFor(level,lang).filter(item=>item.position).map(item=>tuneStudy(item.seed));
+  }
   function map(){
-    const chapter=Math.floor((level-1)/4);
+    if(view==='play')acceptAfter=performance.now()+400;
+    if(player.playing){
+      if(!player.listening){assisted=true;checkpoint(true);}
+      player.stop();
+    }
+    startReading();
+    const resume=current?.readingResume && current.readingPath.level===level;
+    const series=positionSeries();
     const history=attempts();
+    const seen=new Set(history.filter(a=>!a.discarded&&a.source===source).map(a=>a.seed));
+    const next=series.find(item=>!seen.has(item.seed));
+    const suitable=next&&(source!=='touch'||canTouch(next));
+    const chapter=Math.floor((level-1)/4);
     const progress=Array.from({length:20},(_,i)=>progressFor(history,i+1,source,bpm));
-    const s=progress[level-1], l=info(), has=history.some(a=>a.level===level&&a.source===source);
+    const s=progress[level-1], l=info(), has=history.some(a=>a.level===level&&a.source===source&&!a.discarded);
     const list=Array.from({length:4},(_,j)=>chapter*4+j+1);
-    show('map',header(t.course,current?'session':'close',button('concepts',t.concepts))+
-      `<main class="rp-main"><div class="rp-line"><div><span class="rp-eyebrow">${t.path}</span> · ${progress.filter(p=>p.confirmed).length}/20 · ${t[source]}</div>${!current?button('locate',t.locate,'rp-link'):''}</div>
+    const anotherDay=needsAnotherDay(history,level,source,s.evidenceBpm||bpm,localDate());
+    const ready=has && (s.successes>0 || !suitable);
+    const proceed=s.confirmed && level<20 && (source!=='touch'||canTouch(sample(level+1)));
+    const main=resume?button('resume',t.resume,'rp-primary'):
+      proceed?button('advance',t.level+' '+(level+1)+' ›','rp-primary'):
+      ready?button('checkLevel',anotherDay?t.tryAgain:t.checkLevel,'rp-primary'):
+      suitable?button('position:'+next.seed,'▶ '+next.bars.length+' '+t.bars.toLowerCase(),'rp-primary'):
+      button('begin:guided',t.continue,'rp-primary');
+    show('map',header(t.path+' · '+progress.filter(p=>p.confirmed).length+'/20',current?'session':'close',button('concepts',t.concepts))+
+      `<main class="rp-main">${!current?'<div class="rp-line">'+button('locate',t.locate,'rp-link')+'</div>':''}
       <nav class="rp-chapters">${[1,5,9,13,17].map((n,i)=>`<button type="button" data-rp="level:${n}" aria-pressed="${i===chapter}"><span>${n}–${n+3}</span><b>${esc(lesson(n,lang).chapter)}</b></button>`).join('')}</nav>
       <div class="rp-grid"><article><div class="rp-line"><h2>${esc(l.chapter)}</h2>${pill(list.filter(n=>progress[n-1].confirmed).length+'/4')}</div>
-      <div class="rp-list">${list.map(n=>`<button type="button" data-rp="level:${n}" aria-pressed="${n===level}"><i>${n}</i><span>${esc(lesson(n,lang).title)}<small>${esc(lesson(n,lang).objective)}</small></span><b>${progress[n-1].confirmed?'✓':'›'}</b></button>`).join('')}</div></article>
-      <article class="rp-detail"><div class="rp-line"><span class="rp-eyebrow">${t.level} ${level}</span>${pill(s.confirmed?t.confirmed:has?t.inProgress:t.notStarted)}</div>
+      <div class="rp-list">${list.map(n=>`<button type="button" data-rp="level:${n}" aria-pressed="${n===level}"><i>${n}</i><span>${esc(lesson(n,lang).title)}<small>${esc(lesson(n,lang).objective)}</small></span><b>${progress[n-1].confirmed?'✓':progress[n-1].successes?progress[n-1].successes+'/3':'›'}</b></button>`).join('')}</div></article>
+      <article class="rp-detail"><div class="rp-line"><span class="rp-eyebrow">${t.level} ${level}</span>${pill(s.confirmed?t.confirmed:resume||has?t.inProgress:t.notStarted)}</div>
       <h2>${esc(l.title)}</h2><p>${esc(l.objective)}</p>
       <div class="rp-fragment"></div>
-      ${meter(t,s,bpm)}<div class="rp-map-tip">${tip(t.tip,l.tip)}</div>
-      ${button('prepare',level===1&&!has?t.startPath:t.continue,'rp-primary')}
+      ${series.length?'<div class="rp-series">'+series.map(item=>button('position:'+item.seed,(seen.has(item.seed)?'✓ ':'')+positionLabel(item),'', 'aria-label="'+esc(tuneTitle(item.seed,lang)+' · '+positionLabel(item)+(seen.has(item.seed)?' · '+t.completed:''))+'"')).join('')+'</div>':''}
+      ${meter(t,s,bpm,anotherDay)}${series.length?'':'<div class="rp-map-tip">'+tip(t.tip,l.tip)+'</div>'}
+      ${button('prepare',t.choosePiece,'rp-link')}
+      ${!ready&&!resume&&!proceed?button('checkLevel',t.checkLevel,'rp-check-link'):''}
+      ${main}
       </article></div></main>`);
     // A concept illustration is never one of the learner's assessment items.
     paint();
@@ -254,7 +294,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     const needsPiano=variants.some(v=>!canTouch(sample(level,v)));
     if(!playable&&source==='touch')source='manual';
     const pos=Object.entries(ex.windows).map(([hand,notes])=>`<div><b>${t[hand]}</b> ${notes.map(noteName).join(' – ')}</div>`).join('');
-    show('prepare',header(innerHeight<=500?title()+' · '+playTime(ex):t.setup,'map',button('options',t.options))+
+    show('prepare',header(innerHeight<=500?t.setup+' · '+playTime(ex):t.setup,'map',button('options',t.options))+
       `<main class="rp-main"><div class="rp-line rp-intro"><h2>${esc(l.title)}</h2><span class="rp-eyebrow">${t.level} ${level} · ${ex.meter} · ${ex.bars.length} ${t.bars.toLowerCase()} · <span data-duration>${playTime(ex)}</span></span></div>
       <div class="rp-grid"><article class="rp-position">
       ${music.length?`<label class="rp-music">${t.music}<select data-tune>
@@ -263,7 +303,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
       </select></label>`:''}<h3>${t.hands}</h3><div class="rp-window">${pos}</div>
       ${ex.moves.length?`<b>${t.shift} ${ex.moves[0].to.map(noteName).join(' – ')}</b>`:''}
       ${keyboard(ex,lang)}
-      ${tip(t.tip,l.tip)}<div class="rp-fragment"></div></article>
+      ${tip(t.tip,ex.position?positionLabel(ex):l.tip)}<div class="rp-fragment"></div></article>
       <article>${tip(t.goal,tune==null?l.goal:t.guidedMusic)}
       ${variants.length>1?`<label class="rp-variant">${t.preset}<select data-variant>${variants.map(v=>`<option value="${v}" ${v===variant?'selected':''}>${esc(variantTitle(level,lang,v))}</option>`).join('')}</select></label>`:''}
       <div class="rp-line rp-tempo"><b>${t.tempo}</b>${button('minus','−','',`aria-label="${t.slow}"`)}<label class="rp-bpm">${ex.meter==='6/8'?'♩.':'♩'} = <input type="number" aria-label="${t.tempo}" min="30" max="160" value="${bpm}" data-tempo></label>${button('plus','+','',`aria-label="${t.fast}"`)}</div>
@@ -299,7 +339,14 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     current.readingResume={seed:study.seed,phase:stage,aid:guide,seen:true,started,assisted,beat:Math.max(0,beat)};
     save();
   }
+  function startPosition(seed){
+    const item=positionSeries().find(item=>item.seed===seed);
+    if(!item)return;
+    tune=seed;variant=item.variant;checkSetup=false;chosen=true;
+    return beginPractice('guided');
+  }
   async function beginPractice(phase){
+    if(source==='touch'&&!canTouch(model()))return prepare();
     if(source==='midi'){
       try{await initMidi();}catch { /* The disconnected message offers alternatives. */ }
       if(!connectedDevices().length){prepare();return;}
@@ -312,6 +359,14 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
       const next=model();
       if(JSON.stringify(prior.windows)!==JSON.stringify(next.windows) || prior.moves.length || next.moves.length || prior.bars.length!==next.bars.length) return prepare();
     }
+    if(current?.readingResume){
+      if(!study||study.seed!==current.readingResume.seed){
+        const state=current.readingResume, pin=current.readingPath;
+        study=state.seed<0?tuneStudy(state.seed):generateStudy(pin.level,state.seed,{variant:pin.variant});
+        stage=state.phase;
+      }
+      drop();
+    }
     chosen=true;
     const config={...pin(),bpm,...studySettings(model())};
     if(!current) {
@@ -321,7 +376,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
       current.bpm=bpm;current.readingPath=pin();
       current.hand=config.hand;current.target=config.target;
     }
-    pause();
+    startReading();
     fresh(phase);
   }
   function fresh(phase,continuing=false){
@@ -331,7 +386,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     if (phase==='independent') {
       for (const item of tunesFor(level)) seen.add(tuneStudy(item.seed).fingerprint);
     }
-    const pick=named ? {study:tuneStudy(tune),fresh:true} : pickStudy(level,variant,seen,randomSeed());
+    const pick=named ? {study:tuneStudy(tune),fresh:true} : pickStudy(level,variant,seen,randomSeed(),phase==='independent');
     study=pick.study;stage=phase;beat=0;result=null;answers=[];
     previewed.add(study.fingerprint);
     guide=phase==='guided'?guideFor(level):phase==='reduced'?'start':'none';
@@ -347,15 +402,15 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     const extra=stage==='reduced'&&guide==='start'?'start':null;
     const caption=interrupted?t[interrupted]:readyMessage();
     panel.dataset.input=source;
-    const name=tuneTitle(study.seed,lang);
-    show('play',header(t.level+' '+level+' · '+(name||t[stage]),'session',button('stop',active?t.stop:name?t.choosePiece:t.new))+
+    const name=study.position?positionLabel(study):tuneTitle(study.seed,lang);
+    show('play',header(t.level+' '+level+' · '+(name||t[stage]),'map',button('stop',active?t.stop:name?t.choosePiece:t.new))+
       `<div class="rp-controls">
       ${button('play','▶  '+bpm+' bpm','rp-primary')}
       ${!independent?button('listen',t.listen,'rp-listen'):''}
       ${choice('metro',t.click,metronome)}
       ${independent?button('help',t.ask):`<label class="rp-aids"><span>${t.help}</span><select data-aid aria-label="${t.help}">${[...(extra?[extra]:[]),...aids].map(a=>`<option value="${a}" ${a===guide?'selected':''}>${esc(t[a==='start'?'startNote':a])}</option>`).join('')}</select></label>`}
       <strong class="rp-beat" aria-live="off">${study.meter}</strong></div>
-      <div class="rp-play-goal">${tip(t.goal,info().goal,'flag')}</div>
+      <div class="rp-play-goal">${tip(t.goal,study.position?variantTitle(level,lang,variant)+' · '+positionLabel(study):info().goal,'flag')}</div>
       ${paper()}
       ${touch?keyboard(study,lang,!independent&&guide==='names'):''}
       <div class="rp-cue">${cue(independent?t.check:t.tip,caption)}</div>
@@ -388,6 +443,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
   async function listen(){
     if (player.listening) { player.stop();return endListen(); }
     if (player.playing || (stage==='independent'&&!assisted)) return;
+    startReading();
     scoreView.clear();scoreView.showBar(0);
     const button=$('[data-rp=listen]');
     button.disabled=true;
@@ -446,7 +502,6 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     if (!timing) {
       timing=true;
       $('.rp-cue b').textContent=t.keepPlaying;
-      resume();
     }
     showCue(pos);
     beat=Math.min(pos,study.beats);
@@ -461,7 +516,8 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     }
   }
   function run(firstKey){
-    if(player.playing)return interrupt('paused');
+    if(player.playing)return interrupt('paused',true);
+    startReading();
     if(source==='midi'&&!connectedDevices().length)return interrupt('disconnected');
     if(interrupted && interrupted!=='freshUnavailable')interrupted='';
     beat=0;scoreView.clear();scoreView.showBar(0);timing=false;
@@ -471,12 +527,13 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     player.play(study,bpm,source,metronome,firstKey);
     updateButtons();
   }
-  function interrupt(reason){
+  function interrupt(reason,manual=false){
     player.stop();assisted=true;interrupted=reason;
-    checkpoint();pause();playScreen();
+    checkpoint();
+    if(manual){pausedByUser=true;syncPractice();}
+    playScreen();
   }
   function complete(events){
-    pause();
     const eligible=stage==='independent'&&!assisted;
     if(source==='manual'){
       result={eligible};
@@ -491,7 +548,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     const scores=combinePerformances([...evals,performance]);
     if(eligible&&!scores.sufficient&&evals.length<7){
       evals.push(performance);pieces.push(study);
-      show('more',header(t.check,'session')+`<main class="rp-main"><article><h2>${t.remaining}</h2><p>${t.notes} · ${scores.total} / 16</p>${button('more',t.continue,'rp-primary')}</article></main>`);
+      show('more',header(t.check,'map')+`<main class="rp-main"><article><h2>${t.remaining}</h2><p>${t.notes} · ${scores.total} / 16</p>${button('more',t.continue,'rp-primary')}</article></main>`);
       return;
     }
     result={scores,eligible:eligible&&scores.sufficient};
@@ -502,7 +559,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     const prompts=source==='manual'?[t.question1,t.question2,t.question3]:[];
     if(result.scores?.needsReview)prompts.push(t.hold);
     if(study.moves.length)prompts.push(t.comfort);
-    show('questions',header(t.manualResult,'session')+`<main class="rp-main"><span class="rp-eyebrow">${esc(title())} · ${bpm} bpm</span>
+    show('questions',header(t.manualResult,'map')+`<main class="rp-main"><span class="rp-eyebrow">${esc(title())} · ${bpm} bpm</span>
       ${tip(t.goal,info().goal)}
       ${prompts.map((q,j)=>`<article><h3>${esc(q)}</h3><div class="rp-choices">${['yes','sometimes','notYet'].map(o=>choice('answer:'+j+':'+o,t[o],answers[j]===o)).join('')}</div></article>`).join('')}
       ${button('grade',t.save,'rp-primary',prompts.every((_,i)=>answers[i])?'':'disabled')}</main>`);
@@ -515,23 +572,29 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     result={...result,passed,event};
     const s=stats(),ix=stageOrder.indexOf(stage);
     const complete=stage==='independent'&&eligible;
-    const msg=complete?(passed?t.success:t.retry):t.practiceOnly;
-    const detail=!complete?(stage==='guided'?t.reduce:stage==='reduced'?t.test:t.assisted):!passed?info().tip:
-      s.confirmed?t.confirmedText:s.missingVariant?t.coverage:s.canAdvance?t.nextDay:t.more;
+    const anotherDay=needsAnotherDay(attempts(),level,source,s.evidenceBpm||bpm,localDate());
+    const confirmed=passed&&s.confirmed;
+    const advance=confirmed&&level<20&&(source!=='touch'||canTouch(sample(level+1)));
+    const msg=complete?(passed?confirmed?'✓ '+t.levelPassed:t.readPassed:t.retry):t.practiceOnly;
+    const done=new Set(attempts().filter(a=>!a.discarded&&a.source===source).map(a=>a.seed));
+    const nextPosition=study.position&&study.barOffset==null&&stage==='guided'?positionSeries().find(item=>!done.has(item.seed)):null;
+    const detail=nextPosition?positionLabel(nextPosition):!complete?(stage==='guided'?t.reduce:stage==='reduced'?t.test:t.assisted):!passed?info().tip:
+      advance?t.level+' '+(level+1)+' · '+lesson(level+1,lang).title:s.confirmed?t.confirmedText:s.missingVariant?variantTitle(level,lang,s.missingVariant):anotherDay?'':t.more;
     const bar=scores?.focusBar;
     const focusStudy=pieces[scores?.focusStudy]||study;
     const first=focusStudy.firstBarNumber??(clockFor(focusStudy,bpm).pickup?0:1);
-    show('result',header(t.evaluation,'session')+
+    show('result',header(t.evaluation,'map')+
       `<main class="rp-main"><div class="rp-line"><span class="rp-eyebrow">${esc(title())}</span>${pill(t[source]+' · '+bpm+' bpm')}</div>
       <div class="rp-grid"><article><h2>${esc(msg)}</h2>${study.seed<0 && study.barOffset==null?`<strong>${esc(tuneTitle(study.seed,lang))} · ${attempts().filter(a=>!a.discarded&&a.seed===study.seed).length}×</strong>`:''}${scores?`<div class="rp-metrics">${[[scores.correct+'/'+scores.total,t.notes],[scores.onTime+'/'+scores.groups,t.timing],...(scores.targets?[[scores.targetsHit+'/'+scores.targets,t.targets]]:[])].map(([v,k])=>`<div><b>${v}</b><small>${esc(k)}</small></div>`).join('')}</div>
       <p>${t.extra} · ${scores.extras} &nbsp; ${t.continuity} · ${scores.continuous?t.yes:t.no}</p>`:`<p>${esc(info().goal)}</p>`}
       ${bar!=null?`<strong>${t.reviewBar} · ${bar+first} ${scores.lateBars?.includes(bar)?t.late:''}</strong>`:''}
       ${paper()}</article>
-      <article>${complete?meter(t,s,bpm):`<div class="rp-step-done"><span>✓ ${t.completed}</span><b>${esc(t[stage==='independent'?'practice':stage])}</b></div>`}${tip(t.next,detail)}
-      ${ix<2?button('next:'+stageOrder[ix+1],t[stageOrder[ix+1]],'rp-primary'):
-        s.canAdvance&&level<20&&passed?button('advance',t.nextLevel,'rp-primary'):button('next:independent',t.tryAgain,'rp-primary')}
-      <div class="rp-result-actions">${s.canAdvance&&passed&&bpm<160?button('faster',t.newTempo+' · '+Math.min(bpm+4,160)+' bpm'):''}
-      ${passed&&variantsFor(level).length>1?button('variant',t.nextVariant):''}
+      <article>${complete?meter(t,s,bpm,anotherDay):`<div class="rp-step-done"><span>✓ ${t.completed}</span><b>${esc(t[stage==='independent'?'practice':stage])}</b></div>`}${detail?tip(t.next,detail):''}
+      ${nextPosition?button('position:'+nextPosition.seed,t.next+' · '+nextPosition.position+'/3','rp-primary'):ix<2?button('next:'+stageOrder[ix+1],t[stageOrder[ix+1]],'rp-primary'):
+        advance?button('advance',t.level+' '+(level+1)+' ›','rp-primary'):button('checkLevel',anotherDay?t.tryAgain:t.checkLevel,'rp-primary')}
+      <div class="rp-result-actions">
+      ${s.canAdvance&&!s.confirmed&&passed&&level<20?button('previewLevel',t.nextLevel):''}
+      ${ix<2?button('checkLevel',t.checkLevel):''}
       ${bar!=null?button('drill',t.drill):''}
       ${button('next:guided',t.review)}</div>${button('finish',t.finish,'rp-link')}</article></div></main>`);
     example=focusStudy;paint();
@@ -549,7 +612,27 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     panel.close();panel.remove();observer.disconnect();stopMidiStatus();stopKeys();stopPedal();player.destroy();document.removeEventListener('visibilitychange',hidden);
     return exit(dest==='finish');
   }
+  // Count visible study time before the first exercise without creating an empty session.
+  let pendingMs=0, pendingSince=null, pausedByUser=false;
+  function startReading(){
+    pausedByUser=false;
+    syncPractice();
+  }
+  function syncPractice(){
+    const now=Date.now();
+    if(pendingSince!=null){
+      pendingMs+=Math.max(0,now-pendingSince);
+      pendingSince=null;
+    }
+    if(!panel.open||document.hidden||pausedByUser){
+      if(current)pause();
+    }else if(current){
+      resume(pendingMs);
+      pendingMs=0;
+    }else pendingSince=now;
+  }
   const hidden=()=>{
+    syncPractice();
     if(!document.hidden||!player.playing)return;
     if(player.listening){player.stop();endListen();}
     else interrupt('backgrounded');
@@ -560,6 +643,8 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
       case 'close':case 'session':case 'finish':return close(key);
       case 'level':select(Number(id));return map();
       case 'map':return map();
+      case 'position':return startPosition(Number(id));
+      case 'resume':return restore();
       case 'prepare':return prepare();
       case 'locate':probe=0;return placement();
       case 'found':probe++;return placement();
@@ -589,9 +674,9 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
       case 'help':assisted=true;guide=guideFor(level);checkpoint(player.playing);return playScreen();
       case 'stop':{
         const changeMusic=!player.playing && study.seed<0;
-        if(player.playing){player.stop();pause();}
-        drop();
+        if(player.playing)player.stop();
         if(changeMusic)return prepare();
+        drop();
         return fresh(stage);
       }
       case 'more':return fresh(stage,true);
@@ -603,11 +688,23 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
       }
       case 'grade':return finish(source==='manual'?gradeManual(answers.slice(0,3))&&answers.every(v=>v==='yes'):result.scores.passed&&answers.every(v=>v==='yes'));
       case 'next':
-        if(id==='independent'&&tune!=null)return beginPractice(id);
+        if(id==='independent'&&tune!=null)return action('checkLevel');
         return fresh(id);
-      case 'variant':select(level,stats().nextVariant);return prepare();
-      case 'advance':select(Math.min(20,level+1));return prepare();
-      case 'faster':bpm=number(bpm+4,30,160);return prepare();
+      case 'checkLevel':{
+        const s=stats();
+        variant=s.nextVariant;
+        bpm=s.evidenceBpm||bpm;
+        tune=null;
+        checkSetup=true;
+        return beginPractice('independent');
+      }
+      case 'previewLevel':select(Math.min(20,level+1));return map();
+      case 'advance':{
+        select(Math.min(20,level+1));
+        const played=new Set(attempts().filter(a=>a.source===source&&!a.discarded).map(a=>a.seed));
+        const first=positionSeries().find(item=>!played.has(item.seed));
+        return first?startPosition(first.seed):beginPractice('guided');
+      }
       case 'drill':{
         const focus=example;
         if(!focus)return;
@@ -625,7 +722,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     if(view==='play'){
       if(key!=null&&!startsOnBeat())return;
       run(key);
-    }else if(['prepare','result','more'].includes(view)){
+    }else if(['map','prepare','result','more'].includes(view)){
       // Ignore the remaining keys of a chord during the screen transition.
       acceptAfter=performance.now()+350;
       $('.rp-dock .rp-primary')?.click();
@@ -656,7 +753,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
       if(selected)variant=selected.variant;
       checkSetup=false;prepare();
     }
-    if(e.target.matches('[data-tempo]')){chosen=true;bpm=number(e.target.value,30,160);e.target.value=bpm;$('[data-duration]').textContent=playTime(model());if(innerHeight<=500)$('.rp-header h1').textContent=title()+' · '+playTime(model());}
+    if(e.target.matches('[data-tempo]')){chosen=true;bpm=number(e.target.value,30,160);e.target.value=bpm;$('[data-duration]').textContent=playTime(model());if(innerHeight<=500)$('.rp-trail [aria-current]').textContent=t.setup+' · '+playTime(model());}
     if(e.target.matches('[data-aid]')){guide=e.target.value;assisted=true;checkpoint(player.playing);paint();}
   });
   panel.addEventListener('pointerdown',e=>{
@@ -664,17 +761,24 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     if(key){e.preventDefault();key.setPointerCapture(e.pointerId);player.press(key,e.pointerId);}
   });
   for(const name of ['pointerup','pointercancel','lostpointercapture'])panel.addEventListener(name,e=>player.release(e.pointerId));
-  panel.addEventListener('cancel',e=>{e.preventDefault();close();});
+  panel.addEventListener('cancel',e=>{e.preventDefault();if(view==='map')close();else map();});
   document.addEventListener('visibilitychange',hidden);
   panel.showModal();
   observer.observe(panel);
-  const state=current?.readingResume;
-  if(state){
+  function restore(){
+    const state=current?.readingResume;
+    if(!state)return map();
+    ({level,variant,source}=current.readingPath);
+    bpm=current.bpm;
     tune=tunesFor(level,lang).find(t=>t.seed===state.seed&&t.variant===variant)?.seed??null;
     study=tune==null?generateStudy(level,state.seed,{variant}):tuneStudy(tune);
     stage=state.phase;guide=state.aid;
     beat=state.beat;assisted=tune!=null||state.assisted||state.started;interrupted=state.started?'paused':'';
-    previewed.add(study.fingerprint);playScreen();
-  } else if(current || introductory)prepare();
-  else map();
+    previewed.add(study.fingerprint);
+    playScreen();
+  }
+  if(current&&!current.readingResume&&stats().confirmed&&recommendation.level>level){
+    select(recommendation.level,recommendation.variant);
+  }
+  map();
 }

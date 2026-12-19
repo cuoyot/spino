@@ -260,3 +260,12 @@ export function progressFor(attempts, level, source, bpm) {
     ...(best.bpm === bpm ? {} : { evidenceBpm: best.bpm }),
   };
 }
+
+// A learner can only add one result to the next four-reading window.
+// Keep earned milestones separate from today's next useful step.
+export function needsAnotherDay(attempts,level,source,bpm,today){
+  const recent=[...freshEligibleReadings(attempts)]
+    .filter(a=>a.level===level&&a.source===source&&a.bpm===bpm)
+    .slice(-3).filter(a=>a.passed);
+  return recent.length>=2&&recent.every(a=>a.day===today);
+}

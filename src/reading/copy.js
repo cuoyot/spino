@@ -1,6 +1,10 @@
 // Keep translations together so each reading cue has the same meaning in all five languages.
 const languages = ['en', 'es', 'ca', 'de', 'hu'];
 const labels = {
+  checkLevel: ["Check level","Comprobar nivel","Comprova el nivell","Stufe prüfen","Szintfelmérés"],
+  levelPassed: ["Level confirmed","Nivel confirmado","Nivell confirmat","Stufe bestätigt","Szint megerősítve"],
+  readPassed: ["Reading passed","Lectura superada","Lectura superada","Leseprobe bestanden","Sikeres olvasás"],
+  levelRule: ["Pass 3 of the last 4 new readings without help at this tempo on at least 2 days. Cover all variants.","Supera 3 de las últimas 4 lecturas nuevas sin ayudas a este tempo en al menos 2 días. Incluye todas las variantes.","Supera 3 de les últimes 4 lectures noves sense ajudes a aquest tempo en almenys 2 dies. Inclou totes les variants.","Bestehe 3 der letzten 4 neuen Leseproben ohne Hilfen bei diesem Tempo an mindestens 2 Tagen. Spiele alle Varianten.","Az utolsó 4 új olvasásból 3 sikerüljön segítség nélkül, ebben a tempóban, legalább 2 napon. Minden változatot játssz el."],
   choosePiece: ["Choose piece","Elegir pieza","Tria peça","Stück wählen","Darabválasztás"],
   midiStart: ["Play the first note to start. For a count-in, press the pedal or ▶.","Toca la primera nota para empezar. Para contar antes, pulsa el pedal o ▶.","Toca la primera nota per començar. Per comptar abans, prem el pedal o ▶.","Spiele die erste Note zum Starten. Für den Einzähler Pedal oder ▶ drücken.","Kezdj az első hanggal. Beszámoláshoz nyomd meg a pedált vagy a ▶ gombot."],
   midiNext: ["Any key or pedal","Tecla o pedal","Tecla o pedal","Taste oder Pedal","Billentyű vagy pedál"],

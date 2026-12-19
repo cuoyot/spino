@@ -480,13 +480,22 @@ function checkMove(study, event, moveIndex, start, active, last) {
   checkWindows(active);
 }
 
+// Earlier notebook recipes use 32-bit seeds. Keep their two-bar scores intact.
+export const extendedSeed = 2 ** 32;
+const extended = (level,seed)=>level<=2 && seed>=extendedSeed && seed<2*extendedSeed;
+
 export function validateStudy(study) {
   const { bars, level, meter, variant, moves } = study;
   check(variantsFor(level).includes(variant), 'variant');
   const expected = signature(level, variant);
   check(meter === expected.meter && study.key === expected.key, 'signature');
   const [, min, max, barLimit, pulseLimit] = lessons[level - 1];
-  check(bars.length >= min && bars.length <= max, 'length');
+  const positionStudy = study.position != null;
+  if(positionStudy){
+    check(level<=6 && [1,2,3].includes(study.position) && study.seed===-(8000+level*100+study.position), 'position study');
+    check(bars.length===8,'position study length');
+  }else if(extended(level,study.seed))check(bars.length===4,'independent length');
+  else check(bars.length >= min && bars.length <= max, 'length');
   const positions = { ...study.windows };
   checkWindows(positions);
   const last = {}, previous = {}, after = {};
@@ -520,7 +529,7 @@ export function validateStudy(study) {
       check(notes.length <= 1 || (level === 16 && notes.length === 2 && notes[0] !== notes[1]), 'texture');
       if (level <= 3 || level === 6) check(dur === 1 && notes.length === 1, 'quarter-note melody');
       if (level <= 2) check(hand === (level === 1 ? 'R' : 'L') &&
-        (level === 1 ? lowTreble : upperBass.slice(0, 3)).includes(notes[0]), 'initial position');
+        (positionStudy ? degree(positions[hand][1])-degree(positions[hand][0])===2 : (level === 1 ? lowTreble : upperBass.slice(0, 3)).includes(notes[0])), 'initial position');
       if (e.tieIn || e.tieOut) check(['beatTie', 'barTie', 'syncopation'].includes(variant), 'unexpected tie');
       check(!!e.tieIn === !!previous[hand]?.tieOut && (!e.tieIn || (notes.length && notes.join() === previous[hand].notes.join())), 'tie');
       previous[hand] = e;
@@ -565,11 +574,11 @@ export function validateStudy(study) {
 export function generateStudy(level, seed, options = {}) {
   const variants = variantsFor(level);
   const variant = options.variant ?? variants[0];
-  const defaultCount = level < 3 ? 2 : level < 15 ? 4 : level < 20 ? 6 : variant === 'dance' ? 10 : 8;
+  const defaultCount = extended(level,seed)?4:level < 3 ? 2 : level < 15 ? 4 : level < 20 ? 6 : variant === 'dance' ? 10 : 8;
   const count = options.bars ?? defaultCount;
   if (!Number.isSafeInteger(seed)) throw new RangeError('Invalid reading seed');
   if (!variants.includes(variant)) throw new RangeError('Unknown reading variant');
-  if (!Number.isInteger(count) || count < lessons[level - 1][1] || count > lessons[level - 1][2]) throw new RangeError('Invalid reading length');
+  if (!Number.isInteger(count) || count < lessons[level - 1][1] || count > (extended(level,seed)?4:lessons[level - 1][2])) throw new RangeError('Invalid reading length');
   const { meter, key } = signature(level, variant);
   const bars = range(count, i => {
     const beats = variant === 'pickup' && i === 0 ? 1 : variant === 'pickup' && i === count - 1 ? 3 : meter === '4/4' ? 4 : 3;

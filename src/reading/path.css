@@ -24,7 +24,7 @@ dialog.rp[open]{display:flex;flex-direction:column;overflow:hidden}
 .rp button.rp-link,.rp button.rp-back{background:none;color:var(--rp-accent);border-color:transparent;padding-inline:5px}
 .rp-header{min-height:62px;padding:8px var(--inset);background:var(--theme-panel);border-bottom:1px solid var(--theme-line);display:flex;align-items:center;gap:15px;flex-shrink:0}
 .rp-header button{font-size:15px;max-width:36%}
-.rp-main{width:100%;max-width:1080px;margin:0 auto;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:17px;padding:22px var(--inset) 26px;flex:1}
+.rp-main{justify-content:flex-start;width:100%;max-width:1080px;margin:0 auto;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:17px;padding:22px var(--inset) 26px;flex:1}
 .rp-main>*{flex-shrink:0}
 .rp .rp-main>article{width:min(720px,100%);margin:0 auto}
 .rp-line,.rp-actions,.rp-choices,.rp-steps,.rp-controls,.rp-chapters{display:flex;align-items:center;gap:10px}
@@ -375,3 +375,25 @@ dialog.rp[data-screen=play] .rp-cue .rp-tip{
  .rp .rp-midi [data-midi-indicator]{height:20px}
 }
 .rp .rp-midi-next{display:block;font-size:12px;line-height:1.2;font-weight:500;margin-top:2px}
+.rp .rp-series{display:flex;flex-wrap:wrap;gap:6px}
+.rp .rp-series button{font-size:14px;flex:1 1 90px;padding:6px;color:var(--theme-link)}
+.rp[data-screen=map] .rp-main{overflow-anchor:none}
+.rp[data-screen=map] .rp-dock .rp-primary{padding-inline:10px}
+.rp[data-screen=map] .rp-detail:has(.rp-series) .rp-fragment{flex:0 0 auto;min-height:0;height:clamp(72px,13vh,160px)}
+.rp[data-screen=map] .rp-detail:has(.rp-series)>p{display:none}
+@media (max-height:500px){
+ .rp[data-screen=map] .rp-detail:has(.rp-series) .rp-fragment{height:62px}
+ .rp .rp-series button{font-size:12px;padding:4px}
+}
+.rp .rp-header .rp-trail{min-width:0;font-size:clamp(14px,1.9vw,19px);line-height:1.16}
+.rp .rp-trail [aria-hidden]{color:var(--theme-muted)}
+.rp .rp-trail [aria-current]{color:var(--theme-link)}
+.rp .rp-check-link{font-size:14px;color:var(--theme-link);padding:6px 10px}
+
+.rp .rp-list button b{white-space:nowrap}
+.rp[data-screen=result] .rp-main .rp-grid article>.rp-sheet{max-height:24vh}
+@media(max-height:500px) and (orientation:landscape){
+ .rp[data-screen=map] .rp-main:not(:has(>.rp-line)) .rp-chapters{grid-column:1/-1}
+ .rp[data-screen=play] .rp-header .rp-trail{font-size:13px;white-space:normal}
+ .rp[data-screen=play] .rp-midi{font-size:11px}
+}

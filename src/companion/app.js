@@ -908,7 +908,12 @@ export async function bootCompanion(reader) {
           if(pin && data.active.blocks.length===1)data.active.context=readingContext(pin);
           checkpoint();
         },
-        resume:()=>{if(data.active && data.active.runningSince==null){data.active.runningSince=Date.now();checkpoint();}},
+        resume:(pendingMs=0)=>{
+          if(currentBlock()?.readingPath && data.active.runningSince==null){
+            data.active.runningSince=Date.now()-pendingMs;
+            checkpoint();
+          }
+        },
         exit:finish=>{if(finish)return stopPracticeBlock();if(data.active)go('session');}
       });
     } finally {openingPath=false;}
@@ -2006,7 +2011,10 @@ export async function bootCompanion(reader) {
   });
   window.addEventListener('piano:pause',()=>{if(data.active){pause(data.active);stopMetro();updateClock();}});
   window.addEventListener('piano:range-changed',()=>{if(data.active&&readerMounted){checkpoint();updateClock();}});
-  window.addEventListener('piano:midi-lost',()=>{if(data.active?.context==='midi'){const returnToSession=root.hidden||view==='session';pauseSession();if(returnToSession){hideReader();go('session');}toast(ui("MIDI disconnected. Evaluation has been paused.", "MIDI desconectado. Se ha pausado la evaluación."));}});
+  window.addEventListener('piano:midi-lost',()=>{
+    // The reading player handles device loss while the score remains available for study.
+    if(currentBlock()?.readingPath && document.querySelector('dialog.rp[open]'))return;
+    if(data.active?.context==='midi'){const returnToSession=root.hidden||view==='session';pauseSession();if(returnToSession){hideReader();go('session');}toast(ui("MIDI disconnected. Evaluation has been paused.", "MIDI desconectado. Se ha pausado la evaluación."));}});
   window.addEventListener('piano:devices',()=>{if(!root.hidden&&view==='session')render();});
   window.addEventListener('online',()=>{if(cloud?.state.enabled&&cloud.state.status!=='conflict')cloud.resumeChecks().catch(error=>toast(error.message));downloads.pump().catch(e=>toast(e.message));libraryDownloads.pump().catch(e=>toast(e.message));});
   setInterval(()=>{if(!document.hidden){if(data.downloadJobs.some(j=>j.status==='waiting-wifi'))downloads.pump().catch(()=>{});if(Object.values(library.executions).some(e=>e.job?.status==='waiting-wifi'))libraryDownloads.pump().catch(()=>{});}},10000);

@@ -1,16 +1,18 @@
-import { studyFingerprint, validateStudy } from './studies.js';
+import { studyFingerprint, validateStudy, pitchToMidi } from './studies.js';
 import { translations } from './lessons-terms.js';
 import { tunes as coreTunes } from './tunes-library.js';
 import { researchTunes } from './tunes-research.js';
 
-const tunes = [...coreTunes, ...researchTunes];
+import { positionStudies } from './position-studies.js';
+
+const tunes = [...coreTunes, ...researchTunes, ...positionStudies];
 
 // Seeds below zero are permanent notebook references. Never select by array
 // position or translation. Publish a new seed if the written music changes.
 const bySeed = new Map(tunes.map(tune => [tune.seed, tune]));
 export function tunesFor(level, lang = 'en') {
-  return tunes.filter(t => t.level === level).map(({seed, title, variant, kind}) =>
-    ({seed, title:translations(title, lang), variant, kind}));
+  return tunes.filter(t => t.level === level).map(({seed, title, variant, kind, position}) =>
+    ({seed, title:translations(title, lang), variant, kind, ...(position?{position}:{})}));
 }
 
 export function tuneTitle(seed, lang = 'en') {
@@ -74,6 +76,17 @@ export function tuneStudy(seed) {
   for (const b of bars) b.events.sort((a,b) => a.at - b.at || (a.hand === 'R' ? -1 : 1));
   for (const shift of tune.shifts || []) markShift(study, shift);
   for (const [bar, dynamic] of tune.dynamics || []) bars[bar - 1].events.find(e => e.notes.length).dynamic = dynamic;
+  if(tune.position){
+    study.position=tune.position;
+    let last;
+    for(const event of bars.flatMap(bar=>bar.events)){
+      if(!event.notes.length)continue;
+      const interval=last?Math.abs(pitchToMidi(event.notes[0])-pitchToMidi(last.notes[0])):0;
+      event.target=!last || (level<=2 ? !interval : level===4 ? event.dur>1||event.at>last.at+last.dur :
+        level===5 ? event.hand!==last.hand : interval>=(level===6?5:3));
+      last=event;
+    }
+  }
   validateStudy(study);
   study.fingerprint = studyFingerprint(study);
   return study;

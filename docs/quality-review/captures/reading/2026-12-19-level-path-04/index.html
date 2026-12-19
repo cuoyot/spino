@@ -1,0 +1,55 @@
+<!doctype html><html lang="es" data-theme="light"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SPino · Reading path · MIDI demo</title>
+<body><script type="module">
+import '/src/style.css';
+import '/src/companion/appearance.css';
+import {openPath} from '/src/reading/path.js';
+import {simulateDevices,simulateNote,simulateControl} from '/src/midi.js';
+import {block,emptyData,pause,accrue} from '/src/companion/model.js';
+simulateDevices(['Demo']); window.demoDevices=simulateDevices;
+const data=emptyData();
+Object.defineProperty(navigator,'requestMIDIAccess',{value:undefined});
+const b=block('reading',{bpm:60,readingPath:{level:1,variant:'steps',source:'midi'}});
+let time=100000;
+if(location.search==='?test')Date.now=()=>time;
+const active={blocks:[b],results:[],elapsedMs:0,blockElapsedMs:0,runningSince:null};
+data.active=active;
+function open(){ openPath({lang:'es',data:()=>data,block:()=>data.active?b:null,begin:async()=>{data.active=active;return b;},pause:()=>pause(active),resume(ms=0){if(active.runningSince==null){active.runningSince=Date.now()-ms;accrue(active);}},save:()=>accrue(active),exit(){} }); }
+open();
+if(location.search==='?test'){
+  const {generateStudy,pitchToMidi}=await import('/src/reading/studies.js');
+  const {tuneStudy}=await import('/src/reading/tunes.js');
+  let now=1000,day=0,callback;
+  const NativeDate=Date;
+  window.Date=class extends NativeDate {
+    constructor(...args){super(...(args.length?args:[2026,11,19+day,12]));}
+  };
+  performance.now=()=>now;
+  const interval=window.setInterval.bind(window);
+  window.setInterval=(fn,ms,...rest)=>{if(ms!==20)return interval(fn,ms,...rest);callback=fn;return -10;};
+  const advance=ms=>{now+=ms;time+=ms;callback?.()};
+  window.journey={
+    advance,
+    reset(){data.active=null;Object.assign(active,{elapsedMs:0,blockElapsedMs:0,runningSince:null});delete b.readingResume;open();},
+    hide(hidden){Object.defineProperty(document,'hidden',{value:hidden,configurable:true});document.dispatchEvent(new Event('visibilitychange'));},
+    totals(){accrue(active);return [active.elapsedMs,active.blockElapsedMs];},
+    reopen(){day++;open();},
+    state(){return structuredClone(b);},
+    pedal(){advance(600);simulateControl(64,127);simulateControl(64,0);advance(600);},
+    perform(miss=false){
+      const {seed}=b.readingResume,{level,variant}=b.readingPath;
+      const score=seed<0?tuneStudy(seed):generateStudy(level,seed,{variant});
+      advance(600);
+      for(const bar of score.bars)for(const e of bar.events){
+        const key=pitchToMidi(e.notes[0])+(miss?1:0);
+        simulateNote(key);advance(850);simulateNote(key,false);advance(150);
+      }
+      advance(150);
+    }
+  };
+}
+const keys={a:60,s:62,d:64,f:65,g:67,h:69,j:71,k:72,l:74,z:53,x:55,c:57,v:59};
+for(const name of ['keydown','keyup'])addEventListener(name,e=>{
+  if(e.key==='p'&&!e.repeat)simulateControl(64,name==='keydown'?127:0);
+  if(keys[e.key]&&!e.repeat)simulateNote(keys[e.key],name==='keydown');
+});
+</script></body></html>

@@ -1,3 +1,5 @@
+2026-12-19 PRACTICE-02 · [Reading time and progression](captures/reading/2026-12-19-level-path-04/README.md). Map, exercise, results and return to session covered in a browser with simulated MIDI. Native acceptance remains open.
+
 2026-12-19 SCORE PAPER — PRACTICE-02 and SCORE-01 · [Black notation on white paper](captures/reading/2026-12-19-white-paper-02/README.md) checked in the integrated browser build. PDF content and annotations are unchanged. Native review remains open.
 
 2026-12-19 SCORE CONTRAST — PRACTICE-02, TODAY-01 and PROFILE-01 reopened for the shared palette. [Reading evidence](captures/reading/2026-12-19-contrast-01/README.md) separates the guided introduction from the integrated reading build. Saved-session structure and imported score contents are unchanged.

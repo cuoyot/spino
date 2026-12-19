@@ -202,7 +202,11 @@ Review the recorded time and activities, then select a face if you wish and tap 
 
 ## Reading path in Android beta 7
 
-Choose **Practice → Reading path**. Select a chapter and a level, or use **Find my level** for a starting suggestion. A preview is an example. The first independent piece will be different. The previous generator remains available through **Custom reading**.
+Choose **Practice → Reading path**. The map opens first. Return to levels from an exercise to resume it later. Levels 1–6 offer eight-bar studies in three keyboard positions. Completing a guided piece records practice. Use the independent check to confirm a level.
+
+Visible time in the reading path counts towards both the block and the session, including preparation, listening and review. Before a session exists, time on the map is added when you open the first exercise. A manual pause, leaving the path or switching to the background stops the clock. Returning from the background preserves a manual pause.
+
+Select a chapter and a level, or use **Find my level** for a starting suggestion. A preview is an example. The first independent piece will be different.
 
 1. Check the starting notes, the goal and the tempo. In **Score settings**, choose note size and bar width. SPino remembers separate settings for portrait and landscape.
 2. Choose acoustic piano for self-assessment, a connected MIDI piano, or the on-screen keys where available. Each input keeps its own progress.

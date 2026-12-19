@@ -351,3 +351,14 @@ test('a change of tempo uses the same evidence for the meter and recommended var
   assert.equal(result.successes, 2);
   assert.equal(result.confirmed, false);
 });
+
+test('the next-day reminder uses only recent successful checks for the same tempo and source',async()=>{
+  const {needsAnotherDay}=await import('../src/reading/assessment.js');
+  const attempts=['a','b'].map(id=>({id,level:1,source:'midi',bpm:60,day:'2026-12-19',fingerprint:id,eligible:true,passed:true}));
+  const due=(day='2026-12-19')=>needsAnotherDay(attempts,1,'midi',60,day);
+  assert.equal(due(),true);
+  assert.equal(due('2026-12-20'),false);
+  for(const field of [{bpm:80},{source:'manual'},{eligible:false},{fingerprint:'a'},{passed:false}]){
+    assert.equal(needsAnotherDay([attempts[0],{...attempts[1],...field}],1,'midi',60,'2026-12-19'),false);
+  }
+});

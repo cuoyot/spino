@@ -118,3 +118,21 @@ test('playing the written notes matches all targets, including pickups, ties, sh
     assert.equal(result.focusBar, null, title);
   }
 });
+
+test('beginner position series use three ranges, a steady clock and distinct eight-bar phrases',()=>{
+  for(let level=1;level<=6;level++){
+    const pieces=tunesFor(level).filter(t=>t.position).map(t=>tuneStudy(t.seed));
+    assert.deepEqual(pieces.map(s=>s.position),[1,2,3]);
+    assert.equal(new Set(pieces.map(s=>JSON.stringify(s.windows))).size,3);
+    for(const s of pieces){
+      assert.equal(s.bars.length,8);
+      assert.equal(clockFor(s,60).duration,32000);
+      assert.deepEqual(s.moves,[]);
+      for(const [hand,keys] of Object.entries(s.windows)){
+        const played=s.bars.flatMap(b=>b.events.filter(e=>e.hand===hand).flatMap(e=>e.notes));
+        assert.ok(keys.every(k=>played.includes(k)));
+      }
+    }
+  }
+  assert.equal(tuneStudy(-101).bars.length,2);
+});

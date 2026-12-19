@@ -1,4 +1,4 @@
-import { generateStudy, variantsFor, pitchToMidi as pitchNumber } from './studies.js';
+import { generateStudy, extendedSeed, variantsFor, pitchToMidi as pitchNumber } from './studies.js';
 import { phraseScore } from './phrasing.js';
 
 export function pitchLabel(note, lang) {
@@ -33,19 +33,20 @@ function setup(study) {
   const moves=study.moves.map(({hand,to,travel,finger})=>[hand,to,travel,finger]);
   return JSON.stringify([study.key,study.meter,study.windows,moves]);
 }
-export function pickStudy(level,variant,seen,seed) {
+export function pickStudy(level,variant,seen,seed,independent=false) {
+  const offsetSeed=delta=>((seed+delta)>>>0)+(independent&&level<=2?extendedSeed:0);
   const model=sample(level,variant), plan=setup(model);
   // Compare spaced seeds so adjacent starting seeds have different shortlists.
   // Keep the sequential collision search, including wraparound and exhaustion.
   let fallback=model;
   for (let i=0; i<96; i++) {
-    const study = generateStudy(level,(seed+i)>>>0,{variant});
+    const study = generateStudy(level,offsetSeed(i),{variant});
     if (setup(study)!==plan) continue;
     if (seen.has(study.fingerprint)) { fallback=study; continue; }
     if (i > 0) return {study, fresh:true};
     let best=study, score=phraseScore(study);
     for (let offset=16; offset<96; offset+=16) {
-      const alternative=generateStudy(level,(seed+offset)>>>0,{variant});
+      const alternative=generateStudy(level,offsetSeed(offset),{variant});
       if (seen.has(alternative.fingerprint) || setup(alternative)!==plan) continue;
       const rank=phraseScore(alternative);
       if (rank>score) { best=alternative; score=rank; }
