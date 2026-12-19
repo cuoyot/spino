@@ -1,9 +1,22 @@
 import { sameScoreContent, scoreBytesMatch } from './score-content.js';
 import { emptyData, validateData, validateBackup, VERSION } from './model.js';
+import { APP_LANGUAGES } from './locale.js';
 import { validateAnnotations } from './pdf-annotations.js';
 import { validateScoreView } from './score-view.js';
 import { LIBRARY_KEY, emptyLibrary } from './library.js';
 const LEGACY_KEYS = ['sr.settings', 'sr.templates', 'sr.progress', 'sr.stats', 'sr.startedL1'];
+
+export function initialNotebookLanguage({ language, languages } = {}) {
+  const alternatives = Array.isArray(languages) ? languages : [];
+  for (const locale of [language, ...alternatives]) {
+    if (typeof locale !== 'string') continue;
+    const code = locale.trim().toLowerCase().split(/[-_]/, 1)[0];
+    if (code === 'gl') return 'es';
+    if (Object.hasOwn(APP_LANGUAGES, code)) return code;
+  }
+  return 'en';
+}
+
 const request = req => new Promise((resolve, reject) => { req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); });
 const completed = tx => new Promise((resolve, reject) => { tx.oncomplete = resolve; tx.onerror = tx.onabort = () => reject(tx.error || new Error('No se pudieron guardar los datos.')); });
 export async function openStore(name='cuaderno-piano') {
@@ -65,7 +78,13 @@ export async function openStore(name='cuaderno-piano') {
     syncBase: () => read('state', 'cloud-sync-base-v1'),
     saveSyncBase(value) { return write(['state'], tx => tx.objectStore('state').put(value, 'cloud-sync-base-v1'), false); },
     async hasNotebook() { return !!(await read('state', 'current')); },
-    async load() { const saved = await read('state', 'current'); if (saved) return validateData(saved); const data = emptyData(); const locale = globalThis.navigator?.language || ''; data.preferences.language = /^ca(-|$)/i.test(locale) ? 'ca' : /^(es|gl)(-|$)/i.test(locale) ? 'es' : 'en'; return data; },
+    async load() {
+      const saved = await read('state', 'current');
+      if (saved) return validateData(saved);
+      const data = emptyData();
+      data.preferences.language = initialNotebookLanguage(globalThis.navigator);
+      return data;
+    },
     save(data) { const snapshot = structuredClone(data); return write(['state'], tx => tx.objectStore('state').put(snapshot, 'current')); },
     asset: id => read('assets', id),
     assets: () => request(db.transaction('assets').objectStore('assets').getAll()),

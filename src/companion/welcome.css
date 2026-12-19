@@ -1,0 +1,92 @@
+#cp-walkthrough.cp-welcoming[open] {
+  display:flex;
+  overflow:auto;
+  overscroll-behavior:contain;
+  border-radius:0;
+  background:radial-gradient(ellipse at 50% 0%,var(--theme-tint),transparent 65%),var(--theme-bg);
+  color:var(--theme-text);
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+}
+.cp-welcome {
+  width:min(100%,520px);
+  margin:auto;
+  font:16px/1.35 system-ui,sans-serif;
+  overflow-wrap:anywhere;
+}
+.cp-welcome header, .cp-welcome header span, .cp-welcome button {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.cp-welcome header {
+  justify-content:space-between;
+  font-size:22px;
+  font-weight:700;
+  letter-spacing:-.03em;
+}
+.cp-welcome header img {border-radius:11px}
+.cp-welcome h2 {
+  margin:clamp(16px,4vh,36px) 0 clamp(16px,3vh,28px);
+  font-size:clamp(26px,5.6vw,34px);
+  line-height:1.13;
+  letter-spacing:-.035em;
+  text-wrap:balance;
+  outline:none;
+}
+.cp-welcome button {
+  color:var(--theme-link);
+  border:0;
+  border-radius:12px;
+  background:transparent;
+  font:inherit;
+  text-align:left;
+  min-height:44px;
+  padding:6px 10px;
+}
+.cp-welcome button:focus-visible {outline:3px solid var(--theme-accent);outline-offset:3px}
+.cp-welcome [data-tour=skip] {font-size:15px;margin-right:-8px}
+.cp-welcome svg {width:24px;height:24px;flex-shrink:0}
+.cp-welcome strong {display:block;font-weight:650;font-size:1.05em;line-height:1.28}
+.cp-welcome small {display:block;font-size:.88em;color:var(--theme-muted);margin-top:4px;line-height:1.35}
+.cp-intents {display:grid;gap:12px}
+.cp-welcome .cp-intent {
+  --tone:var(--palette-blue);
+  --tint:var(--palette-blue-tint);
+  background:var(--theme-panel);
+  color:var(--theme-text);
+  border:1px solid var(--theme-line);
+  padding:18px 14px 18px 18px;
+  border-radius:18px;
+  box-shadow:var(--palette-shadow);
+}
+.cp-welcome [data-start=pdf] {--tone:var(--palette-teal);--tint:var(--palette-teal-tint)}
+.cp-welcome [data-start=repertoire] {--tone:var(--palette-purple);--tint:var(--palette-purple-tint)}
+.cp-intent-symbol {color:var(--tone);background:var(--tint);display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:14px}
+.cp-intent > svg {color:var(--theme-muted);width:18px;margin-left:auto}
+.cp-welcome [data-start=profile] {margin:clamp(12px,3vh,26px) auto 0;padding:10px 14px}
+.cp-welcome [data-start=profile] strong {font-size:.96em;text-decoration:underline;text-underline-offset:3px}
+.cp-welcome button:hover {background:var(--theme-control)}
+.cp-welcome .cp-intent:is(:hover,:active) {border-color:var(--tone)}
+@media(max-width:440px),(max-height:620px) {
+  .cp-welcome {font-size:15px}
+  .cp-welcome .cp-intent {padding:13px 10px;gap:10px}
+  .cp-intent-symbol {width:38px;height:38px;border-radius:12px}
+  .cp-intent-symbol svg {width:22px}
+  .cp-intents {gap:10px}
+}
+@media(min-width:650px) and (max-height:520px) {
+  #cp-walkthrough.cp-welcoming[open] {padding-block:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom))}
+  .cp-welcome {width:min(100%,910px)}
+  .cp-welcome h2 {margin:5px 0 14px;font-size:23px}
+  .cp-welcome header img {width:32px;height:32px;border-radius:9px}
+  .cp-intents {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cp-welcome .cp-intent {position:relative;flex-direction:column;align-items:flex-start;gap:8px;padding:12px}
+  .cp-intent > svg {position:absolute;right:10px;top:17px}
+  .cp-welcome [data-start=profile] {margin-top:6px;padding-block:5px}
+  .cp-welcome [data-start=profile] :is(strong,small) {display:inline}
+  .cp-welcome [data-start=profile] small {margin-left:10px}
+}
+@media(max-height:350px) {
+  .cp-welcome .cp-intent {padding:9px;gap:6px}
+  .cp-welcome h2 {margin:0 0 10px;font-size:21px}
+}

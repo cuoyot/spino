@@ -6,7 +6,8 @@ import { christmasCredit } from './christmas-editions.js';
 import { suggestedStudyMarkup } from './christmas-studies.js';
 import { requestFeature, isPlayBeta } from './feature-request.js';
 import { isRepertoirePreparation, togglePreparationPiece } from './repertoire-preparation.js';
-import { createReleaseNoticeState, releaseNoticeCopy, releaseNoticeMarkup } from './release-notice.js';
+import { createReleaseNoticeState, INDEPENDENT_RELEASE, releaseNoticeCopy, releaseNoticeMarkup } from './release-notice.js';
+import { requestPracticeReview } from './practice-review.js';
 import './release-notice.css';
 import {verifyDeviceReset,retainResetArchive,readResetArchive} from './device-reset.js';
 import {createBackupDrive} from './backup-drive.js';
@@ -257,7 +258,7 @@ export async function bootCompanion(reader) {
   };
   const navigation = [];
   const routeSnapshot = () => ({ view, detailId, selectedDate, calendarMode, filteredTarget, libraryFilters: copy(libraryFilters), libraryPage, draft: copy(draft), preparePurpose, scroll: root.querySelector('.cp-page')?.scrollTop || 0 });
-  const walkthrough=createWalkthrough({navigate:next=>{view=next;detailId='';render();root.querySelector('.cp-page')?.scrollTo(0,0);},restore:snapshot=>{if(snapshot){Object.assign(libraryFilters,snapshot.libraryFilters);view=snapshot.view;detailId=snapshot.detailId;selectedDate=snapshot.selectedDate;calendarMode=snapshot.calendarMode;libraryPage=snapshot.libraryPage;render();root.querySelector('.cp-page')?.scrollTo(0,snapshot.scroll);}}});
+  const walkthrough=createWalkthrough({formDialog:dialog,navigate:next=>{view=next;detailId='';render();root.querySelector('.cp-page')?.scrollTo(0,0);},restore:snapshot=>{if(snapshot){Object.assign(libraryFilters,snapshot.libraryFilters);view=snapshot.view;detailId=snapshot.detailId;selectedDate=snapshot.selectedDate;calendarMode=snapshot.calendarMode;libraryPage=snapshot.libraryPage;render();root.querySelector('.cp-page')?.scrollTo(0,snapshot.scroll);}}});
   const go = (next, id = '') => {
     const leavingLibrary = libraryRoute(view), enteringLibrary = libraryRoute(next);
     if(leavingLibrary) {
@@ -601,7 +602,7 @@ export async function bootCompanion(reader) {
       await store.save(next); data=next; await reminders(); selectedDate=value.date; dialog.close();go('calendar');if(f.has('reminder'))offerNotifications();
     });
   }
-  function workForm(existing=null, initialFile=null) {
+  function workForm(existing=null, initialFile=null, onImported=null) {
     const w=existing||{title:'',composer:'',stage:STAGES[0],notes:'',passage:'',target:'C-major',bpm:60};
     let attachment, saving=false;
     showDialog(existing?ui("Edit work", "Editar obra"):ui("Add work", "Añadir obra"),`<form>${scoreImportMarkup(!!w.assetId)}${ui("<label>Title<input name=\"title\" maxlength=\"200\" required value=\"", "<label>Título<input name=\"title\" maxlength=\"200\" required value=\"")}${esc(w.title)}${ui("\" /></label><label>Composer<input name=\"composer\" maxlength=\"200\" value=\"", "\" /></label><label>Compositor<input name=\"composer\" maxlength=\"200\" value=\"")}${esc(w.composer)}${ui("\" /></label><label>Tags<input name=\"tags\" maxlength=\"820\" placeholder=\"Baroque, lesson, recital\" value=\"", "\" /></label><label>Etiquetas<input name=\"tags\" maxlength=\"820\" placeholder=\"Barroco, clase, recital\" value=\"")}${esc((w.tags||[]).join(', '))}" /></label><label class="check"><input type="checkbox" name="onStand" ${!existing||isOnStand(w)?'checked':''} />${ui("On the music stand: I am practising it now", "En el atril: la estoy trabajando ahora")}</label>${ui("<details class=\"cp-details\"><summary>Study details</summary><div class=\"cp-fields\"><label>Stage<select name=\"stage\">", "<details class=\"cp-details\"><summary>Detalles de estudio</summary><div class=\"cp-fields\"><label>Etapa<select name=\"stage\">")}${opts(STAGES.map(s=>[s,stageLabel(s)]),w.stage)}${ui("</select></label><label>Target tempo<input type=\"number\" name=\"bpm\" min=\"30\" max=\"160\" value=\"", "</select></label><label>Tempo objetivo<input type=\"number\" name=\"bpm\" min=\"30\" max=\"160\" value=\"")}${w.bpm}${ui("\" required /></label></div><label>Printed tempo marking<input name=\"tempoMark\" maxlength=\"120\" placeholder=\"E.g.: ♩ = 80\" value=\"", "\" required /></label></div><label>Indicación de tempo impresa<input name=\"tempoMark\" maxlength=\"120\" placeholder=\"Ej.: ♩ = 80\" value=\"")}${esc(w.tempoMark||'')}${ui("\" /></label><label>Key or mode<select name=\"target\"><option value=\"\">Unknown</option>", "\" /></label><label>Tonalidad o modo<select name=\"target\"><option value=\"\">Desconocido</option>")}${targets(w.target)}${ui("</select></label><label>Passage / next goal<input name=\"passage\" maxlength=\"1000\" value=\"", "</select></label><label>Pasaje / próximo objetivo<input name=\"passage\" maxlength=\"1000\" value=\"")}${esc(w.passage)}${ui("\" /></label><label>Notes<textarea name=\"notes\" maxlength=\"10000\">", "\" /></label><label>Notas<textarea name=\"notes\" maxlength=\"10000\">")}${esc(w.notes)}</textarea></label></details>${formEnd()}</form>`,async (f,form)=>{
@@ -620,7 +621,9 @@ export async function bootCompanion(reader) {
         else data.works=data.works.filter(work=>work.id!==value.id);
         throw new Error(ui("Could not save the work. Free up space and try again.", "No se ha podido guardar la obra. Libera espacio y vuelve a intentarlo."));
       } finally { saving=false;form.removeAttribute('aria-busy');controls.forEach(([control,disabled])=>control.disabled=disabled); }
+      onImported?.();
       dialog.close(); if(view==='prepare') { readDraft(); draft.blocks.filter(b=>b.type==='repertoire'&&!b.workId).forEach(b=>b.workId=value.id);render(); } else go('work',value.id);
+      if (onImported && asset) await showScore(value.id).catch(error=>toast(error.message));
     });
     attachment=bindScoreImport(dialog.querySelector('form'),initialFile,!!existing);
     dialogCleanup=()=>attachment.dispose();
@@ -863,7 +866,7 @@ export async function bootCompanion(reader) {
     })) go('session');
   }
   let openingPath=false;
-  async function readingPath(){
+  async function readingPath({firstLesson=false}={}){
     if(openingPath || document.querySelector('dialog.rp[open]'))return;
     if(data.active && !currentBlock()?.readingPath){go('session');return;}
     openingPath=true;
@@ -871,7 +874,7 @@ export async function bootCompanion(reader) {
       const {openPath}=await import('../reading/path.js');
       if(data.active && !currentBlock()?.readingPath)return;
       openPath({
-        lang:getAppLanguage(),data:()=>data,block:currentBlock,
+        firstLesson,lang:getAppLanguage(),data:()=>data,block:currentBlock,
         begin:async ({level,variant,source,bpm,hand,target})=>{
           const b=block('reading',{readingPath:{level,variant,source},bpm,hand,target});
           const context=readingContext(b.readingPath);
@@ -948,6 +951,19 @@ export async function bootCompanion(reader) {
     if (data.active.blockIndex >= data.active.blocks.length - 1) { endSession(); return; }
     await selectSessionBlock(data.active.blocks[data.active.blockIndex + 1].id);
   }
+  function reviewAfterPractice(saved) {
+    if (!(saved.elapsedMs > 0) || !supportsNativeReview()) return;
+    if (APP_VERSION === INDEPENDENT_RELEASE) {
+      if (!saved.quickScore && releaseNotice.takeNativeReview()) void requestNativeReview().catch(() => {});
+      return;
+    }
+    if (!native) return;
+    void requestPracticeReview({
+      saved, sessions: data.sessions, storage: localStorage, notebook: Native, request: requestNativeReview,
+      ready: () => !document.hidden && view === 'home' && !data.active && !startingPractice &&
+        !releaseNotice.pending && !document.querySelector('dialog[open]'),
+    });
+  }
   async function endSession() {
     if(data.active?.lessonPracticeEventId)return returnToLesson();
     if(await mediaCapture?.finishPractice()===false){pauseSession();return;}
@@ -967,9 +983,7 @@ export async function bootCompanion(reader) {
         delete saved.readerSnapshot; delete saved.currentMeasurement; delete saved.blockRuntime;
       })) return;
       await reminders(); dialog.close(); root.hidden=false; go('home');
-      if (saved.elapsedMs > 0 && supportsNativeReview() && releaseNotice.takeNativeReview()) {
-        void requestNativeReview().catch(() => {});
-      }
+      reviewAfterPractice(saved);
     });
     const close = dialog.querySelector('.cp-dialog-head button');
     close.setAttribute('aria-label', close.textContent);
@@ -995,6 +1009,7 @@ export async function bootCompanion(reader) {
     if(!await commitSessionChange(next=>{saved=saveSession(next,next.active,{measurement:next.active.currentMeasurement});delete saved.readerSnapshot;delete saved.currentMeasurement;delete saved.blockRuntime;}))return;
     resetBlockRuntime();root.hidden=false;go('home');
     showDialog(ui('Quick practice result','Resultado de práctica rápida'),quickResultMarkup(saved,previousBest));
+    dialog.addEventListener('close', () => reviewAfterPractice(saved), {once:true});
   }
   function editSavedPractice(id) {
     const original=data.sessions.find(s=>s.id===id);if(!original)return;
@@ -1793,7 +1808,7 @@ export async function bootCompanion(reader) {
     'lesson-recordings':lessonRecordingForm,
     'record-lesson':recordLesson,
     'manual-session':manualForm,
-    'reading-path':readingPath,
+    'reading-path':()=>readingPath(),
     'open-reader':openReader,
     'toggle-session':()=>{if(!data.active)return;if(data.active.runningSince==null){data.active.runningSince=Date.now();checkpoint();}else pauseSession();render();},
     'toggle-metronome':()=>{if(metro)stopMetro();else startMetro();render();},
@@ -1998,7 +2013,6 @@ export async function bootCompanion(reader) {
   library = await importLibrary({ previous: library, save: value => store.saveLibrary(value) });
   let legacyProgress = {}; try { legacyProgress = JSON.parse(localStorage.getItem('sr.progress') || '{}'); } catch {}
   library.legacyMigration = legacyMigrationReport(data, legacyProgress);
-  if(!releaseNotice.pending&&!data.active&&walkthrough.needsIntroduction())setTimeout(()=>{if(!data.active&&!dialog.open&&!root.hidden)walkthrough.start(routeSnapshot());},400);
   const localAssets = new Set((await store.assets()).map(a => a.id));
   for (const e of Object.values(library.executions)) if (e.assetId && !localAssets.has(e.assetId)) { e.validated = false; e.render = null; }
   await store.saveLibrary(library); libraryReady = true;
@@ -2026,6 +2040,18 @@ export async function bootCompanion(reader) {
       } catch (error) {
         toast(error.message==='stale'?t.stale:t.shareInvalid);
       } finally { receiving=false; }
+    });
+  }
+  if (!hadNotebook && !releaseNotice.pending && !data.active && !dialog.open && !root.hidden &&
+      view === 'home' && !scoreViewer && !openingScore && walkthrough.needsIntroduction()) {
+    walkthrough.welcome({
+      reading: () => readingPath({firstLesson:true}).catch(error=>toast(error.message)),
+      pdf: finish => {
+        workForm(null, null, finish);
+        dialog.querySelector('input[name=score]').click();
+      },
+      repertoire: () => go('repertoire'),
+      profile: actions['profile-edit'],
     });
   }
   releaseNoticeReady = true;

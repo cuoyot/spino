@@ -1,9 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdir,writeFile } from 'node:fs/promises';
+import { mkdtemp,writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { openBrowser } from './browser.js';
 
-test('initial tour can skip, replay and finish without modifying notebook data; themes persist and follow device', {timeout:60000},async t=>{
+test('initial welcome can skip, replay and finish without modifying notebook data; themes persist and follow device', {timeout:60000},async t=>{
  const {send,evaluate,url,errors}=await openBrowser(t,{companion:true,language:'en',onboarding:true});
  const wait=e=>evaluate(`new Promise((resolve,reject)=>{let n=0;const id=setInterval(()=>{if(${e}){clearInterval(id);resolve()}else if(++n>400){clearInterval(id);reject(Error('Timeout'))}},20)})`);
  await send('Page.navigate',{url});await wait(`document.querySelector('#cp-walkthrough[open]')`);
@@ -14,12 +16,12 @@ test('initial tour can skip, replay and finish without modifying notebook data; 
  for(let i=0;i<6;i++){assert.equal(await evaluate(`document.querySelector('#cp-walkthrough small').textContent`),`${i+1} / 6`);await evaluate(`document.querySelector('[data-tour=next]').click()`);}
  assert.equal(await evaluate(`document.querySelector('#cp-walkthrough').open`),false);assert.deepEqual(await notebook(),before);
  await evaluate(`document.querySelector('[data-action=profile-appearance]').click();document.querySelector('[data-id=light][data-action=set-theme]').click()`);await wait(`document.documentElement.dataset.theme==='light'`);
- assert.equal(await evaluate(`getComputedStyle(document.querySelector('#app-shell')).color`),'rgb(30, 41, 59)');
+ assert.equal(await evaluate(`getComputedStyle(document.querySelector('#app-shell')).color`),'rgb(48, 59, 80)');
  await evaluate(`document.querySelector('[data-id=system][data-action=set-theme]').click()`);await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-color-scheme',value:'dark'}]});await wait(`document.documentElement.dataset.theme==='dark'`);
  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-color-scheme',value:'light'}]});await wait(`document.documentElement.dataset.theme==='light'`);
  await evaluate(`document.querySelector('[data-action=close-dialog]').click()`);
  assert.equal(await evaluate(`!!document.querySelector('[data-action=rate-app]')&&!!document.querySelector('[data-action=share-app]')`),true);
- const folder='artifacts/beta/2026-10-12/beta3-header/theme-tour';await mkdir(folder,{recursive:true});
+ const folder=await mkdtemp(join(tmpdir(),'spino-theme-tour-'));
  for(const theme of ['light','dark']){
   await evaluate(`document.querySelector('[data-action=profile-appearance]').click();document.querySelector('[data-action=set-theme][data-id=${theme}]').click();document.querySelector('[data-action=close-dialog]').click()`);
   for(const [name,width,height] of [['phone-portrait',402,874],['phone-landscape',874,402],['tablet-portrait',820,1180],['tablet-landscape',1180,820]]){

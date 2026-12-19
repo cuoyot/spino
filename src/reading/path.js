@@ -29,7 +29,7 @@ const keyboard = (study,lang,labels=true) => {
 const randomSeed = ()=>crypto.getRandomValues(new Uint32Array(1))[0];
 const number = (v,lo,hi)=>Math.min(hi,Math.max(lo,Math.round(Number(v)||lo)));
 
-export function openPath({lang, data, block, begin, pause, resume, save, exit, custom}) {
+export function openPath({lang, data, block, begin, pause, resume, save, exit, custom, firstLesson=false}) {
   const t=readingCopy(lang);
   const all=concepts(lang);
   const panel=document.createElement('dialog');
@@ -39,6 +39,8 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, c
   const attempts = ()=>readingAttempts(data());
   const last = attempts().at(-1);
   let current=block(), source=current?.readingPath.source || last?.source || (connectedDevices().length ? 'midi' : 'manual');
+  const introductory = firstLesson && !current && !last;
+  if (introductory) source='touch';
   let bpm=current?.bpm || last?.bpm || 60;
   let level=current?.readingPath.level || last?.level || 1;
   const stats=(l=level)=>progressFor(attempts(),l,source,bpm);
@@ -466,6 +468,6 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, c
     study=generateStudy(level,state.seed,{variant});stage=state.phase;guide=state.aid;
     beat=state.beat;assisted=state.assisted||state.started;interrupted=state.started?'paused':'';
     previewed.add(study.fingerprint);playScreen();
-  } else if(current)prepare();
+  } else if(current || introductory)prepare();
   else map();
 }
