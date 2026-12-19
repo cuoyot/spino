@@ -308,8 +308,32 @@ export async function bootCompanion(reader) {
     return false;
   }
   window.addEventListener('spino:back', event => { if (navigateBack()) event.preventDefault(); });
-  const totalMs = () => data.active ? data.active.elapsedMs + (data.active.runningSince == null ? 0 : Math.max(0, Date.now() - data.active.runningSince)) : 0;
-  const blockMs = () => data.active ? data.active.blockElapsedMs + (data.active.runningSince == null ? 0 : Math.max(0, Date.now() - data.active.runningSince)) : 0;
+  // Reading time includes looking at the music and reviewing feedback.
+  // Keep the entire visible interval on a monotonic clock across checkpoints.
+  let readingTimer;
+  function runningMs() {
+    const active = data.active;
+    if (active?.runningSince == null) return 0;
+    if (readingTimer?.active === active) {
+      return Math.max(0, Math.round(performance.now() - readingTimer.start) - readingTimer.saved);
+    }
+    return Math.max(0, Date.now() - active.runningSince);
+  }
+  function savePracticeTime(paused = false) {
+    const active = data.active;
+    if (readingTimer?.active === active && active.runningSince != null) {
+      const elapsed = runningMs();
+      readingTimer.saved += elapsed;
+      const now = Date.now();
+      active.runningSince = now - elapsed;
+      if (paused) pause(active, now);
+      else accrue(active, now);
+    } else if (paused) pause(active);
+    else accrue(active);
+    if (paused) readingTimer = null;
+  }
+  const totalMs = () => data.active ? data.active.elapsedMs + runningMs() : 0;
+  const blockMs = () => data.active ? data.active.blockElapsedMs + runningMs() : 0;
   const displayedBlockMs = () => data.active && currentBlock() ? sessionBlockMs(data.active, currentBlock().id, blockMs()) : 0;
   const currentBlock = () => data.active?.blocks[data.active.blockIndex];
   const backgroundTimer = () => data.active?.keepTimeInBackground && ['free','repertoire'].includes(currentBlock()?.type);
@@ -327,7 +351,7 @@ export async function bootCompanion(reader) {
   function checkpoint() {
     syncScreenAwake();
     if (!data.active || sessionWriting) return;
-    accrue(data.active); data.active.currentMeasurement = measurement();
+    savePracticeTime(); data.active.currentMeasurement = measurement();
     if (readerMounted) data.active.readerSnapshot = reader.snapshot;
     persist().catch(() => {});
   }
@@ -346,7 +370,7 @@ export async function bootCompanion(reader) {
   }
   function pauseSession() {
     if (!data.active) return;
-    pause(data.active); stopMetro();
+    savePracticeTime(true); stopMetro();
     if (readerMounted) reader.pause();
     checkpoint(); updateClock();
   }
@@ -910,7 +934,8 @@ export async function bootCompanion(reader) {
         },
         resume:(pendingMs=0)=>{
           if(currentBlock()?.readingPath && data.active.runningSince==null){
-            data.active.runningSince=Date.now()-pendingMs;
+            readingTimer={active:data.active,start:performance.now()-pendingMs,saved:0};
+            data.active.runningSince=Date.now();
             checkpoint();
           }
         },

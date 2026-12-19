@@ -9,24 +9,30 @@ import { clockFor } from '../src/reading/flow.js';
 // are harmonics and any metronome clicks would have no triangle oscillator.
 const notes = [];
 let clicks = 0;
-class FakeContext {
+class FakeContext extends EventTarget {
+  state = 'running';
+  sampleRate = 48000;
   get currentTime() { return performance.now()/1000; }
   connect(node) { return node; }
   createBiquadFilter() { return {frequency:{},connect:this.connect}; }
   createGain() {
-    return {gain:{setValueAtTime(){}, exponentialRampToValueAtTime(){}, setTargetAtTime(){}, cancelScheduledValues(){}},connect:this.connect};
+    return {disconnect(){},gain:{setValueAtTime(){}, exponentialRampToValueAtTime(){}, setTargetAtTime(){}, cancelScheduledValues(){}},connect:this.connect};
   }
   createOscillator() {
     return {
       frequency:{}, connect:this.connect,
-      start() {
+      start(when) {
         if (!this.type) clicks++;
         if (this.type !== 'triangle') return;
         const midi = Math.round(69 + 12 * Math.log2(this.frequency.value/440));
-        this.note = {midi, at:performance.now()};
+        this.note = {midi, at:Math.round(when*1000)};
         notes.push(this.note);
       },
-      stop() { if (this.note) this.note.released = performance.now(); },
+      stop(when) {
+        if (!this.note) return;
+        if (when === undefined) this.note.cancelled = true;
+        else this.note.released = Math.round(when*1000)-150;
+      },
     };
   }
 }
@@ -37,8 +43,9 @@ function setup(t) {
   clicks=0;
   globalThis.window={AudioContext:FakeContext};
   t.mock.method(performance,'now',()=>now);
-  t.mock.method(globalThis,'setInterval',fn=>{tick=fn;return 1;});
-  t.mock.method(globalThis,'clearInterval',()=>{tick=null;});
+  globalThis.requestAnimationFrame=fn=>{tick=fn;return 1;};
+  globalThis.cancelAnimationFrame=()=>{tick=null;};
+  t.after(()=>{delete globalThis.requestAnimationFrame;delete globalThis.cancelAnimationFrame;});
   t.mock.method(globalThis,'setTimeout',()=>0); // Safety releases in holdNote.
   const beats=[], ended=[], takes=[];
   const player=createPlayer({
@@ -70,8 +77,9 @@ test('listen uses compound pulses, both hands, chords, rests and ties without ac
   assert.ok(player.listening && player.playing);
   player.press(null,1);
   simulateNote(69);
+  advance(80);
   for(let i=0;i<12;i++)advance(200);
-  assert.deepEqual(notes,[
+  assert.deepEqual(notes.map(({midi,at,released})=>({midi,at:at-80,released:released-80})),[
     {midi:64,at:0,released:200},{midi:67,at:0,released:200},{midi:48,at:0,released:1200},
     {midi:62,at:600,released:1800},{midi:55,at:1200,released:2400},{midi:60,at:1800,released:2400},
   ]);
@@ -83,25 +91,25 @@ test('listen uses compound pulses, both hands, chords, rests and ties without ac
   assert.deepEqual(player.stop(),[]);
 });
 
-test('preview cancellation, a delayed frame and teardown all release notes without completing practice', t=>{
+test('preview cancellation and teardown release future notes, a delayed frame keeps playing', t=>{
   const {player,ended,takes,advance}=setup(t);
   const study=generateStudy(1,326);
   player.listen(study,60);
   advance(100);
   player.stop();
   advance(1500);
-  assert.equal(notes.length,1);
-  assert.equal(notes[0].released,100);
+  assert.ok(notes.length>1);
+  assert.ok(notes.every(note=>note.cancelled));
   assert.deepEqual(ended,[]);
   player.listen(study,60);
   advance(850);
-  assert.deepEqual(ended,['paused']);
-  assert.ok(!player.playing);
+  assert.deepEqual(ended,[]);
+  assert.ok(player.playing);
   player.listen(study,60);
   player.destroy();
   advance(8000);
   assert.ok(notes.every(note=>note.released!==undefined));
-  assert.deepEqual(ended,['paused']);
+  assert.deepEqual(ended,[]);
   assert.deepEqual(takes,[]);
 });
 
@@ -131,6 +139,7 @@ test('all generated lesson variants play one attack per untied pitch', t=>{
     const expected=study.bars.flatMap(b=>b.events).reduce((sum,e)=>sum+(e.tieIn?0:e.notes.length),0);
     notes.length=0;
     assert.ok(player.listen(study,120));
+    advance(80);
     for(let ms=0;ms<duration;ms+=50)advance(50);
     assert.equal(notes.length,expected,variant);
     assert.ok(notes.every(n=>n.released>n.at));

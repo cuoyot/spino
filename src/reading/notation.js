@@ -2,7 +2,7 @@ import {
   Renderer, Stave, StaveConnector, StaveNote, StaveTie, BarlineType, Beam, Accidental,
   Articulation, Modifier, Dot, ModifierContext, TickContext,
 } from 'vexflow/bravura';
-import { beatMarks, scoreLayout, writtenInterval } from './notation-layout.js';
+import { beatMarks, cursorX, scoreLayout, writtenInterval } from './notation-layout.js';
 
 const GUIDE = '#174da6';
 const CLEFS = { R:'treble', L:'bass' };
@@ -287,7 +287,7 @@ function tracking(container,svg,plan) {
     if (width > 0 && bar.width * scale > width - 20) {
       // A deliberately wide single measure can exceed a narrow phone.
       // Keep the written onset and its next group visible as the beat moves.
-      const currentX = bar.xAt(beat - bar.start) * scale;
+      const currentX = cursorX(bars, bar, beat) * scale;
       container.scrollLeft = Math.max(0, currentX - width * .36);
     }
     return bar;
@@ -295,13 +295,14 @@ function tracking(container,svg,plan) {
   function highlight(beat) {
     const bar = follow(beat);
     if (!bar) return clear();
-    const x = bar.xAt(beat - bar.start) - 10;
+    const x = cursorX(bars, bar, beat);
     const top = rows[bar.row].top;
-    cursor.setAttribute('x1',x);
-    cursor.setAttribute('x2',x);
-    cursor.setAttribute('y1',top + staffTop - 10);
-    cursor.setAttribute('y2',top + staffBottom + 10);
-    cursor.setAttribute('visibility','visible');
+    cursor.setAttribute('transform', 'translate(' + x + ' ' + top + ')');
+    if (cursor.getAttribute('visibility') === 'hidden') {
+      cursor.setAttribute('y1', staffTop - 10);
+      cursor.setAttribute('y2', staffBottom + 10);
+      cursor.setAttribute('visibility', 'visible');
+    }
   }
   return { highlight,clear,showBar,follow,rowHeight:rowHeight*scale };
 }

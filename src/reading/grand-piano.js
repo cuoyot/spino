@@ -24,12 +24,12 @@ export async function prepareGrand(study) {
     }));
     buffers.set(key,await samples.get(key));
   }));
-  return (key,gain,duration)=>{
+  return (key,gain,duration,start=context.currentTime)=>{
     const source=context.createBufferSource(), out=context.createGain();
     const base=sampleKey(key);
     source.buffer=buffers.get(base);
     source.playbackRate.value=2**((key-base)/12);
-    const start=context.currentTime, length=Math.max(.05,duration);
+    const length=Math.max(.05,duration);
     const end=start+length;
     out.gain.setValueAtTime(gain*1.6,start);
     out.gain.setValueAtTime(gain*1.6,end-Math.min(.08,length*.2));

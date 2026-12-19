@@ -1,9 +1,9 @@
 // Tiny Web Audio piano-ish synth and metronome click.
 let ctx = null;
 
-export function ac() {
-  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-  if (ctx.state === 'suspended') ctx.resume();
+export function ac(autoResume = true) {
+  if (!ctx || ctx.state === 'closed') ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (autoResume && ctx.state === 'suspended') ctx.resume();
   return ctx;
 }
 
@@ -37,9 +37,9 @@ export function playNote(midi, duration = 1.2, when = 0, gain = 0.25) {
 }
 
 // A note that sounds for as long as the key is held: returns { stop() } to release it.
-export function holdNote(midi, gain = 0.25) {
+export function holdNote(midi, gain = 0.25, duration, when) {
   const a = ac();
-  const t = a.currentTime;
+  const t = when ?? a.currentTime;
   const f = 440 * Math.pow(2, (midi - 69) / 12);
   const out = a.createGain();
   const lp = a.createBiquadFilter();
@@ -60,6 +60,14 @@ export function holdNote(midi, gain = 0.25) {
     return o;
   });
   lp.connect(out).connect(a.destination);
+  // The reader can schedule the whole preview, including releases.
+  if (Number.isFinite(duration)) {
+    const end = t + duration;
+    out.gain.cancelScheduledValues(end);
+    out.gain.setTargetAtTime(.0001, end, .025);
+    oscs.forEach(o => o.stop(end + .15));
+    return { stop() { out.disconnect(); oscs.forEach(o => o.stop()); } };
+  }
   let stopped = false;
   const stop = () => {
     if (stopped) return;

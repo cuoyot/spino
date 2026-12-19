@@ -175,7 +175,18 @@ dialog.rp[data-screen=play] .rp-cue .rp-tip{
 .rp[data-screen=options] .rp-main>article{width:100%}
 .rp[data-screen=concept] .rp-main{max-width:860px}
 .rp[data-screen=placement] .rp-main .rp-sheet,.rp[data-screen=options] .rp-main .rp-sheet{flex:auto}
-.rp[data-screen=play] .rp-controls .rp-primary{min-width:106px}
+.rp[data-screen=play] .rp-controls .rp-primary{display:flex;align-items:center;justify-content:center;gap:9px;min-width:154px;font-size:16px}
+.rp [data-rp=play] span{flex:none;width:12px;height:14px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+.rp [data-rp=play].is-playing span{clip-path:none;background:linear-gradient(to right,currentColor 36%,transparent 36% 64%,currentColor 64%)}
+.rp .rp-controls [data-rp=metro]{display:grid;place-items:center;padding-block:4px;line-height:1.15}
+.rp [data-rp=metro] span{font-size:.86em;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rp [data-rp=metro][aria-pressed=true] span:before{content:"✓ ";font-weight:750}
+@media(max-width:600px) and (orientation:portrait){
+ .rp[data-screen=play] .rp-controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+ .rp[data-screen=play] .rp-controls .rp-primary{grid-column:1/-1;width:100%;max-width:none;min-height:48px}
+ .rp .rp-controls:has(.rp-listen){grid-template-columns:auto auto minmax(0,1fr) auto}
+ .rp .rp-controls .rp-aids,.rp .rp-controls button{max-width:none;min-width:0}
+}
 .rp .rp-detail p{font-size:15px}
 .rp .rp-list button small{color:var(--theme-muted)}
 .rp .rp-main .rp-detail .rp-fragment{flex:auto;height:auto;min-height:118px;max-height:315px}
@@ -248,7 +259,8 @@ dialog.rp[data-screen=play] .rp-cue .rp-tip{
  .rp[data-screen=play] .rp-header h1{font-size:14px}
  .rp[data-screen=play] .rp-controls{justify-content:flex-end;flex-wrap:nowrap}
  .rp[data-screen=play] .rp-controls button,.rp[data-screen=play] .rp-header button,.rp[data-screen=play] .rp-controls select{font-size:13px;min-height:42px;padding:6px 8px}
- .rp[data-screen=play] .rp-controls .rp-primary{min-width:87px}
+ .rp[data-screen=play] .rp-controls .rp-primary{min-width:90px;max-width:145px;gap:6px;overflow-wrap:normal;font-size:13px}
+ .rp[data-screen=play] .rp-controls :is([data-rp=metro],.rp-listen){flex:none}
  .rp .rp-controls .rp-aids{min-width:0;gap:0;flex:0 1 175px}
  .rp .rp-controls .rp-aids span{display:none}
  .rp .rp-controls .rp-beat{font-size:14px;min-width:2em}
@@ -316,7 +328,7 @@ dialog.rp[data-screen=play] .rp-cue .rp-tip{
 }
 @media(max-height:375px) and (orientation:landscape){
  .rp[data-screen=prepare] .rp-main .rp-steps{display:none}
- .rp[data-screen=play][data-input=touch] .rp-cue{display:none}
+ .rp[data-screen=play][data-input=touch] .rp-cue:not([role=alert]){display:none}
  .rp[data-screen=play] .rp-controls .rp-aids{flex-basis:135px}
 }
 .rp[data-screen=play] .rp-keys{justify-self:center;max-width:min(100%,calc(64px * var(--num)))}
@@ -354,8 +366,8 @@ dialog.rp[data-screen=play] .rp-cue .rp-tip{
 }
 @media(max-height:500px) and (orientation:landscape){
  .rp[data-screen=play] .rp-header h1{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
- .rp[data-screen=play] .rp-controls:has(.rp-listen) .rp-aids{flex:1 1 98px;min-width:60px}
- .rp[data-screen=play] .rp-controls:has(.rp-listen) button{padding-inline:7px;white-space:nowrap}
+ .rp[data-screen=play] .rp-controls:has(.rp-listen) .rp-aids{flex:1 1 80px;min-width:44px}
+ .rp[data-screen=play] .rp-controls:has(.rp-listen) button{padding-inline:6px;white-space:normal;overflow-wrap:normal}
  .rp[data-screen=prepare] .rp-main .rp-position:has(.rp-music) .rp-keys{height:60px}
  .rp[data-screen=prepare] .rp-main .rp-variant{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}
  .rp[data-screen=prepare] .rp-variant select,.rp[data-screen=prepare] .rp-music select{min-height:40px;padding-block:5px;min-width:0}
@@ -396,4 +408,14 @@ dialog.rp[data-screen=play] .rp-cue .rp-tip{
  .rp[data-screen=map] .rp-main:not(:has(>.rp-line)) .rp-chapters{grid-column:1/-1}
  .rp[data-screen=play] .rp-header .rp-trail{font-size:13px;white-space:normal}
  .rp[data-screen=play] .rp-midi{font-size:11px}
+}
+
+@media(max-height:500px) and (orientation:landscape) and (max-width:680px){
+ dialog.rp[open][data-screen=play]{grid-template-columns:minmax(0,37fr) minmax(0,63fr)}
+ .rp[data-screen=play] .rp-header .rp-trail{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .rp[data-screen=play] .rp-header .rp-trail span:not(:first-child){display:none}
+ .rp[data-screen=play] .rp-controls{gap:4px;padding-inline:4px}
+ .rp[data-screen=play] .rp-controls:has(.rp-listen) button{padding-inline:4px}
+ .rp[data-screen=play] .rp-controls .rp-primary{min-width:80px}
+ .rp[data-screen=play] .rp-controls .rp-primary span{display:none}
 }

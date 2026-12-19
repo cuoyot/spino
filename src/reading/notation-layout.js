@@ -116,6 +116,16 @@ export function scoreLayout(study, { width, size = 12, wide = false, header = 70
   return { scale, logicalWidth, left, staffGap, staffTop, staffBottom, rowHeight, rows, bars, hands, fullBar, hasDynamics };
 }
 
+// The final slot in a bar must reach the next onset, including the space
+// on the far side of the barline. Only a system turn ends at the edge.
+export function cursorX(bars, bar, beat) {
+  const next = bars[bar.index + 1];
+  const last = bar.runs.at(-1);
+  const local = beat - bar.start;
+  if (next?.row !== bar.row || local < last.at) return bar.xAt(local);
+  return last.x + (next.runs[0].x - last.x) * (local - last.at) / (last.end - last.at);
+}
+
 // Beat labels consume only sounding time. A quarter-note pickup in 4/4 is 4,
 // and six eighths in compound metre have two strong beats, not six.
 export function beatMarks(study, bar) {

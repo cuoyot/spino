@@ -11,7 +11,7 @@ import { prepareGrand } from './grand-piano.js';
 import { createPlayer } from './player.js';
 import { midiIndicatorMarkup } from '../midi-indicator.js';
 import '../midi-indicator.css';
-import { connectedDevices, initMidi, on as onMidi } from '../midi.js';
+import { connectedDevices, initMidi, isNative, refreshMidi, on as onMidi } from '../midi.js';
 import { localDate, uid } from '../companion/model.js';
 import { icon } from '../companion/icons.js';
 import './path.css';
@@ -45,9 +45,10 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
   document.body.append(panel);
   const attempts = ()=>readingAttempts(data());
   const last = attempts().findLast(a=>!a.discarded);
-  let current=block(), source=current?.readingPath.source || last?.source || (connectedDevices().length ? 'midi' : 'manual');
+  let current=block(), sourceChosen=false;
+  let source=connectedDevices().length ? 'midi' : current?.readingPath.source || last?.source || 'manual';
   const introductory = firstLesson && !current && !last;
-  if (introductory) source='touch';
+  if (introductory && source!=='midi') source='touch';
   const recommendation=recommendReading(data(),source);
   let bpm=current?.bpm || recommendation.bpm;
   let level=current?.readingPath.level || recommendation.level;
@@ -80,11 +81,28 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
   const title=()=>t.level+' '+level+' · '+info().title;
   const noteName=p=>pitchLabel(p,lang);
   const pin=()=>({level,variant,source});
+  // Don't mix sources within a take or a multi-piece assessment. The
+  // explicit selector wins over discovery for the rest of this visit.
+  function preferMidi() {
+    if(sourceChosen || source==='midi' || !connectedDevices().length || player.playing || evals.length)return false;
+    source='midi';
+    if(view==='play' && current){
+      current.readingPath.source=source;
+      save();
+    }
+    return true;
+  }
   const stopMidiStatus=onMidi('devices',devices=>{
     if(!devices.length)pedalDown=false;
+    if(devices.length && !busy && ['map','prepare','play'].includes(view) && preferMidi()){
+      if(view==='map')return map();
+      if(view==='prepare')return prepare();
+      return playScreen();
+    }
     updateMidi(devices);
     if(source==='midi'&&devices.length&&interrupted==='disconnected'&&view==='play'){
       interrupted='';
+      updateButtons();
       $('.rp-cue').innerHTML=cue(t.tip,readyMessage());
     }
   });
@@ -221,6 +239,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
       if(!player.listening){assisted=true;checkpoint(true);}
       player.stop();
     }
+    preferMidi();
     startReading();
     const resume=current?.readingResume && current.readingPath.level===level;
     const series=positionSeries();
@@ -285,6 +304,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
   }
   function prepare(){
+    preferMidi();
     const ex=model(), l=info();
     const music=tunesFor(level,lang);
     const plays=new Map();
@@ -346,6 +366,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     return beginPractice('guided');
   }
   async function beginPractice(phase){
+    preferMidi();
     if(source==='touch'&&!canTouch(model()))return prepare();
     if(source==='midi'){
       try{await initMidi();}catch { /* The disconnected message offers alternatives. */ }
@@ -380,7 +401,11 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     fresh(phase);
   }
   function fresh(phase,continuing=false){
-    if(!continuing){evals=[];pieces=[];}
+    if(!continuing){
+      evals=[];pieces=[];
+      preferMidi();
+      current.readingPath.source=source;
+    }
     const seen=new Set([...attempts().flatMap(a=>a.fingerprints||[a.fingerprint]),...previewed]);
     const named=phase!=='independent' && tune!=null;
     if (phase==='independent') {
@@ -405,15 +430,15 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     const name=study.position?positionLabel(study):tuneTitle(study.seed,lang);
     show('play',header(t.level+' '+level+' · '+(name||t[stage]),'map',button('stop',active?t.stop:name?t.choosePiece:t.new))+
       `<div class="rp-controls">
-      ${button('play','▶  '+bpm+' bpm','rp-primary')}
+      <button type="button" class="rp-primary" data-rp="play"><span aria-hidden="true"></span><b></b></button>
       ${!independent?button('listen',t.listen,'rp-listen'):''}
-      ${choice('metro',t.click,metronome)}
+      <button type="button" data-rp="metro" aria-pressed="${metronome}">${esc(t.click)} <span>${bpm} bpm</span></button>
       ${independent?button('help',t.ask):`<label class="rp-aids"><span>${t.help}</span><select data-aid aria-label="${t.help}">${[...(extra?[extra]:[]),...aids].map(a=>`<option value="${a}" ${a===guide?'selected':''}>${esc(t[a==='start'?'startNote':a])}</option>`).join('')}</select></label>`}
       <strong class="rp-beat" aria-live="off">${study.meter}</strong></div>
       <div class="rp-play-goal">${tip(t.goal,study.position?variantTitle(level,lang,variant)+' · '+positionLabel(study):info().goal,'flag')}</div>
       ${paper()}
       ${touch?keyboard(study,lang,!independent&&guide==='names'):''}
-      <div class="rp-cue">${cue(independent?t.check:t.tip,caption)}</div>
+      <div class="rp-cue" ${interrupted==='audioError'?'role="alert"':''}>${cue(independent?t.check:t.tip,caption)}</div>
       <footer class="rp-line"><small>${t[source]} · ${study.bars.length} ${t.bars.toLowerCase()}</small><small>${esc(variantTitle(level,lang,variant))}</small></footer>`);
     paint();
     updateButtons();
@@ -427,7 +452,9 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
       listen.setAttribute('aria-pressed', String(player.listening));
     }
     $('[data-rp=play]').disabled=player.listening;
-    $('[data-rp=play]').textContent=active&&!player.listening?'Ⅱ  '+t.pause:'▶  '+bpm+' bpm';
+    const running=active&&!player.listening;
+    $('[data-rp=play] b').textContent=running?t.pause:interrupted && interrupted!=='freshUnavailable'?t.restart:t.startReading;
+    $('[data-rp=play]').classList.toggle('is-playing',running);
     $('[data-rp=stop]').disabled=player.listening;
     $('[data-rp=stop]').textContent=active&&!player.listening?t.stop:study.seed<0?t.choosePiece:t.new;
     $('[data-rp=metro]').disabled=active;
@@ -490,12 +517,15 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     const text=detail||strategy();
     if(node.textContent!==text)node.textContent=text;
   }
-  function onBeat(pos,count){
+  function onBeat(pos,count,c){
     if(!panel.open||view!=='play')return;
     if(pos<0){
-      $('.rp-beat').textContent=count?String(count):'…';
+      const counter=$('.rp-beat'), text=count?String(count):'…';
+      if(counter.textContent===text)return;
+      counter.textContent=text;
       const first=guidedPitch(0);
-      $('.rp-cue span').textContent=t.countWait.replace('{n}',clock().count)+(first?' '+t.startNote+' · '+noteName(first):'');
+      const detail=t.countWait.replace('{n}',c.count)+(first?' '+t.startNote+' · '+noteName(first):'');
+      if($('.rp-cue span').textContent!==detail)$('.rp-cue span').textContent=detail;
       return;
     }
     if(player.listening) { scoreView.highlight(pos);return; }
@@ -503,34 +533,34 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
       timing=true;
       $('.rp-cue b').textContent=t.keepPlaying;
     }
-    showCue(pos);
+    if(beat===0 || Math.floor(pos*2)!==Math.floor(beat*2))showCue(pos);
     beat=Math.min(pos,study.beats);
     if(current?.readingResume)current.readingResume.beat=beat;
-    const c=clock();
-    if(stage==='independent'&&!assisted){
-      scoreView.follow(beat);
-      $('.rp-beat').textContent=study.meter;
-    }else{
-      scoreView.highlight(beat);
-      $('.rp-beat').textContent=String(1+Math.floor(pos/c.unit+c.pickup)%c.perBar);
-    }
+    const independent=stage==='independent'&&!assisted;
+    const counter=$('.rp-beat');
+    const text=independent?study.meter:String(1+Math.floor(pos/c.unit+c.pickup)%c.perBar);
+    if(pos<study.beats && counter.textContent!==text)counter.textContent=text;
+    if(independent)scoreView.follow(beat);
+    else scoreView.highlight(beat);
   }
-  function run(firstKey){
+  function run(firstKey, timestamp){
     if(player.playing)return interrupt('paused',true);
+    if(preferMidi())playScreen();
     startReading();
     if(source==='midi'&&!connectedDevices().length)return interrupt('disconnected');
     if(interrupted && interrupted!=='freshUnavailable')interrupted='';
     beat=0;scoreView.clear();scoreView.showBar(0);timing=false;
     lastInput='';
+    $('.rp-cue').removeAttribute('role');
     $('.rp-cue').innerHTML=cue(t.countInPlay,t.countWait.replace('{n}',clock().count));
     checkpoint(true);
-    player.play(study,bpm,source,metronome,firstKey);
+    player.play(study,bpm,source,metronome,firstKey,timestamp);
     updateButtons();
   }
   function interrupt(reason,manual=false){
     player.stop();assisted=true;interrupted=reason;
     checkpoint();
-    if(manual){pausedByUser=true;syncPractice();}
+    if(manual||reason==='audioError'){pausedByUser=true;syncPractice();}
     playScreen();
   }
   function complete(events){
@@ -619,7 +649,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     syncPractice();
   }
   function syncPractice(){
-    const now=Date.now();
+    const now=Math.round(performance.now());
     if(pendingSince!=null){
       pendingMs+=Math.max(0,now-pendingSince);
       pendingSince=null;
@@ -660,6 +690,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
         return options();
       case 'plus':case 'minus':chosen=true;bpm=number(bpm+(key==='plus'?4:-4),30,160);return prepare();
       case 'source':
+        sourceChosen=true;
         if (source!==id && !chosen) {
           const suggested=recommendReading(data(),id);
           source=id;level=suggested.level;variant=suggested.variant;bpm=suggested.bpm;
@@ -716,19 +747,19 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     }
   }
   // Subscribe after the player so the starting key is recorded exactly once.
-  function midiAction(key){
+  function midiAction(key,timestamp){
     if(source!=='midi'||busy||player.playing||document.hidden||!panel.open||
        !connectedDevices().length||performance.now()<acceptAfter)return;
     if(view==='play'){
       if(key!=null&&!startsOnBeat())return;
-      run(key);
+      run(key,timestamp);
     }else if(['map','prepare','result','more'].includes(view)){
       // Ignore the remaining keys of a chord during the screen transition.
       acceptAfter=performance.now()+350;
       $('.rp-dock .rp-primary')?.click();
     }
   }
-  const stopKeys=onMidi('note',e=>midiAction(e.midi));
+  const stopKeys=onMidi('note',e=>midiAction(e.midi,isNative?performance.now():e.timestamp));
   let pedalDown=false;
   const stopPedal=onMidi('control',e=>{
     if(e.controller!==64)return;
@@ -758,9 +789,9 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
   });
   panel.addEventListener('pointerdown',e=>{
     const key=e.target.closest('[data-pitch]');
-    if(key){e.preventDefault();key.setPointerCapture(e.pointerId);player.press(key,e.pointerId);}
+    if(key){e.preventDefault();key.setPointerCapture(e.pointerId);player.press(key,e.pointerId,e.timeStamp);}
   });
-  for(const name of ['pointerup','pointercancel','lostpointercapture'])panel.addEventListener(name,e=>player.release(e.pointerId));
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])panel.addEventListener(name,e=>player.release(e.pointerId,e.timeStamp));
   panel.addEventListener('cancel',e=>{e.preventDefault();if(view==='map')close();else map();});
   document.addEventListener('visibilitychange',hidden);
   panel.showModal();
@@ -768,7 +799,10 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
   function restore(){
     const state=current?.readingResume;
     if(!state)return map();
-    ({level,variant,source}=current.readingPath);
+    ({level,variant}=current.readingPath);
+    if(!sourceChosen)source=connectedDevices().length?'midi':current.readingPath.source;
+    if(source==='touch'&&!canTouch(sample(level,variant)))source='manual';
+    if(current.readingPath.source!==source){current.readingPath.source=source;save();}
     bpm=current.bpm;
     tune=tunesFor(level,lang).find(t=>t.seed===state.seed&&t.variant===variant)?.seed??null;
     study=tune==null?generateStudy(level,state.seed,{variant}):tuneStudy(tune);
@@ -781,4 +815,5 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     select(recommendation.level,recommendation.variant);
   }
   map();
+  void refreshMidi().catch(()=>{}); // Discovery may complete after the screen opens.
 }

@@ -40,7 +40,7 @@ export function updateClockDisplay(element, text, elapsedMs, running) {
       animation = track.animate([{transform:'translateY(0)'},{transform:`translateY(-${count}em)`}], {duration,iterations:Infinity,easing:`steps(${count}, end)`});
     }
     if (running) {
-      if (animation.startTime == null || animation.playState !== 'running' || Math.abs(animation.startTime - startTime) > 150) animation.startTime = startTime;
+      if (animation.startTime == null || animation.playState !== 'running' || Math.abs(animation.startTime - startTime) > 2) animation.startTime = startTime;
     } else {
       animation.pause();
       animation.currentTime = Math.max(0, elapsedMs);
