@@ -115,6 +115,7 @@ for (const t of Object.values(COPY)) {
   await copyFile(`${SHOT_SOURCE}/${t.lang}/tablet/wide-reading.png`, join(OUT, 'img', t.lang, 'wide-reading.png'));
   await copyFile(`${SHOT_SOURCE}/${t.lang}/phone-landscape/landscape-reading.png`, join(OUT, 'img', t.lang, 'landscape-reading.png'));
 }
+await copyFile('public/catalogue-previews/pdf/mutopia-75.png', join(OUT, 'img', 'menuet-bwv-anh-114.png'));
 await copyFile('assets/brand/spino-symbol-512.png', join(OUT, 'img', 'icon.png'));
 await copyFile('assets/brand/play-store-feature-1024x500.png', join(OUT, 'img', 'feature.png'));
 // The privacy policy is the reviewed Play Store page, with a way back to the home page.

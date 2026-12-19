@@ -1,3 +1,4 @@
+import { localize } from '../src/companion/locale.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -31,9 +32,16 @@ for (const copy of Object.values(COPY)) {
     for(const alt of copy.shotAlt) assert.ok(images.some(img=>img.getAttribute('alt')===alt));
     assert.ok(images.every(img=>img.parentNode.getAttribute('href') === img.getAttribute('src').split('?')[0]));
     const score = elements('svg',find('home')).find(el=>el.getAttribute('class')==='score-hero');
-    assert.ok(score.getAttribute('aria-label'));
-    assert.equal(elements('g',score).filter(el=>el.getAttribute('class')==='sh-strike').length,5);
-    for (const glyph of elements('use',score)) assert.ok(find(glyph.getAttribute('href').slice(1)));
+    assert.match(score.getAttribute('aria-label'), /PDF/i);
+    assert.equal(score.getAttribute('role'),'img');
+    assert.equal(elements('image',score)[0].getAttribute('href'),copy.root+'img/menuet-bwv-anh-114.png');
+    assert.deepEqual(readFileSync('site/img/menuet-bwv-anh-114.png'),readFileSync('public/catalogue-previews/pdf/mutopia-75.png'));
+    const labels = elements('text',score).map(node=>node.textContent);
+    assert.equal(labels.filter(text=>text==='12:48').length,2);
+    assert.ok(labels.includes(localize('Paused','En pausa',copy.lang).toLocaleUpperCase(copy.lang)));
+    assert.ok(labels.includes(localize('Annotate','Anotar',copy.lang)));
+    assert.ok(labels.includes(localize('Framing','Encuadre',copy.lang)));
+    assert.equal(elements('button',score).length,0);
     const warmup = find('hanon');
     const patterns = elements('table',warmup);
     assert.equal(elements('video',warmup)[0].getAttribute('preload'),'none');

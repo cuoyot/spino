@@ -1,15 +1,5 @@
-.score-hero {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: hidden;
-}
-@media (prefers-reduced-motion: no-preference) {
-  /* Each beat lights one piano key and leaves its note on the staff in teal. */
-  .score-hero .sh-strike { animation: sh-press 1s var(--beat) linear backwards; }
-  .score-hero .sh-strike[opacity="1"] { animation-name: sh-hold; animation-duration: .12s; }
-  .score-hero .sh-played { animation: sh-ink .12s var(--beat) ease-out backwards; }
-  @keyframes sh-press { 0%, 100% { opacity: 0 } 8%, 90% { opacity: 1 } }
-  @keyframes sh-hold { from { opacity: 0 } to { opacity: 1 } }
-  @keyframes sh-ink { from { fill: #f7faff } to { fill: #76ffeb } }
+.score-hero{display:block;width:100%;height:auto;overflow:hidden}
+@media (prefers-reduced-motion:no-preference){
+  .score-hero .score-ink{stroke-dasharray:1;animation:mark-score .8s .45s ease-out backwards}
+  @keyframes mark-score{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 }
