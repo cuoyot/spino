@@ -129,7 +129,7 @@ function piano(lang) {
     const index = offsets.findIndex(n => n >= semitone);
     const black = offsets[index] !== semitone;
     const label = names[index] + (black ? '♭' : '');
-    return `<button disabled type="button" class="${black ? 'accidental' : 'natural'}${!semitone ? ' is-next' : ''}" style="--key:${index}" data-midi="${60+semitone}" aria-label="${label}${semitone === 12 ? 5 : 4}">${black ? '' : label}</button>`;
+    return `<button disabled type="button" class="${black ? 'accidental' : 'natural'}${!semitone ? ' is-next' : ''}" style="--key:${index}" data-midi="${60+semitone}" aria-label="${label} ${semitone === 12 ? 5 : 4}">${black ? '' : label}</button>`;
   });
   const sequence = [0,2,4,2,0];
   const score = sequence.map((i,step) => `<g data-note="${60+offsets[i]}" transform="translate(${114+step*86} 0)"${step ? '' : ' class="current"'}>
