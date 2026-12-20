@@ -15,6 +15,8 @@
   });
   document.addEventListener('focusin', event => closeOthers(event.target.closest('details')));
 
+  const zoom = document.querySelector('.zoom');
+  if (zoom?.showModal) setupGallery(zoom);
   if (!document.getElementById('home')) return;
 
   const links = document.querySelectorAll('.masthead a[href^="#"]');
@@ -106,26 +108,30 @@
     });
   }
 
-  const zoom = document.querySelector('.zoom');
-  if (zoom.showModal) {
-    const images = Array.from(tour.querySelectorAll('.frames img'));
+  // The tour uses thumbnail links. Arcade provides localized image links without
+  // loading any screenshots until the viewer opens.
+  function setupGallery(zoom) {
+    const gallery = zoom.parentElement;
+    const items = [...gallery.querySelectorAll('.frames a, a[data-alt]')];
     const large = zoom.querySelector('img');
+    const page = zoom.querySelector('.zoom-page');
     let index = 0;
     function enlarge(i) {
-      index = (i + images.length) % images.length;
-      const image = images[index];
-      large.parentNode.scrollTop = 0;
-      large.src = image.src;
-      large.alt = image.alt;
-      zoom.querySelector('figcaption').textContent = (index+1) + ' / ' + images.length + ' · ' + image.alt;
+      index = (i + items.length) % items.length;
+      const link = items[index];
+      const thumb = link.querySelector('img');
+      page.scrollTop = 0;
+      large.src = thumb?.src || link.href;
+      large.alt = thumb?.alt || link.dataset.alt;
+      zoom.querySelector('figcaption').textContent = (index+1) + ' / ' + items.length + ' · ' + large.alt;
       if (!zoom.open) zoom.showModal();
     }
-    scenes.forEach(scene => {
+    gallery.querySelectorAll('.scene').forEach(scene => {
       const button = scene.querySelector('.enlarge');
       button.hidden = false;
-      button.onclick = () => enlarge(images.indexOf(scene.querySelector('img')));
+      button.onclick = () => enlarge(items.indexOf(scene.querySelector('.frames a')));
     });
-    images.forEach((image,i) => image.parentNode.addEventListener('click', event => {
+    items.forEach((link,i) => link.addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       enlarge(i);

@@ -1,0 +1,263 @@
+/* Keep the notebook's typography, navigation, palette switch and page width. */
+.arcade-site {
+  --accent:#ff9e80;
+  --gold:#ffe183;
+  --bg:#0e0d16;
+  --line:#302d40;
+  --panel:#1b192a;
+  --muted:#bbb8cc;
+}
+[data-theme=light] .arcade-site {
+  --accent:#ae381c;
+  --gold:#935300;
+  --bg:#fffcfa;
+  --line:#e6dee6;
+  --panel:#f6f1fa;
+  --muted:#58556b;
+}
+.arcade-site .cta {
+  gap:9px;
+  background:#ff997b;
+  color:#221933;
+  font-weight:650;
+}
+.arcade-site .cta:hover { color:#221933;background:#ffb198 }
+.arcade-site :is(h1,h2) { letter-spacing:-.042em }
+.arcade-site h3 { letter-spacing:-.02em }
+.arcade-site .pitch p { letter-spacing:-.013em }
+.brand b { color:var(--accent);font-weight:inherit }
+.brand svg { width:34px;height:34px }
+.masthead a:not(.brand) svg { width:16px;margin-left:4px;transform:rotate(-45deg) }
+.masthead .explore { display:none }
+.masthead .shortcuts a { display:inline-flex;align-items:center }
+.pitch h1 { font-size:clamp(38px,5.55vw,71px);line-height:1.04 }
+.pitch .tone { background-image:linear-gradient(112deg,var(--accent),var(--gold));width:fit-content;padding-right:.05em }
+.pitch .actions .cta { min-height:50px;padding-inline:24px }
+.pitch .text-action { gap:5px;color:var(--text) }
+.pitch .text-action svg { transform:rotate(90deg);height:18px }
+#game { grid-template-columns:45% 53%;padding-block:clamp(32px,5vw,74px);min-height:min(710px,79svh) }
+:lang(ca) .pitch h1 { font-size:clamp(38px,4.82vw,62px) }
+
+/* The score and the keys scale together. Leave room above the case for the mascot. */
+.instrument {
+  width:100%;
+  position:relative;
+  isolation:isolate;
+  container-type:inline-size;
+  padding:16% 4% 7%;
+}
+.instrument:before {
+  content:"";
+  position:absolute;
+  z-index:-2;
+  inset:-12% -6% -12% -16%;
+  background:radial-gradient(ellipse 36% 38% at 63% 38%,#ff7b5d3b,transparent),
+    radial-gradient(ellipse 40% 42% at 40% 57%,#7955ff64,transparent);
+  pointer-events:none;
+}
+[data-theme=light] .instrument:before { opacity:.58 }
+.mascot,.staff-trail { position:absolute;pointer-events:none }
+.mascot { width:30%;top:0;right:9% }
+.staff-trail { width:115%;left:-8%;top:3%;z-index:-1 }
+.console {
+  position:relative;
+  border-radius:5.3cqw;
+  padding:0 2.45cqw 2.55cqw;
+  background:linear-gradient(150deg,#393355,#211d36 80%);
+  border:1px solid #73678e;
+  box-shadow:inset 0 2px 0 #ffffff17, 0 5px 0 #191529,0 6px 0 #534868,0 22px 40px -10px #05021488;
+  color:#fff9f4;
+}
+.gamebar {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:1.2cqw;
+  position:relative;
+  min-height:max(42px,10.6cqw);
+  font-size:clamp(13px,3.55cqw,20px);
+  letter-spacing:-.02em;
+  font-weight:650;
+}
+.lives { display:flex;gap:.7cqw;position:absolute;left:1.35cqw }
+.lives svg { width:4.15cqw;fill:#ff819a }
+.lives .lost { fill:#574e70 }
+.sound,.replay { min-height:40px }
+.sound { display:grid;place-items:center;position:absolute;right:0;width:40px;border-radius:50% }
+.sound svg { width:clamp(18px,4.4cqw,26px);height:auto }
+.sound:hover { background:#ffffff12 }
+.sound[aria-pressed=true] .off,.sound[aria-pressed=false] .on { display:none }
+.replay { color:#ffda78;text-decoration:underline;text-underline-offset:.18em;padding:0 4px }
+.staff {
+  display:block;
+  width:100%;
+  border-radius:2.55cqw;
+  background:#fffdf6;
+  color:#241d35;
+  fill:currentColor;
+}
+.staff rect { fill:none }
+.staff .current { color:#bc441f }
+.staff .current rect { fill:#ff8f6836;stroke:#e96740;stroke-width:2.6 }
+.staff .played { color:#8162cc }
+.arcade-piano {
+  display:flex;
+  position:relative;
+  height:23.5cqw;
+  margin-top:2.35cqw;
+  border-radius:1.8cqw;
+  background:#100e1e;
+  padding-bottom:1px;
+}
+.arcade-piano button {
+  position:absolute;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  height:100%;
+  border-radius:.8cqw .8cqw 1.65cqw 1.65cqw;
+  font-size:clamp(12px,3.1cqw,18px);
+  font-weight:700;
+  letter-spacing:-.02em;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.natural {
+  left:calc(var(--key)*12.5% + .17%);
+  width:12.16%;
+  color:#413b54;
+  padding-bottom:2cqw;
+  background:linear-gradient(#e7e4ed,#fffdf9 32%);
+  box-shadow:inset 0 -1.05cqw #d2cfda;
+}
+.arcade-piano .accidental {
+  z-index:1;
+  width:7.7%;
+  height:58%;
+  left:calc(var(--key)*12.5% - 3.85%);
+  border-radius:0 0 1.15cqw 1.15cqw;
+  background:linear-gradient(#171326,#342f47);
+  box-shadow:inset 0 -.83cqw #100d1b,0 .5cqw .8cqw #0004;
+}
+.is-next {
+  color:#4c211a;
+  background:linear-gradient(#ffab7b,#ff946e);
+  box-shadow:inset 0 -1.05cqw #d8614c,0 0 3cqw #ff96628c;
+}
+.arcade-piano button:active { background:#ffe183;transform:translateY(.6cqw) }
+.arcade-piano button:focus-visible { outline:3px solid #7d53e8;outline-offset:-4px }
+@container (max-width:390px) {
+  .gamebar:has(.replay:not([hidden])) .lives { display:none }
+}
+@container (max-width:340px) {
+  .gamebar { font-size:12px }
+}
+.instrument figcaption {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin-top:24px;
+  gap:7px;
+  line-height:1.3;
+}
+.instrument figcaption svg { width:18px;transform:rotate(-20deg);color:var(--gold) }
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes hop { 50% { transform:translateY(-8%) rotate(-5deg) } }
+  @keyframes cue { from { opacity:.65 } }
+  .instrument:has(.won) .mascot { animation:hop .32s ease-out 2 }
+  .is-next { animation:cue .32s ease-out }
+}
+
+#how-to { border-top:1px solid var(--line) }
+#how-to h2,#downloads h2 { font-size:clamp(32px,3.6vw,48px) }
+#how-to ol { display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,5vw,76px);margin:38px 0 0;list-style:none;padding:0 }
+#how-to li { display:flex;flex-direction:column;align-items:start }
+#how-to h3 { margin:19px 0 10px }
+#how-to p { margin-bottom:13px }
+#how-to a { margin-top:auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:550;font-size:16px }
+#how-to a svg { width:18px }
+#downloads { grid-template-columns:1.4fr 1fr;align-items:center;gap:34px;padding-bottom:24px }
+#downloads p { margin:14px 0;max-width:52ch }
+#downloads small { font-size:15px }
+.install { justify-self:end;display:grid;justify-items:start;gap:12px }
+.install .cta { font-size:18px;padding:14px 24px }
+.download-links { font-size:15px;gap:4px 20px }
+.download-links a { display:inline-flex;align-items:center;min-height:44px }
+#android-auto-review { grid-column:1/-1;border-top:1px solid var(--line);padding-top:16px }
+#android-auto-review summary { font-weight:550;min-height:44px;align-content:center }
+#android-auto-review p { font-size:16px;max-width:80ch }
+footer.shell>span:last-child { flex-basis:100%;font-size:13px }
+.arcade-privacy { max-width:760px }
+.arcade-privacy h1 { font-size:clamp(36px,5vw,58px);margin-bottom:20px }
+.arcade-privacy h2 { font-size:26px;margin:36px 0 12px }
+.arcade-privacy p { line-height:1.65 }
+@media (max-width:1000px) {
+  .masthead nav { gap:14px }
+  .pitch .actions .cta { padding-inline:17px }
+  .pitch .actions { gap:5px 14px }
+  .pitch .actions a { font-size:15px }
+}
+@media (max-width:840px) {
+  .masthead .shortcuts { display:none }
+  .masthead .explore,.masthead .explore .hamburger { display:block;transform:none }
+  .masthead nav { gap:8px }
+}
+@media (max-width:940px) and (orientation:portrait),(max-width:675px) {
+  #game { grid-template-columns:100%;text-align:center;gap:14px;min-height:0;padding:clamp(34px,6vw,58px) 0 }
+  .pitch h1 { font-size:clamp(38px,10vw,64px) }
+  :lang(ca) .pitch h1 { font-size:clamp(32px,8.7vw,56px) }
+  .pitch .tone { margin-inline:auto }
+  .instrument { width:min(100%,570px);margin:auto;padding:0 }
+  .instrument .console { margin-top:17% }
+  .instrument:before { inset:-10% -4% -13% }
+  .mascot { top:-1%;right:8% }
+  .staff-trail { width:100%;left:0;top:1% }
+  .instrument figcaption { margin-top:20px;font-size:14px }
+}
+@media (max-width:700px) {
+  #how-to ol { grid-template-columns:1fr;margin-top:28px;gap:26px }
+  #how-to li { position:relative;padding-left:72px }
+  #how-to li>svg { position:absolute;left:0;top:0;width:52px }
+  #how-to h3 { margin:0 0 7px }
+  #how-to p { margin-bottom:2px;font-size:16px }
+  #downloads { grid-template-columns:1fr;gap:24px }
+  .install { justify-self:start;gap:5px }
+}
+@media (max-width:500px) {
+  .brand { gap:5px;font-size:18px }
+  .brand svg { width:28px;height:28px }
+  .masthead nav { gap:2px }
+  .masthead .nav-download { display:none }
+  .masthead .language-options { right:-38px }
+  .masthead .explore summary { width:40px }
+  .masthead .utilities { margin-left:auto }
+  .pitch .actions { gap:4px 13px }
+  .pitch .actions a { font-size:14px }
+  .pitch .actions .cta { padding-inline:16px;min-height:44px }
+  .pitch .actions .cta svg { width:18px }
+  .replay { font-size:12px }
+}
+@media (max-width:370px) {
+  .pitch .actions .cta svg,.pitch .text-action svg { display:none }
+  .pitch .actions .cta { padding-inline:14px }
+}
+@media (max-height:510px) and (min-width:676px) and (orientation:landscape) {
+  #game { min-height:calc(100svh - 53px);padding-block:10px;grid-template-columns:47% 51% }
+  .pitch h1 { font-size:4.85vw }
+  :lang(ca) .pitch h1 { font-size:4.35vw }
+  .pitch .actions .cta { min-height:42px;padding-inline:14px }
+  .instrument { width:min(100%,85svh);justify-self:center;padding:0 4% }
+  .staff-trail { top:0 }
+  .instrument .console { margin-top:17% }
+  .instrument figcaption { font-size:13px;margin-top:15px }
+}
+@media (max-height:350px) and (min-width:676px) {
+  .instrument figcaption { display:none }
+}
+@media (forced-colors:active) {
+  .arcade-piano button { border:1px solid ButtonText }
+  .arcade-piano button.is-next { outline:3px solid Highlight;outline-offset:-4px }
+  .staff .current rect { stroke:Highlight;fill:none }
+  .lives .lost { opacity:.3 }
+}

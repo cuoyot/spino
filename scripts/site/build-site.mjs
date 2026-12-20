@@ -1,5 +1,6 @@
 import {hanon} from './hanon.mjs';
 import {arcadePreview} from './arcade-preview.mjs';
+import {arcadePage, arcadePrivacyPage} from './arcade-page.mjs';
 import {navigation,overview,features,footer} from './showcase.mjs';
 import {themeHead} from './theme.mjs';
 import {readingDemo} from './reading-demo.mjs';
@@ -15,8 +16,8 @@ import {fileURLToPath} from 'node:url';
 import {COPY} from './site-copy.mjs';
 import {catalogueSection} from './catalogue-section.mjs';
 import {releaseDialog} from './release-history.mjs';
-import {appStore, playStore, arcadeListing, arcadePlayStore} from './store-links.mjs';
-import {escapeHtml, metadata, structuredData, faqSection, localizedPath, enhanceStaticPage, sitemap, ROBOTS, STABLE_RELEASE} from './seo.mjs';
+import {appStore, playStore} from './store-links.mjs';
+import {LANGUAGES, ARCADE_LANGUAGES, escapeHtml, metadata, structuredData, faqSection, localizedPath, enhanceStaticPage, sitemap, ROBOTS, STABLE_RELEASE} from './seo.mjs';
 const OUT = 'site';
 const releasePlan=JSON.parse(await readFile('scripts/store/release-plan.json','utf8'));
 const SHOT_SOURCE='docs/quality-review/captures/website/2026-10-23-de-hu-04';
@@ -64,7 +65,7 @@ function downloads(t){
  return `<div id="downloads"><h2>${({en:"Download SPino",es:"Descarga SPino",ca:"Descarrega SPino",de:"SPino herunterladen",hu:"SPino letöltése"})[t.lang]}</h2><p class="download-note">${t.ctaNote}</p>${card('stable',copy.stable,STABLE_RELEASE.version,STABLE_RELEASE.code,copy.stableSummary,copy.apk)}${card('beta','Beta',releasePlan.beta.version,releasePlan.beta.build,copy.betaSummary,copy.betaApk)}</div>`;
 }
 
-function languagePicker(lang,root,trail=''){const names={"es":"Español","en":"English","ca":"Català","de":"Deutsch","hu":"Magyar"};return `<details class="language-picker"><summary aria-label="${names[lang]} — ${lang==='de'?'Sprache ändern':lang==='hu'?'Nyelv módosítása':lang==='ca'?'Canvia l’idioma':lang==='es'?'Cambiar idioma':'Change language'}" title="${names[lang]}"><span class="flag flag-${lang}" aria-hidden="true"></span></summary><div class="language-options">${['es','en','ca','de','hu'].filter(l=>l!==lang).map(l=>`<a href="${root}${l==='es'?'':l+'/'}${trail}" lang="${l}" hreflang="${l}"><span class="flag flag-${l}" aria-hidden="true"></span>${names[l]}</a>`).join('')}</div></details>`; }
+function languagePicker(lang,root,trail='',languages=LANGUAGES){const names={"es":"Español","en":"English","ca":"Català","de":"Deutsch","hu":"Magyar"};return `<details class="language-picker"><summary aria-label="${names[lang]} — ${lang==='de'?'Sprache ändern':lang==='hu'?'Nyelv módosítása':lang==='ca'?'Canvia l’idioma':lang==='es'?'Cambiar idioma':'Change language'}" title="${names[lang]}"><span class="flag flag-${lang}" aria-hidden="true"></span></summary><div class="language-options">${languages.filter(l=>l!==lang).map(l=>`<a href="${root}${l==='es'?'':l+'/'}${trail}" lang="${l}" hreflang="${l}"><span class="flag flag-${l}" aria-hidden="true"></span>${names[l]}</a>`).join('')}</div></details>`; }
 function page(t) {
   const shot = (name, i) => `<img src="${t.root}img/${t.lang}/${name}.png?v=2026-11-07-calendar-library-progress-01" alt="${t.shotAlt[i]}" width="1080" height="1920" loading="lazy">`;
   return `<!doctype html>
@@ -159,14 +160,13 @@ for(const {version} of [releasePlan.stable,releasePlan.beta]){
   }
 }
 await cp('scripts/site/arcade', join(OUT, 'arcade'), { recursive: true, mode:fsConstants.COPYFILE_FICLONE });
-for (const lang of ['es','en','ca']) {
-  const path = localizedPath(lang, '/arcade/'), file = join(OUT, path, 'index.html');
-  const html = (await readFile(file, 'utf8'))
-    .replaceAll(`href="${arcadeListing}"`, `href="${escapeHtml(arcadePlayStore)}"`);
-  await writeFile(file, enhanceStaticPage(html, {path,lang,translationBase:'/arcade/',image:`/arcade/img/feature-${lang}.png`}));
+for (const lang of ARCADE_LANGUAGES) {
+  const dir = join(OUT, localizedPath(lang, '/arcade/'));
+  await mkdir(dir, {recursive:true});
+  await writeFile(join(dir, 'index.html'), arcadePage(lang, languagePicker));
 }
 const arcadePrivacy = join(OUT, 'arcade/privacy/index.html');
-await writeFile(arcadePrivacy, enhanceStaticPage(await readFile(arcadePrivacy, 'utf8'), {path:'/arcade/privacy/',lang:'en'}));
+await writeFile(arcadePrivacy, arcadePrivacyPage(await readFile(arcadePrivacy, 'utf8')));
 await writeFile(join(OUT, 'robots.txt'), ROBOTS);
 await cp('scripts/site/arcade-preview-assets', join(OUT, 'arcade-preview-assets'), { recursive:true });
 const sheets = ['showcase','score-hero','feature-tour','arcade-preview','hanon'];

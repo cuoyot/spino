@@ -1,4 +1,39 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="canonical" href="https://spinoapp.com/arcade/privacy/">
+<!doctype html>
+<html lang="en">
+<head><link rel="icon" href="/arcade/img/icon-512.png">
+<script>
+(() => {
+  const root = document.documentElement, key = 'spino.site.theme';
+  function apply(theme) {
+    const light = theme === 'light';
+    root.dataset.theme = light ? 'light' : 'dark';
+    document.querySelectorAll('.theme-toggle').forEach(button => {
+      button.title = light ? button.dataset.dark : button.dataset.light;
+      button.setAttribute('aria-label', button.title);
+    });
+  }
+  function restore() {
+    try { apply(localStorage.getItem(key)); } catch { apply(root.dataset.theme); }
+  }
+  restore();
+  document.addEventListener('DOMContentLoaded', () => {
+    apply(root.dataset.theme);
+    document.querySelectorAll('.theme-toggle').forEach(button => button.addEventListener('click', () => {
+      apply(root.dataset.theme === 'light' ? 'dark' : 'light');
+      try { localStorage.setItem(key, root.dataset.theme); } catch {}
+    }));
+  });
+  window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+  window.addEventListener('storage', event => { if (event.key === key) restore(); });
+})();
+</script>
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/showcase.css">
+<link rel="stylesheet" href="/arcade/arcade.css">
+<script src="/showcase.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://spinoapp.com/arcade/privacy/">
 <meta name="robots" content="index, follow, max-image-preview:large">
 
 <meta property="og:type" content="website">
@@ -16,4 +51,37 @@
 <meta name="twitter:image" content="https://spinoapp.com/img/feature.png">
 <meta name="twitter:image:alt" content="Spino Arcade — Privacy">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://spinoapp.com/arcade/privacy/#webpage","url":"https://spinoapp.com/arcade/privacy/","name":"Spino Arcade — Privacy","description":"Spino Arcade — Privacy","inLanguage":"en","isPartOf":{"@id":"https://spinoapp.com/#website"}}</script>
-<title>Spino Arcade — Privacy</title><style>body{font:17px/1.6 system-ui;max-width:760px;margin:40px auto;padding:24px;color:#23213c}h1{color:#9c4936}</style><h1>Spino Arcade Privacy Policy</h1><p>Version 1.0 · Effective 7 October 2026</p><h2>Data on your device</h2><p>Spino Arcade does not send personal information or gameplay data to the developer. It has no account, advertising, analytics, tracking or purchases. Your personal best score, difficulty and language preference are stored locally on your device. Notes, timing and streaks are processed locally during play.</p><h2>Storage and deletion</h2><p>Settings and the personal best remain until you clear the app's storage or uninstall it. Android device backup may retain or restore app data according to your device and Google account settings; this is managed by Android, not by Spino Arcade.</p><h2>Sounds and external links</h2><p>Instrument samples are bundled with the app and do not require downloading while playing. Opening a credits or license link takes you to an external website. Its own privacy policy applies, and the website may receive standard connection information from your browser.</p><h2>MIDI connection</h2><p>Bluetooth discovery is used only to find and connect nearby MIDI keyboards. Android may request Nearby devices permission, or location permission on older Android versions for Bluetooth scanning. Spino Arcade does not track or transmit your location or MIDI device details.</p><h2>Children</h2><p>The same local-only gameplay applies to all players, including children. The game does not ask for names, contact details, location, photos, microphone input or other personal information.</p><h2>Changes and contact</h2><p>Changes will be reflected in this policy and its effective date. For privacy enquiries, contact <a href="mailto:support@spinoapp.com">support@spinoapp.com</a>.</p></html>
+<title>Spino Arcade — Privacy</title>
+</head>
+<body class="arcade-site"><header class="masthead">
+    <nav class="shell" aria-label="SPino Arcade">
+      <a class="brand" href="/arcade/en/"><svg aria-hidden="true" viewBox="0 0 42 42" width="38" height="38"><rect width="42" height="42" rx="11" fill="#24213b"/><path fill="#ffdb67" d="m11 7 2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6-5 2.6 1-5.5-4-3.9 5.6-.8z"/><path fill="#ff987a" d="M22 10 34 7v7l-9 2v10c0 8-13 12-13 4 0-5 6-7 10-6z"/></svg><span>SPino <b>Arcade</b></span></a>
+
+      <div class="utilities"><button class="theme-toggle" type="button" aria-label="Switch to light mode" data-light="Switch to light mode" data-dark="Switch to dark mode">
+    <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <g class="theme-sun"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></g>
+      <path class="theme-moon" d="M20.9 14.1A9.2 9.2 0 0 1 9.9 3.1a9.2 9.2 0 1 0 11 11Z"/>
+    </svg>
+  </button></div>
+
+    </nav>
+  </header>
+<main class="shell arcade-privacy">
+<article>
+<h1>Spino Arcade Privacy Policy</h1><p>Version 1.0 · Effective 7 October 2026</p>
+<h2>Data on your device</h2>
+<p>Spino Arcade does not send personal information or gameplay data to the developer. It has no account, advertising, analytics, tracking or purchases. Your personal best score, difficulty and language preference are stored locally on your device. Notes, timing and streaks are processed locally during play.</p>
+<h2>Storage and deletion</h2>
+<p>Settings and the personal best remain until you clear the app's storage or uninstall it. Android device backup may retain or restore app data according to your device and Google account settings; this is managed by Android, not by Spino Arcade.</p>
+<h2>Sounds and external links</h2>
+<p>Instrument samples are bundled with the app and do not require downloading while playing. Opening a credits or license link takes you to an external website. Its own privacy policy applies, and the website may receive standard connection information from your browser.</p>
+<h2>MIDI connection</h2>
+<p>Bluetooth discovery is used only to find and connect nearby MIDI keyboards. Android may request Nearby devices permission, or location permission on older Android versions for Bluetooth scanning. Spino Arcade does not track or transmit your location or MIDI device details.</p>
+<h2>Children</h2>
+<p>The same local-only gameplay applies to all players, including children. The game does not ask for names, contact details, location, photos, microphone input or other personal information.</p>
+<h2>Changes and contact</h2>
+<p>Changes will be reflected in this policy and its effective date. For privacy enquiries, contact <a href="mailto:support@spinoapp.com">support@spinoapp.com</a>.</p>
+</article>
+</main>
+</body>
+</html>
