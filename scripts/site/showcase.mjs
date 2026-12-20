@@ -1,4 +1,4 @@
-import { featureTour } from './feature-tour.mjs';
+import { featureTour, zoomDialog } from './feature-tour.mjs';
 import { scoreHero } from './score-hero.mjs';
 import { localizedPath } from './seo.mjs';
 import { themeButton } from './theme.mjs';
@@ -83,6 +83,10 @@ export function overview(t, shots) {
 
 export function features(t, shots, shot, icons) {
   return featureTour(t, shots, shot, icons, labels[t.lang], chevron);
+}
+
+export function screenshotDialog(lang) {
+  return zoomDialog(lang, labels[lang], chevron);
 }
 
 export function footer(t) {

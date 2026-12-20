@@ -1,7 +1,7 @@
 // Shared public URLs keep HTML metadata, language alternates and the sitemap aligned.
 export const ORIGIN = 'https://spinoapp.com';
 export const LANGUAGES = ['es', 'en', 'ca', 'de', 'hu'];
-const ARCADE_LANGUAGES = ['es','en','ca'];
+export const ARCADE_LANGUAGES = ['es','en','ca'];
 export const STABLE_RELEASE = { version: '6.3.0', code: '153' };
 export const localizedPath = (lang, base = '/') => {
   const prefix = lang === 'es' ? '' : `${lang}/`;

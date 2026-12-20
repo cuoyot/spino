@@ -96,11 +96,15 @@ export function featureTour(t, shots, shot, icons, c, arrow) {
         </figure>
       </div>`;
     }).join('')}</div>
-    <dialog class="zoom" aria-label="${c.gallery}">
-      <button type="button" class="zoom-close" aria-label="${w.close}">×</button>
+    ${zoomDialog(t.lang,c,arrow)}
+  </section>`;
+}
+
+export function zoomDialog(lang, c, arrow) {
+  return `<dialog class="zoom" aria-label="${c.gallery}">
+      <button type="button" class="zoom-close" aria-label="${words[lang].close}">×</button>
       <figure><div class="zoom-page" tabindex="0"><img alt=""></div><figcaption aria-live="polite"></figcaption></figure>
       <button type="button" class="zoom-prev" aria-label="${c.previous}">${arrow}</button>
       <button type="button" class="zoom-next" aria-label="${c.next}">${arrow}</button>
-    </dialog>
-  </section>`;
+    </dialog>`;
 }

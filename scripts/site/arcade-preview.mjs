@@ -1,7 +1,7 @@
 import { arcadePlayStore } from './store-links.mjs';
 import { escapeHtml } from './seo.mjs';
 
-const copy = {
+export const arcadeCopy = {
   en: {
     title: 'Read the notes.', accent: 'Keep the beat.',
     intro: 'The music moves towards you. Tap the matching key as each note reaches the line. How long can you keep your streak going?',
@@ -59,10 +59,10 @@ const copy = {
   },
 };
 
-const note = '<svg aria-hidden="true" viewBox="0 0 42 42" width="38" height="38"><rect width="42" height="42" rx="11" fill="#24213b"/><path fill="#ffdb67" d="m11 7 2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6-5 2.6 1-5.5-4-3.9 5.6-.8z"/><path fill="#ff987a" d="M22 10 34 7v7l-9 2v10c0 8-13 12-13 4 0-5 6-7 10-6z"/></svg>';
+export const arcadeIcon = '<svg aria-hidden="true" viewBox="0 0 42 42" width="38" height="38"><rect width="42" height="42" rx="11" fill="#24213b"/><path fill="#ffdb67" d="m11 7 2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6-5 2.6 1-5.5-4-3.9 5.6-.8z"/><path fill="#ff987a" d="M22 10 34 7v7l-9 2v10c0 8-13 12-13 4 0-5 6-7 10-6z"/></svg>';
 
 export function arcadePreview({lang,root}) {
-  const c = copy[lang];
+  const c = arcadeCopy[lang];
   const gameLang = ['ca','es'].includes(lang) ? lang : 'en';
   const assets = root + 'arcade-preview-assets/';
   const game = root + 'arcade/';
@@ -70,7 +70,7 @@ export function arcadePreview({lang,root}) {
   return `<section id="arcade" aria-labelledby="arcade-title">
     <div class="arcade-cover">
       <div class="arcade-intro">
-        <h2 id="arcade-title">${note}SPino Arcade</h2>
+        <h2 id="arcade-title">${arcadeIcon}SPino Arcade</h2>
         <p class="arcade-headline">${c.title} <span>${c.accent}</span></p>
         <p class="arcade-lead">${c.intro}</p>
         <div class="actions">
