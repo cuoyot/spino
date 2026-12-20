@@ -393,6 +393,8 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
       current.hand=config.hand;current.target=config.target;
     }
     draft=false;
+    // A keyboard can connect while the first block is being saved.
+    if(preferMidi())playScreen();
     startReading();
     checkpoint();
     return true;
@@ -894,7 +896,11 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     busy=true;
     try{await action(button.dataset.rp);}
     catch(error){reportError(error);}
-    finally{busy=false;}
+    finally{
+      busy=false;
+      // Device events received during an action must also reach the ready screen.
+      if(panel.open&&!leaving&&view==='play'&&preferMidi())playScreen();
+    }
   });
   panel.addEventListener('change',e=>{
     if(e.target.matches('[data-concept]')){help=true;return drawConcept();}

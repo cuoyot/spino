@@ -59,6 +59,11 @@ test('The notebook opens directly on the score and every level is playable from 
     assert.equal(await text('[data-rp=play] b'),'Empezar lectura');
   }
   await checkScore(1);
+  await openMenu();
+  await click('[data-rp="chapter:4"]');
+  await click('[data-rp=closeMenu]');
+  await openMenu();
+  assert.equal(await evaluate("document.querySelector('.rp-list [aria-pressed=true]')?.dataset.rp"),'level:1');
   for(let n=1;n<=20;n++){
     await openMenu();
     if(n%4===1)await click('[data-rp="chapter:'+Math.floor((n-1)/4)+'"]');
