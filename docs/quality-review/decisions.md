@@ -1,3 +1,5 @@
+2026-12-20 · PRACTICE-02/04 — [Single-screen reading notebook](captures/reading/2026-12-20-notebook-01/README.md). Owner objective accepted. The collapsible level index and paged exercises have responsive evidence. Next, check on a physical tablet with MIDI. Layout acceptance remains open.
+
 2026-12-19 PRACTICE-02 · [Reading time and progression](captures/reading/2026-12-19-level-path-04/README.md). Miguel wants time spent reading to count independently of playback. The map, breadcrumb and position sequence are a local implementation awaiting user review.
 
 2026-12-19 SCORE PAPER — Miguel confirmed that scores should always use black ink on white paper, like PDFs. The theme applies to surrounding controls. [Browser evidence](captures/reading/2026-12-19-white-paper-02/README.md) covers the local implementation. The exact guide styling awaits review.

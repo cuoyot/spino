@@ -1,0 +1,9 @@
+<!doctype html>
+<meta charset="utf-8"><title>SPino · Responsive reading checks</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#353945;color:#fff;font:14px system-ui}header{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px}button{padding:7px;cursor:pointer}iframe{transform-origin:top left;border:none;position:absolute;top:0;left:0}section{position:relative;margin:auto;overflow:hidden}#report{padding:6px;white-space:pre-wrap;max-height:160px;overflow:auto;background:#202632}#report:empty{display:none}
+</style>
+<header><button id="run">Run journeys</button><button id="theme">Theme</button>
+<select id="lang"><option>es</option><option>ca</option><option>en</option><option>hu</option><option>de</option></select></header>
+<div id="report"></div><section><iframe title="Reading preview"></iframe></section>
+<script type="module" src="./review.js"></script>

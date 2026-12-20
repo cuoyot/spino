@@ -72,9 +72,7 @@ Disponible en español, inglés, catalán, alemán y húngaro.
 
 ### Release notes — "What's new" (max. 500)
 <!-- field:es:notes -->
-• Abre o reanuda un ejercicio desde cada nivel. Al salir puedes retomarlo más tarde o terminar la práctica.
-• El metrónomo tiene un pulso más claro y uniforme. La línea roja y la cuenta de entrada siguen el reloj del audio.
-• Con un teclado MIDI conectado, SPino detecta las notas y evalúa el ritmo y los aciertos en las lecturas sin ayudas.
+Practica la lectura sin cambiar de pantalla. Abre Niveles para elegir un ejercicio y consultar tu progreso. Las pistas, la partitura y el resultado quedan juntos. La música se adapta a la tableta y las páginas avanzan solas al tocar.
 <!-- /field -->
 
 ## English — en-US
@@ -145,9 +143,7 @@ Available in English, Spanish, Catalan, German and Hungarian.
 
 ### Release notes — "What's new" (max. 500)
 <!-- field:en:notes -->
-• Open or resume an exercise from any level. When you exit, you can finish the practice or come back later.
-• The metronome has a clearer, more even click. The red line and count-in follow the audio clock.
-• With a MIDI keyboard connected, SPino detects your notes and checks timing and accuracy in unassisted readings.
+Practise sight-reading on one screen. Open Levels to choose an exercise and check your progress. Tips, music and results stay together. The score fits your tablet and pages turn automatically as you play.
 <!-- /field -->
 
 ## Other listing fields

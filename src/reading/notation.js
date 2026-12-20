@@ -244,7 +244,7 @@ function paint(ctx,svg,study,plan,{ aid,mark,lang,noteName = p => p }) {
   svg.setAttribute('aria-label',description.join(', '));
 }
 
-function tracking(container,svg,plan) {
+function tracking(container,svg,plan,{paged,onBar}) {
   const { bars,rows,rowHeight,staffTop,staffBottom,scale } = plan;
   const cursor = shape(svg,'line',{ stroke:'#d73b45','stroke-width':2,visibility:'hidden' });
   const clear = () => cursor.setAttribute('visibility','hidden');
@@ -257,7 +257,8 @@ function tracking(container,svg,plan) {
     const width = container.clientWidth;
     const top = rows[bar.row].top * scale;
     const bottom = top + rowHeight * scale;
-    if (height && (top < container.scrollTop - 1 || bottom > container.scrollTop + height + 1)) {
+    if (paged) onBar(index);
+    if (!paged && height && (top < container.scrollTop - 1 || bottom > container.scrollTop + height + 1)) {
       // Retain a little of the preceding line and room to see the next one.
       container.scrollTop = Math.max(0, top - Math.max(0,(height - rowHeight * scale) * .18));
     }
@@ -274,7 +275,7 @@ function tracking(container,svg,plan) {
     const next = bars[bar.index + 1];
     // Bring the next system into view before the turn if we can keep all
     // of the current one on screen. Never scroll outside the score pane.
-    if (next && next.row !== bar.row && previewed !== bar.index && bar.end - beat <= 1.5) {
+    if (!paged && next && next.row !== bar.row && previewed !== bar.index && bar.end - beat <= 1.5) {
       previewed = bar.index;
       const top = rows[bar.row].top * scale;
       const end = rows[next.row].top * scale + rowHeight * scale;
@@ -304,7 +305,7 @@ function tracking(container,svg,plan) {
       cursor.setAttribute('visibility', 'visible');
     }
   }
-  return { highlight,clear,showBar,follow,rowHeight:rowHeight*scale };
+  return { highlight,clear,showBar,follow,rows,rowHeight:rowHeight*scale };
 }
 
 export function renderScore(container, study, options = {}) {
@@ -327,5 +328,5 @@ export function renderScore(container, study, options = {}) {
   svg.style.cssText = 'display:block;width:' + widthPx + ';height:' + heightPx + ';max-width:none';
   paint(renderer.getContext(),svg,study,plan,{ aid:'none', ...options });
   container.replaceChildren(sheet);
-  return tracking(container,svg,plan);
+  return tracking(container,svg,plan,options);
 }

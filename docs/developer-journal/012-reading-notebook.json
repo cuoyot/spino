@@ -1,0 +1,44 @@
+{
+  "id": "reading-notebook",
+  "date": "2026-12-20",
+  "es": {
+    "title": "Sin perder el hilo",
+    "paragraphs": [
+      "Sigo dándole vueltas a cómo se practica la lectura de partituras en SPino. Cada vez que tengo que pasar de una pantalla a otra me resulta fácil perder el hilo.",
+      "Me gustaría tenerlo todo en el mismo sitio, un poco como en un cuaderno de Jupyter. Leo una pista y justo debajo tengo la música para probarla.",
+      "Para elegir el nivel o consultar los detalles, me basta con abrir una barra lateral. La cierro y vuelvo a tener toda la pantalla para la partitura. Sobre todo pienso en la tableta en vertical o en una grande puesta en horizontal."
+    ]
+  },
+  "en": {
+    "title": "Keeping my place",
+    "paragraphs": [
+      "I keep thinking about how I practise sight-reading in SPino. Every time I have to switch screens, it’s easy to lose my train of thought.",
+      "I’d like to have everything in one place, a little like a Jupyter notebook. I read a tip and the music to try it out is right underneath.",
+      "To pick a level or check the details, I only need to open a sidebar. I close it and have the whole screen for the score again. I’m thinking especially of a tablet in portrait or a large one in landscape."
+    ]
+  },
+  "ca": {
+    "title": "Sense perdre el fil",
+    "paragraphs": [
+      "Continu donant voltes a com es practica la lectura de partitures a SPino. Cada vegada que he de passar d’una pantalla a una altra em resulta fàcil perdre el fil.",
+      "M’agradaria tenir-ho tot al mateix lloc, un poc com en un quadern de Jupyter. Llegesc una pista i just a davall tenc la música per provar-la.",
+      "Per triar el nivell o consultar-ne els detalls, em basta obrir una barra lateral. La tanc i torn a tenir tota la pantalla per a la partitura. Sobretot pens en la tauleta en vertical o en una de grossa posada en horitzontal."
+    ]
+  },
+  "de": {
+    "title": "Den Faden behalten",
+    "paragraphs": [
+      "Ich denke immer wieder darüber nach, wie ich mit SPino das Blattspiel übe. Jedes Mal, wenn ich die Ansicht wechseln muss, verliere ich leicht den Faden.",
+      "Ich hätte gern alles an einem Ort, ein bisschen wie in einem Jupyter-Notebook. Ich lese einen Tipp und direkt darunter stehen die Noten, an denen ich ihn ausprobieren kann.",
+      "Um eine Stufe auszuwählen oder die Einzelheiten nachzulesen, brauche ich nur eine Seitenleiste zu öffnen. Wenn ich sie schließe, habe ich wieder den ganzen Bildschirm für die Noten. Dabei denke ich vor allem an ein Tablet im Hochformat oder ein großes im Querformat."
+    ]
+  },
+  "hu": {
+    "title": "Hogy ne veszítsem el a fonalat",
+    "paragraphs": [
+      "Még mindig azon gondolkodom, hogyan gyakorlom a lapról olvasást a SPinóban. Amikor egyik képernyőről a másikra kell váltanom, könnyen elveszítem a fonalat.",
+      "Szeretném, ha minden egy helyen lenne, kicsit úgy, mint egy Jupyter-jegyzetfüzetben. Elolvasok egy tippet, és rögtön alatta ott a kotta, amin kipróbálhatom.",
+      "A szint kiválasztásához és a részletekhez elég kinyitnom egy oldalsávot. Ha becsukom, megint az egész képernyő a kottáé. Főleg egy álló táblagépre vagy egy nagyobb, fekvő helyzetűre gondolok."
+    ]
+  }
+}

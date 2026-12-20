@@ -1,0 +1,15 @@
+<es-ES>
+Practica la lectura sin cambiar de pantalla. Abre Niveles para elegir un ejercicio y consultar tu progreso. Las pistas, la partitura y el resultado quedan juntos. La música se adapta a la tableta y las páginas avanzan solas al tocar.
+</es-ES>
+<en-US>
+Practise sight-reading on one screen. Open Levels to choose an exercise and check your progress. Tips, music and results stay together. The score fits your tablet and pages turn automatically as you play.
+</en-US>
+<ca>
+Practica la lectura sense canviar de pantalla. Obre Nivells per triar un exercici i consultar el progrés. Les pistes, la partitura i el resultat queden junts. La música s’adapta a la tauleta i les pàgines passen soles mentre toques.
+</ca>
+<de-DE>
+Übe das Blattspiel auf einem Bildschirm. Unter „Stufen“ kannst du eine Übung auswählen und deinen Fortschritt sehen. Tipps, Noten und Ergebnisse bleiben zusammen. Die Noten passen sich deinem Tablet an und die Seiten blättern beim Spielen automatisch um.
+</de-DE>
+<hu-HU>
+Gyakorold a lapról olvasást egyetlen képernyőn. A Szintek menüben gyakorlatot választhatsz, és követheted a haladásodat. A tippek, a kotta és az eredmény együtt láthatók. A kotta a táblagéphez igazodik, és játék közben automatikusan lapoz.
+</hu-HU>

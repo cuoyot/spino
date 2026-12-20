@@ -67,7 +67,8 @@ test('Exit pauses reading, lets the learner stay, saves for later or opens the p
   assert.ok(saved.blocks[0].readingResume);
   await click('[data-action=resume-session]');
   await click('[data-action=open-reader]');
-  await click('[data-rp=resume]');
+  // A saved reading reopens directly on the same score.
+  await wait('.rp-trail');
   await wait('[data-rp=play]');
   await click('[data-rp=exit]');
   await click('.rp-leave [data-rp=finish]');

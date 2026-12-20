@@ -1,6 +1,10 @@
 // Keep translations together so each reading cue has the same meaning in all five languages.
 const languages = ['en', 'es', 'ca', 'de', 'hu'];
 const labels = {
+  previousPage: ["Previous page","Página anterior","Pàgina anterior","Vorherige Seite","Előző oldal"],
+  nextPage: ["Next page","Página siguiente","Pàgina següent","Nächste Seite","Következő oldal"],
+  pages: ["Score pages","Páginas de la partitura","Pàgines de la partitura","Notenseiten","Kottaoldalak"],
+  earlier: ["Earlier in this practice","Antes en esta práctica","Abans en aquesta pràctica","Bisher in dieser Übung","A gyakorlás korábbi részei"],
   openExercise: ["Open exercise", "Abrir ejercicio", "Obre l’exercici", "Übung öffnen", "Gyakorlat megnyitása"],
   practise: ["Practice", "Practicar", "Practica", "Üben", "Gyakorlás"],
   checkLevel: ["Check level","Comprobar nivel","Comprova el nivell","Stufe prüfen","Szintfelmérés"],

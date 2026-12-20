@@ -30,7 +30,8 @@ test('a late MIDI connection enables automatic grading and the count-in survives
     (await wait('.cp-nav [data-action=practice]')).click();
     (await wait('[data-action=reading-path]')).click();
     (await wait('[data-rp=checkLevel]')).click();
-    await wait('[data-rp=play]');
+    await wait('[data-rp=help]');
+    await wait('[data-session-clock]');
     __sr.midi.simulateDevices(['USB test']);
     await wait('.rp-midi');
     const play=document.querySelector('[data-rp=play]');
@@ -98,8 +99,9 @@ test('explicit acoustic selection survives reconnection and elapsed time ignores
     __sr.midi.simulateDevices([]);
     __sr.midi.simulateDevices(['USB test']);
     await wait('[data-rp="source:manual"][aria-pressed=true]');
-    (await wait('[data-rp="begin:guided"]')).click();
-    await wait('[data-rp=play]');
+    (await wait('[data-rp=done]')).click();
+    (await wait('[data-rp=play]')).click();
+    await wait('[data-rp=play].is-playing');
     const before=Date.now;
     Date.now=()=>before()+3600000;
     await new Promise(resolve=>setTimeout(resolve,1100));

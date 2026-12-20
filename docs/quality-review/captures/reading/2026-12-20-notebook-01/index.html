@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es" data-theme="dark"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPino · Cuaderno de lectura</title>
+<body><button id="restart">Volver a la lectura</button>
+<script type="module">
+import '/src/style.css';
+import '/src/companion/appearance.css';
+import {openPath} from '/src/reading/path.js';
+import {simulateDevices,simulateNote,simulateControl} from '/src/midi.js';
+import {block,emptyData,pause,accrue} from '/src/companion/model.js';
+import {generateStudy,pitchToMidi} from '/src/reading/studies.js';
+import {tuneStudy} from '/src/reading/tunes.js';
+import {clockFor} from '/src/reading/flow.js';
+const params=new URLSearchParams(location.search);
+const lang=params.get('lang')||'es';
+document.documentElement.lang=lang;
+document.documentElement.dataset.theme=params.get('theme')||'dark';
+document.querySelector('#restart').onclick=open;
+const data=emptyData();
+const active={blocks:[],results:[],elapsedMs:0,blockElapsedMs:0,runningSince:null};
+const test=params.has('test');
+let now=5000,day=0;
+if(test){
+  Object.defineProperty(navigator,'requestMIDIAccess',{value:undefined});
+  const NativeDate=Date;
+  window.Date=class extends NativeDate {
+    constructor(...args){super(...(args.length?args:[2026,11,20+day,12]));}
+    static now(){return 1797768000000+now;}
+  };
+  performance.now=()=>now;
+  window.AudioContext=class extends AudioContext {
+    get currentTime(){return now/1000}
+    get state(){return 'running'}
+    get baseLatency(){return 0}
+    get outputLatency(){return 0}
+    getOutputTimestamp(){return {performanceTime:now,contextTime:now/1000}}
+    createBufferSource(){return {connect(){},start(){},stop(){},disconnect(){}}}
+  };
+}
+function open(){
+  openPath({lang,data:()=>data,block:()=>data.active?.blocks[0],firstLesson:params.has('touch'),
+    begin:async({level,variant,source,bpm,hand,target})=>{
+      const b=block('reading',{bpm,hand,target,readingPath:{level,variant,source}});
+      active.blocks=[b];data.active=active;return b;
+    },
+    pause:()=>pause(active),resume(ms=0){if(active.runningSince==null){active.runningSince=Date.now()-ms;accrue(active);}},
+    save:()=>accrue(active),exit(finish){if(finish){data.active=null;active.blocks=[];}}
+  });
+}
+open();
+if(test){
+  const frame=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  const advance=async ms=>{now+=ms;await frame();};
+  const get=()=>active.blocks[0];
+  const pedal=()=>{simulateControl(64,127);simulateControl(64,0);};
+  window.journey={
+    frame,advance,pedal,open,state:get,midi:simulateDevices,changeDay(){day++;},
+    async perform(miss=false){
+      const b=get(),{seed}=b.readingResume,{level,variant}=b.readingPath;
+      const score=seed<0?tuneStudy(seed):generateStudy(level,seed,{variant});
+      const c=clockFor(score,b.bpm);
+      await advance(80+c.count*c.pulseMs);
+      const pages=new Set();
+      for(const bar of score.bars){
+        for(const e of bar.events){
+          const key=pitchToMidi(e.notes[0])+(miss?1:0);
+          simulateNote(key);now+=c.quarterMs*.85;simulateNote(key,false);now+=c.quarterMs*.15;
+        }
+        await frame();
+        pages.add(document.querySelector('.rp-pager output').textContent);
+      }
+      await advance(160);
+      return [...pages];
+    },
+    async completeManual(){
+      const b=get(),{seed}=b.readingResume,{level,variant}=b.readingPath;
+      const c=clockFor(seed<0?tuneStudy(seed):generateStudy(level,seed,{variant}),b.bpm);
+      await advance(250+c.count*c.pulseMs+c.duration);
+    }
+  };
+}
+</script></body></html>

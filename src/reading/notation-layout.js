@@ -51,7 +51,7 @@ function barLayout(bar, preset, wide, fullBar, available, compound) {
   return { required, place };
 }
 
-export function scoreLayout(study, { width, size = 12, wide = false, header = 70 }) {
+export function scoreLayout(study, { width, size = 12, wide = false, header = 70, paged = false }) {
   const preset = PRESETS[size] ?? PRESETS[12];
   const scale = PRESETS[size] ? Number(size) / 10 : 1.2;
   const events = study.bars.flatMap(bar => bar.events);
@@ -75,10 +75,13 @@ export function scoreLayout(study, { width, size = 12, wide = false, header = 70
   // Choose whole systems together. A local "fit as many as possible"
   // decision can strand a landing on the next line, or leave a single
   // stretched bar at the end of an otherwise evenly spaced phrase.
+  // Tablet pages can use a longer line when every bar retains its full
+  // preferred width. The wide setting always preserves the requested gap.
+  const cap = paged && !wide ? Math.max(preset.cap, Math.min(4, Math.floor(available / preset.bar))) : preset.cap;
   const breaks = [{ cost:0 }];
   for (let end = 1; end <= fits.length; end++) {
     let used = 0;
-    for (let count = 1; count <= Math.min(end,preset.cap); count++) {
+    for (let count = 1; count <= Math.min(end,cap); count++) {
       const first = end - count;
       used += fits[first].required;
       if (used > usable + .001) break;

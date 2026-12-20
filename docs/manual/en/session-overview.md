@@ -202,18 +202,16 @@ Review the recorded time and activities, then select a face if you wish and tap 
 
 ## Reading path in Android beta 7
 
-Choose **Practice → Reading path**. The map opens first. Return to levels from an exercise to resume it later. Levels 1–6 offer eight-bar studies in three keyboard positions. Completing a guided piece records practice. Use the independent check to confirm a level.
+Choose **Practice → Sight-reading**. The notebook opens on a playable score. **Levels** opens the index and your progress for the selected level. Choose a group and tap a level to load its music. On large landscape tablets the index opens alongside the score. Close it to give the music more space. **Find my level** is available before starting a session.
 
-Visible time in the reading path counts towards both the block and the session, including preparation, listening and review. Before a session exists, time on the map is added when you open the first exercise. A manual pause, leaving the path or switching to the background stops the clock. Returning from the background preserves a manual pause.
+1. Read the tip, check your starting hand and choose **Listen** to hear a guided piece. The settings button beside the controls opens piece, input, tempo and notation options. Portrait and landscape have separate notation preferences.
+2. Select **Start reading**. Follow the count-in and play through to the end. Use the arrows to preview pages before starting. During playback the score turns automatically in complete systems.
+3. Review the result below the music. Choose the next exercise or repeat. **Earlier in this practice** lets you unfold earlier results from this visit. Levels 1–6 include studies in three keyboard positions.
+4. Choose **Check level** for an unfamiliar score without hints. Asking for help or interrupting the take turns it into practice. Answer the questions yourself for acoustic piano. MIDI and on-screen practice report detected notes and timing. Each input keeps separate progress.
+5. Use **Exit** to save an active practice for later or finish it. Returning to a saved exercise opens its score directly. Restart a paused take from the beginning.
 
-Select a chapter and a level, or use **Find my level** for a starting suggestion. A preview is an example. The first independent piece will be different.
-
-1. Check the starting notes, the goal and the tempo. In **Score settings**, choose note size and bar width. SPino remembers separate settings for portrait and landscape.
-2. Choose acoustic piano for self-assessment, a connected MIDI piano, or the on-screen keys where available. Each input keeps its own progress.
-3. Start with help. Use the menu to see note names, intervals, pulses or the exercise focus. The next step reduces the markings to the starting notes.
-4. Choose **Without help** for a fresh reading. An interruption or a request for help turns that piece into practice. Practising still counts towards session time.
-5. Review your playing. Answer the questions yourself for acoustic piano. MIDI and on-screen practice report detected notes and timing. A suggested review bar may include the approach to a hand change or the continuation of a tie.
+Visible study time counts towards both the block and the session, including preparation, listening and review. Before a session exists, visible preparation time is added when you start the first reading or open a level check. A manual pause, leaving the notebook or switching to the background stops the clock.
 
 Two successful independent readings at the same tempo let you try the next level. Confirmation requires three passes in the last four eligible readings across at least two days and coverage of the level’s required exercises. The marks show the strongest result achieved at a single tempo. Changing tempo does not erase it. **Finish and review** takes you to the normal notebook save screen.
 
-For the stories behind the app, open **Profile → Developer journal**. Choose the latest story or a title in the index. Use **Older entry** to read on and **All entries** to return. The eight stories in this beta are included offline.
+For the stories behind the app, open **Profile → Developer journal**. Choose the latest story or a title in the index. Use **Older entry** to read on and **All entries** to return. The journal is available offline.
