@@ -1,0 +1,66 @@
+{
+  "version": "7.0.0-beta.6",
+  "build": 162,
+  "date": "2026-12-20",
+  "base": "48ab9d5053468d03a737eab90f0be884aa7ef0b4",
+  "appCommit": "e39a5d5edde73b5a166f523df87a91b90ea3ef01",
+  "distribution": "website-beta",
+  "nativeEvidence": {
+    "package": "com.miguecoll.spino.beta",
+    "replacement": true,
+    "previousVersionCode": 161,
+    "versionCode": 162,
+    "foreground": "com.miguecoll.spino.MainActivity",
+    "emulator": "Pixel 3a API 34 arm64-v8a",
+    "physicalDevice": false,
+    "originalIndexedDBUnchangedBeforeLaunch": true
+  },
+  "tests": {
+    "androidUnit": 18,
+    "webFilesMatchedInEachSignedPackage": 784,
+    "apkSignersMatchPreviousBetaAndRelease": true,
+    "signedAabAndNotesVerifiedInZip": true,
+    "releaseSignatureMatchesPreviousAab": true,
+    "site": 9,
+    "readingAndJournalBrowserTests": "https://github.com/cuoyot/spino/actions/runs/50589983108/job/156101598127",
+    "browserResult": "passed",
+    "nonBrowserAppTests": {
+      "passed": 674,
+      "skipped": 1,
+      "failed": 4,
+      "baseline": "The same four localization failures were reproduced on v7.0.0-beta.5."
+    }
+  },
+  "responsiveBrowser": {
+    "locales": [
+      "es",
+      "en",
+      "ca",
+      "de",
+      "hu"
+    ],
+    "layouts": [
+      [
+        390,
+        844
+      ],
+      [
+        844,
+        390
+      ],
+      [
+        768,
+        1024
+      ],
+      [
+        1024,
+        768
+      ]
+    ],
+    "checks": [
+      "Both beta links target the standalone Android 162 APK.",
+      "The release dialog matches all three notes in every language.",
+      "The page has no horizontal overflow."
+    ]
+  }
+}

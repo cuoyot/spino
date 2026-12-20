@@ -27,6 +27,7 @@ const copy = {
 
 // The same illustrated cover identifies each story in the archive and on its own page.
 const covers = {
+  metronome: ['#145b91','#63e3e3','<path d="M-20-62H20L57 67H-57Z"/><path d="M-6-44H6L20 39H-20Z" fill="#163453"/><path d="M0 47L-55-64" stroke="#163453" stroke-width="8" stroke-linecap="round"/><rect x="-16" y="-65" width="32" height="21" rx="3" fill="#ffb64f" transform="rotate(-26 0 47)"/><circle cy="47" r="10" fill="#163453"/>'],
   feedback: ['#6762de','#fd97bd', '<path d="M-65 -43h82q19 0 19 19V9q0 17-17 17H-20L-48 47l3-21h-20q-16 0-16-17v-35q0-17 16-17Z"/><g fill="#28234e"><circle cx="-49" cy="-8" r="6"/><circle cx="-23" cy="-8" r="6"/><circle cx="3" cy="-8" r="6"/></g><path fill="#29234d" d="M-3 15H69Q83 15 83 29V57Q83 71 69 71H63L65 86L44 71H-3Q-17 71-17 57V29Q-17 15-3 15Z"/><path d="M2 42h5m8-10v20m9-28v36m9-23v10m9-19v28m9-24v20m8-10h5" stroke="white" stroke-width="4" stroke-linecap="round"/>'],
   'back-to-reading': ['#03688c','#51dec7','<path d="M-84-40Q-35-56-5-27V59Q-40 36-84 50ZM84-40Q35-56 5-27V59Q40 36 84 50Z"/><path d="M-67-18Q-49-24-25-13M-67 1Q-49-5-25 6M-67 20Q-49 14-25 25" stroke="#085569" fill="none" stroke-width="6"/><path fill="#085569" d="M47-20L66-27V-9L53-6V20A14 11-20 1 1 47 11Z"/>'],
   studio: ['#b14775','#ffc17a','<rect x="-79" y="-48" width="158" height="106" rx="18"/><path d="M-17-25L31 5L-17 35Z" fill="#822758"/>'],

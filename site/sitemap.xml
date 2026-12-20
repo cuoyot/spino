@@ -98,6 +98,46 @@
     <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/"/>
   </url>
+  <url><loc>https://spinoapp.com/journal/metronome/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/metronome/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/metronome/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/metronome/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/metronome/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/metronome/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/metronome/"/>
+  </url>
+  <url><loc>https://spinoapp.com/en/journal/metronome/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/metronome/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/metronome/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/metronome/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/metronome/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/metronome/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/metronome/"/>
+  </url>
+  <url><loc>https://spinoapp.com/ca/journal/metronome/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/metronome/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/metronome/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/metronome/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/metronome/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/metronome/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/metronome/"/>
+  </url>
+  <url><loc>https://spinoapp.com/de/journal/metronome/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/metronome/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/metronome/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/metronome/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/metronome/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/metronome/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/metronome/"/>
+  </url>
+  <url><loc>https://spinoapp.com/hu/journal/metronome/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/metronome/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/metronome/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/metronome/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/metronome/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/metronome/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/metronome/"/>
+  </url>
   <url><loc>https://spinoapp.com/journal/feedback/</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/feedback/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/feedback/"/>
