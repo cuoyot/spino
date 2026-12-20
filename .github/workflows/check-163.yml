@@ -1,0 +1,27 @@
+name: SPino 163 browser regression tests
+on:
+  push:
+    branches: [codex/verify-reading-163]
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Test beta 163 from its exact source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q
+          git remote add origin https://github.com/cuoyot/spino.git
+          git config remote.origin.promisor true
+          git config remote.origin.partialCloneFilter blob:none
+          git sparse-checkout init --no-cone
+          printf '%s\n' '/*' '!/site/' '!/output/' '!/reports/' '!/ios/' '!/docs/quality-review/' '!/scripts/site/downloads/' '!/scripts/site/media/' > .git/info/sparse-checkout
+          git fetch --depth 1 --filter=blob:none origin 6046e3d1ae14a411493bfe6dc62ae159448377de
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = 6046e3d1ae14a411493bfe6dc62ae159448377de
+          npm ci --no-audit --no-fund
+          npm run build
+          export BROWSER_PATH="$(command -v google-chrome)"
+          node --test --test-concurrency=2 tests/reading*.test.js tests/welcome*.test.js tests/release-notice*.test.js tests/metronome*.test.js tests/practice-clock.test.js tests/developer-journal*.test.js
