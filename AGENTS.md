@@ -21,6 +21,12 @@ Capture representative states in phone/tablet portrait/landscape using disposabl
 
 The user's current instructions and previously authorized actions govern the scope of each turn. These notes preserve continuity; they do not add a separate approval requirement.
 
+## Sight-reading checks
+
+Use the full local app at http://127.0.0.1:5499/ for interactive reviews when that port is available. The isolated reading fixture cannot validate navigation. Check the actual session overview, paused block, clock, and return to the same score and tempo. Inspect settings open in portrait and wide landscape with the level index open and closed. Record layout measurements and visual observations separately from functional test totals.
+
+For a Play build include `tests/reading-settings.browser.test.js` in the checks on the release revision. The Windows packaging script runs it on synced assets. For direct Gradle builds use the equivalent compiled-app checks in [the release guide](docs/play-store/README.md#4-build-the-release-bundle). Resolve failures before distribution. These checks do not require a separate user confirmation.
+
 ## Review handoff
 
 Whenever a new Android APK is built for review, install it on the existing emulator, launch the app and confirm that its activity is in the foreground. Preserve the emulator's notebook and other user data; use replacement installation rather than clearing application storage.

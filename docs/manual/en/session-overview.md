@@ -208,7 +208,8 @@ Choose **Practice → Sight-reading**. The notebook opens on a playable score. *
 2. Select **Start reading**. Follow the count-in and play through to the end. Use the arrows to preview pages before starting. During playback the score turns automatically in complete systems.
 3. Review the result below the music. Choose the next exercise or repeat. **Earlier in this practice** lets you unfold earlier results from this visit. Levels 1–6 include studies in three keyboard positions.
 4. Choose **Check level** for an unfamiliar score without hints. Asking for help or interrupting the take turns it into practice. Answer the questions yourself for acoustic piano. MIDI and on-screen practice report detected notes and timing. Each input keeps separate progress.
-5. Use **Exit** to save an active practice for later or finish it. Returning to a saved exercise opens its score directly. Restart a paused take from the beginning.
+5. To see the current block and time after starting a reading, pause and choose **Levels → Session**. **Continue exercise** reopens the score at the tempo you played.
+6. Use **Exit** to save an active practice for later or finish it. Returning to a saved exercise opens its score directly. Restart a paused take from the beginning.
 
 Visible study time counts towards both the block and the session, including preparation, listening and review. Before a session exists, visible preparation time is added when you start the first reading or open a level check. A manual pause, leaving the notebook or switching to the background stops the clock.
 

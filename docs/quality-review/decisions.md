@@ -1,3 +1,5 @@
+2026-12-20 · PRACTICE-02/04 — [Reading settings and Session](captures/reading/2026-12-20-settings-02/README.md). Miguel rejected the stretched tempo controls. The local layout groups the controls and allows selected titles to wrap. Review navigation in the full app. The revised layout awaits owner review.
+
 2026-12-20 · PRACTICE-02/04 — [Single-screen reading notebook](captures/reading/2026-12-20-notebook-01/README.md). Owner objective accepted. The collapsible level index and paged exercises have responsive evidence. Next, check on a physical tablet with MIDI. Layout acceptance remains open.
 
 2026-12-19 PRACTICE-02 · [Reading time and progression](captures/reading/2026-12-19-level-path-04/README.md). Miguel wants time spent reading to count independently of playback. The map, breadcrumb and position sequence are a local implementation awaiting user review.

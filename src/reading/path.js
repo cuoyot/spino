@@ -310,20 +310,39 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     const plays=new Map();
     for(const a of attempts())if(a.seed<0 && !a.discarded)plays.set(a.seed,(plays.get(a.seed)||0)+1);
     const playable=canTouch(study);
-    return `<section class="rp-setup">
-      ${music.length?`<label class="rp-music">${esc(t.music)}<select data-tune>
-        <option value="" ${tune==null?'selected':''}>${esc(t.sight)}</option>
-        ${music.map(item=>`<option value="${item.seed}" ${item.seed===tune?'selected':''}>${esc(item.title)}${plays.has(item.seed)?' · '+plays.get(item.seed)+'×':''}</option>`).join('')}
-      </select></label>`:''}
-      ${variants.length>1?`<label>${esc(t.preset)}<select data-variant>${variants.map(v=>`<option value="${v}" ${v===variant?'selected':''}>${esc(variantTitle(level,lang,v))}</option>`).join('')}</select></label>`:''}
-      <div><div class="rp-choices">${['manual','midi',...(playable?['touch']:[])].map(mode=>choice('source:'+mode,t[mode],source===mode)).join('')}</div>
-      <small>${esc(!playable?t.limited:source==='touch'&&variants.some(v=>!canTouch(sample(level,v)))?t.completeOnPiano:t.separate)}</small>
-      ${source==='midi'?'<p data-midi-warning>'+esc(t.disconnected)+'</p>':''}</div>
-      <div class="rp-line rp-tempo"><b>${esc(t.tempo)}</b>${button('minus','−','',`aria-label="${esc(t.slow)}"`)}
-        <label class="rp-bpm">${study.meter==='6/8'?'♩.':'♩'} = <input type="number" aria-label="${esc(t.tempo)}" min="30" max="160" value="${bpm}" data-tempo></label>${button('plus','+','',`aria-label="${esc(t.fast)}"`)}</div>
-      <div>${esc(t.size)}<div class="rp-choices">${[10,12,14].map((n,i)=>choice('size:'+n,[t.standard,t.comfortable,t.large][i],n===settings.size)).join('')}</div></div>
-      <div>${esc(t.spacing)}<div class="rp-choices">${choice('wide:0',t.standard,!settings.wide)}${choice('wide:1',t.wide,settings.wide)}</div></div>
+    const hint=!playable?t.limited:source==='touch'&&variants.some(v=>!canTouch(sample(level,v)))?t.completeOnPiano:t.separate;
+    // Keep the native picker and expose its whole selected title even on a narrow tablet.
+    const picker=(label,key,selected,items)=>`<label>${esc(label)}
+      <span class="rp-picker">
+        <select data-${key}>${items.map(([value,name])=>`<option value="${esc(value)}" ${value===selected?'selected':''}>${esc(name)}</option>`).join('')}</select>
+        <span aria-hidden="true">${esc((items.find(([value])=>value===selected)||items[0])[1])}</span>
+      </span></label>`;
+    const tunes=[['',t.sight],...music.map(item=>[item.seed,item.title+(plays.has(item.seed)?' · '+plays.get(item.seed)+'×':'')])];
+    return `<section class="rp-setup" aria-label="${esc(t.settings)}">
+      <div class="rp-pieces">
+        ${music.length?picker(t.music,'tune',tune??'',tunes):''}
+        ${variants.length>1?picker(t.preset,'variant',variant,variants.map(v=>[v,variantTitle(level,lang,v)])):''}
+      </div>
+      <div class="rp-source" role="group" aria-labelledby="rp-instrument" aria-describedby="rp-instrument-hint">
+        <span id="rp-instrument">${esc(t.input)}</span>
+        <div class="rp-choices">${['manual','midi',...(playable?['touch']:[])].map(mode=>choice('source:'+mode,t[mode],source===mode)).join('')}</div>
+      </div>
+      <div class="rp-tempo" role="group" aria-labelledby="rp-tempo-label">
+        <label id="rp-tempo-label" for="rp-bpm">${esc(t.tempo)} <span>(${study.meter==='6/8'?'♩.':'♩'}/min)</span></label>
+        <div class="rp-stepper">
+          ${button('minus','−','',`aria-label="${esc(t.slow)}"`)}
+          <input id="rp-bpm" type="number" inputmode="numeric" aria-label="${esc(t.tempo)}" min="30" max="160" value="${bpm}" data-tempo>
+          ${button('plus','+','',`aria-label="${esc(t.fast)}"`)}
+        </div>
+      </div>
+      <div class="rp-size" role="group" aria-labelledby="rp-size-label"><span id="rp-size-label">${esc(t.size)}</span>
+        <div class="rp-choices">${[10,12,14].map((n,i)=>choice('size:'+n,[t.standard,t.comfortable,t.large][i],n===settings.size)).join('')}</div>
+      </div>
+      <div class="rp-spacing" role="group" aria-labelledby="rp-spacing-label"><span id="rp-spacing-label">${esc(t.spacing)}</span>
+        <div class="rp-choices">${choice('wide:0',t.standard,!settings.wide)}${choice('wide:1',t.wide,settings.wide)}</div>
+      </div>
       ${button('done',t.done,'rp-primary')}
+      <small id="rp-instrument-hint">${esc(hint)}${source==='midi'?'<span data-midi-warning> '+esc(t.disconnected)+'</span>':''}</small>
     </section>`;
   }
 

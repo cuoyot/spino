@@ -1,3 +1,5 @@
+2026-12-20 · PRACTICE-02/04 — [Reading settings and Session](captures/reading/2026-12-20-settings-02/README.md). The full browser app passed the layout matrix and the paused session round trip. Next, inspect the open settings on an Android tablet.
+
 2026-12-20 · PRACTICE-02/04 — [Single-screen reading notebook](captures/reading/2026-12-20-notebook-01/README.md). Owner objective accepted. The collapsible level index and paged exercises have responsive evidence. Next, check on a physical tablet with MIDI. Layout acceptance remains open.
 
 2026-12-19 PRACTICE-02 · [Reading time and progression](captures/reading/2026-12-19-level-path-04/README.md). Next, repeat the timed journey with a real Android keyboard and verify persisted session totals.

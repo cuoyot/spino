@@ -44,3 +44,7 @@ Reading now uses one continuous PCM source for a count-in and exercise. A live f
 The Spanish portable build at 60 bpm produced 36/36 attacks at 44,100-frame intervals through an AudioWorklet measurement tap at 44.1 kHz during three 1.26-second main-thread blocks. Peak was 0.149999 for every pulse. RMS over 100 ms was 0.06859 for both timbres. Also checked a 20-click Web Audio render with simulated MIDI, fractional tempos, pickups, muting and cancellation. The WAV reference contains the same 36 pulses, with half a second of lead-in. Compare it in a separate local player and check the same output device. These tests do not measure physical playback.
 
 2026-12-20 · PRACTICE-02/04 — [Single-screen reading notebook](captures/reading/2026-12-20-notebook-01/README.md). Owner objective accepted. The collapsible level index and paged exercises have responsive evidence. Next, check on a physical tablet with MIDI. Layout acceptance remains open.
+
+## 20 December 2026 · Open settings and session return
+
+[Reading settings and Session](captures/reading/2026-12-20-settings-02/README.md) records the rejected 163 layout, the local correction and the integrated session check. A standalone exercise fixture cannot verify the session route.

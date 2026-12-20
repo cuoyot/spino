@@ -1,3 +1,5 @@
+2026-12-20 · PRACTICE-02/04 — [Reading settings and Session](captures/reading/2026-12-20-settings-02/README.md). Settings open across 15 size and sidebar states, score visibility, and Session → Continue exercise checked in a responsive browser. Native coverage is open.
+
 2026-12-20 · PRACTICE-02/04 — [Single-screen reading notebook](captures/reading/2026-12-20-notebook-01/README.md). Owner objective accepted. The collapsible level index and paged exercises have responsive evidence. Next, check on a physical tablet with MIDI. Layout acceptance remains open.
 
 2026-12-19 PRACTICE-02 · [Reading time and progression](captures/reading/2026-12-19-level-path-04/README.md). Map, exercise, results and return to session covered in a browser with simulated MIDI. Native acceptance remains open.

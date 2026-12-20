@@ -13,6 +13,20 @@ npx vite build
 if ($LASTEXITCODE -ne 0) { throw 'Web build failed.' }
 npx cap sync android
 if ($LASTEXITCODE -ne 0) { throw 'Android synchronisation failed.' }
+# Test the files Capacitor actually copied. Keep each run's images separate.
+$previousRoot = $env:SPINO_BROWSER_ROOT
+$previousEvidence = $env:SPINO_SETTINGS_EVIDENCE
+try {
+    $env:SPINO_BROWSER_ROOT = (Resolve-Path android/app/src/main/assets/public).Path
+    $env:SPINO_SETTINGS_EVIDENCE = Join-Path $PWD ("artifacts/reading-settings/" + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
+    Write-Host "Reading review evidence in $env:SPINO_SETTINGS_EVIDENCE"
+    node --test tests/reading-settings.browser.test.js
+    if ($LASTEXITCODE -ne 0) { throw 'Reading layout or session checks failed. Bundle creation stopped.' }
+} finally {
+    $env:SPINO_BROWSER_ROOT = $previousRoot
+    $env:SPINO_SETTINGS_EVIDENCE = $previousEvidence
+}
+
 Push-Location android
 try {
   .\gradlew.bat bundleRelease --console=plain

@@ -105,6 +105,16 @@ enabled (default): Google holds the app signing key; this file is only the uploa
 powershell -ExecutionPolicy Bypass -File scripts\build-release.ps1
 ```
 
+The script runs the reading checks on the synced assets before Gradle and stops on failure. For a direct Gradle release, use the same test from the project root after Capacitor sync. Set `BROWSER_PATH` if Chromium is not discovered automatically.
+
+```sh
+SPINO_BROWSER_ROOT=android/app/src/main/assets/public \
+SPINO_SETTINGS_EVIDENCE="artifacts/reading-settings/$(date +%Y%m%d-%H%M%S)" \
+node --test tests/reading-settings.browser.test.js
+```
+
+The same tests run in `npm test` and the reading CI suite. Review the settings images for legibility and spacing, including optional exercise selectors. If the machine cannot launch a headless browser, run the [compiled browser review](../quality-review/captures/reading/2026-12-20-settings-02/README.md) on the same revision and verify the synced assets match that build. A browser startup error is not a pass.
+
 The result is `SPino-<versionName>-<versionCode>.aab` in the repository root. Upload that file; Play no longer
 accepts APKs for new apps. The debug `SPino.apk` from `scripts/build-apk.ps1` is only for sideloading.
 
