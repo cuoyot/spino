@@ -1,0 +1,44 @@
+{
+  "id": "metronome",
+  "date": "2026-12-20",
+  "es": {
+    "title": "Un metrónomo que no funciona",
+    "paragraphs": [
+      "A 60 pulsaciones por minuto tendría que oír un clic cada segundo. A veces faltaba uno. Otras veces sonaba más flojo.",
+      "Un metrónomo que no funciona… Eso me ha hecho darme cuenta de la cantidad de pruebas y de la dedicación que necesita una aplicación tan compleja como SPino.",
+      "Y ahora le doy vueltas a cómo organizar esas pruebas. Antes de publicar una nueva versión, ¿qué tengo que volver a probar cada vez? ¿Y qué tengo que sentarme a tocar y escuchar yo mismo?"
+    ]
+  },
+  "en": {
+    "title": "A metronome that doesn’t work",
+    "paragraphs": [
+      "At 60 beats per minute I should hear one click every second. Sometimes a click was missing. Sometimes it was quieter.",
+      "A metronome that doesn’t work… That’s what made me realise how much testing and dedication an app as complex as SPino takes.",
+      "Now I’m thinking about how to organise those tests. What do I need to check every time before I release a new version? And what do I need to sit down and play and listen to myself?"
+    ]
+  },
+  "ca": {
+    "title": "Un metrònom que no funciona",
+    "paragraphs": [
+      "A 60 pulsacions per minut hauria de sentir un clic cada segon. De vegades en faltava un. D’altres sonava més fluix.",
+      "Un metrònom que no funciona… Això m’ha fet veure la quantitat de proves i la dedicació que necessita una aplicació tan complexa com SPino.",
+      "I ara don voltes a com organitzar aquestes proves. Abans de publicar una versió nova, què he de tornar a provar cada vegada? I què he de seure a tocar i escoltar jo mateix?"
+    ]
+  },
+  "de": {
+    "title": "Ein Metronom, das nicht funktioniert",
+    "paragraphs": [
+      "Bei 60 Schlägen pro Minute müsste ich jede Sekunde einen Klick hören. Manchmal fehlte einer. Manchmal war er leiser.",
+      "Ein Metronom, das nicht funktioniert … Daran ist mir klar geworden, wie viele Tests und wie viel Einsatz eine so komplexe App wie SPino braucht.",
+      "Jetzt überlege ich, wie ich diese Tests organisieren kann. Was muss ich vor jeder neuen Version erneut prüfen? Und wofür muss ich mich selbst ans Klavier setzen, spielen und genau hinhören?"
+    ]
+  },
+  "hu": {
+    "title": "Egy metronóm, ami nem működik",
+    "paragraphs": [
+      "Percenként 60 ütésnél másodpercenként egy kattanást kellene hallanom. Néha kimaradt egy. Máskor halkabban szólt.",
+      "Egy metronóm, ami nem működik… Ez ébresztett rá, mennyi tesztelést és odafigyelést igényel egy olyan összetett alkalmazás, mint a SPino.",
+      "Most azon gondolkodom, hogyan szervezzem meg ezeket a teszteket. Mit kell minden új verzió kiadása előtt újra ellenőriznem? És mi az, amihez nekem kell leülnöm a zongorához, játszanom és figyelnem a hangokra?"
+    ]
+  }
+}
