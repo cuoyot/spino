@@ -1,15 +1,15 @@
 <es-ES>
-La guía de lectura avanza con más fluidez. La primera nota MIDI inicia el ejercicio y cuenta una sola vez. Si prefieres una cuenta previa, usa el pedal o «Empezar lectura». El resultado distingue las notas correctas de las que tocaste antes o después del pulso y te indica qué revisar. Las ayudas visuales se mantienen entre ejercicios.
+Los ajustes de lectura ocupan menos espacio. Elige la pieza o el ejercicio en Niveles. Tres notas y dos compases te muestran el tamaño y el espaciado disponibles. Activa el metrónomo junto al tempo. Toca siempre en el piano. Si lo conectas por MIDI, SPino lo detecta automáticamente.
 </es-ES>
 <en-US>
-The reading guide moves more smoothly. Your first MIDI note starts the exercise and counts once. For a count-in, use the pedal or tap “Start reading”. Results distinguish correct pitches from early or late notes and show what to practise. Your visual aids carry over to the next exercise.
+Reading settings take up less space. Choose a piece or exercise in Levels. Three notes and two bars show the available sizes and spacing. Switch the metronome on or off next to the tempo. Play on your piano and SPino will detect it automatically if you connect it via MIDI.
 </en-US>
 <ca>
-La guia de lectura avança amb més fluïdesa. La primera nota MIDI inicia l’exercici i compta una sola vegada. Si prefereixes un compte enrere, fes servir el pedal. El resultat diferencia les notes correctes de les que has tocat abans o després del pols i t’indica què cal revisar. Les ajudes visuals es mantenen entre exercicis.
+Els ajustos de lectura ocupen menys espai. Tria la peça o l’exercici a Nivells. Tres notes i dos compassos et mostren les mides i l’espaiat disponibles. Activa el metrònom al costat del tempo. Toca al piano i, si el connectes per MIDI, SPino el detectarà automàticament.
 </ca>
 <de-DE>
-Die Leselinie bewegt sich flüssiger. Die erste MIDI-Note startet die Übung und zählt einmal. Zum Einzählen drückst du das Pedal. Die Auswertung zeigt, ob die Tonhöhe stimmt und ob du zu früh oder zu spät gespielt hast. Du siehst, was du üben kannst. Deine Lesehilfen bleiben für die nächsten Übungen gespeichert.
+Die Leseeinstellungen brauchen weniger Platz. Wähle Stück oder Übung unter „Stufen“. Drei Noten und zwei Takte zeigen die verfügbaren Größen und Abstände. Das Metronom lässt sich direkt neben dem Tempo ein- und ausschalten. Spiel auf deinem Klavier. SPino erkennt es automatisch, wenn du es über MIDI anschließt.
 </de-DE>
 <hu-HU>
-A kottaolvasást segítő vonal egyenletesebben halad. Az első MIDI-hang elindítja a gyakorlatot, és csak egyszer számít. Ha beszámolást szeretnél, nyomd le a pedált. Az értékelés külön jelzi a helyes hangokat és a korai vagy késői belépéseket. Azt is megmutatja, mit érdemes gyakorolni. A vizuális segítségek beállításai megmaradnak a gyakorlatok között.
+Az olvasási beállítások kevesebb helyet foglalnak. A darabot vagy a gyakorlatot a Szintek panelen választhatod ki. Három hangjegy és két ütem mutatja a választható méreteket és térközöket. A metronómot a tempó mellett kapcsolhatod be. Ha MIDI-n keresztül csatlakoztatod a zongorádat, a SPino automatikusan felismeri.
 </hu-HU>

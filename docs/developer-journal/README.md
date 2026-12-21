@@ -2,7 +2,9 @@
 
 Readers open **Profile → Developer journal**. Stories in an app build stay available offline. The web journal can publish new entries between app releases. See [independent publication and comments](../journal-comments.md). Preserve each entry ID across languages and releases. The journal never uses a pianist’s saved notes or sync data.
 
-## Before each Google Play beta or stable release
+## Before a stable Google Play release
+
+Skip journal questions for beta releases and release candidates.
 
 Ask Miguel once what led to a specific change in this release. For example, “What were you trying to do at the piano when you realised you needed this?” A concrete moment, a failed idea or a decision can tell the whole story. Give him space to answer in his own words. When a stable release follows a beta, ask what changed during testing or why the feature felt ready.
 

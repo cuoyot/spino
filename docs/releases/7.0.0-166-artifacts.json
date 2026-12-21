@@ -1,0 +1,49 @@
+{
+  "version": "7.0.0",
+  "build": 166,
+  "date": "2026-12-21",
+  "channel": "beta",
+  "distribution": "website-beta",
+  "stable": {
+    "version": "6.3.0",
+    "build": 153
+  },
+  "beta": {
+    "version": "7.0.0",
+    "build": 166
+  },
+  "artifacts": [
+    {
+      "file": "spino-7.0.0-166-beta-android.apk",
+      "bytes": 86079004,
+      "sha256": "57084509f27883f0b578602da222124985b8c75c3eb24285505bf6083f4a6d71",
+      "applicationId": "com.miguecoll.spino.beta"
+    },
+    {
+      "file": "spino-7.0.0-166-android.apk",
+      "bytes": 75613580,
+      "sha256": "abfe7b6f7c5aa3d2d100e4640d4ea7074b4dc3dd07442b47dafbbe0152fe2577",
+      "applicationId": "com.miguecoll.spino"
+    },
+    {
+      "file": "spino-7.0.0-166-android.aab",
+      "bytes": 69526658,
+      "sha256": "64fc6437a223b10e75f7e6fbc165d20674ecce424c9ba957866c002369af9874",
+      "applicationId": "com.miguecoll.spino"
+    },
+    {
+      "file": "spino-7.0.0-play-console-handoff.zip",
+      "bytes": 69203198,
+      "sha256": "7b62de2b434c691bd6569558a9b32dcf3a699b2d43bb63fc510ec5a50f535edb"
+    },
+    {
+      "file": "7.0.0-release-notes.txt",
+      "bytes": 1761,
+      "sha256": "a02a1e2f5de39258632e3b0dcecb92dbb25d38710a2a6700ddae7cec62b1fe67"
+    }
+  ],
+  "source": {
+    "tag": "v7.0.0-rc.2",
+    "url": "https://github.com/cuoyot/spino/tree/v7.0.0-rc.2"
+  }
+}

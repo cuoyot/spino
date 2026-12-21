@@ -1,15 +1,15 @@
 {
   "version": "7.0.0",
-  "build": 166,
+  "build": 167,
   "date": "2026-12-21",
-  "base": "e3f2a22fa7dac5c760a6bfe5494206f866654a50",
-  "appCommit": "88177babc45e6d5c869b8d902c751a0ed44e0d73",
+  "base": "88177babc45e6d5c869b8d902c751a0ed44e0d73",
+  "appCommit": "8d23834f1cf0a30ddefce78eecacf06022e9526b",
   "distribution": "website-beta",
   "nativeEvidence": {
     "package": "com.miguecoll.spino.beta",
     "replacement": true,
-    "previousVersionCode": 165,
-    "versionCode": 166,
+    "previousVersionCode": 166,
+    "versionCode": 167,
     "foreground": "com.miguecoll.spino.MainActivity",
     "emulator": "Pixel 3a API 34 arm64-v8a",
     "physicalDevice": false,
@@ -24,7 +24,7 @@
     "releaseSignatureMatchesPreviousAab": true,
     "site": 32,
     "siteBrowser": 5,
-    "focusedApp": 171,
+    "focusedApp": 174,
     "responsiveBetaCards": 20,
     "responsiveReleaseDialogs": 25,
     "readingSettingsMeasurements": 225,
@@ -32,7 +32,7 @@
       "passed": 700,
       "skipped": 1,
       "failed": 4,
-      "matchingBuild165": true
+      "matchingBuild166": true
     }
   }
 }

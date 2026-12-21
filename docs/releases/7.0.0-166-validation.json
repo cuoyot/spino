@@ -1,0 +1,38 @@
+{
+  "version": "7.0.0",
+  "build": 166,
+  "date": "2026-12-21",
+  "base": "e3f2a22fa7dac5c760a6bfe5494206f866654a50",
+  "appCommit": "88177babc45e6d5c869b8d902c751a0ed44e0d73",
+  "distribution": "website-beta",
+  "nativeEvidence": {
+    "package": "com.miguecoll.spino.beta",
+    "replacement": true,
+    "previousVersionCode": 165,
+    "versionCode": 166,
+    "foreground": "com.miguecoll.spino.MainActivity",
+    "emulator": "Pixel 3a API 34 arm64-v8a",
+    "physicalDevice": false,
+    "originalIndexedDBUnchangedBeforeLaunch": true,
+    "filesCompared": 23
+  },
+  "tests": {
+    "androidUnit": 18,
+    "webFilesMatchedInEachSignedPackage": 784,
+    "apkSignersMatchPreviousBetaAndRelease": true,
+    "signedAabAndNotesVerifiedInZip": true,
+    "releaseSignatureMatchesPreviousAab": true,
+    "site": 32,
+    "siteBrowser": 5,
+    "focusedApp": 171,
+    "responsiveBetaCards": 20,
+    "responsiveReleaseDialogs": 25,
+    "readingSettingsMeasurements": 225,
+    "broaderSuite": {
+      "passed": 700,
+      "skipped": 1,
+      "failed": 4,
+      "matchingBuild165": true
+    }
+  }
+}
