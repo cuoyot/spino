@@ -1,6 +1,6 @@
 {
   "version": "7.0.0",
-  "build": 165,
+  "build": 166,
   "date": "2026-12-21",
   "channel": "beta",
   "distribution": "website-beta",
@@ -10,40 +10,40 @@
   },
   "beta": {
     "version": "7.0.0",
-    "build": 165
+    "build": 166
   },
   "artifacts": [
     {
-      "file": "spino-7.0.0-165-beta-android.apk",
-      "bytes": 86075432,
-      "sha256": "c2b4b34440d6991e6639aca06f5ca7df3b060c52a6b133a1b964128d75dc3bc7",
+      "file": "spino-7.0.0-166-beta-android.apk",
+      "bytes": 86079004,
+      "sha256": "57084509f27883f0b578602da222124985b8c75c3eb24285505bf6083f4a6d71",
       "applicationId": "com.miguecoll.spino.beta"
     },
     {
-      "file": "spino-7.0.0-165-android.apk",
-      "bytes": 75610660,
-      "sha256": "05a372808e7f34ced06fb6db27c707d8fa791e6e24626cbdab4561a6ce42fa0e",
+      "file": "spino-7.0.0-166-android.apk",
+      "bytes": 75613580,
+      "sha256": "abfe7b6f7c5aa3d2d100e4640d4ea7074b4dc3dd07442b47dafbbe0152fe2577",
       "applicationId": "com.miguecoll.spino"
     },
     {
-      "file": "spino-7.0.0-165-android.aab",
-      "bytes": 69523770,
-      "sha256": "9bcc90d61ca6e8d42f778195d560d220531fe6a17d457cd818a4b8202448d0f3",
+      "file": "spino-7.0.0-166-android.aab",
+      "bytes": 69526658,
+      "sha256": "64fc6437a223b10e75f7e6fbc165d20674ecce424c9ba957866c002369af9874",
       "applicationId": "com.miguecoll.spino"
     },
     {
       "file": "spino-7.0.0-play-console-handoff.zip",
-      "bytes": 69200594,
-      "sha256": "a40c653d76cd6eb168d04cc00a97bf20a1bd36a4cb7c2bebd2e69bf66c0b9cff"
+      "bytes": 69203198,
+      "sha256": "7b62de2b434c691bd6569558a9b32dcf3a699b2d43bb63fc510ec5a50f535edb"
     },
     {
       "file": "7.0.0-release-notes.txt",
-      "bytes": 1719,
-      "sha256": "4e4d2b76f8b1710b3f2f36200b84d1f06d877b8426cdd4073b88368686fcf024"
+      "bytes": 1761,
+      "sha256": "a02a1e2f5de39258632e3b0dcecb92dbb25d38710a2a6700ddae7cec62b1fe67"
     }
   ],
   "source": {
-    "tag": "v7.0.0-rc.1",
-    "url": "https://github.com/cuoyot/spino/tree/v7.0.0-rc.1"
+    "tag": "v7.0.0-rc.2",
+    "url": "https://github.com/cuoyot/spino/tree/v7.0.0-rc.2"
   }
 }

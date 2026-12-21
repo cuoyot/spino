@@ -55,11 +55,11 @@ function downloads(t){
  }[t.lang];
  copy.stableSummary=releaseCopy[0];
  copy.betaSummary={
-  es:"Practica a primera vista en 28 niveles con el cronómetro a la vista. Al terminar la lectura, puedes pasar directamente al siguiente bloque de la sesión.",
-  en:"Practise sight-reading across 28 levels with the timer in view. When you finish reading, you can go straight to the next block in your session.",
-  ca:"Practica la lectura a vista amb 28 nivells i el cronòmetre visible. En acabar la lectura, pots passar directament al bloc següent de la sessió.",
-  de:"Übe das Blattspiel in 28 Stufen und behalte die Zeit im Blick. Wenn du fertig bist, kannst du direkt zum nächsten Übungsblock wechseln.",
-  hu:"Gyakorold a lapról olvasást 28 szinten, végig látható időmérővel. Ha végeztél, rögtön továbbléphetsz a gyakorlás következő blokkjára.",
+  es:"La guía avanza con más fluidez y recuerda tus ayudas visuales. Con MIDI, puedes ver qué notas acertaste y cuáles tocaste antes o después del pulso.",
+  en:"The reading guide moves more smoothly and remembers your visual aids. With MIDI, see which notes you played correctly and which came early or late.",
+  ca:"La guia avança amb més fluïdesa i recorda les teves ajudes visuals. Amb MIDI pots veure quines notes has encertat i quines has tocat abans o després del pols.",
+  de:"Die Leselinie bewegt sich flüssiger und deine Lesehilfen bleiben gespeichert. Mit MIDI siehst du, welche Töne du getroffen hast und wo du zu früh oder zu spät warst.",
+  hu:"A segédvonal egyenletesebben halad, és megmaradnak a vizuális beállításaid. MIDI-vel láthatod, mely hangokat találtad el, és mikor játszottál túl korán vagy túl későn.",
  }[t.lang];
  const card=(channel,title,version,code,summary,apk)=>`<article class="feature" data-channel="${channel}"><h3>${title} · ${version} (${code})</h3><p>${summary}</p><div class="download-actions"><a class="cta" href="${channel==='stable'?escapeHtml(playStore):`${t.root}downloads/spino-${version}-${code}-beta-android.apk`}" ${channel==='beta'?'download':''}>${apk}</a>${channel==='stable'?`<a class="cta" href="${escapeHtml(appStore)}">${({en:"Download on the App Store",es:"Descargar en App Store",ca:"Descarrega a l’App Store",de:"Im App Store laden",hu:"Letöltés az App Store-ból"})[t.lang]}</a>`:''}<button type="button" class="release-open" data-release-open="${version}">${copy.notes}</button></div><div class="download-links">${channel==='beta'?`<a href="${t.root}downloads/spino-${version}-checksums.json">SHA-256</a>`:`<a href="${t.root}downloads/spino-${version}-${code}-android.apk" download>${releaseCopy[1]}</a><a href="${t.root}downloads/spino-${version}-checksums.json">SHA-256</a><span>${releaseCopy[2]}</span>`}${channel==='stable'?`<a href="https://github.com/cuoyot/spino/tree/v${version}">${copy.source}</a>`:''}</div></article>`;
  return `<div id="downloads"><h2>${({en:"Download SPino",es:"Descarga SPino",ca:"Descarrega SPino",de:"SPino herunterladen",hu:"SPino letöltése"})[t.lang]}</h2><p class="download-note">${t.ctaNote}</p>${card('stable',copy.stable,STABLE_RELEASE.version,STABLE_RELEASE.code,copy.stableSummary,copy.apk)}${card('beta','Beta',releasePlan.beta.version,releasePlan.beta.build,copy.betaSummary,copy.betaApk)}</div>`;

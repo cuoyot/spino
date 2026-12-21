@@ -5,7 +5,7 @@ const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>
 const section=(text,title)=>text.split(title)[1]?.split(/\n## /)[0]?.trim();
 const inline=text=>esc(text.replace(/\[([^\]]+)\]\([^)]+\)/g,'$1')).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/`([^`]+)`/g,'<code>$1</code>');
 const markup=text=>text.split(/\n\s*\n/).filter(Boolean).map(p=>p.startsWith('- ')?`<ul>${p.split('\n').filter(l=>l.startsWith('- ')).map(l=>`<li>${inline(l.slice(2))}</li>`).join('')}</ul>`:`<p>${inline(p.replace(/\n/g,' '))}</p>`).join('');
-const modern=await Promise.all((await readdir(new URL('../../docs/releases/',import.meta.url))).filter(n=>/^\d+\.\d+\.\d+(?:-beta\.\d+)?\.md$/.test(n)).map(async name=>{
+const modern=await Promise.all((await readdir(new URL('../../docs/releases/',import.meta.url))).filter(n=>/^\d+\.\d+\.\d+(?:-(?:beta\.)?\d+)?\.md$/.test(n)).map(async name=>{
   const text=await readFile(new URL('../../docs/releases/'+name,import.meta.url),'utf8');
   const body=text.replace(/^# .+\n+/,'');
   const notes=section(text,'## Release notes\n')||section(text,'## Changes\n')||body.split(/\n## /)[0].split(/\n\s*\n/).filter(p=>! /^(?:Evidence|Production build|The signed production APK|The original JKS|The regression suite|Google Play preparation|Published|Android:|iOS:)/.test(p)).slice(0,name==='6.0.0.md'?1:2).join('\n\n');
@@ -19,8 +19,13 @@ const older=await Promise.all((await readdir(new URL('../../docs/play-store/',im
 // Keep the legacy archive text unchanged when the current store notes advance.
 const listing=await readFile(new URL('../../docs/releases/6.2.0-release-notes.txt',import.meta.url),'utf8');
 const legacy=[['5.1.1',listing.split('<en-US>')[1]?.split('</en-US>')[0]?.trim()],['5.1.0',listing.split('<es-ES>')[1]?.split('</es-ES>')[0]?.trim()],['5.0.0','First SPino notebook candidate: planning, practice history, repertoire and local scores. Detailed release notes were not archived.'],['4.0','Earlier application version. Detailed release notes were not archived.']].map(([version,notes])=>({version,title:version,notes:{en:notes,es:notes,ca:notes},source:'docs/play-store/listing.md'}));
-const order=version=>{const [base,beta]=version.split('-beta.');return [...base.split('.').map(Number),beta?Number(beta):9999];};
-export const releases=[...modern,...older,...legacy].sort((a,b)=>{const x=order(a.version),y=order(b.version);for(let i=0;i<4;i++)if((x[i]||0)!==(y[i]||0))return (y[i]||0)-(x[i]||0);return 0;});
+// Earlier candidates with the same version name use their Android build number.
+const order=version=>{
+  const [base,suffix]=version.split('-');
+  const rank=!suffix?2:suffix.startsWith('beta.')?0:1;
+  return [...base.split('.').map(Number),rank,Number(suffix?.replace('beta.','')||0)];
+};
+export const releases=[...modern,...older,...legacy].sort((a,b)=>{const x=order(a.version),y=order(b.version);for(let i=0;i<x.length;i++)if((x[i]||0)!==(y[i]||0))return (y[i]||0)-(x[i]||0);return 0;});
 const syncResumeBeta=releases.find(r=>r.version==='6.2.4-beta.5');
 if(syncResumeBeta){const text=await readFile(new URL('../../docs/releases/6.2.4-beta.5-release-notes.txt',import.meta.url),'utf8');for(const [lang,tag] of Object.entries({en:'en-US',es:'es-ES',ca:'ca',de:'de-DE',hu:'hu-HU'}))syncResumeBeta.notes[lang]=text.split('<'+tag+'>')[1].split('</')[0].trim();}
 const syncRecoveryBeta=releases.find(r=>r.version==='6.2.4-beta.4');
@@ -364,7 +369,7 @@ if(scoreGestureBeta){
  for(const [lang,tag] of [['en','en-US'],['es','es-ES'],['ca','ca'],['de','de-DE'],['hu','hu-HU']])scoreGestureBeta.notes[lang]=text.split('<'+tag+'>')[1].split('</'+tag+'>')[0].trim();
 }
 
-for(const version of ['6.2.4-beta.11','6.2.4-beta.12','6.2.4-beta.13','6.2.4-beta.14','6.2.5','6.2.6','6.2.6-beta.1','6.2.6-beta.2','6.2.6-beta.3','6.3.0-beta.1','6.3.0-beta.2','6.3.0-beta.3','6.3.0-beta.4','6.3.0-beta.5','6.3.0','6.3.1-beta.1','6.3.1-beta.2','6.3.1-beta.3','7.0.0-beta.1','7.0.0-beta.5','7.0.0-beta.6','7.0.0']){
+for(const version of ['6.2.4-beta.11','6.2.4-beta.12','6.2.4-beta.13','6.2.4-beta.14','6.2.5','6.2.6','6.2.6-beta.1','6.2.6-beta.2','6.2.6-beta.3','6.3.0-beta.1','6.3.0-beta.2','6.3.0-beta.3','6.3.0-beta.4','6.3.0-beta.5','6.3.0','6.3.1-beta.1','6.3.1-beta.2','6.3.1-beta.3','7.0.0-beta.1','7.0.0-beta.5','7.0.0-beta.6','7.0.0-165','7.0.0']){
  const release=releases.find(item=>item.version===version);
  if(!release)continue;
  const text=await readFile(new URL('../../docs/releases/'+version+'-release-notes.txt',import.meta.url),'utf8');

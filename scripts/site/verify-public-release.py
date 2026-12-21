@@ -70,7 +70,11 @@ for language, relative in [('es', ''), ('en', 'en/'), ('ca', 'ca/'), ('de', 'de/
         time.sleep(5)
     assert body == expected, f'Public page mismatch: {url}'
     html = body.decode()
-    assert version in html and f"{manifest.get('stable', {}).get('version', version)} ({manifest.get('stable', {}).get('build', manifest['build'])})" in html
+    for channel in ('stable', 'beta'):
+        if channel in manifest and manifest[channel]['version'] != version:
+            current = manifest[channel]
+            assert f"{current['version']} ({current['build']})" in html, f"Wrong {channel} build on {url}"
+    assert f"{version} ({manifest['build']})" in html, f"Missing release build on {url}"
     pages.append({'language': language, 'url': url, 'bytes': len(body), 'sha256': sha(body)})
     for reference in re.findall(r'<img[^>]+src="([^"]+)"', html):
         parsed = urllib.parse.urlparse(urllib.parse.urljoin(url, reference))
@@ -145,7 +149,7 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
     downloads = list(executor.map(verify_artifact, artifacts.values()))
     images = list(executor.map(verify_image, sorted(image_paths)))
 
-result = {'verifiedAt': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'version': version, 'build': manifest['build'], 'websiteCommit': commit, 'tag': 'v' + version, 'languagePages': pages, 'manifestSHA256': sha(actual_manifest), 'downloads': downloads, 'websiteImages': images, 'languagePagesWithoutCacheQueryVerified': True, 'deployment': {'provider': 'Cloudflare Wrangler' if direct_path else 'Cloudflare Workers Builds', 'check': deployment['name'], 'status': deployment['status'], 'conclusion': deployment['conclusion'], 'detailsURL': deployment['details_url']}, 'nativeEvidence': json.loads((root / f'docs/releases/{version}-validation.json').read_text())['nativeEvidence'], 'physicalDeviceAcceptance': False}
+result = {'verifiedAt': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'version': version, 'build': manifest['build'], 'websiteCommit': commit, 'tag': manifest.get('source', {}).get('tag', 'v' + version), 'languagePages': pages, 'manifestSHA256': sha(actual_manifest), 'downloads': downloads, 'websiteImages': images, 'languagePagesWithoutCacheQueryVerified': True, 'deployment': {'provider': 'Cloudflare Wrangler' if direct_path else 'Cloudflare Workers Builds', 'check': deployment['name'], 'status': deployment['status'], 'conclusion': deployment['conclusion'], 'detailsURL': deployment['details_url']}, 'nativeEvidence': json.loads((root / f'docs/releases/{version}-validation.json').read_text())['nativeEvidence'], 'physicalDeviceAcceptance': False}
 if direct_path:
     result['deployment']['directEvidence'] = {'file': direct_path, 'sha256': sha(pathlib.Path(direct_path).read_bytes()), 'versionId': direct['versionId']}
 if provider_path:

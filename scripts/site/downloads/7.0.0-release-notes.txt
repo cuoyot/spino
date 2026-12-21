@@ -1,15 +1,15 @@
 <es-ES>
-Practica la lectura a primera vista en 28 niveles con ayudas y evaluación MIDI. El cronómetro de lectura queda visible y, al terminar, puedes pasar al siguiente bloque de la sesión. En Perfil puedes abrir la bienvenida cuando quieras y leer el diario sin conexión. Los comentarios y las últimas entradas se abren en la web.
+La guía de lectura avanza con más fluidez. La primera nota MIDI inicia el ejercicio y cuenta una sola vez. Si prefieres una cuenta previa, usa el pedal o «Empezar lectura». El resultado distingue las notas correctas de las que tocaste antes o después del pulso y te indica qué revisar. Las ayudas visuales se mantienen entre ejercicios.
 </es-ES>
 <en-US>
-Practise sight-reading across 28 levels with hints and MIDI assessment. The reading timer stays visible. When you finish, you can move straight to the next block in your session. Open Welcome whenever you like in Profile and read the developer journal offline. Comments and the latest entries open on the web.
+The reading guide moves more smoothly. Your first MIDI note starts the exercise and counts once. For a count-in, use the pedal or tap “Start reading”. Results distinguish correct pitches from early or late notes and show what to practise. Your visual aids carry over to the next exercise.
 </en-US>
 <ca>
-Practica la lectura a vista amb 28 nivells, ajudes i avaluació MIDI. El cronòmetre de lectura queda visible i, en acabar, pots passar al bloc següent de la sessió. Des del Perfil pots obrir la benvinguda quan vulguis i llegir el diari sense connexió. Els comentaris i les darreres entrades s’obren al web.
+La guia de lectura avança amb més fluïdesa. La primera nota MIDI inicia l’exercici i compta una sola vegada. Si prefereixes un compte enrere, fes servir el pedal. El resultat diferencia les notes correctes de les que has tocat abans o després del pols i t’indica què cal revisar. Les ajudes visuals es mantenen entre exercicis.
 </ca>
 <de-DE>
-Übe das Blattspiel in 28 Stufen mit Hilfen und MIDI-Auswertung. Die Übungszeit bleibt sichtbar. Am Ende kannst du direkt zum nächsten Übungsblock wechseln. Im Profil kannst du jederzeit die Begrüßung öffnen und das Entwicklertagebuch offline lesen. Kommentare und aktuelle Einträge öffnen sich im Browser.
+Die Leselinie bewegt sich flüssiger. Die erste MIDI-Note startet die Übung und zählt einmal. Zum Einzählen drückst du das Pedal. Die Auswertung zeigt, ob die Tonhöhe stimmt und ob du zu früh oder zu spät gespielt hast. Du siehst, was du üben kannst. Deine Lesehilfen bleiben für die nächsten Übungen gespeichert.
 </de-DE>
 <hu-HU>
-Gyakorold a lapról olvasást 28 szinten, segítséggel és MIDI-értékeléssel. Az időmérő végig látható, és a gyakorlás végén rögtön továbbléphetsz a következő blokkra. A Profilban bármikor megnyithatod az üdvözlőképernyőt és offline olvashatod a fejlesztői naplót. A hozzászólások és a legújabb bejegyzések a böngészőben nyílnak meg.
+A kottaolvasást segítő vonal egyenletesebben halad. Az első MIDI-hang elindítja a gyakorlatot, és csak egyszer számít. Ha beszámolást szeretnél, nyomd le a pedált. Az értékelés külön jelzi a helyes hangokat és a korai vagy késői belépéseket. Azt is megmutatja, mit érdemes gyakorolni. A vizuális segítségek beállításai megmaradnak a gyakorlatok között.
 </hu-HU>
