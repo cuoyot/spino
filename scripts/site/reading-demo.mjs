@@ -3,7 +3,7 @@ import { escapeHtml as esc } from './seo.mjs';
 const copy = {
   es: {
     title: 'Lectura a primera vista',
-    intro: 'Empieza con tres notas y una mano. A lo largo de 20 niveles, practica con las dos manos, prepara cambios de posición y lee piezas nuevas sin pistas.',
+    intro: 'Empieza con tres notas y una mano. A lo largo de 28 niveles, practica con las dos manos, prepara cambios de posición y lee piezas nuevas sin pistas.',
     download: 'Descargar beta para Android',
     example: 'Prueba estos ejemplos', hints: 'Pistas', labels: ['Notas', 'Intervalos', 'Ritmo'],
     names: ['Do', 'Re', 'Mi', 'Fa', 'Sol'], and: 'y', ordinal: '.ª',
@@ -13,7 +13,7 @@ const copy = {
   },
   en: {
     title: 'Sight-reading',
-    intro: 'Start with three notes in one hand. Across 20 levels, bring in both hands, prepare changes of position and read new pieces without hints.',
+    intro: 'Start with three notes in one hand. Across 28 levels, bring in both hands, prepare changes of position and read new pieces without hints.',
     download: 'Download the Android beta',
     example: 'Try these examples', hints: 'Hints', labels: ['Notes', 'Intervals', 'Rhythm'],
     names: ['C', 'D', 'E', 'F', 'G'], and: '&', ordinal: '',
@@ -23,7 +23,7 @@ const copy = {
   },
   ca: {
     title: 'Lectura a vista',
-    intro: 'Comença amb tres notes i una mà. Al llarg de 20 nivells, practica amb les dues mans, prepara els canvis de posició i llegeix peces noves sense pistes.',
+    intro: 'Comença amb tres notes i una mà. Al llarg de 28 nivells, practica amb les dues mans, prepara els canvis de posició i llegeix peces noves sense pistes.',
     download: 'Descarrega la beta per a Android',
     example: 'Prova aquests exemples', hints: 'Pistes', labels: ['Notes', 'Intervals', 'Ritme'],
     names: ['Do', 'Re', 'Mi', 'Fa', 'Sol'], and: 'i', ordinal: 'a',
@@ -33,7 +33,7 @@ const copy = {
   },
   de: {
     title: 'Vom Blatt spielen',
-    intro: 'Beginne mit drei Noten in einer Hand. In 20 Stufen lernst du, beide Hände einzusetzen, Lagenwechsel vorzubereiten und neue Stücke ohne Hilfen zu lesen.',
+    intro: 'Beginne mit drei Noten in einer Hand. In 28 Stufen lernst du, beide Hände einzusetzen, Lagenwechsel vorzubereiten und neue Stücke ohne Hilfen zu lesen.',
     download: 'Android-Beta herunterladen',
     example: 'Probiere die Beispiele aus', hints: 'Hilfen', labels: ['Noten', 'Intervalle', 'Rhythmus'],
     names: ['C', 'D', 'E', 'F', 'G'], and: '+', ordinal: '',
@@ -43,7 +43,7 @@ const copy = {
   },
   hu: {
     title: 'Lapról olvasás',
-    intro: 'Kezdj három hanggal, egy kézzel. A 20 szint során két kézzel is gyakorolhatsz, felkészülhetsz a kézhelyzetváltásokra, és segítség nélkül olvashatsz új darabokat.',
+    intro: 'Kezdj három hanggal, egy kézzel. A 28 szint során két kézzel is gyakorolhatsz, felkészülhetsz a kézhelyzetváltásokra, és segítség nélkül olvashatsz új darabokat.',
     download: 'Android-béta letöltése',
     example: 'Próbáld ki a példákat', hints: 'Súgó', labels: ['Hangok', 'Hangközök', 'Ritmus'],
     names: ['C', 'D', 'E', 'F', 'G'], and: 'és', ordinal: '',

@@ -16,7 +16,7 @@
     "submittedAt": "2026-12-14"
   },
   "beta": {
-    "version": "7.0.0-beta.6",
-    "build": 162
+    "version": "7.0.0",
+    "build": 165
   }
 }

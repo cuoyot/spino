@@ -1,0 +1,15 @@
+<es-ES>
+Practica la lectura a primera vista en 28 niveles con ayudas y evaluación MIDI. El cronómetro de lectura queda visible y, al terminar, puedes pasar al siguiente bloque de la sesión. En Perfil puedes abrir la bienvenida cuando quieras y leer el diario sin conexión. Los comentarios y las últimas entradas se abren en la web.
+</es-ES>
+<en-US>
+Practise sight-reading across 28 levels with hints and MIDI assessment. The reading timer stays visible. When you finish, you can move straight to the next block in your session. Open Welcome whenever you like in Profile and read the developer journal offline. Comments and the latest entries open on the web.
+</en-US>
+<ca>
+Practica la lectura a vista amb 28 nivells, ajudes i avaluació MIDI. El cronòmetre de lectura queda visible i, en acabar, pots passar al bloc següent de la sessió. Des del Perfil pots obrir la benvinguda quan vulguis i llegir el diari sense connexió. Els comentaris i les darreres entrades s’obren al web.
+</ca>
+<de-DE>
+Übe das Blattspiel in 28 Stufen mit Hilfen und MIDI-Auswertung. Die Übungszeit bleibt sichtbar. Am Ende kannst du direkt zum nächsten Übungsblock wechseln. Im Profil kannst du jederzeit die Begrüßung öffnen und das Entwicklertagebuch offline lesen. Kommentare und aktuelle Einträge öffnen sich im Browser.
+</de-DE>
+<hu-HU>
+Gyakorold a lapról olvasást 28 szinten, segítséggel és MIDI-értékeléssel. Az időmérő végig látható, és a gyakorlás végén rögtön továbbléphetsz a következő blokkra. A Profilban bármikor megnyithatod az üdvözlőképernyőt és offline olvashatod a fejlesztői naplót. A hozzászólások és a legújabb bejegyzések a böngészőben nyílnak meg.
+</hu-HU>

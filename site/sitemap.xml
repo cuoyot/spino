@@ -98,6 +98,46 @@
     <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/"/>
   </url>
+  <url><loc>https://spinoapp.com/journal/comments/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/comments/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/comments/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/comments/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/comments/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/comments/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/comments/"/>
+  </url>
+  <url><loc>https://spinoapp.com/en/journal/comments/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/comments/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/comments/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/comments/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/comments/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/comments/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/comments/"/>
+  </url>
+  <url><loc>https://spinoapp.com/ca/journal/comments/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/comments/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/comments/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/comments/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/comments/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/comments/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/comments/"/>
+  </url>
+  <url><loc>https://spinoapp.com/de/journal/comments/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/comments/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/comments/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/comments/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/comments/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/comments/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/comments/"/>
+  </url>
+  <url><loc>https://spinoapp.com/hu/journal/comments/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/comments/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/comments/"/>
+    <xhtml:link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/comments/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/comments/"/>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/comments/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/comments/"/>
+  </url>
   <url><loc>https://spinoapp.com/journal/reading-music/</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/reading-music/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/reading-music/"/>

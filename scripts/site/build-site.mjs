@@ -54,18 +54,12 @@ function downloads(t){
  hu:["A Studio segítségével szakaszokra bonthatod a darabokat, összehasonlíthatod a kapcsolódó részeket, és alkalmazás előtt áttekintheted a gyakorlási javaslatokat. Gyakorolj 11 karácsonyi dalt 22 ingyenes, offline kottával, nehézségi szint és 10 perces angol gyakorlási terv alapján.", "Aláírt Android APK", "A legújabb verzió jóváhagyás után jelenik meg az áruházakban."]
  }[t.lang];
  copy.stableSummary=releaseCopy[0];
- copy.betaSummary=releasePlan.beta.version==='7.0.0-beta.6'?{
-  es:"Abre o reanuda ejercicios desde cada nivel. Sigue un pulso más uniforme y comprueba tus notas y tu ritmo con un teclado MIDI.",
-  en:"Open or resume exercises from any level. Follow a steadier click and check your notes and timing with a MIDI keyboard.",
-  ca:"Obre o reprèn exercicis des de cada nivell. Segueix un pols més uniforme i comprova les notes i el ritme amb un teclat MIDI.",
-  de:"Öffne Übungen auf jeder Stufe oder setze sie fort. Spiele zum gleichmäßigeren Metronom und prüfe Töne und Rhythmus mit einer MIDI-Tastatur.",
-  hu:"Bármelyik szintről indíthatsz vagy folytathatsz gyakorlatot. Kövesd az egyenletesebb metronómot, és ellenőrizd a hangokat és a ritmust MIDI-billentyűzettel.",
- }[t.lang]:{
-  es:"Practica la lectura a primera vista con 18 piezas nuevas en distintas zonas del teclado. Retoma un ejercicio desde el mapa de niveles. Leer y escuchar también cuenta como tiempo de práctica.",
-  en:"Practise sight-reading with 18 new pieces in different keyboard ranges. Resume an exercise from the level map. Reading and listening also count towards your practice time.",
-  ca:"Practica la lectura a vista amb 18 peces noves en diferents zones del teclat. Reprèn un exercici des del mapa de nivells. Llegir i escoltar també compta com a temps de pràctica.",
-  de:"Übe das Blattspiel mit 18 neuen Stücken in verschiedenen Lagen. Setze eine Übung über die Stufenübersicht fort. Auch Lesen und Zuhören zählen zur Übezeit.",
-  hu:"Gyakorold a lapról olvasást 18 új darabbal a billentyűzet különböző részein. A szintek térképén folytathatod a gyakorlatot. A kottaolvasás és a zenehallgatás is beleszámít a gyakorlási időbe.",
+ copy.betaSummary={
+  es:"Practica a primera vista en 28 niveles con el cronómetro a la vista. Al terminar la lectura, puedes pasar directamente al siguiente bloque de la sesión.",
+  en:"Practise sight-reading across 28 levels with the timer in view. When you finish reading, you can go straight to the next block in your session.",
+  ca:"Practica la lectura a vista amb 28 nivells i el cronòmetre visible. En acabar la lectura, pots passar directament al bloc següent de la sessió.",
+  de:"Übe das Blattspiel in 28 Stufen und behalte die Zeit im Blick. Wenn du fertig bist, kannst du direkt zum nächsten Übungsblock wechseln.",
+  hu:"Gyakorold a lapról olvasást 28 szinten, végig látható időmérővel. Ha végeztél, rögtön továbbléphetsz a gyakorlás következő blokkjára.",
  }[t.lang];
  const card=(channel,title,version,code,summary,apk)=>`<article class="feature" data-channel="${channel}"><h3>${title} · ${version} (${code})</h3><p>${summary}</p><div class="download-actions"><a class="cta" href="${channel==='stable'?escapeHtml(playStore):`${t.root}downloads/spino-${version}-${code}-beta-android.apk`}" ${channel==='beta'?'download':''}>${apk}</a>${channel==='stable'?`<a class="cta" href="${escapeHtml(appStore)}">${({en:"Download on the App Store",es:"Descargar en App Store",ca:"Descarrega a l’App Store",de:"Im App Store laden",hu:"Letöltés az App Store-ból"})[t.lang]}</a>`:''}<button type="button" class="release-open" data-release-open="${version}">${copy.notes}</button></div><div class="download-links">${channel==='beta'?`<a href="${t.root}downloads/spino-${version}-checksums.json">SHA-256</a>`:`<a href="${t.root}downloads/spino-${version}-${code}-android.apk" download>${releaseCopy[1]}</a><a href="${t.root}downloads/spino-${version}-checksums.json">SHA-256</a><span>${releaseCopy[2]}</span>`}${channel==='stable'?`<a href="https://github.com/cuoyot/spino/tree/v${version}">${copy.source}</a>`:''}</div></article>`;
  return `<div id="downloads"><h2>${({en:"Download SPino",es:"Descarga SPino",ca:"Descarrega SPino",de:"SPino herunterladen",hu:"SPino letöltése"})[t.lang]}</h2><p class="download-note">${t.ctaNote}</p>${card('stable',copy.stable,STABLE_RELEASE.version,STABLE_RELEASE.code,copy.stableSummary,copy.apk)}${card('beta','Beta',releasePlan.beta.version,releasePlan.beta.build,copy.betaSummary,copy.betaApk)}</div>`;
