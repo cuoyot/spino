@@ -18,6 +18,8 @@ android/keystore.properties
 
 # Wrangler local state
 .wrangler/
+.dev.vars
+.dev.vars.*
 
 # Xcode per-user workspace state
 **/xcuserdata/

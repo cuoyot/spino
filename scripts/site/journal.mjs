@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { journalCopy } from '../../src/companion/developer-journal.js';
 import { navigation } from './showcase.mjs';
 import { themeHead } from './theme.mjs';
+import { commentsMarkup } from './journal-comments.mjs';
 import { LANGUAGES, localizedPath, absoluteUrl, metadata, jsonLd, escapeHtml as esc } from './seo.mjs';
 
 const directory = new URL('../../docs/developer-journal/', import.meta.url);
@@ -105,6 +106,7 @@ function renderPage(lang, current, picker) {
       </div>
       <div class="prose">${text.paragraphs.map(p => `<p>${esc(p)}</p>`).join('\n      ')}</div>
     </article>
+    ${commentsMarkup(lang,current.id)}
     <footer>
       <nav aria-label="${esc(t.title)}">${adjacent(older,t.older)}${adjacent(newer,newerLabel)}</nav>
       <div class="page-links">${all}${home}</div>
@@ -139,6 +141,7 @@ ${jsonLd(data)}
 <link rel="stylesheet" href="/showcase.css">
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/journal.css">
+${current?'<link rel="stylesheet" href="/comments.css"><script type="module" src="/comments.js"></script>':''}
 <script src="/showcase.js" defer></script>
 </head>
 <body>
@@ -150,6 +153,11 @@ ${navigation({lang,root:'/'}, picker, route(current).slice(1))}
 }
 
 export async function buildJournal(out, picker) {
+  await writeFile(join(out,'journal-ids.json'),JSON.stringify([...ids])+'\n');
+  await mkdir(join(out,'journal-admin'),{recursive:true});
+  for (const name of ['comments.css','comments.js','journal-admin/index.html','journal-admin/moderation.js']) {
+    await writeFile(join(out,name),await readFile(new URL('./'+name,import.meta.url)));
+  }
   const styles = await readFile(new URL('./journal.css',import.meta.url), 'utf8');
   await writeFile(join(out,'journal.css'), styles);
   for (const lang of LANGUAGES) {

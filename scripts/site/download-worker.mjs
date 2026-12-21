@@ -1,5 +1,8 @@
 import downloads from './download-parts.mjs';
 import media from './media-parts.mjs';
+import { createJournalApi } from './journal-api.mjs';
+import entries from '../../site/journal-ids.json' with {type:'json'};
+const journalApi = createJournalApi(entries);
 const servedAssets = {...downloads, ...media};
 
 function byteRange(header, size) {
@@ -71,4 +74,9 @@ export async function downloadResponse(request, assets, manifest = servedAssets)
   return new Response(body,{status,headers});
 }
 
-export default {fetch:(request,env)=>downloadResponse(request,env.ASSETS)};
+export default {
+  fetch(request,env) {
+    if (new URL(request.url).pathname.startsWith('/api/journal/')) return journalApi(request,env);
+    return downloadResponse(request,env.ASSETS);
+  }
+};

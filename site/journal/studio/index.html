@@ -61,6 +61,7 @@
 <link rel="stylesheet" href="/showcase.css">
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/journal.css">
+<link rel="stylesheet" href="/comments.css"><script type="module" src="/comments.js"></script>
 <script src="/showcase.js" defer></script>
 </head>
 <body>
@@ -116,6 +117,29 @@
       <p>Y se me ocurrió otra cosa. Hoy en día, ¿no podría ayudarme también la inteligencia artificial con parte de ese trabajo?</p>
       <p>De ahí salió la idea de pedirle que me propusiera cómo dividir una obra en frases y pasajes. Luego yo, con la partitura delante, podría decidir qué me sirve y qué prefiero hacer de otra manera.</p></div>
     </article>
+    <section class="conversation" id="comments" data-entry="studio" aria-labelledby="discussion-heading"
+      data-empty="Todavía no hay comentarios." data-anonymous="Anónimo" data-author="Autor"
+      data-thanks="¡Gracias! Tu comentario está pendiente de revisión." data-unavailable="Los comentarios no están disponibles en este momento." data-error="No se ha podido enviar. Tu texto sigue aquí." data-verifying="Verificando…">
+    <h2 id="discussion-heading">Comentarios</h2>
+    <p class="question">¿Qué te funciona bien en SPino y qué cambiarías?</p>
+    <form hidden="hidden" method="post">
+      <label>Tu comentario<textarea name="message" rows="4" maxlength="1500" required="required" aria-describedby="comment-notice"></textarea></label>
+      <div class="comment-bottom">
+        <label>Nombre o alias (opcional)<input name="alias" maxlength="40" autocomplete="off"></label>
+        <button class="send" type="submit">Enviar para revisión</button>
+      </div>
+      <p class="notice" id="comment-notice">Leo cada comentario antes de publicarlo. Si lo apruebo, se verán tu mensaje y el nombre que elijas. Evita incluir datos personales. Al enviar usamos Cloudflare Turnstile para evitar el spam.
+        <a href="mailto:support@spinoapp.com?subject=SPino%20journal%20studio">Solicitar retirada</a>
+      </p>
+      <div class="verification"></div>
+    </form>
+    <p role="status" class="submission"></p>
+    <ol class="thread"></ol>
+    <p role="status" class="comment-status"></p>
+    <button class="more" hidden="hidden" type="button">Ver más comentarios</button>
+    <button class="retry" hidden="hidden" type="button">Volver a intentar</button>
+    <noscript>Los comentarios no están disponibles en este momento.</noscript>
+  </section>
     <footer>
       <nav aria-label="Diario del desarrollador"><a href="/journal/bach/"><span>Entrada anterior<svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span><strong lang="es">La partitura que eché de menos</strong></a><a href="/journal/back-to-reading/"><span>Entrada siguiente<svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span><strong lang="es">¿Y la lectura?</strong></a></nav>
       <div class="page-links"><a class="return" href="/journal/"><svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>Todas las entradas</a><a class="return" href="/"><svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>Volver a SPino</a></div>

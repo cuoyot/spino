@@ -20,6 +20,14 @@ const read = path => readFileSync(new URL('../site' + path, import.meta.url), 'u
 const sitemap = new DOMParser().parseFromString(read('/sitemap.xml'), 'application/xml');
 const locations = elements(sitemap, 'loc').map(text);
 
+test('only public journal IDs can receive comments and the preview stays outside the deployed assets', () => {
+  assert.deepEqual(JSON.parse(read('/journal-ids.json')),entries.map(entry=>entry.id));
+  for(const name of ['/comments.js','/comments.css','/journal-admin/index.html','/journal-admin/moderation.js']){
+    assert.equal(read(name),readFileSync(new URL('../scripts/site'+name,import.meta.url),'utf8'));
+    assert.doesNotMatch(read(name),/review-only|local-review|JOURNAL_ADMIN_TOKEN|localStorage|sessionStorage/);
+  }
+});
+
 function page(url) {
   const html = read(new URL(url).pathname + 'index.html');
   return new DOMParser().parseFromString(html, 'text/html');
@@ -107,6 +115,7 @@ for (const lang of languages) {
     assert.ok(entries.length);
     assert.ok(links(page(home(lang)), home(lang)).includes(journal(lang)), 'Missing journal link from ' + home(lang));
     const index = page(journal(lang));
+    assert.equal(elements(index,'script').filter(s=>s.getAttribute('src')==='/comments.js').length,0);
     checkMetadata(index, lang);
     const body = elements(index, 'main')[0];
     assert.ok(text(body).includes(journalCopy(lang).intro));
@@ -129,6 +138,13 @@ for (const lang of languages) {
       checkMetadata(doc, lang, entry);
       const body = elements(doc, 'main')[0];
       const article = elements(body, 'article')[0];
+      const thread = elements(body,'section').filter(el=>el.getAttribute('id')==='comments');
+      assert.equal(thread.length,1,url);
+      assert.equal(thread[0].getAttribute('data-entry'),entry.id,url);
+      assert.equal(elements(thread[0],'textarea')[0].getAttribute('maxlength'),'1500',url);
+      assert.equal(elements(thread[0],'input')[0].getAttribute('maxlength'),'40',url);
+      assert.ok(elements(thread[0],'form')[0].hasAttribute('hidden'),url);
+      assert.equal(elements(doc,'script').filter(s=>s.getAttribute('src')==='/comments.js').length,1,url);
       assert.equal(article.getAttribute('lang'), entry[lang] ? lang : entry.en ? 'en' : 'es', url);
       checkDate(article, entry, lang);
       assert.ok(text(article).includes('Miguel Coll'), url);

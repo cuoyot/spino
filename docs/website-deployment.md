@@ -5,6 +5,11 @@ Production is [spinoapp.com](https://spinoapp.com/), served by the Cloudflare Wo
 committed `site/` directory as `ASSETS`; the Worker handles video ranges and split
 APK, AAB and ZIP downloads. Deploy both together with Wrangler.
 
+The Worker also serves the journal API. For the first activation, follow
+[the comments setup](journal-comments.md) to bind D1, apply migrations and configure
+Turnstile and moderation. Preserve that binding and the existing secrets on later
+deployments. The journal can be built independently between app releases.
+
 ## Publication and authentication
 
 Use direct Wrangler deployment for an authorized website publication. On

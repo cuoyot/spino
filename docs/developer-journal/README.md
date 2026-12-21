@@ -1,6 +1,6 @@
 # Developer journal
 
-Readers open **Profile → Developer journal**. Every entry is bundled with the app and available offline. The journal never uses a pianist’s saved notes or sync data.
+Readers open **Profile → Developer journal**. Stories in an app build stay available offline. The web journal can publish new entries between app releases. See [independent publication and comments](../journal-comments.md). Preserve each entry ID across languages and releases. The journal never uses a pianist’s saved notes or sync data.
 
 ## Before each Google Play beta or stable release
 

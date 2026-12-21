@@ -61,6 +61,7 @@
 <link rel="stylesheet" href="/showcase.css">
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/journal.css">
+<link rel="stylesheet" href="/comments.css"><script type="module" src="/comments.js"></script>
 <script src="/showcase.js" defer></script>
 </head>
 <body>
@@ -117,8 +118,31 @@
       <p>El 29 de novembre vaig afegir «Envia suggeriments» a l’avís de novetats perquè em poguessis escriure un correu. El 14 de desembre hi vaig afegir «Proposa una funció» i ho vaig deixar també a Perfil, per si la idea et ve un altre dia.</p>
       <p>Així que aprofit per demanar-t’ho aquí també. La darrera vegada que et vares asseure a tocar, què t’hauria agradat poder fer amb SPino?</p></div>
     </article>
+    <section class="conversation" id="comments" data-entry="feedback" aria-labelledby="discussion-heading"
+      data-empty="Encara no hi ha comentaris." data-anonymous="Anònim" data-author="Autor"
+      data-thanks="Gràcies! El teu comentari està pendent de revisió." data-unavailable="Els comentaris no estan disponibles ara mateix." data-error="No s’ha pogut enviar. El text continua aquí." data-verifying="Verificant…">
+    <h2 id="discussion-heading">Comentaris</h2>
+    <p class="question">Què et funciona bé a SPino i què canviaries?</p>
+    <form hidden="hidden" method="post">
+      <label>El teu comentari<textarea name="message" rows="4" maxlength="1500" required="required" aria-describedby="comment-notice"></textarea></label>
+      <div class="comment-bottom">
+        <label>Nom o àlies (opcional)<input name="alias" maxlength="40" autocomplete="off"></label>
+        <button class="send" type="submit">Envia per revisar</button>
+      </div>
+      <p class="notice" id="comment-notice">Llegeixo cada comentari abans de publicar-lo. Si l’aprovo, es veuran el missatge i el nom que triïs. Evita incloure dades personals. Quan l’envies fem servir Cloudflare Turnstile per evitar el correu brossa.
+        <a href="mailto:support@spinoapp.com?subject=SPino%20journal%20feedback">Sol·licita la retirada</a>
+      </p>
+      <div class="verification"></div>
+    </form>
+    <p role="status" class="submission"></p>
+    <ol class="thread"></ol>
+    <p role="status" class="comment-status"></p>
+    <button class="more" hidden="hidden" type="button">Mostra més comentaris</button>
+    <button class="retry" hidden="hidden" type="button">Torna-ho a provar</button>
+    <noscript>Els comentaris no estan disponibles ara mateix.</noscript>
+  </section>
     <footer>
-      <nav aria-label="Diari del desenvolupador"><a href="/ca/journal/back-to-reading/"><span>Entrada anterior<svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span><strong lang="ca">I la lectura?</strong></a><a href="/ca/journal/metronome/"><span>Entrada següent<svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span><strong lang="ca">Un metrònom que no funciona</strong></a></nav>
+      <nav aria-label="Diari del desenvolupador"><a href="/ca/journal/back-to-reading/"><span>Entrada anterior<svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span><strong lang="ca">I la lectura?</strong></a><a href="/ca/journal/where-to-start/"><span>Entrada següent<svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span><strong lang="ca">De què em serveix SPino?</strong></a></nav>
       <div class="page-links"><a class="return" href="/ca/journal/"><svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>Totes les entrades</a><a class="return" href="/ca/"><svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>Torna a SPino</a></div>
     </footer></main>
 </body>

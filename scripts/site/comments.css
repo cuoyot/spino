@@ -1,0 +1,41 @@
+.conversation {max-width:680px;margin:42px auto 50px;overflow-wrap:anywhere;line-height:1.45}
+.journal .conversation {border-top:1px solid var(--line);padding-top:32px}
+.journal .conversation h2,.moderation h1 {font:500 clamp(2rem,4vw,2.7rem)/1.14 Georgia,serif;letter-spacing:-.035em;margin:0 0 8px}
+.conversation .question {font-size:1.1rem}
+.conversation form {display:grid;gap:15px;margin-top:22px}
+.conversation label {display:grid;gap:6px;min-width:0;font-size:15px;font-weight:600}
+.conversation :is(textarea,input,select) {width:100%;min-width:0;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);color:var(--text);font:400 16px/1.45 system-ui,sans-serif}
+.conversation textarea {resize:vertical;min-height:80px}
+.conversation :is(textarea,input,select):focus-visible {outline:2px solid var(--accent);outline-offset:1px}
+.conversation :is(button,input,select) {min-height:46px}
+.conversation button {border-radius:12px;color:var(--accent);font-weight:550;font-size:16px}
+.conversation button.send {padding:10px 20px;background:var(--cta);color:white;min-height:49px;justify-self:start}
+.conversation button.send:hover {filter:brightness(1.09)}
+.conversation button:disabled {opacity:.65;cursor:progress}
+.comment-bottom {display:grid;align-items:end;grid-template-columns:1fr auto;gap:16px}
+.conversation .notice {font-size:14px;line-height:1.55}
+.conversation .notice a {white-space:nowrap}
+.conversation .verification:empty {display:none}
+.conversation [role=status]:not(:empty) {margin-top:20px;font-size:15px}
+.conversation .submission {color:var(--accent);font-weight:550}
+.conversation .thread {list-style:none;padding:0;margin:0}
+.thread li {padding:23px 0;border-top:1px solid var(--line)}
+.thread li:first-child {margin-top:28px}
+.thread li>div,.queue {display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;font-size:16px;font-weight:640}
+.thread time {color:var(--muted);font-size:14px;font-weight:400}
+.thread p {color:var(--text);white-space:pre-wrap;margin:8px 0 0;font-size:17px;line-height:1.55}
+.thread blockquote {margin:20px 0 0 14px;border-left:3px solid var(--accent);padding:2px 0 4px 18px}
+.thread blockquote div {color:var(--accent);font-size:15px;font-weight:620}
+.moderation h1 {margin-block:14px 26px}
+.moderation label {margin:18px 0 12px}
+.moderation select {width:auto}
+.moderation .sign-out {margin-left:auto}
+.moderation .thread a {font-weight:400}
+.moderation .thread time {margin-left:auto}
+@media(max-width:560px){
+  .comment-bottom {grid-template-columns:1fr}
+  .conversation button.send {width:100%}
+  .conversation .notice a {white-space:normal}
+  .conversation {margin-block:28px}
+  .moderation .thread time {margin-left:0}
+}

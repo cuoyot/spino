@@ -61,6 +61,7 @@
 <link rel="stylesheet" href="/showcase.css">
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/journal.css">
+<link rel="stylesheet" href="/comments.css"><script type="module" src="/comments.js"></script>
 <script src="/showcase.js" defer></script>
 </head>
 <body>
@@ -116,6 +117,29 @@
       <p>Annyira megtetszett az ötlet, hogy végül játék lett belőle. És ekkor valami érdekes történt. Tetszett a játék, de a SPinón belül valahogy „furcsán” hatott.</p>
       <p>Végül úgy döntöttem, hogy külön alkalmazást készítek belőle. Így született meg a Spino Arcade.</p></div>
     </article>
+    <section class="conversation" id="comments" data-entry="without-a-piano" aria-labelledby="discussion-heading"
+      data-empty="Még nincs hozzászólás." data-anonymous="Névtelen" data-author="Szerző"
+      data-thanks="Köszönöm! A hozzászólásod ellenőrzésre vár." data-unavailable="A hozzászólások jelenleg nem érhetők el." data-error="Sikertelen küldés. A szöveged megmaradt." data-verifying="Ellenőrzés…">
+    <h2 id="discussion-heading">Hozzászólások</h2>
+    <p class="question">Mi működik jól számodra a SPinóban, és min változtatnál?</p>
+    <form hidden="hidden" method="post">
+      <label>Hozzászólásod<textarea name="message" rows="4" maxlength="1500" required="required" aria-describedby="comment-notice"></textarea></label>
+      <div class="comment-bottom">
+        <label>Név vagy becenév (nem kötelező)<input name="alias" maxlength="40" autocomplete="off"></label>
+        <button class="send" type="submit">Küldés ellenőrzésre</button>
+      </div>
+      <p class="notice" id="comment-notice">Minden hozzászólást elolvasok közzététel előtt. Jóváhagyás után az üzeneted és a választott neved nyilvános lesz. Ne adj meg személyes adatokat. Küldéskor a Cloudflare Turnstile szolgáltatást használjuk a kéretlen üzenetek ellen.
+        <a href="mailto:support@spinoapp.com?subject=SPino%20journal%20without-a-piano">Eltávolítás kérése</a>
+      </p>
+      <div class="verification"></div>
+    </form>
+    <p role="status" class="submission"></p>
+    <ol class="thread"></ol>
+    <p role="status" class="comment-status"></p>
+    <button class="more" hidden="hidden" type="button">További hozzászólások</button>
+    <button class="retry" hidden="hidden" type="button">Újrapróbálkozás</button>
+    <noscript>A hozzászólások jelenleg nem érhetők el.</noscript>
+  </section>
     <footer>
       <nav aria-label="Fejlesztői napló"><a href="/hu/journal/free/"><span>Korábbi bejegyzés<svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span><strong lang="hu">És ha más is így van ezzel?</strong></a><a href="/hu/journal/bach/"><span>Újabb bejegyzés<svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span><strong lang="hu">Bárcsak előttem lett volna a kotta</strong></a></nav>
       <div class="page-links"><a class="return" href="/hu/journal/"><svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>Összes bejegyzés</a><a class="return" href="/hu/"><svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>Vissza a SPinóhoz</a></div>

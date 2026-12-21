@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+(() => {
+  const root = document.documentElement, key = 'spino.site.theme';
+  function apply(theme) {
+    const light = theme === 'light';
+    root.dataset.theme = light ? 'light' : 'dark';
+    document.querySelectorAll('.theme-toggle').forEach(button => {
+      button.title = light ? button.dataset.dark : button.dataset.light;
+      button.setAttribute('aria-label', button.title);
+    });
+  }
+  function restore() {
+    try { apply(localStorage.getItem(key)); } catch { apply(root.dataset.theme); }
+  }
+  restore();
+  document.addEventListener('DOMContentLoaded', () => {
+    apply(root.dataset.theme);
+    document.querySelectorAll('.theme-toggle').forEach(button => button.addEventListener('click', () => {
+      apply(root.dataset.theme === 'light' ? 'dark' : 'light');
+      try { localStorage.setItem(key, root.dataset.theme); } catch {}
+    }));
+  });
+  window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+  window.addEventListener('storage', event => { if (event.key === key) restore(); });
+})();
+</script>
+<title>Was kann ich mit SPino machen? · Entwicklertagebuch · SPino</title>
+<meta name="description" content="Ich habe in der Statistik von Google Play nachgesehen, wie viele Menschen SPino installieren und kurz darauf wieder deinstallieren.">
+<link rel="canonical" href="https://spinoapp.com/de/journal/where-to-start/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/where-to-start/">
+<link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/where-to-start/">
+<link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/where-to-start/">
+<link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/where-to-start/">
+<link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/where-to-start/">
+<link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/where-to-start/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SPino">
+<meta property="og:url" content="https://spinoapp.com/de/journal/where-to-start/">
+<meta property="og:locale" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ca_ES">
+<meta property="og:locale:alternate" content="hu_HU">
+<meta property="og:title" content="Was kann ich mit SPino machen? · Entwicklertagebuch · SPino">
+<meta property="og:description" content="Ich habe in der Statistik von Google Play nachgesehen, wie viele Menschen SPino installieren und kurz darauf wieder deinstallieren.">
+<meta property="og:image" content="https://spinoapp.com/img/feature.png">
+<meta property="og:image:alt" content="Was kann ich mit SPino machen? · Entwicklertagebuch · SPino">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Was kann ich mit SPino machen? · Entwicklertagebuch · SPino">
+<meta name="twitter:description" content="Ich habe in der Statistik von Google Play nachgesehen, wie viele Menschen SPino installieren und kurz darauf wieder deinstallieren.">
+<meta name="twitter:image" content="https://spinoapp.com/img/feature.png">
+<meta name="twitter:image:alt" content="Was kann ich mit SPino machen? · Entwicklertagebuch · SPino">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","url":"https://spinoapp.com/de/journal/where-to-start/","inLanguage":"de","description":"Ich habe in der Statistik von Google Play nachgesehen, wie viele Menschen SPino installieren und kurz darauf wieder deinstallieren.","author":{"@type":"Person","name":"Miguel Coll"},"headline":"Was kann ich mit SPino machen?","isPartOf":{"@type":"Blog","url":"https://spinoapp.com/de/journal/","name":"Zwischen zwei Tastaturen"},"datePublished":"2026-12-19"}</script>
+<link rel="icon" href="/img/icon.png">
+<link rel="stylesheet" href="/showcase.css">
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/journal.css">
+<link rel="stylesheet" href="/comments.css"><script type="module" src="/comments.js"></script>
+<script src="/showcase.js" defer></script>
+</head>
+<body>
+<header class="masthead">
+    <nav class="shell" aria-label="SPino">
+      <a class="brand" href="/de/"><img src="/img/icon.png" width="34" height="34" alt="">SPino</a>
+      <details class="explore">
+        <summary><span>Entdecken</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><svg class="hamburger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></summary>
+        <div class="flyout">
+          <a href="/de/">Start</a><a href="/de/#features">Funktionen</a>
+          <a href="/de/#beta">Blattspiel · Beta 7</a>
+          <a href="/de/#catalogue">Katalog</a>
+          <a href="/de/#hanon">Hanon</a><a href="/de/journal/" aria-current="location">Tagebuch</a>
+          <a href="/de/#arcade">SPino Arcade</a><a href="/de/#faq">Hilfe</a>
+        </div>
+      </details>
+      <div class="shortcuts"><a href="/de/#features">Funktionen</a><a href="/de/#catalogue">Katalog</a><a href="/de/journal/" aria-current="location">Tagebuch</a><a href="/de/#beta">Beta 7</a></div>
+      <div class="utilities"><button class="theme-toggle" type="button" aria-label="Zum hellen Modus wechseln" data-light="Zum hellen Modus wechseln" data-dark="Zum dunklen Modus wechseln">
+    <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <g class="theme-sun"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></g>
+      <path class="theme-moon" d="M20.9 14.1A9.2 9.2 0 0 1 9.9 3.1a9.2 9.2 0 1 0 11 11Z"/>
+    </svg>
+  </button><details class="language-picker"><summary aria-label="Deutsch — Sprache ändern" title="Deutsch"><span class="flag flag-de" aria-hidden="true"></span></summary><div class="language-options"><a href="/journal/where-to-start/" lang="es" hreflang="es"><span class="flag flag-es" aria-hidden="true"></span>Español</a><a href="/en/journal/where-to-start/" lang="en" hreflang="en"><span class="flag flag-en" aria-hidden="true"></span>English</a><a href="/ca/journal/where-to-start/" lang="ca" hreflang="ca"><span class="flag flag-ca" aria-hidden="true"></span>Català</a><a href="/hu/journal/where-to-start/" lang="hu" hreflang="hu"><span class="flag flag-hu" aria-hidden="true"></span>Magyar</a></div></details></div>
+      <a href="/de/#downloads" class="cta nav-download">Download</a>
+    </nav>
+  </header>
+<main class="shell journal"><div class="page-links"><a class="return" href="/de/journal/"><svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>Alle Einträge</a><span>Entwicklertagebuch</span></div>
+    <article lang="de">
+      <div class="title-page">
+        <div>
+          <div class="meta" lang="de"><span class="byline">Miguel Coll</span> · <time datetime="2026-12-19">19. Dezember 2026</time></div>
+          <h1>Was kann ich mit SPino machen?</h1>
+        </div>
+        <svg class="cover" viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="sky-where-to-start" x1="0" y1="0" x2=".95" y2=".6">
+      <stop stop-color="#161737"/><stop offset=".54" stop-color="#4141a0"/><stop offset="1" stop-color="#b3acff"/>
+    </linearGradient></defs>
+    <path d="M0 0H400V320H0Z" fill="url(#sky-where-to-start)"/>
+    <circle cx="235" cy="111" r="117" fill="#b3acff" opacity=".66"/>
+    <g fill="none" stroke="white" opacity=".35" stroke-width="1.5">
+      <path d="M-10 82q90-114 210-22T410 35"/><path d="M-10 96q90-114 210-22T410 49"/><path d="M-10 110q90-114 210-22T410 63"/><path d="M-10 124q90-114 210-22T410 77"/><path d="M-10 138q90-114 210-22T410 91"/>
+    </g>
+    <g class="symbol" transform="translate(202 105) rotate(-8)" fill="#fffdf8"><path d="M-43-40L58-57V30A23 17-23 1 1 47 17V-21L-32-7V46A23 17-23 1 1-43 33ZM-32-25L47-38V-46L-32-33Z" fill-rule="evenodd"/></g>
+    <g transform="translate(-65 257) rotate(-10)" fill="#12142c">
+      <path d="M0 0H540V180H0Z"/>
+      <rect x="0" y="7" width="34" height="167" fill="#fffcf6"/><rect x="36" y="7" width="34" height="167" fill="#fffcf6"/><rect x="72" y="7" width="34" height="167" fill="#fffcf6"/><rect x="108" y="7" width="34" height="167" fill="#fffcf6"/><rect x="144" y="7" width="34" height="167" fill="#fffcf6"/><rect x="180" y="7" width="34" height="167" fill="#fffcf6"/><rect x="216" y="7" width="34" height="167" fill="#fffcf6"/><rect x="252" y="7" width="34" height="167" fill="#fffcf6"/><rect x="288" y="7" width="34" height="167" fill="#b3acff"/><rect x="324" y="7" width="34" height="167" fill="#fffcf6"/><rect x="360" y="7" width="34" height="167" fill="#fffcf6"/><rect x="396" y="7" width="34" height="167" fill="#fffcf6"/><rect x="432" y="7" width="34" height="167" fill="#fffcf6"/><rect x="468" y="7" width="34" height="167" fill="#fffcf6"/><rect x="504" y="7" width="34" height="167" fill="#fffcf6"/>
+      <rect x="24" width="22" height="85" rx="3"/><rect x="60" width="22" height="85" rx="3"/><rect x="132" width="22" height="85" rx="3"/><rect x="168" width="22" height="85" rx="3"/><rect x="204" width="22" height="85" rx="3"/><rect x="276" width="22" height="85" rx="3"/><rect x="312" width="22" height="85" rx="3"/><rect x="384" width="22" height="85" rx="3"/><rect x="420" width="22" height="85" rx="3"/><rect x="456" width="22" height="85" rx="3"/>
+    </g></svg>
+      </div>
+      <div class="prose"><p>Ich habe in der Statistik von Google Play nachgesehen, wie viele Menschen SPino installieren und kurz darauf wieder deinstallieren.</p>
+      <p>Warum sie das tun, verraten mir die Zahlen nicht. Aber ich musste daran denken, was man beim ersten Öffnen der App sieht. Wird da gleich klar, wofür man sie nutzen kann?</p>
+      <p>Bisher habe ich einen Rundgang durch die App angeboten. Ich vermute, dass die meisten ihn überspringen.</p>
+      <p>Wenn du Noten lesen lernen möchtest, willst du vielleicht gleich die ersten drei Töne spielen. Hast du ein Stück als PDF, möchtest du es öffnen und dir etwas in den Noten vermerken. Und wenn du dein Repertoire ordnen willst, solltest du genau damit anfangen können.</p>
+      <p>Deshalb habe ich den Rundgang beim ersten Start durch eine Frage ersetzt. Womit möchtest du anfangen?</p></div>
+    </article>
+    <section class="conversation" id="comments" data-entry="where-to-start" aria-labelledby="discussion-heading"
+      data-empty="Noch keine Kommentare." data-anonymous="Anonym" data-author="Autor"
+      data-thanks="Danke! Dein Kommentar wartet auf Freigabe." data-unavailable="Kommentare sind momentan nicht verfügbar." data-error="Senden fehlgeschlagen. Dein Text ist noch da." data-verifying="Wird überprüft…">
+    <h2 id="discussion-heading">Kommentare</h2>
+    <p class="question">Was funktioniert für dich in SPino gut? Was würdest du ändern?</p>
+    <form hidden="hidden" method="post">
+      <label>Dein Kommentar<textarea name="message" rows="4" maxlength="1500" required="required" aria-describedby="comment-notice"></textarea></label>
+      <div class="comment-bottom">
+        <label>Name oder Pseudonym (optional)<input name="alias" maxlength="40" autocomplete="off"></label>
+        <button class="send" type="submit">Zur Prüfung senden</button>
+      </div>
+      <p class="notice" id="comment-notice">Ich lese jeden Kommentar vor der Veröffentlichung. Nach der Freigabe sind dein Text und dein gewählter Name öffentlich. Bitte gib keine persönlichen Daten an. Beim Senden nutzen wir Cloudflare Turnstile zum Spamschutz.
+        <a href="mailto:support@spinoapp.com?subject=SPino%20journal%20where-to-start">Entfernung beantragen</a>
+      </p>
+      <div class="verification"></div>
+    </form>
+    <p role="status" class="submission"></p>
+    <ol class="thread"></ol>
+    <p role="status" class="comment-status"></p>
+    <button class="more" hidden="hidden" type="button">Mehr Kommentare anzeigen</button>
+    <button class="retry" hidden="hidden" type="button">Erneut versuchen</button>
+    <noscript>Kommentare sind momentan nicht verfügbar.</noscript>
+  </section>
+    <footer>
+      <nav aria-label="Entwicklertagebuch"><a href="/de/journal/feedback/"><span>Älterer Eintrag<svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span><strong lang="de">Und was fehlt dir?</strong></a><a href="/de/journal/another-recital/"><span>Neuerer Eintrag<svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span><strong lang="de">Wieder ein Vorspiel, wieder eine Enttäuschung</strong></a></nav>
+      <div class="page-links"><a class="return" href="/de/journal/"><svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>Alle Einträge</a><a class="return" href="/de/"><svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>Zurück zu SPino</a></div>
+    </footer></main>
+</body>
+</html>

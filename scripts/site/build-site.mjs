@@ -112,7 +112,16 @@ ${releaseDialog(t.lang)}
 }
 
 export {page,COPY};
-if(process.argv[1]===fileURLToPath(import.meta.url)){
+async function buildJournalPages(){
+  await mkdir(OUT,{recursive:true});
+  await buildJournal(OUT,languagePicker);
+  await writeFile(join(OUT,'sitemap.xml'),sitemap(journalBases));
+}
+const buildingSite=process.argv[1]===fileURLToPath(import.meta.url);
+if(buildingSite && process.argv.includes('--journal-only')){
+  await buildJournalPages();
+  console.log('Journal and sitemap built');
+}else if(buildingSite){
 // Refresh generated pages without deleting unrelated files in the site directory.
 for (const t of Object.values(COPY)) {
   const dir = t.lang === 'es' ? OUT : join(OUT, t.lang);
@@ -181,8 +190,7 @@ await writeFile(join(OUT,'showcase.css'),css.join('\n'));
 for (const name of ['showcase.js','theme.css','reading-demo.css']) {
   await copyFile(join('scripts/site',name),join(OUT,name));
 }
-await buildJournal(OUT, languagePicker);
-await writeFile(join(OUT, 'sitemap.xml'), sitemap(journalBases));
+await buildJournalPages();
 await cp('scripts/site/media', join(OUT, 'media'), { recursive: true, mode:fsConstants.COPYFILE_FICLONE });
 console.log('site/ built');
 

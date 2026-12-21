@@ -61,6 +61,7 @@
 <link rel="stylesheet" href="/showcase.css">
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/journal.css">
+<link rel="stylesheet" href="/comments.css"><script type="module" src="/comments.js"></script>
 <script src="/showcase.js" defer></script>
 </head>
 <body>
@@ -116,6 +117,29 @@
       <p>I va ser llavors que em vaig recordar del quadern de Pianote. Era una mena de diari on podies veure què havies practicat durant la setmana. Just el que m’imaginava per a l’app.</p>
       <p>Arribats a aquest punt, el nom de Sight Reader ja li quedava petit. Així va néixer SPino, Smart Piano Notebook.</p></div>
     </article>
+    <section class="conversation" id="comments" data-entry="practice-notebook" aria-labelledby="discussion-heading"
+      data-empty="Encara no hi ha comentaris." data-anonymous="Anònim" data-author="Autor"
+      data-thanks="Gràcies! El teu comentari està pendent de revisió." data-unavailable="Els comentaris no estan disponibles ara mateix." data-error="No s’ha pogut enviar. El text continua aquí." data-verifying="Verificant…">
+    <h2 id="discussion-heading">Comentaris</h2>
+    <p class="question">Què et funciona bé a SPino i què canviaries?</p>
+    <form hidden="hidden" method="post">
+      <label>El teu comentari<textarea name="message" rows="4" maxlength="1500" required="required" aria-describedby="comment-notice"></textarea></label>
+      <div class="comment-bottom">
+        <label>Nom o àlies (opcional)<input name="alias" maxlength="40" autocomplete="off"></label>
+        <button class="send" type="submit">Envia per revisar</button>
+      </div>
+      <p class="notice" id="comment-notice">Llegeixo cada comentari abans de publicar-lo. Si l’aprovo, es veuran el missatge i el nom que triïs. Evita incloure dades personals. Quan l’envies fem servir Cloudflare Turnstile per evitar el correu brossa.
+        <a href="mailto:support@spinoapp.com?subject=SPino%20journal%20practice-notebook">Sol·licita la retirada</a>
+      </p>
+      <div class="verification"></div>
+    </form>
+    <p role="status" class="submission"></p>
+    <ol class="thread"></ol>
+    <p role="status" class="comment-status"></p>
+    <button class="more" hidden="hidden" type="button">Mostra més comentaris</button>
+    <button class="retry" hidden="hidden" type="button">Torna-ho a provar</button>
+    <noscript>Els comentaris no estan disponibles ara mateix.</noscript>
+  </section>
     <footer>
       <nav aria-label="Diari del desenvolupador"><a href="/ca/journal/sight-reader/"><span>Entrada anterior<svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span><strong lang="ca">Tocar més i llegir manco</strong></a><a href="/ca/journal/free/"><span>Entrada següent<svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span><strong lang="ca">I si a qualcú més li passa el mateix?</strong></a></nav>
       <div class="page-links"><a class="return" href="/ca/journal/"><svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>Totes les entrades</a><a class="return" href="/ca/"><svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>Torna a SPino</a></div>

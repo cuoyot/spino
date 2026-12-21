@@ -4,10 +4,12 @@
   "name": "spino",
   "main": "scripts/site/download-worker.mjs",
   "compatibility_date": "2026-10-01",
+  // Bind JOURNAL_DB with the provisioned database UUID before enabling comments.
+  // See docs/journal-comments.md for the one-time setup and local tests.
   "assets": {
     "directory": "./site",
     "binding": "ASSETS",
-    "run_worker_first": ["/downloads/*.apk", "/downloads/*.aab", "/downloads/*.zip", "/media/*.mp4"],
+    "run_worker_first": ["/api/journal/*", "/downloads/*.apk", "/downloads/*.aab", "/downloads/*.zip", "/media/*.mp4"],
     "not_found_handling": "404-page"
   }
 }

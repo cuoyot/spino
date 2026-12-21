@@ -1,0 +1,54 @@
+{
+  "id": "where-to-start",
+  "date": "2026-12-19",
+  "es": {
+    "title": "¿Para qué me sirve SPino?",
+    "paragraphs": [
+      "Estaba mirando las estadísticas de Google Play para ver cuánta gente se instalaba SPino y la desinstalaba al poco tiempo.",
+      "Las cifras no me dicen por qué. Pero me quedé pensando en lo primero que veía alguien al abrir la app. ¿Le quedaba claro para qué le podía servir?",
+      "Hasta ahora le proponía un recorrido por las pantallas. Y pensé que seguramente la mayoría se lo saltaría.",
+      "Si has venido a aprender a leer partituras, quizás lo mejor sea que puedas tocar ya tus tres primeras notas. Si tienes una obra en PDF, que puedas abrirla y escribir encima. Y si lo que quieres es poner orden en tu repertorio, que puedas empezar por ahí.",
+      "Así que he cambiado el recorrido inicial por una pregunta. ¿Por dónde quieres empezar?"
+    ]
+  },
+  "en": {
+    "title": "What can I do with SPino?",
+    "paragraphs": [
+      "I was looking at the Google Play numbers to see how many people installed SPino and uninstalled it soon afterwards.",
+      "The numbers can’t tell me why. But they got me thinking about what someone sees the first time they open the app. Would they know what they could do with it?",
+      "I used to offer a tour of the screens. I thought most people would probably skip it.",
+      "If you’re here to learn to read music, maybe you’d like to play your first three notes straight away. If you have a PDF score, you might want to open it and write on it. And if you want to get your repertoire in order, you should be able to start there.",
+      "So I replaced the opening tour with a question. Where would you like to start?"
+    ]
+  },
+  "ca": {
+    "title": "De què em serveix SPino?",
+    "paragraphs": [
+      "Mirava les estadístiques de Google Play per veure quanta gent s’instal·lava SPino i la desinstal·lava al cap de poc.",
+      "Les xifres no em diuen per què. Però em vaig quedar pensant en el primer que veia algú quan obria l’aplicació. Li quedava clar de què li podia servir?",
+      "Fins ara li proposava un recorregut per les pantalles. I vaig pensar que segurament la majoria se’l saltaria.",
+      "Si has vengut a aprendre a llegir partitures, potser el millor és que puguis tocar de seguida les tres primeres notes. Si tens una obra en PDF, que la puguis obrir i escriure-hi al damunt. I si el que vols és posar ordre al repertori, que puguis començar per aquí.",
+      "Així que he canviat el recorregut inicial per una pregunta. Per on vols començar?"
+    ]
+  },
+  "de": {
+    "title": "Was kann ich mit SPino machen?",
+    "paragraphs": [
+      "Ich habe in der Statistik von Google Play nachgesehen, wie viele Menschen SPino installieren und kurz darauf wieder deinstallieren.",
+      "Warum sie das tun, verraten mir die Zahlen nicht. Aber ich musste daran denken, was man beim ersten Öffnen der App sieht. Wird da gleich klar, wofür man sie nutzen kann?",
+      "Bisher habe ich einen Rundgang durch die App angeboten. Ich vermute, dass die meisten ihn überspringen.",
+      "Wenn du Noten lesen lernen möchtest, willst du vielleicht gleich die ersten drei Töne spielen. Hast du ein Stück als PDF, möchtest du es öffnen und dir etwas in den Noten vermerken. Und wenn du dein Repertoire ordnen willst, solltest du genau damit anfangen können.",
+      "Deshalb habe ich den Rundgang beim ersten Start durch eine Frage ersetzt. Womit möchtest du anfangen?"
+    ]
+  },
+  "hu": {
+    "title": "Mire jó nekem a SPino?",
+    "paragraphs": [
+      "A Google Play statisztikáit néztem, hogy lássam, hányan telepítik a SPinót, majd törlik le rövid időn belül.",
+      "Az okokat nem árulják el a számok. De elgondolkodtam azon, mit lát az, aki először nyitja meg az alkalmazást. Vajon rögtön kiderül, mire használhatja?",
+      "Eddig az első indításkor végigvezettem a felhasználókat a képernyőkön. Arra gondoltam, hogy ezt a legtöbben valószínűleg átugorják.",
+      "Ha kottát olvasni szeretnél megtanulni, talán az a legjobb, ha rögtön lejátszhatod az első három hangot. Ha van egy PDF-kottád, megnyithatod és beleírhatsz. Ha pedig rendet tennél a repertoárodban, azzal kezdhetsz.",
+      "Így aztán a bevezető helyére egy kérdés került. Mivel szeretnél kezdeni?"
+    ]
+  }
+}
