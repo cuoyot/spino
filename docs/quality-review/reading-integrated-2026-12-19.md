@@ -52,3 +52,7 @@ The Spanish portable build at 60 bpm produced 36/36 attacks at 44,100-frame inte
 ## 21 December 2026 · MIDI timing and visual aids
 
 [Reading guide and MIDI feedback](captures/reading/2026-12-21-guide-05/README.md) includes the first key, count-in, continuous movement under load, repeated notes across a timing boundary and the saved visual aid. Check the same page with the CLP-845 on the physical tablet. The photo alone cannot establish the timing of the original take.
+
+## 21 December 2026 · Piano and compact settings
+
+[Compact reading settings](captures/reading/2026-12-21-compact-06/README.md) records the responsive review for build 167. The 1180 × 820 landscape layout fits the controls on one row with the level index open. Check the same controls on the physical tablet.

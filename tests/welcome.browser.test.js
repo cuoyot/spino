@@ -31,7 +31,7 @@ async function start(t, language) {
   return {send,evaluate,errors,wait,click,notebook};
 }
 
-test('welcome fits both orientations, edits the profile and opens a touch lesson before starting practice', async t=>{
+test('welcome fits both orientations, edits the profile and opens a piano lesson before starting practice', async t=>{
   const {send,evaluate,errors,wait,click,notebook} = await start(t,'es-ES');
   const folder=process.env.SPINO_WELCOME_EVIDENCE;
   if (folder) await mkdir(folder,{recursive:true});
@@ -57,18 +57,21 @@ test('welcome fits both orientations, edits the profile and opens a touch lesson
   await wait(`document.querySelector('.rp[open][data-screen=play] [data-paper] svg')`);
   assert.equal((await notebook()).active,null);
   await click('[data-rp=prepare]');
-  await wait(`document.querySelector('.rp[open] [data-rp="source:touch"][aria-pressed=true]')`);
+  await wait(`document.querySelector('.rp[open][data-input=manual] .rp-setup [data-aid]')`);
+  assert.equal(await evaluate(`!!document.querySelector('.rp [data-rp^="source:"]')`),false);
   assert.equal((await notebook()).preferences.language,'hu');
   assert.equal((await notebook()).active,null);
   await click('[data-rp=done]');
   await click('[data-rp=play]');
   await wait(`document.querySelector('.rp .is-playing')`);
-  await wait(`document.querySelector('.rp[open][data-screen=play][data-input=touch] [data-rp=play]')`);
+  await wait(`document.querySelector('.rp[open][data-screen=play][data-input=manual] [data-rp=play]')`);
+  assert.equal(await evaluate(`!!document.querySelector('.rp-keys')`),false);
   if(await evaluate(`document.querySelector('#rp-nav').hidden`))await click('[data-rp=map]');
   await wait(`document.querySelector('.rp[open] [data-rp="session"]')`);
   const state=await notebook();
   assert.equal(state.active.blocks[0].readingPath.level,1);
-  assert.equal(state.active.blocks[0].readingPath.source,'touch');
+  assert.equal(state.active.blocks[0].readingPath.source,'manual');
+  assert.equal(state.active.context,'piano');
   assert.deepEqual(errors,[]);
 });
 

@@ -1,0 +1,539 @@
+[
+  {
+    "key": "hu-level1-dark-390x844-closed",
+    "width": 366,
+    "height": 170,
+    "rows": 3,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level1-dark-844x390-closed",
+    "width": 824,
+    "height": 62,
+    "rows": 1,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level1-dark-320x568-closed",
+    "width": 296,
+    "height": 160,
+    "rows": 3,
+    "gaps": [
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level1-dark-740x360-closed",
+    "width": 720,
+    "height": 116,
+    "rows": 2,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level1-dark-768x1024-closed",
+    "width": 725,
+    "height": 116,
+    "rows": 2,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level1-dark-820x1180-closed",
+    "width": 774,
+    "height": 62,
+    "rows": 1,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level1-dark-1024x1366-closed",
+    "width": 967,
+    "height": 66,
+    "rows": 1,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level1-dark-1024x768-closed",
+    "width": 967,
+    "height": 66,
+    "rows": 1,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level1-dark-1080x810-open",
+    "width": 727,
+    "height": 116,
+    "rows": 2,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level1-dark-1180x820-open",
+    "width": 821,
+    "height": 62,
+    "rows": 1,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level1-dark-1180x820-closed",
+    "width": 1114,
+    "height": 66,
+    "rows": 1,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level1-dark-1366x1024-open",
+    "width": 967,
+    "height": 66,
+    "rows": 1,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level1-dark-1366x1024-closed",
+    "width": 1290,
+    "height": 66,
+    "rows": 1,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level1-dark-1440x900-open",
+    "width": 1023,
+    "height": 66,
+    "rows": 1,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level1-dark-1536x1024-open",
+    "width": 1114,
+    "height": 66,
+    "rows": 1,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level3-light-390x844-closed",
+    "width": 366,
+    "height": 170,
+    "rows": 3,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level3-light-844x390-closed",
+    "width": 824,
+    "height": 62,
+    "rows": 1,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level3-light-320x568-closed",
+    "width": 296,
+    "height": 160,
+    "rows": 3,
+    "gaps": [
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level3-light-740x360-closed",
+    "width": 720,
+    "height": 116,
+    "rows": 2,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level3-light-768x1024-closed",
+    "width": 725,
+    "height": 116,
+    "rows": 2,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level3-light-820x1180-closed",
+    "width": 774,
+    "height": 62,
+    "rows": 1,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level3-light-1024x1366-closed",
+    "width": 967,
+    "height": 66,
+    "rows": 1,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level3-light-1024x768-closed",
+    "width": 967,
+    "height": 66,
+    "rows": 1,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level3-light-1080x810-open",
+    "width": 727,
+    "height": 116,
+    "rows": 2,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level3-light-1180x820-open",
+    "width": 821,
+    "height": 62,
+    "rows": 1,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level3-light-1180x820-closed",
+    "width": 1114,
+    "height": 66,
+    "rows": 1,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level3-light-1366x1024-open",
+    "width": 967,
+    "height": 66,
+    "rows": 1,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level3-light-1366x1024-closed",
+    "width": 1290,
+    "height": 66,
+    "rows": 1,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level3-light-1440x900-open",
+    "width": 1023,
+    "height": 66,
+    "rows": 1,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level3-light-1536x1024-open",
+    "width": 1114,
+    "height": 66,
+    "rows": 1,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level18-dark-390x844-closed",
+    "width": 366,
+    "height": 170,
+    "rows": 3,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level18-dark-844x390-closed",
+    "width": 824,
+    "height": 62,
+    "rows": 1,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level18-dark-320x568-closed",
+    "width": 296,
+    "height": 160,
+    "rows": 3,
+    "gaps": [
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level18-dark-740x360-closed",
+    "width": 720,
+    "height": 116,
+    "rows": 2,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level18-dark-768x1024-closed",
+    "width": 725,
+    "height": 116,
+    "rows": 2,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level18-dark-820x1180-closed",
+    "width": 774,
+    "height": 62,
+    "rows": 1,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level18-dark-1024x1366-closed",
+    "width": 967,
+    "height": 66,
+    "rows": 1,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level18-dark-1024x768-closed",
+    "width": 967,
+    "height": 66,
+    "rows": 1,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level18-dark-1080x810-open",
+    "width": 727,
+    "height": 116,
+    "rows": 2,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level18-dark-1180x820-open",
+    "width": 821,
+    "height": 62,
+    "rows": 1,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level18-dark-1180x820-closed",
+    "width": 1114,
+    "height": 66,
+    "rows": 1,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level18-dark-1366x1024-open",
+    "width": 967,
+    "height": 66,
+    "rows": 1,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level18-dark-1366x1024-closed",
+    "width": 1290,
+    "height": 66,
+    "rows": 1,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level18-dark-1440x900-open",
+    "width": 1023,
+    "height": 66,
+    "rows": 1,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  },
+  {
+    "key": "hu-level18-dark-1536x1024-open",
+    "width": 1114,
+    "height": 66,
+    "rows": 1,
+    "gaps": [
+      0,
+      0,
+      0
+    ],
+    "issues": []
+  }
+]

@@ -85,7 +85,7 @@ test('a late MIDI connection enables automatic grading and the count-in survives
   assert.deepEqual(errors,[]);
 });
 
-test('explicit acoustic selection survives reconnection and elapsed time ignores wall clock changes', async t=>{
+test('piano input follows MIDI devices between takes and elapsed time ignores wall clock changes', async t=>{
   const {send,evaluate,url,errors}=await openBrowser(t,{companion:true});
   await send('Page.navigate',{url});
   const result=await evaluate(`(async()=>{
@@ -100,24 +100,33 @@ test('explicit acoustic selection survives reconnection and elapsed time ignores
     (await wait('.cp-nav [data-action=practice]')).click();
     __sr.midi.simulateDevices(['USB test']);
     (await wait('[data-action=reading-path]')).click();
+    await wait('.rp[data-input=midi] .rp-midi');
     (await wait('[data-rp=prepare]')).click();
-    await wait('[data-rp="source:midi"][aria-pressed=true]');
-    (await wait('[data-rp="source:manual"]')).click();
+    await wait('.rp-setup');
+    if(document.querySelector('.rp [data-rp^="source:"],.rp-keys'))throw Error('Unexpected input picker or virtual keyboard');
+    const score=()=>document.querySelector('.rp [data-paper] svg').getAttribute('aria-label');
+    const original=score();
     __sr.midi.simulateDevices([]);
-    __sr.midi.simulateDevices(['USB test']);
-    await wait('[data-rp="source:manual"][aria-pressed=true]');
+    await wait('.rp[data-input=manual] .rp-setup');
     (await wait('[data-rp=done]')).click();
+    __sr.midi.simulateDevices(['USB reconnected']);
+    await wait('.rp[data-input=midi] .rp-midi');
+    __sr.midi.simulateDevices([]);
+    await wait('.rp[data-input=manual] [data-rp=play]');
     (await wait('[data-rp=play]')).click();
     await wait('[data-rp=play].is-playing');
+    // Connecting a device now must not switch scoring halfway through this take.
+    __sr.midi.simulateDevices(['USB during take']);
     const before=Date.now;
     Date.now=()=>before()+3600000;
     await new Promise(resolve=>setTimeout(resolve,1100));
     const time=document.querySelector('[data-session-clock]').textContent;
     const manual=document.querySelector('.rp').dataset.input;
     Date.now=before;
-    return {manual,time};
+    return {manual,time,sameScore:score()===original,playing:!!document.querySelector('[data-rp=play].is-playing')};
   })()`);
   assert.equal(result.manual,'manual');
+  assert.ok(result.sameScore && result.playing);
   assert.match(result.time,/^0+:0[1-9]$/);
   assert.deepEqual(errors,[]);
 });

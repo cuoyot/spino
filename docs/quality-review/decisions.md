@@ -1,3 +1,5 @@
+2026-12-21 · PRACTICE-02/04 — [Compact reading settings](captures/reading/2026-12-21-compact-06/README.md). Miguel asked to keep music and exercises in Levels, show note size and bar width visually, use the piano for every reading and put a single checkbox beside the tempo. The browser implementation detects a MIDI piano automatically. Older touch records keep their own history.
+
 2026-12-21 · PRACTICE-02/04 — [Reading guide and MIDI feedback](captures/reading/2026-12-21-guide-05/README.md). Miguel prioritised fluid motion, questioned the pitch assessment and asked to retain visual aids across exercises. The local implementation keeps the first key as beat one, offers a count-in via the pedal or Start reading, and explains one detected discrepancy. Independent checks still begin without help. Native and owner acceptance remain open.
 
 2026-12-21 · PROFILE-01 — [Manual welcome and journal links](captures/profile/2026-12-21-journal-comments-01/README.md). Miguel requested manual access to Welcome while testing SPino 7. The journal must also point readers to entries published between releases. Separate external links keep the bundled experience offline.

@@ -1,3 +1,5 @@
+2026-12-21 · PRACTICE-02/04 — [Compact reading settings](captures/reading/2026-12-21-compact-06/README.md). Review the size icons, the two bar widths and the metronome checkbox on the tablet with Miguel. The browser review covered 225 combinations. Physical input and touch acceptance remain open.
+
 2026-12-21 · PRACTICE-02/04 — [Reading guide and MIDI feedback](captures/reading/2026-12-21-guide-05/README.md). The browser guide kept moving through an 800 ms main-thread stall. The repeated Mi now keeps its pitch credit when played early. Next, check startup and steady motion against the metronome on the Android tablet with the CLP-845.
 
 2026-12-21 · PROFILE-01 — [Manual welcome and journal links](captures/profile/2026-12-21-journal-comments-01/README.md). Review the two browser destinations and the manual Welcome entry with Miguel. Device handoff and live comment activation remain open.

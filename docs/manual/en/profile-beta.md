@@ -8,7 +8,7 @@ Android beta 10 appearance (2026-10-15): navigation screens use a quiet backgrou
 
 SPino opens on **Today**. To explore the three starting options, go to **Profile → Welcome**. You can reopen them whenever you like. A new notebook uses the first supported language on your device. Choose **Edit my profile** to change the language, level or weekly goal. You can also skip this step. Existing notebooks keep their settings.
 
-- **I want to learn to read music** opens the first lesson with an on-screen keyboard. Start the guided exercise when you are ready.
+- **I want to learn to read music** opens the reading path. In the first lesson, use the diagram to find C, D and E on your piano. Tap **Listen** to hear the example or **Start reading** for a count-in. SPino uses a connected MIDI piano automatically.
 - **I want to practise a piece** opens the file picker. Choose a PDF and save the piece to open it for annotation. Close the form to return to the start screen.
 - **I want to organise my repertoire** opens the library so you can add and tag pieces.
 

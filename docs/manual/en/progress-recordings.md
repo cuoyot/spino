@@ -2,7 +2,7 @@
 
 After saving a reading, open **Progress → Activity → Sight-reading**. The card shows the recommended level, tempo and independent readings passed out of three. Reading time includes only the reading blocks in a mixed routine.
 
-Expand **Recent progress** to see confirmed levels and compare results by day, level and tempo. Acoustic piano, MIDI and on-screen keys have separate records. **Practice** counts guided attempts and repeats. **Passed** shows successful independent readings out of the new scores you tried without help.
+Expand **Recent progress** to see confirmed levels and compare results by day, level and tempo. SPino tracks **Self-assessment** and **MIDI** separately. If you used the on-screen keys in earlier versions of the reading path, those attempts remain in their own **On screen** history. **Practice** counts guided attempts and repeats. **Passed** shows successful independent readings out of the new scores you tried without help.
 
 In **Progress → Activity**, tap or click any point in the twelve-week practice chart to show that week’s dates and saved practice time above the chart. Time is displayed in hours and minutes; an empty week shows **0 min**. The selected point is highlighted. Select the last point to return to **This week**, counted through today. With a keyboard, Tab to a point and press Enter or Space. The optional weekly goal is your current profile setting, labeled **Current weekly goal** when viewing an earlier week. This source feature is verified in responsive browsers; native visual acceptance remains open.
 

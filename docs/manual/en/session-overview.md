@@ -6,13 +6,11 @@ Long companion dialogs keep **Close** in their title bar while the content scrol
 
 ## Reading in light and dark themes
 
-Scores use black notes and staff lines on white paper in both themes. Switching themes changes the surrounding controls and keeps the music in place. In the reading path, select **Settings → Visual aids → No markings** to hide the blue hints. The exercise generator highlights the upcoming passage and uses colored rings to mark notes. Imported PDFs keep their original colors and annotations.
-
-In guided reading, **MIDI connected** and the device name appear beside the keyboard icon. Open **Settings → Music** to choose a piece. **Listen** plays the score on the sampled grand piano. With MIDI, play the first note to start immediately. That note counts. For a count-in, press the sustain pedal or ▶. Use the count-in when the score begins with a rest. On the result screen, press a key or the sustain pedal to follow the highlighted action. During playback the pedal does not advance the exercise. With note names enabled, compare the suggested note with the key you played and keep going through mistakes. Pressing ▶ after a pause starts the piece again as practice.
+Scores use black notes and staff lines on white paper in both themes. Switching themes changes the surrounding controls and keeps the music in place. In the reading path, open **Settings** and choose **No markings** from the visual aids menu to hide the blue hints. The exercise generator highlights the upcoming passage and uses colored rings to mark notes. Imported PDFs keep their original colors and annotations.
 
 SPino remembers your **Visual aids** choice on this device for the next guided exercises, even after you close the app. Independent level checks start without aids. A paused exercise keeps the settings you were using.
 
-With a count-in, the red line reaches the first note on the opening beat. After a MIDI take, the highlighted bar shows where to practise. Read the message below the music for the reason. If you play every single note of a melody in order, an early or late note still counts as a correct pitch. Check **On time** separately.
+With a count-in, the red line reaches the start of the music on the opening beat. After a MIDI take, a highlighted bar marks a spot to practise. Read the message below the score to see what happened. If you play every note of a melody in order, an early or late note still counts under **Correct notes**. Check **On time** separately. Choose **Practise this bar** to work on that passage.
 
 ## Prepare repertoire practice
 
@@ -24,7 +22,7 @@ This preparation flow is verified in the responsive browser on the current sourc
 
 ## Start or resume
 
-Every live practice uses the same floating control bar, initially at the lower right: **Move controls**, the block's play/pause clock, the stop square and **Options**. PDF, MusicXML, generated reading, note names, technique, warm-up and free practice keep these four controls in the same positions. Drag the grip to move the bar; double-tap it, or activate it with the keyboard, to minimize or expand it. Reopening a block starts from the standard position. The small **Total** clock remains at the upper left. With a physical piano or MIDI, the generated score fills the viewport without an outer header, rounded card or side/footer frame. An internal bottom margin keeps the last notation clear of the floating controls.
+The reading path keeps its timer and **Finish** in the header. PDF, MusicXML, the exercise generator, note names, technique, warm-up and free practice share a floating control bar at the lower right. It contains **Move controls**, the block's play/pause clock, the stop square and **Options**. Drag the grip to move the bar; double-tap it, or activate it with the keyboard, to minimize or expand it. Reopening a block starts from the standard position. The small **Total** clock remains at the upper left. With a physical piano or MIDI, the generated score fills the viewport without an outer header, rounded card or side/footer frame. An internal bottom margin keeps the last notation clear of the floating controls.
 
 **Options** contains the controls for the current activity. Generated practice offers tempo, Practice settings, the warm-up guide when applicable and MIDI. Free practice keeps its metronome on the main surface and background timing in Options. Scores keep annotation/framing controls, with page navigation and recording where available above the common bar on tablets. On phones, recording joins the common row and score-edge taps turn pages; a small lower-left badge shows the page. On very narrow phones it is raised to keep recording clear. Opening options pauses practice. The floating bar has reserved space below the generated on-screen keyboard, so it does not cover playable keys.
 
@@ -34,7 +32,7 @@ A saved routine can enter its first reading or technique exercise directly when 
 
 The on-screen piano keeps white and black keys in both themes. Press shading and red black-key guides remain visible. This correction is included in published website Android beta 6.1.0-beta.5/build58 and verified in responsive browsers; native visual acceptance remains pending.
 
-Inside generated reading or technique, the exercise title stays at the top and the on-screen input stays below the score. The floating bar replaces the earlier top toolbar and phone-landscape side controls. Open Options for tempo, sound, guide/lights, fingering, score presentation and keyboard settings.
+When you use the exercise generator or practise technique with on-screen keys, the exercise title stays at the top and the keys stay below the score. The floating bar replaces the earlier top toolbar and phone-landscape side controls. Open Options for tempo, sound, guide/lights, fingering, score presentation and keyboard settings.
 
 ## Read the time
 
@@ -88,15 +86,23 @@ In a MusicXML score, **Follow** turns on MIDI follow mode. A cursor waits on eac
 
 ## Connect MIDI
 
+In **Sight-reading**, play at your piano. SPino automatically uses a connected MIDI instrument. Look for **MIDI connected** and the device name beside the keyboard icon. Without a MIDI connection, play along at your own piano and answer the self-assessment questions after a level check.
+
+Play the first note on your MIDI piano to start immediately. That note counts once. For a count-in, press the sustain pedal or tap **Start reading**. Use the count-in if the piece begins with a rest. With **Note names** selected, compare the suggested note with the key you played. Keep going through mistakes.
+
+On the result screen, a key or the sustain pedal activates the highlighted action. During playback the pedal keeps its normal role. If MIDI disconnects during a reading, the take stops. Reconnect your piano or tap **Start again** to practise without MIDI. An interrupted check counts as practice.
+
+### Other practice tools
+
 In fixed-page practice, Next/Previous pauses playback and moves to the selected page without recording skipped notes as errors. While paused, tap a note to move the starting focus there, then use the play button to resume. Rotating the screen preserves the selected note.
 
 Practice settings describes whether you are using manual piano tracking or automatic MIDI evaluation. Screen-keyboard sizing is available only with on-screen piano keys. Manual piano tracking hides reveal-after-errors and weakest-note statistics; MIDI retains those evaluation options. Score size, sound, fingering and reading light remain available.
 
-A reading or technique session configured for MIDI needs an available input. Its primary action becomes **Connect instrument** when disconnected. You can choose **Use manual tracking** instead. The small MIDI indicator also opens instrument settings.
+If you set the exercise generator or a technique session to use MIDI, you need an available MIDI input. When disconnected, choose **Connect instrument**. You can choose **Use manual tracking** instead. The small MIDI indicator also opens instrument settings.
 
-A connected device and a session configured to evaluate MIDI are separate things. A compatible reading or technique session can offer **Use MIDI** when appropriate.
+A connected device and a session configured to evaluate MIDI are separate things. The exercise generator and technique sessions can offer **Use MIDI** when appropriate.
 
-If MIDI disconnects during practice, evaluation pauses and the session overview opens. Reconnecting does not restart playback automatically; use **Continue exercise** to resume with the same generated notes and recorded answers. You can instead choose **Use manual tracking** to continue with a piano without automatic note evaluation.
+If MIDI disconnects during one of these exercises, evaluation pauses and the session overview opens. Reconnecting does not restart playback automatically; use **Continue exercise** to resume with the same generated notes and recorded answers. You can instead choose **Use manual tracking** to continue with a piano without automatic note evaluation.
 
 ## Move on, finish or return later
 
@@ -177,9 +183,9 @@ Practice metronomes use the audio-rendering thread; clock digits animate indepen
 
 ### Choose the practice mode first
 
-New Reading, Technique, Repertoire and Free practice start with a separate mode choice: **Mobile** or **With piano**. Mobile is available for Reading and Technique. Repertoire and Free practice require a piano. With piano uses a connected MIDI keyboard automatically when starting or reopening an exercise; MIDI is not a third configuration mode.
+**Practice → Sight-reading** opens the reading path directly. For activities that open practice preparation, choose **On screen** where available or **With piano**. Repertoire and free practice require a piano. **With piano** uses a connected MIDI keyboard automatically when starting or reopening an exercise.
 
-The chosen mode appears above total duration with a **Change** action. Changing it returns to the mode-choice step and preserves the musical goal and selected total. The optional warm-up stays immediately after total duration in piano mode. Enabling it borrows minutes from practice; switching to Mobile returns those minutes. The practice type and its settings remain below these session choices.
+The chosen mode appears above total duration with a **Change** action. Changing it returns to the mode-choice step and preserves the musical goal and selected total. The optional warm-up stays immediately after total duration in piano mode. Enabling it borrows minutes from practice. Switching to **On screen** returns those minutes. The practice type and its settings remain below these session choices.
 
 
 ## Beta130 interface refinements
@@ -206,7 +212,17 @@ Review the recorded time and activities, then select a face if you wish and tap 
 
 ## Reading path
 
-Choose **Practice → Sight-reading**. The header shows your level, **Levels**, **Settings**, the reading block timer and **Finish**. The second row identifies the current page within that level. For playable music it also shows the number of bars and the tempo.
+Choose **Practice → Sight-reading** and play at your piano. The header shows your level, **Levels**, **Settings**, the reading block timer and **Finish**. The row below shows the current book page. Playable scores also show the number of bars and the tempo.
+
+Open **Levels** to choose a chapter and level. The page menu lists the first example, pieces and illustrated pages. A count such as **2×** shows how many times you have played a page. For a fresh guided exercise, choose a pattern under **New score** at the bottom of the same menu. Large landscape tablets can keep the index beside the score. **Find my level** is available before starting a session.
+
+Tap the gear in the header to open the compact **Settings** panel above the score.
+
+- Tap one of the three note icons to change the note size. The two staff icons set standard or wide bars. SPino remembers these choices separately for portrait and landscape.
+- Enter a tempo from 30 to 160 bpm or use **−** and **+** to change it by four beats per minute. Tick **Metronome** to hear the beat.
+- Open the visual aids menu to choose a hint such as **Note names** or **Starting notes**. Select **Done** to return to the score.
+
+On phones, the notes, clefs and time signature are smaller by default. A vertical line joins the two staves without the curly brace. To enlarge the notes, choose the largest note icon.
 
 The book has 28 levels. Each starts with a short score and a task to try at the piano. In the first example, play C–D–E with fingers 1–2–3 and find where the melody changes direction.
 
@@ -216,10 +232,10 @@ Levels 25–28 put those patterns into minuets and waltzes. Try the waltz bass a
 
 Use **Levels** and the page picker to try three classical arrangements. Level 23 has six bars of Chopin’s E minor Prelude with sustained left-hand chords. Level 24 spreads the first four bars of Bach’s C major Prelude, BWV 846, over eight bars of eighth notes. Level 27 has both halves of the Minuet in G attributed to Christian Petzold, played once each without ornaments. These pieces count as guided practice.
 
-1. Start with the short example for the new idea. Select **Listen** to hear it or **Start reading** to play after the count-in. The first two levels show the starting keys. Illustrated pages explain signs such as repeats and dynamics. Try those examples at your own pace. The settings icon controls the markings on an illustrated page.
+1. Start with **First example**. Tap **Listen** to hear the sampled grand piano or **Start reading** to play after the count-in. The first two levels show a diagram of the starting keys. Find those keys on your piano. On illustrated pages, use **Settings** to show or hide hints about signs such as repeats and dynamics.
 2. Tap the left or right edge of the music, swipe horizontally, or use the arrow buttons to turn pages. The small counter between the arrows refers to the current score. At its end, turn again to reach the next piece or level. During playback the score turns automatically in complete systems. Browsing pages does not award progress.
-3. Use **Levels** to jump to a chapter, level or page and to check progress. Large landscape tablets can keep the index beside the score. **Find my level** is available before starting a session. **Settings** groups music, exercise, instrument, tempo, visual aids, metronome, note size and bar width. Portrait and landscape have separate notation preferences. On phones the notes, clefs and time signature are smaller. A vertical line joins the two staves without the curly brace. To enlarge the score, open **Settings → Note size**. After playing, choose **Repeat**, tap the right edge of the last system or use **Next page**. At a level boundary the button names the next level. For fewer hints, choose **Settings → Visual aids → Starting notes**. Open **Levels → Earlier in this practice** to review previous results from the current visit.
-4. Choose **Levels → Check level** for an unfamiliar score without hints. Asking for help in **Settings** or interrupting the take turns it into practice. Answer the questions yourself for acoustic piano. MIDI and on-screen practice report detected notes and timing. Each input keeps separate progress. The result appears under the score. **Back to the book** returns to the page you left. After confirming a level, you can continue to the next one. Expand the progress row in **Levels** for the requirements. Only a separate check can confirm a level.
+3. After playing a book page, choose **Repeat**, tap the right edge of the last system or use **Next page**. At a level boundary the button names the next level. Open **Levels → Earlier in this practice** to review previous results from this visit.
+4. Choose **Levels → Check level** for an unfamiliar score without hints. Only an independent check can confirm a level. Choosing **Settings → Get a hint** or interrupting the take turns it into practice. SPino tracks self-assessment and MIDI progress separately. Expand the progress row in **Levels** for the requirements. After a check, choose **Back to the book** to return to your page or continue to the next level when offered.
 5. Tap the timer to pause or resume the reading block. Pausing interrupts a take. Restart it from the beginning when ready. **Levels → Session** shows the paused block and total session time. **Continue exercise** reopens the score at the tempo you played.
 6. Tap **Finish** to pause the timer. In a mixed session choose **Return to session** or **Next block** with the name of the following activity. The last block offers **Finish and review**. A standalone reading also offers **Continue later**. Close the dialog with **×** to return to the same score. A previously paused clock stays paused.
 

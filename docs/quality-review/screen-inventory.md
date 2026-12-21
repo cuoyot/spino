@@ -1,3 +1,5 @@
+2026-12-21 · PRACTICE-02/04 — [Compact reading settings](captures/reading/2026-12-21-compact-06/README.md). PRACTICE-02/04 covers the Levels exercise menu, reading settings, automatic MIDI and session return. PROFILE-01 also points first-time readers to their piano. The separate exercise generator retains its controls.
+
 2026-12-21 · PRACTICE-02/04 — [Reading guide and MIDI feedback](captures/reading/2026-12-21-guide-05/README.md). Covers guided pages, Listen, MIDI starts, the count-in, inline results and the visual aid selector. Browser checks used simulated MIDI. Saved summaries and independent check entry criteria are unchanged.
 
 2026-12-21 · PROFILE-01 — [Manual welcome and journal links](captures/profile/2026-12-21-journal-comments-01/README.md). PROFILE-01 includes separate Welcome and App tour rows. The journal index and newest entry link to the web index. Every article links to its own discussion. Responsive review passed with a synthetic notebook.

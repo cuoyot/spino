@@ -907,7 +907,7 @@ export async function bootCompanion(reader) {
     })) go('session');
   }
   let openingPath=false;
-  async function readingPath({firstLesson=false}={}){
+  async function readingPath(){
     if(openingPath || document.querySelector('dialog.rp[open]'))return;
     if(data.active && !currentBlock()?.readingPath){go('session');return;}
     openingPath=true;
@@ -916,7 +916,7 @@ export async function bootCompanion(reader) {
       if(data.active && !currentBlock()?.readingPath)return;
       if (currentBlock()) pauseSession();
       openPath({
-        firstLesson,lang:getAppLanguage(),data:()=>data,block:currentBlock,
+        lang:getAppLanguage(),data:()=>data,block:currentBlock,
         begin:async ({level,variant,source,bpm,hand,target})=>{
           const b=block('reading',{readingPath:{level,variant,source},bpm,hand,target});
           const context=readingContext(b.readingPath);
@@ -1922,7 +1922,7 @@ export async function bootCompanion(reader) {
     'profile-appearance':()=>showDialog(ui('Appearance','Apariencia'),appearanceMarkup(data.preferences)+'<div class="cp-actions">'+btn('close-dialog',ui('Done','Hecho'))+'</div>'),
     'set-theme':async mode=>{if(!['light','dark','system'].includes(mode))return;data.preferences.theme=mode;applyTheme(mode);await persist();dialog.querySelectorAll('[data-action=set-theme]').forEach(b=>{const selected=b.dataset.id===mode;b.setAttribute('aria-pressed',String(selected));b.classList.toggle('primary',selected);});},
     'welcome':()=>walkthrough.welcome({
-      reading: () => readingPath({firstLesson:!data.active}).catch(error=>toast(error.message)),
+      reading: () => readingPath().catch(error=>toast(error.message)),
       pdf: finish => {
         workForm(null, null, finish);
         dialog.querySelector('input[name=score]').click();

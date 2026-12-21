@@ -16,15 +16,14 @@ Only one session can be active at a time. Starting another practice while one is
 
 ## Choose an activity or routine
 
-Open **Practice** in the main navigation whenever you want to choose something to play. Its activity buttons open preparation so you can adjust the session before starting.
+Open **Practice** in the main navigation to choose what to play.
 
-- **Sight-reading** and **Technique** support practice without a piano, with a piano, or with a MIDI piano.
+- **Sight-reading** opens the reading path directly. Play at your piano. SPino uses a connected MIDI piano automatically. Without MIDI, you assess your own level checks. Open **Levels** to choose a piece or generate an exercise under **New score**.
+- **Quick practice** opens an untimed, one-hand exercise with on-screen keys.
+- **Technique** offers **On screen** or **With piano**. With a piano, SPino uses MIDI when connected.
 - **Repertoire** and **Free practice** require a piano. They start with **With piano** selected.
-- **Without piano** uses on-screen input. **With piano** provides manual tracking. **MIDI piano** uses your connected instrument where the exercise supports MIDI evaluation.
 
-**Quick practice** appears with the activity types inside Practice. It opens the untimed, single-hand on-screen exercise directly.
-
-New practices start with a suggested duration of 40 minutes. You can change the duration and exercise settings in preparation.
+For activities that open preparation, you can change the suggested duration of 40 minutes and adjust the exercise settings before starting.
 
 Your saved routines appear below the activities. Tapping a routine starts it with its saved settings, without opening preparation. For sight-reading and technique, it also opens the exercise when the required input is available. Use **Manage** to edit routines, or find them in **Library**.
 
