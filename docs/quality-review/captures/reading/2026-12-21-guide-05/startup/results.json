@@ -1,0 +1,30 @@
+[
+  {
+    "width": 820,
+    "height": 1180,
+    "horizontal": 0,
+    "bottom": 389.71875,
+    "visible": true
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "horizontal": 0,
+    "bottom": 430.453125,
+    "visible": true
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "horizontal": 0,
+    "bottom": 279.546875,
+    "visible": true
+  },
+  {
+    "width": 1180,
+    "height": 820,
+    "horizontal": 0,
+    "bottom": 383.375,
+    "visible": true
+  }
+]

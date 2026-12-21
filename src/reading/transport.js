@@ -75,20 +75,32 @@ export function scheduleStudy(context, clock, enabled, directStart) {
 // WebViews only expose the render clock, which advances in audio quanta.
 // Interpolate between observations instead of stepping the cursor by quanta.
 export function outputClock(context) {
-  let offset, previous = -Infinity, lastSample;
+  const freshnessMs = 500;
+  let offset, sampledAt, previous = -Infinity, lastOutput = -Infinity, lastRender;
   return (now = performance.now()) => {
     const render = context.currentTime * 1000;
     const stamp = context.getOutputTimestamp?.();
-    const audible = stamp?.performanceTime > 0 && stamp.contextTime > 0 &&
-      Math.abs(now - stamp.performanceTime) < 500 && stamp.contextTime <= context.currentTime;
-    const sample = audible ? stamp.performanceTime : render;
-    if (sample !== lastSample) {
-      const observed = audible ? stamp.contextTime * 1000 - stamp.performanceTime
-        : render - now - 1000 * ((context.baseLatency || 0) + (context.outputLatency || 0));
-      // Filter timestamp noise but re-lock immediately after a route change.
-      const error = observed - offset;
-      offset = offset == null || Math.abs(error) > 30 ? observed : offset + error * .1;
-      lastSample = sample;
+    const time = stamp?.performanceTime;
+    let observed;
+    if (time > 0 && time > lastOutput && Math.abs(now - time) < freshnessMs &&
+        stamp.contextTime > 0 && stamp.contextTime * 1000 <= render) {
+      observed = stamp.contextTime * 1000 - time;
+      lastOutput = time;
+    } else if (now - lastOutput >= freshnessMs && render !== lastRender) {
+      // Bridge short dropouts with the last audible offset. The reported
+      // latency can be very different from the actual output delay.
+      observed = render - now - 1000 * ((context.baseLatency || 0) + (context.outputLatency || 0));
+      lastRender = render;
+    }
+    if (observed != null) {
+      if (offset == null) offset = observed;
+      else {
+        // Ease into a latency change. One bad sample must not push the
+        // playhead forward and leave it waiting for the audio to catch up.
+        const limit = Math.min(3, Math.max(1, (now - sampledAt) * .1));
+        offset += Math.max(-limit, Math.min(limit, (observed - offset) * .1));
+      }
+      sampledAt = now;
     }
     previous = Math.max(previous, Math.min(render, now + offset));
     return previous;

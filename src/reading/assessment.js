@@ -10,7 +10,7 @@ function timeline(study, quarter) {
       const time = (start + event.at) * quarter, duration = event.dur * quarter;
       const before = previous[event.hand];
       if (!event.notes.length) {
-        rests.push({ time, duration, bar: index, before });
+        rests.push({ time, duration, bar: index, before, at: event.at, hand: event.hand });
         continue;
       }
       if (event.tieIn && before) {
@@ -20,7 +20,7 @@ function timeline(study, quarter) {
         continue;
       }
       if (!groups.has(time)) groups.set(time, { time, bar: index, voices: [] });
-      const voice = { ...event, time, duration, bar: index, slots: event.notes.map(note => ({ midi: pitchToMidi(note) })) };
+      const voice = { ...event, time, duration, bar: index, slots: event.notes.map(note => ({ note, midi: pitchToMidi(note) })) };
       groups.get(time).voices.push(voice);
       previous[event.hand] = voice;
     }
@@ -58,9 +58,10 @@ function thresholds(result) {
  * Times and key durations are in milliseconds from the end of the count-in.
  * A positive latencyMs is the measured input delay. A missing release where
  * duration matters requires a learner check before recording a successful take.
+ * Request a written cue only for an on-screen result. It is not a notebook field.
  */
 export function evaluatePerformance(study, {
-  bpm, events = [], completed = false, interrupted = false, latencyMs = 0, click = false,
+  bpm, events = [], completed = false, interrupted = false, latencyMs = 0, click = false, includeCue = false,
 } = {}) {
   if (!Number.isFinite(bpm) || bpm <= 0) throw new RangeError('Expected a positive tempo');
   const beat = 60000 / bpm, quarter = study.meter === '6/8' ? beat / 1.5 : beat;
@@ -68,12 +69,22 @@ export function evaluatePerformance(study, {
   const presses = events.filter(e => Number.isInteger(e?.midi) && e.midi >= 0 && e.midi <= 127 && Number.isFinite(e.time))
     .map(e => ({ midi: e.midi, time: e.time - latencyMs, duration: e.duration }))
     .sort((a, b) => a.time - b.time);
+  // An exact sequence of single notes already identifies each attack. Crossing
+  // a half-beat boundary changes its timing, not its pitch or its position.
+  const exactMelody = presses.length === groups.length && groups.every(({ voices }, i) =>
+    voices.length === 1 && voices[0].slots.length === 1 && voices[0].slots[0].midi === presses[i].midi);
   const late = new Set(), extra = [];
   const finished = completed === true && !interrupted;
   let correct = 0, total = 0, onTime = 0, targets = 0, targetsHit = 0;
   let continuous = finished && presses.length > 0, holdsCorrect = true;
-  let focusBar = null, reviewBar = null;
-  const flag = bar => { focusBar = Math.min(focusBar ?? bar, bar); };
+  let focusBar = null, focusIssue = null, reviewBar = null;
+  // Give one concrete cue for the highlighted bar. Prefer a written entry to
+  // a stray press nearby. Only the score supplies the note and its position.
+  const flag = (bar, reason, event, note) => {
+    if (focusBar !== null && (bar > focusBar || (bar === focusBar && focusIssue.reason !== 'extraEntry'))) return;
+    focusBar = bar;
+    focusIssue = { reason, at: event?.at, note };
+  };
   const ask = bar => { reviewBar = Math.min(reviewBar ?? bar, bar); };
 
   let index = 0, phase = 0, missedAt = null;
@@ -86,12 +97,17 @@ export function evaluatePerformance(study, {
     const start = expected - Math.min(beat, prev) / 2;
     const end = expected + Math.min(beat, next) / 2;
     const times = [];
-    // Disjoint, monotone windows. Do not shift later notes over an omission.
-    while (index < presses.length && presses[index].time <= end) {
+    if (exactMelody) {
+      const press = presses[index++];
+      voices[0].slots[0].press = press;
+      times.push(press.time);
+    }
+    // Chords, omissions, corrections and extra keys still need disjoint windows.
+    while (!exactMelody && index < presses.length && presses[index].time <= end) {
       const press = presses[index++];
       if (press.time < start || !assign(voices, press)) {
         extra.push(press);
-        flag(bar);
+        flag(bar, 'extraEntry');
       } else {
         times.push(press.time);
       }
@@ -102,21 +118,24 @@ export function evaluatePerformance(study, {
     for (const voice of voices) {
       voice.phase = phase;
       voice.ok = true;
-      for (const { midi, press } of voice.slots) {
+      for (const { midi, press, note } of voice.slots) {
         total++;
         if (press?.midi === midi) correct++;
-        else voice.ok = false;
+        else {
+          voice.ok = false;
+          flag(bar, press ? 'differentNote' : 'missingNote', voice, note);
+        }
         if (!press || Math.abs(press.time - expected) > tolerance) {
           timed = false;
           voice.ok = false;
+          if (press) flag(bar, press.time > expected ? 'lateNote' : 'earlyNote', voice, note);
           if (press?.time > expected + tolerance) late.add(bar);
         }
       }
-      if (!voice.ok) flag(bar);
     }
     if (timed) onTime++;
-    else flag(bar);
     if (!aligned) {
+      if (times.length) flag(bar, 'splitEntry', voices[0]);
       for (const voice of voices) voice.ok = false;
     }
     if (!times.length) {
@@ -134,7 +153,7 @@ export function evaluatePerformance(study, {
   }
   if (index < presses.length) {
     extra.push(...presses.slice(index));
-    if (groups.length) flag(groups.at(-1).bar);
+    if (groups.length) flag(groups.at(-1).bar, 'extraEntry');
   }
   if (missedAt !== null && groups.at(-1).time + phase - missedAt >= beat) continuous = false;
 
@@ -142,13 +161,13 @@ export function evaluatePerformance(study, {
   const grace = beat / 4;
   for (const voice of voices) {
     if (!voice.tied && !(voice.dur > 1 && [4, 7, 11, 16, 17].includes(study.level))) continue;
-    for (const { midi, press } of voice.slots) {
+    for (const { midi, press, note } of voice.slots) {
       if (!press || press.midi !== midi) continue;
       const reattack = presses.some(p => p !== press && p.midi === midi && p.time >= press.time &&
         p.time < voice.time + voice.phase + voice.duration - grace);
       if (reattack || (Number.isFinite(press.duration) && press.duration < voice.duration - grace)) {
         holdsCorrect = voice.ok = false;
-        flag(voice.bar);
+        flag(voice.bar, 'shortHold', voice, note);
       } else if (!Number.isFinite(press.duration)) ask(voice.bar);
     }
   }
@@ -156,14 +175,17 @@ export function evaluatePerformance(study, {
     const { before, bar } = rest;
     const start = rest.time + (before?.phase ?? 0);
     const stop = start + rest.duration;
-    let broken = extra.some(e => e.time > start - grace && e.time < stop - grace);
+    const duringRest = e => e.time > start - grace && e.time < stop - grace;
+    let broken = exactMelody
+      ? presses.some((e, i) => groups[i].voices[0].hand === rest.hand && duringRest(e))
+      : extra.some(duringRest);
     for (const { press } of before?.slots ?? []) {
       if (!press) continue;
       if (!Number.isFinite(press.duration)) ask(bar);
       else if (press.time + press.duration > start + grace) broken = true;
     }
     if (broken) {
-      flag(bar);
+      flag(bar, 'brokenRest', rest);
       holdsCorrect = false;
     }
   }
@@ -177,11 +199,12 @@ export function evaluatePerformance(study, {
       hit = hit && approach?.ok && recovery.length === 2 && recovery.every(v => v.ok);
     }
     if (hit) targetsHit++;
-    else flag(voice.bar);
+    else if (voice.move) flag(voice.bar, 'moveEntry', voice);
   }
   return thresholds({
     correct, total, onTime, groups: groups.length, extras: extra.length, continuous, holdsCorrect,
     targets, targetsHit, completed: finished, focusBar, focusStudy: focusBar === null ? null : 0,
+    ...(includeCue && focusIssue ? { focusIssue } : {}),
     lateBars: [...late], needsReview: reviewBar !== null, reviewBar, reviewStudy: reviewBar === null ? null : 0,
   });
 }
@@ -201,6 +224,7 @@ export function combinePerformances(results) {
     continuous: results.length > 0 && results.every(r => r.continuous),
     holdsCorrect: results.every(r => r.holdsCorrect),
     focusStudy: focus < 0 ? null : focus, focusBar: results[focus]?.focusBar ?? null,
+    ...(results[focus]?.focusIssue ? { focusIssue: results[focus].focusIssue } : {}),
     lateBars: results[focus]?.lateBars ?? [],
     needsReview: review !== -1, reviewStudy: review < 0 ? null : review, reviewBar: results[review]?.reviewBar ?? null,
   });

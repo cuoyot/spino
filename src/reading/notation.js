@@ -3,7 +3,7 @@ import {
   Renderer, Stave, StaveConnector, TimeSignature, StaveNote, StaveTie, BarlineType, Beam, Accidental,
   Articulation, Modifier, Dot, ModifierContext, TickContext,
 } from 'vexflow/bravura';
-import { beatMarks, cursorX, phoneScore, scoreLayout, writtenInterval } from './notation-layout.js';
+import { beatMarks, cursorX, guidePath, phoneScore, scoreLayout, writtenInterval } from './notation-layout.js';
 
 const GUIDE = '#174da6';
 const CLEFS = { R:'treble', L:'bass' };
@@ -269,17 +269,31 @@ function paint(ctx,svg,study,plan,{ aid,mark,lang,noteName = p => p }) {
   svg.setAttribute('aria-label',description.join(', '));
 }
 
-function tracking(container,svg,plan,{paged,onBar}) {
+function tracking(container,sheet,plan,{paged,onBar}) {
   const { bars,rows,rowHeight,staffTop,staffBottom,scale } = plan;
-  const cursor = shape(svg,'line',{ stroke:'#d73b45','stroke-width':2,visibility:'hidden' });
-  const clear = () => cursor.setAttribute('visibility','hidden');
+  // Keep the moving line independent of the engraved SVG. Only its transform
+  // changes, so the browser can play the whole motion between audio samples.
+  const cursor = document.createElement('div');
+  cursor.className = 'reading-guide';
+  cursor.setAttribute('aria-hidden','true');
+  cursor.style.cssText = `position:absolute;pointer-events:none;background:#d73b45;left:${-scale}px;top:${(staffTop-10)*scale}px;width:${2*scale}px;height:${(staffBottom-staffTop+20)*scale}px`;
+  cursor.hidden = true;
+  sheet.appendChild(cursor);
+  const translate = (x,top) => `translate3d(${x*scale}px,${top*scale}px,0)`;
+  const width = container.clientWidth;
+  const overflow = plan.logicalWidth * scale > width + 1;
+  let motion, origin;
+  function clear() {
+    motion?.cancel();
+    motion = null;
+    cursor.hidden = true;
+  }
   const reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   let previousBar = -1, previewed = -1;
   function showBar(index) {
     const bar = bars[index];
     if (!bar) return;
-    const height = container.clientHeight;
-    const width = container.clientWidth;
+    const height = paged ? 0 : container.clientHeight;
     const top = rows[bar.row].top * scale;
     const bottom = top + rowHeight * scale;
     if (paged) onBar(index);
@@ -288,7 +302,7 @@ function tracking(container,svg,plan,{paged,onBar}) {
       container.scrollTop = Math.max(0, top - Math.max(0,(height - rowHeight * scale) * .18));
     }
     const start = bar.left * scale, end = (bar.left + bar.width) * scale;
-    if (width && (start < container.scrollLeft || end > container.scrollLeft + width)) {
+    if (overflow && width && (start < container.scrollLeft || end > container.scrollLeft + width)) {
       container.scrollLeft = Math.max(0, start - 10);
     }
     previousBar = index;
@@ -309,8 +323,7 @@ function tracking(container,svg,plan,{paged,onBar}) {
         else container.scrollTop = top;
       }
     }
-    const width = container.clientWidth;
-    if (width > 0 && container.scrollWidth > width && (bar.left + bar.width) * scale > width - 20) {
+    if (width > 0 && overflow && (bar.left + bar.width) * scale > width - 20) {
       // A deliberately wide single measure can exceed a narrow phone.
       // Keep the written onset and its next group visible as the beat moves.
       const currentX = cursorX(bars, bar, beat) * scale;
@@ -318,16 +331,30 @@ function tracking(container,svg,plan,{paged,onBar}) {
     }
     return bar;
   }
-  function highlight(beat) {
-    const bar = follow(beat);
+  function highlight(beat, quarterMs) {
+    const bar = follow(Math.max(0,beat));
     if (!bar) return clear();
-    const x = cursorX(bars, bar, beat);
-    const top = rows[bar.row].top;
-    cursor.setAttribute('transform', 'translate(' + x + ' ' + top + ')');
-    if (cursor.getAttribute('visibility') === 'hidden') {
-      cursor.setAttribute('y1', staffTop - 10);
-      cursor.setAttribute('y2', staffBottom + 10);
-      cursor.setAttribute('visibility', 'visible');
+    if (cursor.hidden) cursor.hidden = false;
+    if (!quarterMs || !cursor.animate) {
+      const x = Math.max(bar.left,cursorX(bars, bar, beat));
+      cursor.style.transform = translate(x,rows[bar.row].top);
+      return;
+    }
+    // Audio determines the origin. Do not seek on each frame or use the
+    // document's last painted time after a main-thread stall.
+    const target = performance.now() - beat * quarterMs;
+    if (!motion) {
+      const path = guidePath(rows);
+      const lead = -path[0].beat;
+      const duration = path.at(-1).beat + lead;
+      const frames = path.map(p => ({ offset:(p.beat+lead)/duration, transform:translate(p.x,p.top) }));
+      motion = cursor.animate(frames,{ duration:duration*quarterMs, fill:'both', easing:'linear' });
+      origin = target;
+      motion.startTime = origin - lead*quarterMs;
+    } else if (Math.abs(target-origin) > 20) {
+      const correction = Math.max(-3,Math.min(3,target-origin));
+      origin += correction;
+      motion.startTime += correction;
     }
   }
   return { highlight,clear,showBar,follow,rows,rowHeight:rowHeight*scale };
@@ -352,9 +379,9 @@ export function renderScore(container, study, options = {}) {
   const svg = sheet.querySelector('svg');
   const widthPx = plan.logicalWidth * plan.scale + 'px';
   const heightPx = height * plan.scale + 'px';
-  sheet.style.cssText = 'width:' + widthPx + ';height:' + heightPx + ';flex:none;margin:auto';
+  sheet.style.cssText = 'position:relative;width:' + widthPx + ';height:' + heightPx + ';flex:none;margin:auto';
   svg.style.cssText = 'display:block;width:' + widthPx + ';height:' + heightPx + ';max-width:none';
   paint(renderer.getContext(),svg,study,plan,{ aid:'none', ...options });
   container.replaceChildren(sheet);
-  return tracking(container,svg,plan,options);
+  return tracking(container,sheet,plan,options);
 }

@@ -12,9 +12,10 @@ import { evaluatePerformance, combinePerformances, gradeManual, progressFor, nee
 import { guideFor, canTouch, clockFor, sample, pickStudy, compactScores, pitchLabel, keyboardKeys } from './flow.js';
 import { prepareGrand } from './grand-piano.js';
 import { createPlayer } from './player.js';
+import { preloadMetronome } from '../metronome.js';
 import { midiIndicatorMarkup } from '../midi-indicator.js';
 import '../midi-indicator.css';
-import { connectedDevices, initMidi, isNative, refreshMidi, on as onMidi } from '../midi.js';
+import { connectedDevices, initMidi, refreshMidi, on as onMidi } from '../midi.js';
 import { ACTIVITIES, localDate, uid } from '../companion/model.js';
 import { clock as formatTime, watchPracticeClock } from '../companion/practice-clock.js';
 import { updateScoreTimer } from '../companion/score-controls.js';
@@ -79,6 +80,13 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
     return {size,wide:false};
   }
   let settings=layout(),metronome=true,preferredAid=null;
+  const aids=['focus','names','pulse','intervals','start','none'];
+  const aidKey='spino.reading.aid';
+  try{
+    const saved=localStorage.getItem(aidKey);
+    if(aids.includes(saved))preferredAid=saved;
+  }catch { /* The selection still lasts for this visit. */ }
+  const practiceAid=()=>preferredAid??guideFor(level);
   const info=()=>lesson(level,lang,variant);
   const title=()=>t.level+' '+level+' · '+info().title;
   const noteName=p=>pitchLabel(p,lang);
@@ -240,9 +248,23 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
     if(!node?.clientWidth || !study)return;
     const anchor=study===lastStudy ? pages?.anchor??0 : 0;
     lastStudy=study;
+    scoreView?.clear();
     scoreView=renderScore(node,study,{...settings,lang,noteName,aid:guide,
       paged:true,onBar:index=>pages.showBar(index),
       ...(view==='result' && result.scores?.focusBar!=null?{mark:result.scores.focusBar}:{})});
+    fitPages(node,anchor);
+    if(player.listening)scoreView.highlight(listenBeat,clock().quarterMs);
+    else if(beat>0){
+      if(player.playing && (assisted||stage!=='independent'))scoreView.highlight(beat,clock().quarterMs);
+      else scoreView.follow(beat);
+    }else if(view==='play'&&!editing&&!player.playing&&!interrupted&&source==='midi'&&
+        startsOnBeat()&&(assisted||stage!=='independent')){
+      scoreView.highlight(0);
+    }
+    if(view==='result' && result.scores?.focusBar!=null)scoreView.showBar(result.scores.focusBar);
+    if(player.playing)focusFrame();
+  }
+  function fitPages(node,anchor){
     // Budget the whole page, including its heading, instruction, keyboard and actions.
     // The score is the only element whose height depends on the number of systems.
     cell.style.removeProperty('--paper-pad');
@@ -260,13 +282,6 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
       const pad=Math.max(0,Math.min((height-node.offsetHeight)/2,book.clientHeight*.09));
       cell.style.setProperty('--paper-pad',Math.floor(pad)+'px');
     }
-    if(player.listening)scoreView.highlight(listenBeat);
-    else if(beat>0){
-      if(player.playing && (assisted||stage!=='independent'))scoreView.highlight(beat);
-      else scoreView.follow(beat);
-    }
-    if(view==='result' && result.scores?.focusBar!=null)scoreView.showBar(result.scores.focusBar);
-    if(player.playing)focusFrame();
   }
   function focusFrame(){
     const frame=$('.rp-frame');
@@ -332,7 +347,6 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
   }
   function setup(){
     const music=course[level-1].filter(item=>!item.sign), variants=variantsFor(level);
-    const aids=['focus','names','pulse','intervals','start','none'];
     const independent=stage==='independent'&&!assisted;
     const hands=Object.entries(study.windows).map(([hand,notes])=>t[hand]+' · '+[...new Set(notes.map(noteName))].join('–')).join(' / ');
     const shift=study.moves[0];
@@ -516,7 +530,8 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
     const pick=named ? {study:courseStudy(tune),fresh:true} : pickStudy(level,variant,seen,randomSeed(),phase==='independent');
     study=pick.study;stage=phase;beat=0;result=null;answers=[];
     previewed.add(study.fingerprint);
-    guide=phase==='guided'?(preferredAid??guideFor(level)):phase==='reduced'?'start':'none';
+    guide=phase==='guided'?practiceAid():phase==='reduced'?'start':'none';
+    if(guide==='start')stage='reduced';
     assisted=phase!=='independent'||!pick.fresh;
     interrupted=pick.fresh?'':'freshUnavailable';
     editing=false;
@@ -580,6 +595,9 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
     return cueFor(variant,lang)||info().goal;
   }
   function playScreen(reset=false){
+    scoreView?.clear();
+    // Let the audio device wake up while the player reads the score.
+    if(source==='midi' && connectedDevices().length)void preloadMetronome().catch(()=>{});
     view='play';panel.dataset.screen=view;
     output.replaceChildren();
     heading();
@@ -706,7 +724,9 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
   }
   function onBeat(pos,count,c){
     if(!panel.open||view!=='play')return;
+    const independent=stage==='independent'&&!assisted;
     if(pos<0){
+      if(!independent)scoreView.highlight(pos,c.quarterMs);
       const counter=$('.rp-beat'), text=count?String(count):'…';
       if(counter.textContent===text)return;
       counter.textContent=text;
@@ -715,20 +735,21 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
       if($('.rp-cue span').textContent!==detail)$('.rp-cue span').textContent=detail;
       return;
     }
-    if(player.listening) { listenBeat=pos;scoreView.highlight(pos);return; }
+    if(player.listening) { listenBeat=pos;scoreView.highlight(pos,c.quarterMs);return; }
     if (!timing) {
       timing=true;
       $('.rp-cue b').textContent=t.keepPlaying;
     }
-    if(beat===0 || Math.floor(pos*2)!==Math.floor(beat*2))showCue(pos);
+    if(beat===0 || Math.floor(pos*2)!==Math.floor(beat*2)){
+      showCue(pos);
+      const counter=$('.rp-beat');
+      const text=independent?study.meter:String(1+Math.floor(pos/c.unit+c.pickup)%c.perBar);
+      if(pos<study.beats && counter.textContent!==text)counter.textContent=text;
+    }
     beat=Math.min(pos,study.beats);
     if(current?.readingResume)current.readingResume.beat=beat;
-    const independent=stage==='independent'&&!assisted;
-    const counter=$('.rp-beat');
-    const text=independent?study.meter:String(1+Math.floor(pos/c.unit+c.pickup)%c.perBar);
-    if(pos<study.beats && counter.textContent!==text)counter.textContent=text;
     if(independent)scoreView.follow(beat);
-    else scoreView.highlight(beat);
+    else scoreView.highlight(beat,c.quarterMs);
   }
   async function run(firstKey, timestamp){
     if(player.playing)return interrupt('paused',true);
@@ -737,19 +758,28 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
       try{await initMidi();}catch { /* The input selector remains available. */ }
       if(!connectedDevices().length){editing=true;interrupted='disconnected';return playScreen();}
     }
+    // A direct first key is already sounding. Start moving before the first
+    // notebook write and let the audio clock maintain alignment from there.
+    beat=0;scoreView.clear();scoreView.showBar(0);timing=false;
+    if(firstKey!=null && (assisted||stage!=='independent'))scoreView.highlight(0,clock().quarterMs);
     if(draft && !await commitStudy())return;
     if(!panel.open || document.hidden || leaving)return;
+    if(source==='midi'&&!connectedDevices().length)return interrupt('disconnected');
     startReading();
     focusFrame();
     if(interrupted && interrupted!=='freshUnavailable')interrupted='';
-    beat=0;scoreView.clear();scoreView.showBar(0);timing=false;
     lastInput='';
     $('.rp-cue').removeAttribute('role');
     $('.rp-cue').innerHTML=cue(t.countInPlay,t.countWait.replace('{n}',clock().count));
     checkpoint(true);
     player.play(study,bpm,source,metronome,firstKey,timestamp);
     updateButtons();
-    paint();
+    // The controls may change the page height. Keep the existing engraving
+    // and its running guide when the first MIDI note starts the clock.
+    if(player.playing){
+      fitPages($('[data-paper]'),0);
+      focusFrame();
+    }
   }
   function interrupt(reason,manual=false){
     player.stop();assisted=true;interrupted=reason;
@@ -768,7 +798,7 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
     if(!events.length){
       interrupt('empty');return;
     }
-    const performance=evaluatePerformance(study,{bpm,events,completed:true,click:metronome});
+    const performance=evaluatePerformance(study,{bpm,events,completed:true,click:metronome,includeCue:true});
     const scores=combinePerformances([...evals,performance]);
     if(eligible&&!scores.sufficient&&evals.length<7){
       evals.push(performance);pieces.push(study);
@@ -801,7 +831,8 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
     result.destination=destination;
     const bar=scores?.focusBar;
     const focusStudy=pieces[scores?.focusStudy]||study;
-    const first=focusStudy.firstBarNumber??(clockFor(focusStudy,bpm).pickup?0:1);
+    const {unit,pickup}=clockFor(focusStudy,bpm);
+    const first=focusStudy.firstBarNumber??(pickup?0:1);
     trail.push({study:focusStudy,label:title()+' · '+t[stage]+' · '+bpm+' bpm',msg,detail:scores? scores.correct+'/'+scores.total+' '+t.notes+' · '+scores.onTime+'/'+scores.groups+' '+t.timing:info().goal});
     example=focusStudy;
     if(bar!=null){study=focusStudy;beat=0;}
@@ -813,14 +844,18 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
     const metrics=scores?[
       [scores.correct+'/'+scores.total,t.notes],[scores.onTime+'/'+scores.groups,t.timing],
       ...(scores.targets?[[scores.targetsHit+'/'+scores.targets,t.targets]]:[]),
-      ...(scores.extras?[[scores.extras,t.extra]]:[]),
+      ...(scores.extras?[[scores.extras,scores.extras===1?t.extraOne:t.extra]]:[]),
       ...(!scores.continuous?[[t.no,t.continuity]]:[]),
     ]:[];
-    const review=bar!=null?t.reviewBar+' · '+(bar+first)+(scores.lateBars?.includes(bar)?' · '+t.late:''):'';
+    const issue=scores?.focusIssue;
+    const pulse=issue?.at==null?null:1+issue.at/unit+(bar===0?pickup:0);
+    const location=bar==null?'':t.reviewBar.replace('{n}',bar+first)+
+      (Number.isInteger(pulse)?' · '+t.reviewBeat.replace('{n}',pulse):'');
+    const detail=issue?t[issue.reason].replace('{note}',issue.note?noteName(issue.note):''):'';
     showOutput('result',`<div class="rp-page-result">
       ${status?`<strong role="status">${passed?'✓ ':''}${esc(status)}</strong>`:''}
       ${metrics.length?`<div class="rp-metrics">${metrics.map(([v,k])=>`<span><b>${esc(v)}</b> ${esc(k)}</span>`).join('')}</div>`:''}
-      ${review?`<strong>${esc(review)}</strong>`:''}
+      ${location?`<span><strong>${esc(location)}</strong> · ${esc(detail)}</span>`:''}
       <div class="rp-result-actions">
         ${bar!=null?button('drill',t.drill):''}
         ${page&&study.barOffset==null?button('next:'+stage,t.repeat,target?'':'rp-primary'):''}
@@ -885,6 +920,7 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
     if(current)pause();
     if(!panel.open)return;
     stopClock();
+    scoreView?.clear();
     $('.rp-leave')?.close();
     cancelAnimationFrame(resizeFrame);
     wide.removeEventListener('change',resizeDrawer);
@@ -992,7 +1028,7 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
       case 'play':return run();
       case 'listen':return listen();
       case 'metro':metronome=!metronome;return $('[data-rp=metro]').setAttribute('aria-pressed',String(metronome));
-      case 'help':editing=false;assisted=true;guide=guideFor(level);checkpoint(player.playing);return playScreen();
+      case 'help':editing=false;assisted=true;guide=preferredAid==='none'?guideFor(level):practiceAid();checkpoint(player.playing);return playScreen();
       case 'previousPage':case 'nextPage':return turn(key==='nextPage'?1:-1);
       case 'more':return fresh(stage,true);
       case 'answer':{
@@ -1009,7 +1045,7 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
         if(!focus)return;
         const {drillStudy}=await import('./drill.js');
         study=drillStudy(focus,result.scores.focusBar);
-        stage='guided';assisted=true;guide=guideFor(level);beat=0;interrupted='';
+        guide=practiceAid();stage=guide==='start'?'reduced':'guided';assisted=true;beat=0;interrupted='';
         playScreen(true);scoreView.showBar(study.targetBar);return;
       }
     }
@@ -1021,7 +1057,12 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
     if(view==='play'){
       if(key!=null&&!startsOnBeat())return;
       busy=true;
-      void run(key,timestamp).catch(reportError).finally(()=>{busy=false;});
+      const cancelStart=player.prepareMidiStart(key,timestamp);
+      void run(key,timestamp).catch(reportError).finally(()=>{
+        cancelStart();
+        if(!player.playing)scoreView?.clear();
+        busy=false;
+      });
     }else if(['result','more'].includes(view)){
       acceptAfter=performance.now()+350;
       output.querySelector('.rp-primary')?.click();
@@ -1029,7 +1070,7 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
   }
 
 
-  const stopKeys=onMidi('note',e=>midiAction(e.midi,isNative?performance.now():e.timestamp));
+  const stopKeys=onMidi('note',e=>midiAction(e.midi,e.timestamp));
   let pedalDown=false;
   const stopPedal=onMidi('control',e=>{
     if(e.controller!==64)return;
@@ -1072,11 +1113,10 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
     }
     if(e.target.matches('[data-tempo]'))changeTempo(e.target.value);
     if(e.target.matches('[data-aid]')){
-      guide=e.target.value;
-      if(stage!=='independent'){
-        stage=guide==='start'?'reduced':'guided';
-        preferredAid=guide==='start'?null:guide;
-      }
+      if(!aids.includes(e.target.value))return;
+      preferredAid=guide=e.target.value;
+      try{localStorage.setItem(aidKey,guide);}catch { /* Keep the in-memory preference. */ }
+      if(stage!=='independent')stage=guide==='start'?'reduced':'guided';
       assisted=true;checkpoint(player.playing);
       playScreen();
       $('[data-aid]').focus({preventScroll:true});

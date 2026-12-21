@@ -1,3 +1,5 @@
+2026-12-21 · PRACTICE-02/04 — [Reading guide and MIDI feedback](captures/reading/2026-12-21-guide-05/README.md). The browser guide kept moving through an 800 ms main-thread stall. The repeated Mi now keeps its pitch credit when played early. Next, check startup and steady motion against the metronome on the Android tablet with the CLP-845.
+
 2026-12-21 · PROFILE-01 — [Manual welcome and journal links](captures/profile/2026-12-21-journal-comments-01/README.md). Review the two browser destinations and the manual Welcome entry with Miguel. Device handoff and live comment activation remain open.
 
 2026-12-21 · PRACTICE-02/04 — [Reading timer and Finish](captures/reading/2026-12-21-finish-04/README.md). Check the header timer and the two choices in mixed practice with Miguel. The full browser app preserved the paused block, score and tempo on return. Native feedback remains open.

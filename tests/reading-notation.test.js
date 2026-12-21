@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateStudy, variantsFor } from '../src/reading/studies.js';
-import { scoreLayout, writtenInterval, beatMarks } from '../src/reading/notation-layout.js';
+import { scoreLayout, writtenInterval, beatMarks, guidePath, cursorX } from '../src/reading/notation-layout.js';
 import { renderScore } from '../src/reading/notation.js';
 
 test('diatonic movement uses spelling, octave, direction and inclusive distance', () => {
@@ -145,13 +145,13 @@ test('real engraving keeps the written score stable and retires movement hints',
   assert(draw(18,'groups').nodes.some(n => n.attrs.class === 'vf-beam'));
   const { control,nodes } = draw(20,'march');
   const line = nodes.at(-1);
-  assert.equal(line.attrs.visibility,'hidden');
+  assert.equal(line.hidden,true);
   control.highlight(0);
-  assert.equal(line.attrs.visibility,'visible');
+  assert.equal(line.hidden,false);
   control.clear();
   control.follow(17);
   assert(host.scrollTop > 0);
-  assert.equal(line.attrs.visibility,'hidden');
+  assert.equal(line.hidden,true);
   control.showBar(0);
   assert.equal(host.scrollTop,0);
 });
@@ -183,6 +183,25 @@ test('phone engraving reduces both clefs and the metre and keeps the key and cur
     assert.ok(control.rows[0].bars[0].left < (mobile ? 65 : 130));
     control.highlight(0);
     const x=control.rows[0].bars[0].xAt(0);
-    assert.equal(all.at(-1).attrs.transform,'translate('+x+' 0)');
+    assert.equal(all.at(-1).style.transform,'translate3d('+x*(mobile ? .8 : 1)+'px,0px,0)');
+  }
+});
+
+test('the guide approaches beat one, crosses bar lines evenly and changes lines without a diagonal',()=>{
+  const study={meter:'4/4',bars:Array.from({length:4},()=>({beats:4,events:[]}))};
+  const {rows,bars}=scoreLayout(study,{width:800,size:14});
+  const points=guidePath(rows);
+  const stride=bars[0].width/4;
+  assert.equal(points[0].beat,-.5);
+  assert.equal(points[0].x,bars[0].left);
+  for(let i=0;i<8;i++){
+    assert.equal(points[i+1].beat,i);
+    assert.ok(Math.abs(points[i+1].x-points[1].x-i*stride)<1e-6);
+  }
+  assert.ok(Math.abs(cursorX(bars,bars[1],7.25)-points[1].x-7.25*stride)<1e-6);
+  for(let i=1;i<points.length;i++){
+    const a=points[i-1], b=points[i];
+    if(a.top!==b.top)assert.equal(a.beat,b.beat);
+    else assert.ok(a.x<=b.x && a.beat<b.beat);
   }
 });

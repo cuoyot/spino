@@ -10,6 +10,10 @@ Scores use black notes and staff lines on white paper in both themes. Switching 
 
 In guided reading, **MIDI connected** and the device name appear beside the keyboard icon. Open **Settings → Music** to choose a piece. **Listen** plays the score on the sampled grand piano. With MIDI, play the first note to start immediately. That note counts. For a count-in, press the sustain pedal or ▶. Use the count-in when the score begins with a rest. On the result screen, press a key or the sustain pedal to follow the highlighted action. During playback the pedal does not advance the exercise. With note names enabled, compare the suggested note with the key you played and keep going through mistakes. Pressing ▶ after a pause starts the piece again as practice.
 
+SPino remembers your **Visual aids** choice on this device for the next guided exercises, even after you close the app. Independent level checks start without aids. A paused exercise keeps the settings you were using.
+
+With a count-in, the red line reaches the first note on the opening beat. After a MIDI take, the highlighted bar shows where to practise. Read the message below the music for the reason. If you play every single note of a melody in order, an early or late note still counts as a correct pitch. Check **On time** separately.
+
 ## Prepare repertoire practice
 
 Choose **Repertoire**, then **With piano**. Set the total duration and optional **Warm-up**, then tap one or more pieces on your stand. Tap a selected piece again to remove it. **Search your repertoire** finds other pieces by title or composer; you can select several before choosing **Done**. Pieces selected from the rest of the repertoire remain visible in preparation without moving them onto your stand.

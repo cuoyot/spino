@@ -1,0 +1,15 @@
+<es-ES>
+La guía de lectura avanza con más fluidez. La primera nota MIDI inicia el ejercicio y cuenta una sola vez. Si prefieres una cuenta previa, usa el pedal o «Empezar lectura». El resultado distingue las notas correctas de las que tocaste antes o después del pulso y te indica qué revisar. Las ayudas visuales se mantienen entre ejercicios.
+</es-ES>
+<en-US>
+The reading guide moves more smoothly. Your first MIDI note starts the exercise and counts once. For a count-in, use the pedal or tap “Start reading”. Results distinguish correct pitches from early or late notes and show what to practise. Your visual aids carry over to the next exercise.
+</en-US>
+<ca>
+La guia de lectura avança amb més fluïdesa. La primera nota MIDI inicia l’exercici i compta una sola vegada. Si prefereixes un compte enrere, fes servir el pedal. El resultat diferencia les notes correctes de les que has tocat abans o després del pols i t’indica què cal revisar. Les ajudes visuals es mantenen entre exercicis.
+</ca>
+<de-DE>
+Die Leselinie bewegt sich flüssiger. Die erste MIDI-Note startet die Übung und zählt einmal. Zum Einzählen drückst du das Pedal. Die Auswertung zeigt, ob die Tonhöhe stimmt und ob du zu früh oder zu spät gespielt hast. Du siehst, was du üben kannst. Deine Lesehilfen bleiben für die nächsten Übungen gespeichert.
+</de-DE>
+<hu-HU>
+A kottaolvasást segítő vonal egyenletesebben halad. Az első MIDI-hang elindítja a gyakorlatot, és csak egyszer számít. Ha beszámolást szeretnél, nyomd le a pedált. Az értékelés külön jelzi a helyes hangokat és a korai vagy késői belépéseket. Azt is megmutatja, mit érdemes gyakorolni. A vizuális segítségek beállításai megmaradnak a gyakorlatok között.
+</hu-HU>

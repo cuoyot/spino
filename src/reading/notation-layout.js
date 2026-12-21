@@ -132,8 +132,27 @@ export function cursorX(bars, bar, beat) {
   const next = bars[bar.index + 1];
   const last = bar.runs.at(-1);
   const local = beat - bar.start;
-  if (next?.row !== bar.row || local < last.at) return bar.xAt(local);
+  if (local < last.at) return bar.xAt(local);
+  // Only half a slot remains at the end of a system. Reach the edge at
+  // playing speed, then hold there until the next system begins.
+  if (next?.row !== bar.row) return last.x + last.w * Math.min(.5, (local - last.at) / (last.end - last.at));
   return last.x + (next.runs[0].x - last.x) * (local - last.at) / (last.end - last.at);
+}
+
+// Equal offsets on two different systems give a clean line break. Interpolating
+// between those positions would send the guide diagonally across the score.
+export function guidePath(rows) {
+  const first = rows[0].bars[0];
+  const points = [{ beat:-first.runs[0].end / 2, x:first.left, top:0 }];
+  for (const { bars, top } of rows) {
+    for (const bar of bars) {
+      for (const run of bar.runs) points.push({ beat:bar.start + run.at, x:run.x, top });
+    }
+    const last = bars.at(-1), run = last.runs.at(-1);
+    const x = last.left + last.width;
+    points.push({ beat:last.end - (run.end - run.at) / 2, x, top }, { beat:last.end, x, top });
+  }
+  return points;
 }
 
 // Beat labels consume only sounding time. A quarter-note pickup in 4/4 is 4,

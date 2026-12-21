@@ -120,6 +120,42 @@ test('output timestamps interpolate delayed frames and never reverse the playhea
   assert.equal(outputClock({currentTime:10,baseLatency:.01,outputLatency:.03})(9000),9960);
 });
 
+test('briefly missing or noisy output samples do not jump or freeze the reading clock',()=>{
+  let stamp;
+  const context={baseLatency:.005,getOutputTimestamp:()=>stamp};
+  const read=outputClock(context);
+  let previous;
+  for(let frame=0;frame<60;frame++){
+    const now=1000+frame*16;
+    // The device renders 85 ms ahead but only reports 5 ms of latency.
+    context.currentTime=(now+85)/1000;
+    const noise=frame===32?80:frame===45?-80:0;
+    stamp=frame>=2 && frame<27?{contextTime:0,performanceTime:0}
+      :{contextTime:(now+noise)/1000,performanceTime:now};
+    const position=read(now);
+    if(frame<32)assert.equal(position,now);
+    if(frame)assert.ok(Math.abs(position-previous-16)<2,`frame ${frame}: ${position-previous} ms`);
+    previous=position;
+  }
+});
+
+test('a stale output timestamp gives way to the render clock and recovers when output returns',()=>{
+  let stamp={contextTime:1,performanceTime:1000};
+  const context={baseLatency:.005,outputLatency:.01,getOutputTimestamp:()=>stamp};
+  const read=outputClock(context);
+  let position;
+  for(let frame=0;frame<=320;frame++){
+    const now=1000+frame*16;
+    context.currentTime=(now+85)/1000;
+    if(frame>160)stamp={contextTime:now/1000,performanceTime:now};
+    const previous=position;
+    position=read(now);
+    if(frame)assert.ok(Math.abs(position-previous-16)<=3.01);
+    if(frame===160)assert.ok(Math.abs(position-now-70)<.01);
+    if(frame===320)assert.ok(Math.abs(position-now)<.01);
+  }
+});
+
 test('cursor crosses the barline at constant velocity between consecutive quarter notes',()=>{
   const {bars}=scoreLayout(study('4/4',[4,4,4,4]),{width:800,size:14});
   assert.equal(bars[0].row,bars[1].row);

@@ -1,7 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { combinePerformances, evaluatePerformance, gradeManual, progressFor } from '../src/reading/assessment.js';
+import { readingCopy } from '../src/reading/copy.js';
+import { compactScores } from '../src/reading/flow.js';
 import { generateStudy, variantsFor, pitchToMidi } from '../src/reading/studies.js';
+import { tuneStudy } from '../src/reading/tunes.js';
 
 function piece(level = 8, length = 4) {
   return {
@@ -33,6 +36,40 @@ function play(study, bpm = 60) {
 
 const score = (study, events = play(study), opts = {}) =>
   evaluatePerformance(study, { bpm: 60, completed: true, events, ...opts });
+
+test('a repeated E across a beat boundary is a timing issue in an otherwise exact melody', () => {
+  const study = tuneStudy(-102);
+  const events = play(study);
+  assert.deepEqual(events.map(e=>e.midi), [64,62,60,62,64,64,62,60]);
+  // The initiating E is already included, exactly once, at time zero.
+  events[5].time = 4450;
+  events[6].time = 5700;
+  for (const click of [true,false]) {
+    const result = score(study, events, { click });
+    assert.deepEqual([result.correct,result.total,result.extras], [8,8,0]);
+    assert.deepEqual([result.onTime,result.groups,result.targetsHit,result.targets], [6,8,1,2]);
+    assert.equal(result.focusBar,1);
+    assert.deepEqual(result.lateBars,[]);
+  }
+  events[5].time = 5600;
+  events[6].time = 6000;
+  const late = score(study,events,{click:true});
+  assert.deepEqual([late.correct,late.extras,late.onTime], [8,0,7]);
+  assert.deepEqual(late.lateBars,[1]);
+});
+
+test('an octave error, correction, omitted or additional E cannot count as a perfect sequence', () => {
+  const study = tuneStudy(-102);
+  const events = play(study);
+  const wrongStart = [{midi:76,time:0}, ...events.slice(1)];
+  assert.equal(score(study,wrongStart).correct,7);
+  const corrected = score(study,[...wrongStart,{midi:64,time:90}]);
+  assert.deepEqual([corrected.correct,corrected.extras],[7,1]);
+  const missing = score(study,events.filter((_,i)=>i!==5));
+  assert.deepEqual([missing.correct,missing.extras],[7,0]);
+  const additional = score(study,[...events,{midi:64,time:4350}]);
+  assert.deepEqual([additional.correct,additional.extras],[8,1]);
+});
 
 test('measured reading separates first pitches, timing groups and changes of bass', () => {
   const study = piece();
@@ -371,4 +408,51 @@ test('a missing middle note or a rolled triad does not earn the simultaneous tar
   assert.equal(score(study,hits.filter((_,i)=>i!==1)).targetsHit,full.targets-1);
   hits[1].time+=180;
   assert.ok(score(study,hits).targetsHit<full.targets);
+});
+
+test('a practice cue locates the written note in the highlighted piece without changing saved evidence', () => {
+  const study = tuneStudy(-102);
+  const notes = play(study);
+  const cue = hits => score(study, hits, { includeCue: true, click: true });
+  assert.equal(cue(notes).focusIssue, undefined);
+  notes[5].time = 4450;
+  const early = cue(notes);
+  assert.deepEqual(early.focusIssue, { reason: 'earlyNote', at: 1, note: 'E4' });
+  assert.equal(early.correct, 8);
+  assert.equal(early.extras, 0);
+  const saved = score(study, notes, { click: true });
+  assert.ok(!('focusIssue' in saved));
+  assert.deepEqual(compactScores(early), compactScores(saved));
+  notes[5].time = 5600;
+  const late = combinePerformances([score(tuneStudy(-101)), cue(notes)]);
+  assert.equal(late.focusStudy, 1);
+  assert.equal(late.focusBar, 1);
+  assert.deepEqual(late.focusIssue, { reason: 'lateNote', at: 1, note: 'E4' });
+  assert.ok(!('focusIssue' in compactScores(late)));
+});
+
+test('practice cues distinguish pitch, omission, extra notes, holds and chords in every language', () => {
+  const study = tuneStudy(-102);
+  const events = play(study);
+  const reason = (study, hits) => score(study, hits, { includeCue: true }).focusIssue.reason;
+  assert.equal(reason(study, events.slice(1)), 'missingNote');
+  assert.equal(reason(study, [...events, { midi: 62, time: 7501 }]), 'extraEntry');
+  events[0].midi += 12;
+  assert.equal(reason(study, [...events, { midi: 64, time: 90 }]), 'differentNote');
+  const chord = generateStudy(16, 5, { variant: 'third' });
+  const hits = play(chord);
+  hits.find((e, i) => e.time === hits[i + 1]?.time).time += 180;
+  assert.equal(reason(chord, hits), 'splitEntry');
+  const bass = generateStudy(7, 23, { variant: 'quarters' });
+  const held = play(bass);
+  held.find(e => e.midi === 48).duration = 100;
+  assert.equal(reason(bass, held), 'shortHold');
+  delete held.find(e => e.midi === 48).duration;
+  assert.equal(score(bass, held, { includeCue: true }).focusIssue, undefined);
+  for (const lang of ['en', 'es', 'ca', 'de', 'hu']) {
+    const copy = readingCopy(lang);
+    for (const key of ['reviewBar', 'reviewBeat']) assert.match(copy[key], /\{n\}/);
+    for (const key of ['differentNote', 'missingNote', 'earlyNote', 'lateNote', 'shortHold']) assert.match(copy[key], /\{note\}/);
+    for (const key of ['extraEntry', 'brokenRest', 'splitEntry', 'moveEntry']) assert.ok(copy[key]);
+  }
 });

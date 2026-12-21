@@ -1,0 +1,44 @@
+{
+  "id": "comments",
+  "date": "2026-12-21",
+  "es": {
+    "title": "¿Y si lo hablamos aquí?",
+    "paragraphs": [
+      "Quería saber cómo os va con SPino y qué cambiaríais. Y sigo queriendo que la app sea gratuita, que funcione sin conexión y que no recoja datos de quienes la usáis.",
+      "Al pensar en cómo seguir la conversación me di cuenta de que ya tenía un sitio para hacerlo. Este diario también está en la web. Así que he abierto los comentarios aquí, al pie de cada entrada.",
+      "Si hoy has practicado con SPino, ¿qué te habría venido bien poder hacer?"
+    ]
+  },
+  "en": {
+    "title": "What if we talked here?",
+    "paragraphs": [
+      "I wanted to know how you’re getting on with SPino and what you’d change. I still want the app to be free, work offline and collect no data about the people who use it.",
+      "As I thought about how to keep the conversation going, I realised I already had a place for it. This journal is on the web too. So I’ve opened up the comments here, at the end of each entry.",
+      "If you practised with SPino today, what do you wish you could have done?"
+    ]
+  },
+  "ca": {
+    "title": "I si en parlam aquí?",
+    "paragraphs": [
+      "Volia saber com us va amb SPino i què hi canviaríeu. I continuu volent que l’aplicació sigui gratuïta, que funcioni sense connexió i que no reculli dades de qui la fa servir.",
+      "Pensant com podíem seguir la conversa, em vaig adonar que ja tenia un lloc on fer-ho. Aquest diari també és al web. Així que he obert els comentaris aquí, al peu de cada entrada.",
+      "Si avui heu practicat amb SPino, què us hauria anat bé poder fer?"
+    ]
+  },
+  "de": {
+    "title": "Wie wäre es, wenn wir uns hier austauschen?",
+    "paragraphs": [
+      "Ich wollte wissen, wie ihr mit SPino zurechtkommt und was ihr ändern würdet. Mir ist weiterhin wichtig, dass die App kostenlos bleibt, offline funktioniert und keine Daten über euch sammelt.",
+      "Als ich darüber nachdachte, wie wir im Gespräch bleiben könnten, fiel mir auf, dass es dafür schon einen Ort gibt. Dieses Tagebuch gibt es auch im Web. Deshalb könnt ihr hier jetzt unter jedem Eintrag einen Kommentar schreiben.",
+      "Wenn ihr heute mit SPino geübt habt, was hättet ihr dabei gerne machen können?"
+    ]
+  },
+  "hu": {
+    "title": "Mi lenne, ha itt beszélgetnénk?",
+    "paragraphs": [
+      "Kíváncsi voltam, hogy boldogultok a SPinóval, és min változtatnátok. Továbbra is fontos nekem, hogy az alkalmazás ingyenes maradjon, internet nélkül is működjön, és ne gyűjtsön adatokat rólatok.",
+      "Amikor azon gondolkodtam, hogyan folytathatnánk a beszélgetést, rájöttem, hogy már van is rá helyünk. Ez a napló az interneten is olvasható. Ezért mostantól minden bejegyzés végén írhattok hozzászólást.",
+      "Ha ma a SPinóval gyakoroltatok, mi az, amit jó lett volna megtenni, de nem tudtatok?"
+    ]
+  }
+}

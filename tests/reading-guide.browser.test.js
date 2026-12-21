@@ -1,0 +1,156 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { writeFile } from 'node:fs/promises';
+import { openBrowser } from './browser.js';
+
+async function openBook(t) {
+  const { send, evaluate, url, errors } = await openBrowser(t, { companion:true, language:'es' });
+  const size = (width,height) => send('Emulation.setDeviceMetricsOverride',{width,height,mobile:true,deviceScaleFactor:1});
+  const wait = selector => evaluate(`new Promise((resolve,reject)=>{
+    let n=0;
+    const timer=setInterval(()=>{
+      if(document.querySelector(${JSON.stringify(selector)})){clearInterval(timer);resolve(true);}
+      else if(++n>600){clearInterval(timer);reject(Error(${JSON.stringify(selector)}));}
+    },20);
+  })`);
+  const click = async selector => {
+    await wait(selector);
+    await evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
+  };
+  const select = (key,value) => evaluate(`(()=>{
+    const element=document.querySelector('[data-${key}]');
+    element.value=${JSON.stringify(value)};
+    element.dispatchEvent(new Event('change',{bubbles:true}));
+  })()`);
+  async function visit() {
+    await click('.cp-nav [data-action=practice]');
+    await evaluate("__sr.midi.simulateDevices(['Test MIDI'])");
+    await click('[data-action=reading-path]');
+    await wait('.rp-midi');
+  }
+  await size(820,1180);
+  await send('Page.navigate',{url});
+  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'a',code:'KeyA',windowsVirtualKeyCode:65});
+  await send('Input.dispatchKeyEvent',{type:'keyUp',key:'a',code:'KeyA',windowsVirtualKeyCode:65});
+  await visit();
+  return { send, evaluate, errors, wait, click, select, visit };
+}
+
+test('a live MIDI start keeps the score and the guide moves while frame callbacks are delayed', {timeout:30000}, async t=>{
+  const { evaluate,errors,wait,click,select }=await openBook(t);
+  await click('[data-rp=map]');
+  await select('page','2');
+  await wait('.reading-guide:not([hidden])');
+  assert.equal(await evaluate("document.querySelector('.rp-page-head h2').textContent"),'El gato en la escalera');
+  const result=await evaluate(`(async()=>{
+    const guide=document.querySelector('[data-paper] .reading-guide');
+    const score=document.querySelector('[data-paper] svg');
+    const x=()=>guide.getBoundingClientRect().left;
+    const first=x();
+    const frame=window.requestAnimationFrame.bind(window);
+    const next=()=>new Promise(frame);
+    const midi=__sr.midi, start=performance.now();
+    const times=[0,1000,2000,3000,4000,4450,5700,7000];
+    [64,62,60,62,64,64,62,60].forEach((key,i)=>{
+      if(i===0)midi.simulateNote(key,true,start);
+      else setTimeout(()=>midi.simulateNote(key,true,start+times[i]),times[i]+5);
+      setTimeout(()=>midi.simulateNote(key,false,start+times[i]+200),times[i]+205);
+    });
+    // The animation must be installed before the notebook write resolves.
+    const motion=guide.getAnimations()[0];
+    if(!motion)throw Error('The initiating note did not start the guide');
+    await next();
+    const track=motion.effect.getKeyframes().map(k=>({x:new DOMMatrix(k.transform).m41,t:k.computedOffset*motion.effect.getTiming().duration}));
+    const samples=[];
+    // Keep sampling independently while the main playback loop misses updates.
+    const stopAt=performance.now()+650;
+    window.requestAnimationFrame=fn=>frame(function hold(now){
+      if(now<stopAt)frame(hold);
+      else fn(now);
+    });
+    try {
+      do {await next();samples.push({t:document.timeline.currentTime,x:x()});}
+      while(performance.now()<stopAt-20);
+    } finally {window.requestAnimationFrame=frame;}
+    await next();
+    return {first,track,samples,sameScore:score.isConnected,sameGuide:guide.isConnected,after:x()};
+  })()`);
+  assert.ok(result.sameScore && result.sameGuide);
+  const notes=result.track.slice(1,9);
+  const stride=notes[1].x-notes[0].x;
+  for(const [i,note] of notes.entries()){
+    assert.ok(Math.abs(note.x-notes[0].x-i*stride)<.01);
+    assert.ok(Math.abs(note.t-notes[0].t-i*1000)<.01);
+  }
+  const samples=result.samples, first=samples[0];
+  assert.ok(samples.length>3 && samples.at(-1).x-first.x>stride*.4);
+  for(const sample of samples)assert.ok(Math.abs(sample.x-first.x-(sample.t-first.t)*stride/1000)<2);
+  await wait('.rp-metrics');
+  const summary=await evaluate("document.querySelector('.rp-page-result').innerText");
+  assert.match(summary,/8\/8/);
+  assert.match(summary,/6\/8/);
+  assert.doesNotMatch(summary,/extra/i);
+  assert.match(summary,/Compás 2 · pulso 2 · Se detectó Mi4 antes de tiempo/);
+  assert.equal(await evaluate("document.querySelector('.reading-guide').hidden"),true);
+  if(process.env.SPINO_GUIDE_EVIDENCE)await writeFile(process.env.SPINO_GUIDE_EVIDENCE+'/motion.json',JSON.stringify({result,summary},null,2)+'\n');
+  assert.deepEqual(errors,[]);
+});
+
+test('the sustain pedal gives a count-in and the guide meets the first note on the downbeat', {timeout:20000}, async t=>{
+  const {evaluate,errors,wait,click}=await openBook(t);
+  const count=await evaluate(`(async()=>{
+    const guide=document.querySelector('[data-paper] .reading-guide');
+    const x=()=>guide.getBoundingClientRect().left;
+    const first=x();
+    const start=performance.now();
+    __sr.midi.simulateControl(64,127);
+    __sr.midi.simulateControl(64,0);
+    const next=()=>new Promise(requestAnimationFrame);
+    while(!guide.getAnimations().length && performance.now()-start<2000)await next();
+    const motion=guide.getAnimations()[0];
+    const downbeat=motion.startTime+500;
+    while(document.timeline.currentTime<downbeat-850)await next();
+    const left=x();
+    while(document.timeline.currentTime<downbeat-250)await next();
+    const middle=x();
+    while(document.timeline.currentTime<downbeat)await next();
+    return {duration:downbeat-start,first,left,middle,downbeat:x()};
+  })()`);
+  assert.ok(count.duration>3900 && count.duration<5500);
+  assert.ok(count.left<count.middle && count.middle<count.first);
+  assert.ok(Math.abs(count.downbeat-count.first)<6);
+  await click('[data-rp=play]');
+  await wait('[data-rp=play]:not(.is-playing)');
+  assert.equal(await evaluate("document.querySelector('.reading-guide').getAnimations().length"),0);
+  assert.deepEqual(errors,[]);
+});
+
+test('the chosen visual aid survives page turns and reload without assisting a level check', {timeout:20000}, async t=>{
+  const { send,evaluate,errors,wait,click,select,visit }=await openBook(t);
+  for(const aid of ['start','pulse','none','names','focus','intervals']){
+    await click('[data-rp=prepare]');
+    await select('aid',aid);
+    await click('[data-rp=done]');
+    await click('[data-rp=nextPage]');
+    await click('[data-rp=prepare]');
+    assert.equal(await evaluate("document.querySelector('[data-aid]').value"),aid);
+    await click('[data-rp=done]');
+    await click('[data-rp=previousPage]');
+  }
+  await click('[data-rp=prepare]');
+  await select('aid','start');
+  await send('Page.reload');
+  await visit();
+  await click('[data-rp=map]');
+  await click('[data-rp="level:3"]');
+  await click('[data-rp=prepare]');
+  assert.equal(await evaluate("document.querySelector('[data-aid]').value"),'start');
+  await click('[data-rp=done]');
+  await click('[data-rp=map]');
+  await click('[data-rp=checkLevel]');
+  await wait('.cp-session [data-session-clock]');
+  await click('[data-rp=prepare]');
+  await wait('[data-rp=help]');
+  assert.equal(await evaluate("!!document.querySelector('[data-aid],.reading-guide:not([hidden])')"),false);
+  assert.deepEqual(errors,[]);
+});

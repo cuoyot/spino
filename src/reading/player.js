@@ -49,23 +49,48 @@ function schedulePreview(context, study, clock, voice) {
   return { start, stop };
 }
 
-export function createPlayer({ onBeat, onEnd, onInterrupt, onInput, onListenEnd }) {
-  let run = null;
+export function createPlayer({ onBeat, onEnd, onInterrupt, onInput, onListenEnd, nativeMidi = midi.isNative }) {
+  let run = null, pendingStart = null;
   const voices = new Map();
 
+  function midiStart(firstKey, timestamp) {
+    const now = performance.now();
+    const requested = !nativeMidi && Number.isFinite(timestamp) && timestamp >= 0 && timestamp <= now ? timestamp : now;
+    return { firstKey, requested, timestamp, last:requested, queued:[] };
+  }
+  // The key that opened a take is already accounted for. Collect the rest
+  // of its chord and any releases while the notebook commits the first block.
+  function prepareMidiStart(firstKey, timestamp) {
+    if (run || !Number.isInteger(firstKey)) return () => {};
+    const pending = pendingStart = midiStart(firstKey, timestamp);
+    return () => { if (pendingStart === pending) pendingStart = null; };
+  }
+  function queue(target, midi, timestamp, off = false) {
+    if (target.queued.length < 2048) target.queued.push({ midi, timestamp: timestamp ?? performance.now(), off });
+  }
+  function midiEvent({ midi:key, timestamp }, off) {
+    if (!pendingStart && run?.source !== 'midi') return;
+    // Android uses a different monotonic epoch. A direct MIDI start gives
+    // us an anchor for its deltas. Fall back to receipt on a clock reset
+    // or when the bridge supplies no timestamps.
+    if (nativeMidi) {
+      const first = pendingStart || run.first;
+      const now = performance.now();
+      const mapped = first?.timestamp > 0 && timestamp > 0 ? first.requested + (timestamp - first.timestamp) : now;
+      timestamp = first && mapped >= first.last && mapped <= now ? mapped : now;
+      if (first) first.last = timestamp;
+    }
+    if (pendingStart) return queue(pendingStart, key, timestamp, off);
+    (off ? noteOff : noteOn)(key, timestamp);
+  }
   function inputTime(timestamp) {
     const now = performance.now();
-    // Web MIDI and DOM events use performance time. Native timestamps may
-    // have a completely different epoch, so use receipt time for those.
-    const lag = timestamp > 0 && timestamp <= now ? now - timestamp : 0;
+    const lag = Number.isFinite(timestamp) && timestamp >= 0 && timestamp <= now ? now - timestamp : 0;
     return run.read(now) - run.origin - lag;
   }
   function noteOn(midi, timestamp) {
     if (!run || run.preview || run.events.length >= 2048) return;
-    if (!run.track) {
-      if (run.queued.length < 2048) run.queued.push({ midi, timestamp: timestamp ?? performance.now() });
-      return;
-    }
+    if (!run.track) return queue(run, midi, timestamp);
     const time = inputTime(timestamp);
     if (time < -run.clock.quarterMs * .24) return;
     noteOff(midi, timestamp);
@@ -75,18 +100,15 @@ export function createPlayer({ onBeat, onEnd, onInterrupt, onInput, onListenEnd 
     onInput?.(midi, time / run.clock.quarterMs);
   }
   function noteOff(midi, timestamp) {
-    if (run && !run.track) {
-      if (run.queued.length < 2048) run.queued.push({ midi, timestamp: timestamp ?? performance.now(), off: true });
-      return;
-    }
+    if (run && !run.track) return queue(run, midi, timestamp, true);
     const event = run?.down.get(midi);
     if (!event) return;
     event.duration = Math.max(0, inputTime(timestamp) - event.time);
     run.down.delete(midi);
   }
   const cleanups = [
-    midi.on('note', e => { if (run?.source === 'midi') noteOn(e.midi, midi.isNative ? undefined : e.timestamp); }),
-    midi.on('noteOff', e => { if (run?.source === 'midi') noteOff(e.midi, midi.isNative ? undefined : e.timestamp); }),
+    midi.on('note', e => midiEvent(e, false)),
+    midi.on('noteOff', e => midiEvent(e, true)),
     midi.on('devices', ds => { if (!ds.length && run?.source === 'midi') interrupt('disconnected'); }),
   ];
   function release(pointerId, timestamp) {
@@ -100,6 +122,7 @@ export function createPlayer({ onBeat, onEnd, onInterrupt, onInput, onListenEnd 
   function stop() {
     const current = run;
     run = null;
+    pendingStart = null;
     if (current) {
       clearTimeout(current.timeout);
       cancelAnimationFrame(current.frame);
@@ -137,11 +160,12 @@ export function createPlayer({ onBeat, onEnd, onInterrupt, onInput, onListenEnd 
     current.frame = requestAnimationFrame(() => tick(current));
   }
   async function start(study, bpm, { source, metronome, firstKey, timestamp, preview }) {
+    const first = source === 'midi' && Number.isInteger(firstKey)
+      ? pendingStart?.firstKey === firstKey ? pendingStart : midiStart(firstKey, timestamp)
+      : null;
     stop();
     const clock = clockFor(study, bpm);
-    const direct = source === 'midi' && Number.isInteger(firstKey);
-    const requested = timestamp > 0 && timestamp <= performance.now() ? timestamp : performance.now();
-    const current = run = { source, clock, events: [], down: new Map(), preview, queued: [] };
+    const current = run = { source, clock, events: [], down: new Map(), preview, first, queued: first?.queued ?? [] };
     try {
       const context = current.context = ac(false);
       if (context.state !== 'running') {
@@ -157,7 +181,7 @@ export function createPlayer({ onBeat, onEnd, onInterrupt, onInput, onListenEnd 
       context.addEventListener('statechange', current.stateChanged);
       current.read = outputClock(context);
       const now = performance.now();
-      const directStart = direct ? (current.read(now) - (now - requested)) / 1000 : undefined;
+      const directStart = first ? (current.read(now) - (now - first.requested)) / 1000 : undefined;
       current.track = preview ? schedulePreview(context, study, clock, preview)
         : scheduleStudy(context, clock, metronome, directStart);
       current.origin = current.track.start * 1000;
@@ -168,10 +192,10 @@ export function createPlayer({ onBeat, onEnd, onInterrupt, onInput, onListenEnd 
       }
       return;
     }
-    if (direct) {
-      const first = { midi: firstKey, time: 0 };
-      current.events.push(first);
-      current.down.set(firstKey, first);
+    if (first) {
+      const attack = { midi: firstKey, time: 0 };
+      current.events.push(attack);
+      current.down.set(firstKey, attack);
       onInput?.(firstKey, 0);
     }
     for (const e of current.queued) (e.off ? noteOff : noteOn)(e.midi, e.timestamp);
@@ -179,6 +203,7 @@ export function createPlayer({ onBeat, onEnd, onInterrupt, onInput, onListenEnd 
     tick(current);
   }
   return {
+    prepareMidiStart,
     get listening() { return !!run?.preview; },
     listen(study, bpm, voice = holdNote) {
       if (!Number.isFinite(bpm) || bpm <= 0 || !voice) return false;
