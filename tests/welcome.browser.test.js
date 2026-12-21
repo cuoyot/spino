@@ -20,6 +20,12 @@ async function start(t, language) {
       q.onsuccess=()=>{resolve(q.result);db.close()}};
   })`);
   await send('Page.navigate',{url});
+  await wait(`document.querySelector('.cp-today')`);
+  await evaluate('new Promise(resolve=>setTimeout(resolve,650))');
+  assert.equal(await evaluate('document.querySelector("#cp-walkthrough").open'),false);
+  assert.equal(await evaluate("localStorage.getItem('spino.walkthrough.v1')"),null);
+  await click('.cp-profile-nav');
+  await click('[data-action=welcome]');
   await wait(`document.querySelector('#cp-walkthrough[open] .cp-welcome')`);
   assert.equal(await evaluate('document.querySelectorAll(".cp-intents button").length'),3);
   return {send,evaluate,errors,wait,click,notebook};

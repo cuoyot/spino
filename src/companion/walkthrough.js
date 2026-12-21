@@ -52,5 +52,5 @@ export function createWalkthrough({navigate,restore,formDialog,storage=globalThi
  dialog.addEventListener('click',e=>{const action=e.target.closest('[data-tour]')?.dataset.tour;if(action==='skip')finish();if(action==='back'&&index>0){index--;render();}if(action==='next'){if(index===tourSteps.length-1)finish();else{index++;render();}}});
  dialog.addEventListener('cancel',e=>{e.preventDefault();finish();});
  window.addEventListener('resize',position);
- return {welcome,start(snapshot){if(dialog.open)return;original=snapshot;index=0;render();},needsIntroduction(){try{return !globalThis.__SPINO_DISABLE_TOUR&&storage.getItem(KEY)!=='done';}catch{return false;}},get open(){return dialog.open;}};
+ return {welcome,start(snapshot){if(dialog.open)return;original=snapshot;index=0;render();},get open(){return dialog.open;}};
 }

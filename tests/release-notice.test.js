@@ -65,9 +65,9 @@ test('7.0 introduces sight-reading once across the website beta and subsequent u
     en: 'sight-reading', es: 'lectura a primera vista', ca: 'lectura a vista',
     de: 'Vom Blatt spielen', hu: 'Lapról olvasás',
   })) {
-    const html = releaseNoticeMarkup('7.0.0-beta.1', language);
+    const html = releaseNoticeMarkup('7.0.0', language);
     assert.ok(html.includes(phrase));
-    assert.match(html, /20.*MIDI/);
+    assert.match(html, /28.*MIDI/);
     assert.doesNotMatch(html, /Studio|MusicXML/);
     assert.match(html, /data-action="feature-request"/);
   }

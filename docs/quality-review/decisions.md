@@ -1,3 +1,7 @@
+2026-12-21 · PROFILE-01 — [Manual welcome and journal links](captures/profile/2026-12-21-journal-comments-01/README.md). Miguel requested manual access to Welcome while testing SPino 7. The journal must also point readers to entries published between releases. Separate external links keep the bundled experience offline.
+
+2026-12-21 · PRACTICE-02/04 — [Reading timer and Finish](captures/reading/2026-12-21-finish-04/README.md). Miguel requested a visible reading timer, Finish in the header, the choice of Session or the named next block, and a close icon for staying. The proposed last-block action opens the summary. Standalone practice keeps Continue later. Visual acceptance remains open.
+
 2026-12-21 · PRACTICE-02/04 — [Phone engraving](captures/reading/2026-12-21-classics-03/README.md). The owner asked for smaller notes, a compact clef and metre, and removal of the brace on phones. The review build keeps the left barline, preserves the key signature, reduces all three size choices and uses the space after the clef on subsequent systems. Exact sizing and readable density await owner feedback.
 
 2026-12-21 · PRACTICE-02/04 — [Classical repertoire](captures/reading/2026-12-21-classics-03/README.md). The owner asked about public-domain classical repertoire. The proposed teaching arrangements use credited public-domain keyboard editions, with the editorial changes documented in the repertoire sources. They appear in the existing course and level index. They cannot earn an independent pass.

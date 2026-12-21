@@ -31,11 +31,21 @@ test('the journal has stable IDs, valid dates and readable translations', () => 
   }
   for (const lang of Object.keys(APP_LANGUAGES)) {
     const index = developerJournalMarkup(entries, '', lang);
+    const root='https://spinoapp.com/'+(lang==='es'?'':lang+'/')+'journal/';
+    const recent='href="'+root+'" target="_blank" rel="noopener noreferrer"';
+    assert.ok(index.includes(recent) && index.includes(journalCopy(lang).recent));
+    assert.equal(index.match(/https:/g).length,1);
+    assert.doesNotMatch(index, /<iframe|<script|\bsrc=/);
     assert.ok(index.includes(journalCopy(lang).title));
     if (entries.length > 1) assert.ok(index.includes(journalCopy(lang).latest));
     for (const entry of entries) {
       assert.ok(index.includes(`data-id="${entry.id}"`));
       const article = developerJournalMarkup(entries, entry.id, lang);
+      const url=root+entry.id+'/#comments';
+      assert.ok(article.includes('href="'+url+'" target="_blank" rel="noopener noreferrer"'));
+      assert.equal(article.includes(recent),entry===entries.at(-1));
+      assert.equal(article.match(/https:/g).length,entry===entries.at(-1)?2:1);
+      assert.doesNotMatch(article, /<iframe|<script|\bsrc=/);
       assert.match(article, /<article /);
       const date = entry.date ?? entry.month;
       assert.ok(article.includes(date ? `datetime="${date}"` : journalCopy(lang).memory));
@@ -77,6 +87,8 @@ test('Profile links to the journal and About separately without modifying the no
     const profile = profileMarkup(data, { lang });
     assert.equal(profile.match(/data-action="profile-journal"/g).length, 1);
     assert.ok(profile.includes(journalCopy(lang).title));
+    assert.match(profile, /data-action="welcome"/);
+    assert.match(profile, /data-action="walkthrough"/);
     assert.match(profile, /data-action="about"/);
   }
   assert.deepEqual(data, before);

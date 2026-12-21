@@ -1,3 +1,7 @@
+2026-12-21 · PROFILE-01 — [Manual welcome and journal links](captures/profile/2026-12-21-journal-comments-01/README.md). Review the two browser destinations and the manual Welcome entry with Miguel. Device handoff and live comment activation remain open.
+
+2026-12-21 · PRACTICE-02/04 — [Reading timer and Finish](captures/reading/2026-12-21-finish-04/README.md). Check the header timer and the two choices in mixed practice with Miguel. The full browser app preserved the paused block, score and tempo on return. Native feedback remains open.
+
 2026-12-21 · PRACTICE-02/04 — [Phone engraving](captures/reading/2026-12-21-classics-03/README.md). Review the new compact phone layout with Miguel, particularly the opening of the Bach arrangement and the key signature in the Petzold minuet. Confirm legibility on a physical phone and the full-size score on a tablet. The classical repertoire is also awaiting review.
 
 2026-12-21 · PRACTICE-02/04 — [Classical repertoire](captures/reading/2026-12-21-classics-03/README.md). The next musical review is the progression from the repeated Bach cell through the Petzold minuet and the chromatic changes in Chopin. Try the hand shifts at the piano. Review the teaching arrangements and their difficulty with the owner. Native feedback remains open.

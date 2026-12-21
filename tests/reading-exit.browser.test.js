@@ -2,8 +2,22 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { openBrowser } from './browser.js';
+import { readingFinishFlow } from './reading-finish-flow.js';
 
-test('Exit pauses reading, lets the learner stay, saves for later or opens the practice summary', {timeout:30000}, async t=>{
+test('Finish respects the timer, the next block and the last block of a mixed session', {timeout:30000}, async t=>{
+  const {send,evaluate,url,errors}=await openBrowser(t,{companion:true,language:'es'});
+  await send('Page.navigate',{url});
+  await evaluate(`(async()=>{
+    for(const selector of ['.cp-nav [data-action=practice]','[data-action=reading-path]']){
+      for(let i=0;i<300&&!document.querySelector(selector);i++)await new Promise(r=>setTimeout(r,20));
+      document.querySelector(selector).click();
+    }
+    return (${readingFinishFlow.toString()})(document);
+  })()`);
+  assert.deepEqual(errors,[]);
+});
+
+test('Finish pauses an individual reading, lets the learner stay, saves for later or opens the practice summary', {timeout:30000}, async t=>{
   const {send,evaluate,url,errors}=await openBrowser(t,{companion:true,language:'es-ES'});
   const folder=process.env.SPINO_EXIT_EVIDENCE;
   const wait=selector=>evaluate(`new Promise((resolve,reject)=>{

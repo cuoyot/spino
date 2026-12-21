@@ -36,15 +36,21 @@ dialog.rp[open]{display:flex;flex-direction:column;overflow:hidden}
 .rp .rp-leave::backdrop{background:rgba(6,15,32,.54)}
 .rp .rp-leave h2{font-size:22px}
 .rp .rp-leave p{font-size:15px;margin-bottom:8px}
-.rp .rp-leave button{width:100%;min-height:46px;flex-shrink:0}
-.rp .rp-leave button.rp-back{padding-bottom:6px}
+.rp .rp-leave>button{width:100%;min-height:46px;flex-shrink:0}
+.rp .rp-leave-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-8px -8px 4px 0}
+.rp .rp-leave-heading button{display:grid;place-items:center;flex:none;width:44px;padding:0;background:transparent;border-color:transparent;color:var(--theme-muted)}
 /* One notebook with a docked index on wide screens and a drawer on compact ones. */
 .rp [hidden]{display:none!important}
 .rp .rp-header{flex-wrap:nowrap;padding:7px clamp(8px,2.2vw,24px);background:var(--theme-panel);border-bottom:1px solid var(--theme-line);display:flex;align-items:center;gap:16px;flex:none}
 .rp .rp-menu,.rp .rp-exit,.rp .rp-nav-head button,.rp [data-rp=prepare]{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:44px;font-size:15px;flex:none;padding:8px 12px}
 .rp button svg{width:21px;height:21px;flex:none}
 .rp .rp-menu[aria-expanded=true]{background:var(--theme-tint);color:var(--theme-link);border-color:transparent}
-.rp .rp-heading{min-width:0;flex:1}
+.rp .rp-header .rp-timer{display:inline-flex;align-items:center;justify-content:center;flex:none;gap:7px;padding:6px 12px;color:#fff;background:#166e69;border-color:transparent}
+.rp .rp-header .rp-timer[data-running=false]{background:#855618}
+.rp .rp-timer .score-timer-state{display:none}
+.rp .rp-timer .pdf-time{font-size:19px;line-height:1.2;font-weight:700;min-width:4.5ch}
+.rp .rp-timer svg{width:16px;height:16px}
+.rp .rp-heading{min-width:0;flex:1;container-type:inline-size}
 .rp .rp-trail{font-size:clamp(15px,1.8vw,19px);font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rp-trail span{color:var(--theme-link);margin-right:8px}
 .rp .rp-midi{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
@@ -244,13 +250,28 @@ dialog.rp[open]{display:flex;flex-direction:column;overflow:hidden}
  .rp .rp-beat{font-size:14px}
  .rp .rp-cue .rp-tip span{font-size:13px;padding-block:5px}
 }
-@media(max-width:540px){
+@media(max-width:650px){
  .rp .rp-header{gap:8px}
  .rp .rp-header button{padding:6px;font-size:14px;gap:4px}
+ .rp .rp-header .rp-timer{gap:4px;padding-inline:7px}
+ .rp .rp-timer .pdf-time{font-size:16px;min-width:4ch}
+ .rp .rp-menu span{display:none}
  .rp .rp-header svg{width:17px;height:17px}
  .rp .rp-trail span,.rp .rp-trail b{display:block;overflow:hidden;text-overflow:ellipsis}
  .rp .rp-trail span{font-size:13px}
  .rp .rp-trail b{font-size:15px}
+}
+@container(max-width:155px){
+ .rp .rp-trail span{font-size:14px;margin:0}
+ .rp .rp-trail b{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+}
+@media(max-width:380px){
+ .rp .rp-header{padding-inline:5px;gap:4px}
+ .rp .rp-header .rp-timer{padding-inline:4px;gap:2px}
+ .rp .rp-header .rp-timer svg{width:14px}
+ .rp dialog.rp-leave{padding:16px}
+ .rp .rp-leave h2{font-size:18px}
+ .rp .rp-leave>button{padding-inline:6px;font-size:15px}
 }
 @media(max-width:599px),(max-height:599px){
  .rp .rp-frame{margin-inline:6px}

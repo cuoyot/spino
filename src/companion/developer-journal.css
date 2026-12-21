@@ -35,6 +35,14 @@
 }
 .cp-journal-author { display: flex; align-items: center; gap: 10px; font: italic 18px var(--journal-type); }
 .cp-journal-author::before { content: ''; width: 26px; height: 2px; background: var(--browse-teal); }
+#app-shell .cp-journal-comments { display:flex; align-items:center; gap:12px; margin-top:24px; padding:15px 16px; border-radius:14px; background:var(--theme-tint); color:var(--theme-link); font-size:16px; font-weight:650; line-height:1.3; text-decoration:none; }
+.cp-journal-comments svg { flex:none; }
+#app-shell .cp-journal-recent { display:inline-flex; gap:7px; align-items:center; min-height:44px; margin-top:6px; color:var(--theme-link); font-size:15px; line-height:1.35; font-weight:600; text-decoration:none; }
+#app-shell .cp-journal-recent:is(:hover,:focus-visible) span:first-child { text-decoration:underline; text-underline-offset:.18em; }
+.cp-journal-recent span:last-child { font-size:19px; }
+.cp-journal-comments small { display:block; font-size:13px; font-weight:450; color:var(--theme-muted); margin-top:3px; }
+.cp-journal-comments span:last-child { margin-left:auto; font-size:21px; }
+#app-shell .cp-journal-comments:is(:hover,:focus-visible) { outline:2px solid var(--theme-accent); }
 .cp-journal ol, .cp-journal-end { margin: 18px 0 0; padding: 0; list-style: none; }
 .cp-journal li, .cp-journal-end { border-top: 1px solid var(--line); }
 #app-shell .cp-journal .cp-journal-link {

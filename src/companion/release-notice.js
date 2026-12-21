@@ -60,29 +60,29 @@ const STUDIO_NEWS = {
 };
 const READING_NEWS = {
   en: [
-    ['20 sight-reading levels', 'Start with three notes in one hand. Add a simple bass line and learn to prepare changes of hand position.'],
+    ['28 sight-reading levels', 'Start with three notes in one hand. Add a simple bass line and learn to prepare changes of hand position.'],
     ['From guided to independent reading', 'Adjust note size and bar width. Use interval and pulse hints, then try a new piece without help. Review your progress with MIDI or self-assessment.'],
-    ["Developer journal", "Open Profile to read eight stories about how SPino grew."],
+    ["Developer journal", "Read the stories offline in Profile. Open the website for recent entries and comments."],
   ],
   es: [
-    ['20 niveles de lectura a primera vista', 'Empieza con tres notas en una mano. Añade un bajo sencillo y aprende a preparar los cambios de posición.'],
+    ['28 niveles de lectura a primera vista', 'Empieza con tres notas en una mano. Añade un bajo sencillo y aprende a preparar los cambios de posición.'],
     ['De la lectura guiada a la autónoma', 'Ajusta el tamaño de las notas y el ancho de los compases. Usa las pistas de intervalos y pulso, y prueba una pieza nueva sin ayudas. Revisa tu progreso con MIDI o una autoevaluación.'],
-    ["Diario del desarrollador", "Lee las ocho historias sobre el origen de SPino en Perfil."],
+    ["Diario del desarrollador", "Lee las historias sin conexión desde Perfil. En la web encontrarás las últimas entradas y los comentarios."],
   ],
   ca: [
-    ['20 nivells de lectura a vista', 'Comença amb tres notes amb una mà. Afegeix un baix senzill i aprèn a preparar els canvis de posició.'],
+    ['28 nivells de lectura a vista', 'Comença amb tres notes amb una mà. Afegeix un baix senzill i aprèn a preparar els canvis de posició.'],
     ['De la lectura guiada a l’autònoma', 'Ajusta la mida de les notes i l’amplada dels compassos. Fes servir les pistes d’intervals i pulsació i prova una peça nova sense ajudes. Revisa el progrés amb MIDI o una autoavaluació.'],
-    ["Diari del desenvolupador", "Llegeix les vuit històries sobre els orígens de SPino al Perfil."],
+    ["Diari del desenvolupador", "Llegeix les històries sense connexió des del Perfil. Al web trobaràs les darreres entrades i els comentaris."],
   ],
   de: [
-    ['Vom Blatt spielen in 20 Stufen', 'Beginne mit drei Noten in einer Hand. Ergänze einen einfachen Bass und lerne, Lagenwechsel vorzubereiten.'],
+    ['Vom Blatt spielen in 28 Stufen', 'Beginne mit drei Noten in einer Hand. Ergänze einen einfachen Bass und lerne, Lagenwechsel vorzubereiten.'],
     ['Schritt für Schritt selbstständig lesen', 'Passe Notengröße und Taktbreite an. Nutze Hinweise zu Intervallen und Puls und probiere dann ein neues Stück ohne Hilfen. Prüfe deinen Fortschritt mit MIDI oder per Selbsteinschätzung.'],
-    ["Entwicklertagebuch", "Lies im Profil acht Geschichten über die Entstehung von SPino."],
+    ["Entwicklertagebuch", "Lies die Geschichten im Profil offline. Auf der Website findest du die neuesten Einträge und Kommentare."],
   ],
   hu: [
-    ['Lapról olvasás 20 szinten', 'Kezdj három hanggal, egy kézzel. Adj hozzá egyszerű basszust, és tanuld meg előkészíteni a helyzetváltásokat.'],
+    ['Lapról olvasás 28 szinten', 'Kezdj három hanggal, egy kézzel. Adj hozzá egyszerű basszust, és tanuld meg előkészíteni a helyzetváltásokat.'],
     ['Segítséggel, majd önállóan', 'Állítsd be a hangjegyméretet és az ütemszélességet. Használd a hangközök és a lüktetés jelöléseit, majd próbálj ki egy új darabot segítség nélkül. Kövesd a haladásodat MIDI-vel vagy önértékeléssel.'],
-    ["Fejlesztői napló", "A profilban nyolc történetet olvashatsz a SPino születéséről."],
+    ["Fejlesztői napló", "A Profilban offline is olvashatod a történeteket. A legújabb bejegyzéseket és hozzászólásokat a weboldalon találod."],
   ],
 };
 export function releaseNoticeMarkup(version, language, {nativeReview = false} = {}) {

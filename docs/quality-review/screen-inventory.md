@@ -1,3 +1,7 @@
+2026-12-21 · PROFILE-01 — [Manual welcome and journal links](captures/profile/2026-12-21-journal-comments-01/README.md). PROFILE-01 includes separate Welcome and App tour rows. The journal index and newest entry link to the web index. Every article links to its own discussion. Responsive review passed with a synthetic notebook.
+
+2026-12-21 · PRACTICE-02/04 — [Reading timer and Finish](captures/reading/2026-12-21-finish-04/README.md). PRACTICE-02/04 covers the shared repertoire timer in the reading header, the mixed and single-block dialogs, suspended blocks and the final summary. The saved-session card and PDF controls are unchanged. Responsive review passed. Native review remains open.
+
 2026-12-21 · PRACTICE-02/04 — [Phone engraving](captures/reading/2026-12-21-classics-03/README.md). The reading engraver affects book pages, listening, takes, inline results, concept examples and history previews. Phone and tablet dimensions select their own scale. The full tablet staff and the PDF reader remain unchanged. The review includes portrait and landscape in the integrated browser app.
 
 2026-12-21 · PRACTICE-02/04 — [Classical repertoire](captures/reading/2026-12-21-classics-03/README.md). PRACTICE-02/04 now includes classical pages in levels 23, 24 and 27. The review covers the guided scores, page turns, Listen state and paused-session return. The reading notation now handles E minor, more accidentals and closer spacing on narrow pages. The PDF reader and saved-session card are unchanged.

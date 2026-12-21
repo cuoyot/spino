@@ -1,6 +1,6 @@
 # Developer journal
 
-Readers open **Profile → Developer journal**. Every entry is bundled with the app and available offline. The journal never uses a pianist’s saved notes or sync data.
+Readers open **Profile → Developer journal**. Entries present at build time are bundled for offline use. The localized web index can have newer entries. The index and newest bundled story link to that index, and each story links to its own web discussion. Opening these links is optional and the app never checks for updates in the background. Preserve each permanent ID in the site source across releases and languages. The journal never uses a pianist’s saved notes or sync data.
 
 ## Before each Google Play beta or stable release
 

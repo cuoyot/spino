@@ -68,7 +68,7 @@ import { editSession, sessionBlockMs, settleSuspendedBlocks } from './session-ed
 import { sessionMarkup, workPickerMarkup } from './session-view.js';
 import { freePracticeMarkup, metronomeSettings } from './free-practice.js';
 import { updateClockDisplay } from './clock-display.js';
-import { watchPracticeClock, practiceTotalMarkup } from './practice-clock.js';
+import { clock, watchPracticeClock, practiceTotalMarkup } from './practice-clock.js';
 import { createManagedPracticeWidget, updateManagedPracticeWidget, enableManagedWidgetMinimize } from './practice-widget.js';
 import { bindSessionDrag } from './session-drag.js';
 import { routineBuilderMarkup } from './routine-builder.js';
@@ -148,7 +148,6 @@ const journalEntries = Object.keys(journalFiles).sort().map(path => journalFiles
 const $ = s => document.querySelector(s);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const minutes = ms => Math.round(ms / 60000);
-const clock = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
 const dayLabel = date => new Intl.DateTimeFormat(getAppLanguage(), { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(date + 'T12:00:00'));
 const opts = (entries, selected) => entries.map(([value, label]) => `<option value="${esc(value)}" ${value === selected ? 'selected' : ''}>${esc(label)}</option>`).join('');
 const targets = selected => opts(TARGETS.map(t => [t.id, t.label]), selected);
@@ -924,7 +923,7 @@ export async function bootCompanion(reader) {
           await startSession({title:readingCopy(getAppLanguage()).course,context,blocks:[b]});
           return currentBlock()?.id===b.id?currentBlock():null;
         },
-        pause:pauseSession,
+        pause:pauseSession, elapsed:displayedBlockMs,
         save:()=>{
           // The learner can switch input between readings within one practice.
           // Mixed routines keep their context for the other blocks.
@@ -939,9 +938,14 @@ export async function bootCompanion(reader) {
             checkpoint();
           }
         },
-        exit:(finish,later)=>{
-          if(finish)return stopPracticeBlock();
-          if(later && data.active)return actions['leave-session']();
+        exit:async destination=>{
+          if(destination==='finish')return endSession();
+          if(destination==='later' && data.active)return actions['leave-session']();
+          if(destination==='nextBlock'){
+            try { await nextBlock(); }
+            catch(error){go('session');toast(localizeMessage(error.message));}
+            return;
+          }
           if(data.active)go('session');
         }
       });
@@ -1917,6 +1921,15 @@ export async function bootCompanion(reader) {
     'profile-photo-remove':async()=>{dialog.close();await savePhoto(null);toast(ui('Picture removed.','Foto eliminada.'));},
     'profile-appearance':()=>showDialog(ui('Appearance','Apariencia'),appearanceMarkup(data.preferences)+'<div class="cp-actions">'+btn('close-dialog',ui('Done','Hecho'))+'</div>'),
     'set-theme':async mode=>{if(!['light','dark','system'].includes(mode))return;data.preferences.theme=mode;applyTheme(mode);await persist();dialog.querySelectorAll('[data-action=set-theme]').forEach(b=>{const selected=b.dataset.id===mode;b.setAttribute('aria-pressed',String(selected));b.classList.toggle('primary',selected);});},
+    'welcome':()=>walkthrough.welcome({
+      reading: () => readingPath({firstLesson:!data.active}).catch(error=>toast(error.message)),
+      pdf: finish => {
+        workForm(null, null, finish);
+        dialog.querySelector('input[name=score]').click();
+      },
+      repertoire: () => go('repertoire'),
+      profile: actions['profile-edit'],
+    }),
     'walkthrough':()=>{if(dialog.open)dialog.close();walkthrough.start(routeSnapshot());},
     'feature-request':()=>requestFeature(getAppLanguage(),APP_VERSION,dialog,showDialog,formEnd),
     'release-notice-feedback':()=>{ window.location.href = 'mailto:support@spinoapp.com?subject=SPino%20feedback'; },
@@ -2095,18 +2108,6 @@ export async function bootCompanion(reader) {
       } catch (error) {
         toast(error.message==='stale'?t.stale:t.shareInvalid);
       } finally { receiving=false; }
-    });
-  }
-  if (!hadNotebook && !releaseNotice.pending && !data.active && !dialog.open && !root.hidden &&
-      view === 'home' && !scoreViewer && !openingScore && walkthrough.needsIntroduction()) {
-    walkthrough.welcome({
-      reading: () => readingPath({firstLesson:true}).catch(error=>toast(error.message)),
-      pdf: finish => {
-        workForm(null, null, finish);
-        dialog.querySelector('input[name=score]').click();
-      },
-      repertoire: () => go('repertoire'),
-      profile: actions['profile-edit'],
     });
   }
   releaseNoticeReady = true;

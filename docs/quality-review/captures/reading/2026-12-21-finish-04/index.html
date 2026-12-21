@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SPino · Reading timer and session</title>
+<style>
+body{margin:0;color:#ebf4ff;background:#090f1d;font:14px system-ui}
+iframe{border:0;display:block;width:100%;height:100dvh;transform-origin:top left}
+output{display:block;white-space:pre-wrap;padding:10px}
+output:empty{display:none}
+</style>
+<output></output><iframe title="SPino"></iframe>
+<script type="module">
+import {openPractice,build} from '../2026-12-21-harmony-02/bundle.js';
+import {readingFinishFlow} from '/tests/reading-finish-flow.js';
+import {inspectSettings,settingsViews} from '/tests/reading-settings-layout.js';
+const frame=document.querySelector('iframe'), report=document.querySelector('output');
+const params=new URLSearchParams(location.search);
+const doc=()=>frame.contentDocument, one=selector=>doc().querySelector(selector);
+const paint=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+const action=async key=>{one('[data-rp="'+key+'"]').click();await paint();};
+function resize(w,h){
+  const scale=Math.min(1,innerWidth/w,(innerHeight-report.offsetHeight)/h);
+  Object.assign(frame.style,{width:w+'px',height:h+'px',transform:'scale('+scale+')'});
+}
+async function checkLayout(){
+  const issues=[];
+  let count=0;
+  for(const lang of ['es','ca','en','de','hu']){
+    resize(1180,820);
+    await openPractice(frame,lang);
+    await readingFinishFlow(doc(),{check:false});
+    for (const [w,h,index=false] of settingsViews){
+      const key=[lang,w,h,index?'open':'closed'].join('-');
+      report.textContent=build+' · '+key+' · '+count;
+      resize(w,h);
+      await paint();
+      if(one('#rp-nav').hidden===index)await action('map');
+      doc().documentElement.dataset.theme=index?'light':'dark';
+      const check=(ok,message)=>{if(!ok)issues.push(key+' '+message);};
+      const header=one('.rp-header');
+      check(header.scrollWidth<=header.clientWidth+1,'header overflow');
+      for (const el of header.querySelectorAll('button')){
+        const r=el.getBoundingClientRect();
+        check(r.left>=0 && r.right<=w && r.height>=44 && el.scrollWidth<=el.clientWidth+1,el.dataset.rp);
+      }
+      if(!index || w>=1080){
+        await action('prepare');
+        for(const issue of inspectSettings(doc()).issues)check(false,issue);
+        await action('done');
+      }
+      await action('exit');
+      const box=one('.rp-leave'), r=box.getBoundingClientRect();
+      check(r.top>=0 && r.bottom<=h && box.scrollHeight<=box.clientHeight+1 && box.scrollWidth<=box.clientWidth+1,'dialog overflow');
+      check(box.querySelectorAll('button').length===3 && box.querySelector('[data-rp=nextBlock]'),'actions');
+      await action('stay');
+      count++;
+    }
+  }
+  return count+' layouts, '+issues.length+' issues\n'+issues.join('\n');
+}
+try{
+  if(params.get('check')==='layout'){
+    report.textContent=build+' · '+await checkLayout();
+  }else{
+    const sizes={phone:[390,844],narrow:[320,568],wide:[740,360],tablet:[820,1180],landscape:[1180,820]};
+    const size=sizes[params.get('size')];
+    if(size)resize(...size);
+    await openPractice(frame,'es');
+    const check=params.has('check');
+    const flow=params.has('single')?'Standalone reading':'Mixed session';
+    if(check)report.textContent='Checking '+flow.toLowerCase()+'…';
+    const result=await readingFinishFlow(doc(),{check,next:params.has('single')?null:'repertoire',prompt:params.has('finish')});
+    if(check)report.textContent=build+' · '+flow+' passed · '+JSON.stringify(result);
+  }
+} catch(e){report.textContent=build+' · '+e.message+'\n'+e.stack;}
+</script></html>

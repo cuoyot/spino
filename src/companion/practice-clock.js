@@ -1,6 +1,8 @@
 import { updateClockDisplay } from './clock-display.js';
 import { ui } from './locale.js';
 
+export const clock = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
+
 export const practiceTotalMarkup = () => `<div class="practice-total-clock" aria-label="${ui('Total practice time', 'Tiempo total de práctica')}"><span>${ui('Total', 'Total')}</span><b data-session-clock>0:00</b></div>`;
 
 export function updatePracticeTotal(container, info) {

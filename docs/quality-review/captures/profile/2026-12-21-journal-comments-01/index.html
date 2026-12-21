@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPino · Profile and journal</title>
+<style>
+body{margin:0;background:#090f1d;color:white;font:16px/1.5 system-ui}
+iframe{border:0;display:block;width:100%;height:100dvh;transform-origin:top left}
+output{white-space:pre-wrap;display:block}
+</style>
+<output></output><iframe title="SPino"></iframe>
+<script type="module">
+import {openProfile,build} from './bundle.js';
+const frame=document.querySelector('iframe'), output=document.querySelector('output');
+const args=new URLSearchParams(location.search);
+const lang=args.get('lang')||'es';
+async function review(language,mode){
+  const {find,doc}=await openProfile(frame,language);
+  const click=async selector=>(await find(selector)).click();
+  if(mode==='start')return;
+  await click('.cp-profile-nav');
+  const menu=await find('[data-action=welcome]');
+  if(mode==='profile'){menu.scrollIntoView({block:'center'});return;}
+  if(mode==='welcome'||mode==='test'){
+    menu.click();
+    await find('#cp-walkthrough[open] .cp-welcome');
+    if(doc.querySelectorAll('.cp-intents button').length!==3)throw Error('Missing choices');
+    if(mode==='welcome')return;
+    await click('[data-tour=skip]');
+    await click('[data-action=welcome]');
+    await find('#cp-walkthrough[open] .cp-welcome');
+    await click('[data-tour=skip]');
+    await click('[data-action=walkthrough]');
+    await click('#cp-walkthrough .cp-tour-card [data-tour=skip]');
+  }
+  await click('[data-action=profile-journal]');
+  const recent=await find('.cp-journal-recent');
+  const root='https://spinoapp.com/'+(language==='es'?'':language+'/')+'journal/';
+  if(recent.href!==root)throw Error(recent.href);
+  if(mode==='index')return;
+  const latest=await find('.cp-journal-latest');
+  latest.click();
+  const comments=await find('.cp-journal-comments');
+  if(comments.href!==root+latest.dataset.id+'/#comments' || !(await find('.cp-journal-recent')).href.endsWith('/journal/'))throw Error('Incorrect links');
+  comments.scrollIntoView({block:'center'});
+  await doc.fonts.ready;
+  for(const link of doc.querySelectorAll('.cp-journal a')){
+    const box=link.getBoundingClientRect();
+    if(box.left<0 || box.right>frame.clientWidth+1 || box.height<44 || link.target!=='_blank')throw Error('Link bounds '+link.outerHTML);
+  }
+  if(frame.contentWindow.performance.getEntriesByType('resource').some(e=>e.name.startsWith('https://spinoapp.com')))throw Error('Unexpected network request');
+}
+try{
+  if(args.has('check')){
+    output.textContent=build+'\n';
+    for(const [w,h,language] of [[320,568,'de'],[390,844,'es'],[844,390,'ca'],[800,1280,'en'],[1180,820,'hu']]){
+      frame.width=w;frame.height=h;
+      frame.style.cssText='width:'+w+'px;height:'+h+'px;transform:scale('+Math.min(1,innerWidth/w)+')';
+      await review(language,'test');
+      output.textContent+=[w,h,language,'PASS'].join(' ')+'\n';
+    }
+    output.textContent+='Finished';
+  }else await review(lang,args.get('view')||'index');
+}catch(error){output.textContent+=error.stack;}
+</script></html>

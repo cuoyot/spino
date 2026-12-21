@@ -15,7 +15,9 @@ import { createPlayer } from './player.js';
 import { midiIndicatorMarkup } from '../midi-indicator.js';
 import '../midi-indicator.css';
 import { connectedDevices, initMidi, isNative, refreshMidi, on as onMidi } from '../midi.js';
-import { localDate, uid } from '../companion/model.js';
+import { ACTIVITIES, localDate, uid } from '../companion/model.js';
+import { clock as formatTime, watchPracticeClock } from '../companion/practice-clock.js';
+import { updateScoreTimer } from '../companion/score-controls.js';
 import { icon } from '../companion/icons.js';
 import { paginateScore } from './pages.js';
 import { readingCourse, courseStudy, adjacentPage, afterReading } from './course.js';
@@ -41,7 +43,7 @@ const keyboard = (study,lang,labels=true) => {
 const randomSeed = ()=>crypto.getRandomValues(new Uint32Array(1))[0];
 const number = (v,lo,hi)=>Math.min(hi,Math.max(lo,Math.round(Number(v)||lo)));
 
-export function openPath({lang, data, block, begin, pause, resume, save, exit, firstLesson=false}) {
+export function openPath({lang, data, block, begin, pause, resume, elapsed, save, exit, firstLesson=false}) {
   const t=readingCopy(lang);
   const all=concepts(lang);
   const course=readingCourse(lang);
@@ -113,12 +115,13 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
   let placementStudy, placementLevel, browseChapter = Math.floor((level - 1) / 4);
   let listenBeat = 0, resizeFrame = 0;
   panel.innerHTML = `<header class="rp-header">
-    <button data-rp="map" aria-controls="rp-nav" class="rp-menu">
+    <button data-rp="map" aria-controls="rp-nav" aria-label="${esc(t.map)}" class="rp-menu">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16M5 8h1M5 12h1M5 16h1"/></svg>
-      ${esc(t.map)}</button>
+      <span>${esc(t.map)}</span></button>
     <div class="rp-heading"><h1 class="rp-trail"></h1><div class="rp-device"></div></div>
     <button data-rp="prepare" aria-expanded="false" aria-label="${esc(t.settings)}" title="${esc(t.settings)}">${icon('settings')}</button>
-    <button data-rp="exit" class="rp-exit">${icon('close')}${esc(t.leave)}</button>
+    <button data-rp="timer" class="rp-timer" aria-describedby="rp-elapsed"></button>
+    <button data-rp="exit" class="rp-exit">${esc(t.leave)}</button>
   </header>
   <div class="rp-workspace">
     <div class="rp-shade" data-dismiss></div>
@@ -154,6 +157,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     if(warning)warning.hidden=!!devices.length;
   }
   function heading(){
+    $('.rp-trail').title=title();
     $('.rp-trail').innerHTML=`<span>${esc(t.level)} ${level}</span> <b>${esc(info().title)}</b>`;
     $('.rp-device').innerHTML=source==='midi'?`<div class="rp-midi">${midiIndicatorMarkup()}<span role="status"></span></div>`:'';
     panel.dataset.input=source;
@@ -655,7 +659,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     const button=$('[data-rp=listen]');
     button.disabled=true;
     button.textContent='…';
-    // Exit must stay usable while the piano samples are loading.
+    // Keep Finish and the timer available while the piano samples load.
     const cancelled=new Promise(resolve=>{cancelVoiceLoad=resolve;});
     let voice;
     try { voice=await Promise.race([prepareGrand(study),cancelled]); }
@@ -832,32 +836,36 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     if(anchor)pages?.showBar(anchor);
     return true;
   }
+  function pauseReading(){
+    if(player.playing&&!player.listening)return interrupt('paused',true);
+    if(player.listening || cancelVoiceLoad){
+      cancelVoiceLoad?.();
+      player.stop();
+      endListen();
+    }
+    pausedByUser=true;
+    syncPractice();
+  }
   function askToLeave(){
     if(leaving)return;
     if(!current){cancelVoiceLoad?.();return close();}
-    const wasPlaying=player.playing&&!player.listening;
     const wasPaused=pausedByUser;
-    if(wasPlaying)interrupt('paused',true);
-    else {
-      if(player.listening || cancelVoiceLoad){
-        cancelVoiceLoad?.();
-        player.stop();
-        endListen();
-      }
-      pause();
-    }
     leaving=true;
-    const multiple=data().active?.blocks.length>1;
+    pauseReading();
+    const {blocks,blockIndex}=data().active;
+    const multiple=blocks.length>1;
+    const next=blocks[blockIndex+1];
     const pending=view==='questions'||view==='more';
+    const hint=pending?t.unfinished:multiple?'':t.leaveHint;
     const prompt=document.createElement('dialog');
     prompt.className='rp-leave';
     prompt.setAttribute('aria-labelledby','rp-leave-title');
-    prompt.setAttribute('aria-describedby','rp-leave-hint');
-    prompt.innerHTML=`<h2 id="rp-leave-title">${esc(t.leaveTitle)}</h2>
-      <p id="rp-leave-hint">${esc(pending?t.unfinished:t.leaveHint)}</p>
-      ${button('later',t.later,'rp-primary')}
-      ${button(multiple?'session':'finish',multiple?t.goSession:t.finish)}
-      ${button('stay',t.stay,'rp-back')}`;
+    if(hint)prompt.setAttribute('aria-describedby','rp-leave-hint');
+    prompt.innerHTML=`<div class="rp-leave-heading"><h2 id="rp-leave-title">${esc(t.leaveTitle)}</h2>
+      <button type="button" data-rp="stay" aria-label="${esc(t.stay)}" title="${esc(t.stay)}">${icon('close')}</button></div>
+      ${hint?`<p id="rp-leave-hint">${esc(hint)}</p>`:''}
+      ${multiple?button('session',t.goSession):button('later',t.later)}
+      ${next?button('nextBlock',t.nextBlock.replace('{name}',ACTIVITIES[next.type]),'rp-primary'):button('finish',t.finish,'rp-primary')}`;
     prompt.addEventListener('cancel',e=>{e.preventDefault();e.stopPropagation();stay();});
     panel.append(prompt);
     prompt.showModal();
@@ -865,7 +873,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
       prompt.close();
       prompt.remove();
       leaving=false;
-      if(!wasPlaying && !wasPaused)syncPractice();
+      if(!wasPaused)startReading();
       updateMidi(connectedDevices());
       acceptAfter=performance.now()+400;
       $('[data-rp=exit]').focus({preventScroll:true});
@@ -876,14 +884,28 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     if(player.playing&&!player.listening){assisted=true;checkpoint(true);}
     if(current)pause();
     if(!panel.open)return;
+    stopClock();
     $('.rp-leave')?.close();
     cancelAnimationFrame(resizeFrame);
     wide.removeEventListener('change',resizeDrawer);
     panel.close();panel.remove();observer.disconnect();stopMidiStatus();stopKeys();stopPedal();player.destroy();document.removeEventListener('visibilitychange',hidden);
-    return exit(dest==='finish',dest==='later');
+    return exit(dest);
   }
   // Count visible study time before the first exercise without creating an empty session.
   let pendingMs=0, pendingSince=null, pausedByUser=false;
+  const timer=$('[data-rp=timer]');
+  function readClock(){
+    // Use the same elapsed block time as Session, including earlier visits.
+    const preparation=pendingMs+(pendingSince==null?0:Math.max(0,Math.round(performance.now())-pendingSince));
+    const elapsedMs=current ? (elapsed?.() ?? data().active.blockElapsedMs ?? 0) : preparation;
+    const running=current ? data().active.runningSince!=null : pendingSince!=null;
+    return {elapsedMs,time:formatTime(elapsedMs),running};
+  }
+  function showClock(info){
+    updateScoreTimer(timer,info);
+    timer.querySelector('.pdf-time').id='rp-elapsed';
+  }
+  const stopClock=watchPracticeClock(readClock,showClock);
   function startReading(){
     pausedByUser=false;
     syncPractice();
@@ -900,6 +922,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
       resume(pendingMs);
       pendingMs=0;
     }else pendingSince=now;
+    showClock(readClock());
   }
   const hidden=()=>{
     syncPractice();
@@ -926,7 +949,8 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     const [key,id,val]=value.split(':');
     switch(key){
       case 'exit':return askToLeave();
-      case 'later':case 'session':case 'finish':return close(key);
+      case 'timer':return pausedByUser?startReading():pauseReading();
+      case 'later':case 'session':case 'nextBlock':case 'finish':return close(key);
       case 'map':return setDrawer(!drawer,true);
       case 'closeMenu':return setDrawer(false,true);
       case 'chapter':browseChapter=+id;drawMenu();return $(`[data-rp="${value}"]`).focus({preventScroll:true});
@@ -1024,6 +1048,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     const button=e.target.closest('button[data-rp]');
     if(!button)return;
     if(busy && button.dataset.rp==='exit' && cancelVoiceLoad)return askToLeave();
+    if(busy && button===timer && cancelVoiceLoad)return pauseReading();
     if(busy)return;
     busy=true;
     try{await action(button.dataset.rp);}

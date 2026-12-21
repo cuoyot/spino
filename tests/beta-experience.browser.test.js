@@ -5,14 +5,17 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { openBrowser } from './browser.js';
 
-test('initial welcome can skip, replay and finish without modifying notebook data; themes persist and follow device', {timeout:60000},async t=>{
+test('manual welcome can skip, replay and finish without modifying notebook data; themes persist and follow device', {timeout:60000},async t=>{
  const {send,evaluate,url,errors}=await openBrowser(t,{companion:true,language:'en',onboarding:true});
  const wait=e=>evaluate(`new Promise((resolve,reject)=>{let n=0;const id=setInterval(()=>{if(${e}){clearInterval(id);resolve()}else if(++n>400){clearInterval(id);reject(Error('Timeout'))}},20)})`);
- await send('Page.navigate',{url});await wait(`document.querySelector('#cp-walkthrough[open]')`);
+ await send('Page.navigate',{url});await wait(`document.querySelector('.cp-today')`);
+ assert.equal(await evaluate(`document.querySelector('#cp-walkthrough').open`),false);
+ await evaluate(`document.querySelector('.cp-profile-nav').click();document.querySelector('[data-action=welcome]').click()`);
+ await wait(`document.querySelector('#cp-walkthrough[open] .cp-welcome')`);
  const notebook=()=>evaluate(`new Promise(resolve=>{const r=indexedDB.open('cuaderno-piano',1);r.onsuccess=()=>{const d=r.result,q=d.transaction('state').objectStore('state').get('current');q.onsuccess=()=>{resolve(q.result);d.close()}}})`);
  const before=await notebook();
  await evaluate(`document.querySelector('[data-tour=skip]').click()`);assert.equal(await evaluate(`localStorage.getItem('spino.walkthrough.v1')`),'done');
- await evaluate(`document.querySelector('[data-action=settings]').click();document.querySelector('[data-action=walkthrough]').click()`);
+ await evaluate(`document.querySelector('[data-action=walkthrough]').click()`);
  for(let i=0;i<6;i++){assert.equal(await evaluate(`document.querySelector('#cp-walkthrough small').textContent`),`${i+1} / 6`);await evaluate(`document.querySelector('[data-tour=next]').click()`);}
  assert.equal(await evaluate(`document.querySelector('#cp-walkthrough').open`),false);assert.deepEqual(await notebook(),before);
  await evaluate(`document.querySelector('[data-action=profile-appearance]').click();document.querySelector('[data-id=light][data-action=set-theme]').click()`);await wait(`document.documentElement.dataset.theme==='light'`);
