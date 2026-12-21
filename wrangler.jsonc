@@ -4,8 +4,14 @@
   "name": "spino",
   "main": "scripts/site/download-worker.mjs",
   "compatibility_date": "2026-10-01",
-  // Bind JOURNAL_DB with the provisioned database UUID before enabling comments.
-  // See docs/journal-comments.md for the one-time setup and local tests.
+  // Keep the journal binding on every deployment. See docs/journal-comments.md.
+  "d1_databases": [
+    {
+      "binding": "JOURNAL_DB",
+      "database_name": "spino-journal",
+      "database_id": "6bc5caa8-5ae8-4285-b0f4-f98dc7ef030b"
+    }
+  ],
   "assets": {
     "directory": "./site",
     "binding": "ASSETS",
