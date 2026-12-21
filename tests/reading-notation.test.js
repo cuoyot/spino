@@ -15,7 +15,7 @@ test('diatonic movement uses spelling, octave, direction and inclusive distance'
 });
 
 test('each variant keeps its printed size and all simultaneous onsets share a column', () => {
-  for (let level = 1; level <= 20; level++) {
+  for (let level = 1; level <= 28; level++) {
     for (const variant of variantsFor(level)) {
       const study = generateStudy(level, 912, { variant });
       for (const width of [284, 360, 702, 1024]) {
@@ -154,4 +154,35 @@ test('real engraving keeps the written score stable and retires movement hints',
   assert.equal(line.attrs.visibility,'hidden');
   control.showBar(0);
   assert.equal(host.scrollTop,0);
+});
+
+test('phone engraving reduces both clefs and the metre and keeps the key and cursor aligned',async t=>{
+  const prior=globalThis.document;
+  t.after(()=>{if(prior===undefined)delete globalThis.document;else globalThis.document=prior;});
+  const ctx={measureText:s=>({width:s.length*11,actualBoundingBoxAscent:12,actualBoundingBoxDescent:4})};
+  globalThis.document={
+    createElementNS:(_,name)=>new SvgNode(name),
+    createElement:name=>name==='canvas'?{getContext:()=>ctx}:new SvgNode(name),
+  };
+  const {tuneStudy}=await import('../src/reading/tunes.js');
+  const {phoneScore}=await import('../src/reading/notation-layout.js');
+  const study=tuneStudy(-2704);
+  for(const [innerWidth,innerHeight,mobile] of [[390,844,true],[844,390,true],[768,1024,false],[1024,768,false]]){
+    assert.equal(phoneScore(innerWidth,innerHeight),mobile);
+    const host=Object.assign(new SvgNode('div'),{
+      clientWidth:innerWidth-24,clientHeight:innerHeight-200,ownerDocument:{defaultView:{innerWidth,innerHeight}}
+    });
+    const control=renderScore(host,study,{size:10,paged:true,aid:'focus',onBar:()=>{}});
+    const all=host.flat();
+    const groups=name=>all.filter(n=>n.attrs.class==='vf-'+name);
+    assert.equal(groups('timesignature').length,2);
+    assert.equal(groups('clef').length,control.rows.length*2);
+    assert.equal(groups('keysignature').length,control.rows.length*2);
+    assert.equal(groups('timesignature').every(g=>!!g.attrs.transform),mobile);
+    assert.equal(control.rows[1].bars[0].left<control.rows[0].bars[0].left,mobile);
+    assert.ok(control.rows[0].bars[0].left < (mobile ? 65 : 130));
+    control.highlight(0);
+    const x=control.rows[0].bars[0].xAt(0);
+    assert.equal(all.at(-1).attrs.transform,'translate('+x+' 0)');
+  }
 });

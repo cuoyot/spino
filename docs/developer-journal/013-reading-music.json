@@ -1,0 +1,39 @@
+{
+  "id": "reading-music",
+  "date": "2026-12-21",
+  "es": {
+    "title": "Seguir leyendo",
+    "paragraphs": [
+      "Sigo con lo mismo que ya conté en este diario. Quiero mejorar mi lectura de partituras.",
+      "Me gustaría poder pasar página y encontrarme con un minueto o con los primeros compases de un preludio de Bach. Y que lo que acabo de practicar con los acordes me sirva para leer esa música."
+    ]
+  },
+  "en": {
+    "title": "Keeping up the reading",
+    "paragraphs": [
+      "I’m still working on the same thing I wrote about here. I want to get better at reading music.",
+      "I’d like to turn the page and find a minuet or the opening bars of a Bach prelude. I want the chords I’ve just practised to help me read that music."
+    ]
+  },
+  "ca": {
+    "title": "Continuar llegint",
+    "paragraphs": [
+      "Segueixo amb el mateix que ja vaig explicar en aquest diari. Vull millorar la meva lectura de partitures.",
+      "M’agradaria passar pàgina i trobar-hi un minuet o els primers compassos d’un preludi de Bach. I que el que acabo de practicar amb els acords em serveixi per llegir aquesta música."
+    ]
+  },
+  "de": {
+    "title": "Weiter Noten lesen",
+    "paragraphs": [
+      "Ich arbeite weiter an dem, worüber ich hier schon geschrieben habe. Ich möchte besser Noten lesen können.",
+      "Ich möchte umblättern und ein Menuett oder die ersten Takte eines Präludiums von Bach vor mir haben. Die Akkorde, die ich gerade geübt habe, sollen mir helfen, diese Musik zu lesen."
+    ]
+  },
+  "hu": {
+    "title": "Tovább gyakorlom a kottaolvasást",
+    "paragraphs": [
+      "Még mindig azon dolgozom, amiről korábban írtam. Szeretnék jobban kottát olvasni.",
+      "Szeretnék lapozni egyet, és egy menüettet vagy egy Bach-prelúdium első ütemeit látni. Jó lenne, ha az imént gyakorolt akkordok segítenének elolvasni ezt a zenét."
+    ]
+  }
+}

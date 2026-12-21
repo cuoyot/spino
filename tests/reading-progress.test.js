@@ -93,11 +93,11 @@ test('the card distinguishes a full meter from a confirmed level, then advances 
   const sameDay = readingProgressMarkup(data,'en',today);
   assert.match(sameDay,/Level 1 · Three keys/);
   assert.match(sameDay,/3\/3/);
-  assert.match(sameDay,/Levels confirmed · 0\/20/);
+  assert.match(sameDay,/Levels confirmed · 0\/28/);
   assert.match(sameDay,/Come back another day/);
   data.sessions.push(session(take('yesterday',{day:before}), take('future',{day:'2026-12-29',level:8,variant:'changes'})));
   const confirmed = readingProgressMarkup(data,'en',today);
   assert.match(confirmed,/Level 2 · Bass clef/);
-  assert.match(confirmed,/Levels confirmed · 1\/20/);
+  assert.match(confirmed,/Levels confirmed · 1\/28/);
   assert.doesNotMatch(confirmed,/Come back another day/);
 });

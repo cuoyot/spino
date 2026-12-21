@@ -1,8 +1,9 @@
+import { triadLabel } from './harmony.js';
 import {
-  Renderer, Stave, StaveConnector, StaveNote, StaveTie, BarlineType, Beam, Accidental,
+  Renderer, Stave, StaveConnector, TimeSignature, StaveNote, StaveTie, BarlineType, Beam, Accidental,
   Articulation, Modifier, Dot, ModifierContext, TickContext,
 } from 'vexflow/bravura';
-import { beatMarks, cursorX, scoreLayout, writtenInterval } from './notation-layout.js';
+import { beatMarks, cursorX, phoneScore, scoreLayout, writtenInterval } from './notation-layout.js';
 
 const GUIDE = '#174da6';
 const CLEFS = { R:'treble', L:'bass' };
@@ -35,10 +36,15 @@ function label(parent,x,y,text,{color = GUIDE,size = 12,max = 60} = {}) {
   return shape(parent, 'text', attrs, text);
 }
 
-function stave(study,hand,first,x = 0,y = 0,w = 400) {
-  const staff = new Stave(x, y, w).addClef(CLEFS[hand]);
-  if (study.key !== 'C' && study.key !== 'Am') staff.addKeySignature(study.key);
-  if (first) staff.addTimeSignature(study.meter);
+const meterScale = .76;
+function stave(study,hand,first,phone,x = 0,y = 0,w = 400) {
+  const staff = new Stave(x, y, w).addClef(CLEFS[hand],phone ? 'small' : 'default');
+  if (phone) staff.getModifiers().at(-1).setPadding(3);
+  if (study.key !== 'C' && study.key !== 'Am') {
+    staff.addKeySignature(study.key);
+    if (phone) staff.getModifiers().at(-1).setPadding(4);
+  }
+  if (first && !phone) staff.addTimeSignature(study.meter);
   return staff;
 }
 
@@ -47,13 +53,25 @@ function drawStaves(ctx, study, plan, row) {
   const staves = {};
   plan.hands.forEach((hand,i) => {
     const y = row.top + plan.staffTop + i * plan.staffGap - 40;
-    const staff = stave(study, hand, !row.index, plan.left, y, plan.logicalWidth - plan.left - 7);
+    const staff = stave(study, hand, !row.index, plan.phone, plan.left, y, plan.logicalWidth - plan.left - 7);
     staff.setEndBarType(last ? BarlineType.END : BarlineType.SINGLE);
     staff.setContext(ctx).draw();
+    if (plan.phone && !row.index) {
+      // Scale only the digits about the middle line. Accidentals retain
+      // their staff positions and both hands share the same first onset.
+      const group = ctx.openGroup('timesignature');
+      const x = staff.getNoteStartX() + 4;
+      const y = staff.getYForLine(2) * (1 - meterScale);
+      group.setAttribute('transform','translate('+x+' '+y+') scale('+meterScale+')');
+      new TimeSignature(study.meter).drawAt(ctx,staff,0);
+      ctx.closeGroup();
+    }
     staves[hand] = staff;
   });
   if (plan.hands.length > 1) {
-    for (const type of ['brace', 'singleLeft', last ? 'boldDoubleRight' : 'singleRight']) {
+    const connectors = ['singleLeft', last ? 'boldDoubleRight' : 'singleRight'];
+    if (!plan.phone) connectors.unshift('brace');
+    for (const type of connectors) {
       new StaveConnector(staves.R, staves.L).setType(type).setContext(ctx).draw();
     }
   }
@@ -84,7 +102,7 @@ function noteAt(ctx, key, staff, event, x, state) {
   }
   event.notes.forEach((pitch, i) => {
     const slot = pitch[0] + pitch.at(-1);
-    const signature = key === 'G' && pitch[0] === 'F' ? '#' : key === 'F' && pitch[0] === 'B' ? 'b' : '';
+    const signature = (key === 'G' || key === 'Em') && pitch[0] === 'F' ? '#' : key === 'F' && pitch[0] === 'B' ? 'b' : '';
     const accidental = pitch.slice(1,-1);
     if (!event.tieIn && (state[slot] ?? signature) !== accidental) {
       sn.addModifier(new Accidental(accidental || 'n'), i);
@@ -139,6 +157,13 @@ function cueFor(study, mode, event, previous, first, noteName) {
     const show = study.level === 2 ? event.notes.includes('F3') : event.target || event.move;
     if (!show) return '';
   }
+  if(study.level>=21 && event.notes.length>1){
+    if(mode==='focus'&&event.notes.length===3&&study.key!=='Em'){
+      const label=triadLabel(event.notes,noteName);
+      if(label)return label;
+    }
+    return event.notes.map(n=>noteName(n).replace(/[0-9]+$/,'')).join('·');
+  }
   return event.notes.map(p => noteName(p)).join('·');
 }
 
@@ -187,7 +212,7 @@ function drawEvent({ ctx, study, plan, bar, staff, event, previous, first, mode,
       shape(underlay,'rect',{ x:x - 13, y:top - 9, width:26, height:63, rx:6, fill:'#d6e5ff' });
       shape(overlay,'rect',{ x:x - cueWidth/2, y:y - 14, width:cueWidth, height:20, rx:6, fill:'#e6efff' });
     }
-    label(overlay, x, y, text, { max:max - 3 });
+    label(overlay, x, y, text, { max:max - 3, size:plan.phone?13:12 });
   }
   return current;
 }
@@ -209,7 +234,7 @@ function paint(ctx,svg,study,plan,{ aid,mark,lang,noteName = p => p }) {
           height:plan.staffBottom - plan.staffTop + 29, rx:7, fill:'#dbeafe',
         });
       }
-      if (bar.number) label(overlay,bar.left + 8,row.top + 16,bar.number,{ color:'#000',size:10 });
+      if (bar.number) label(overlay,bar.left + 8,row.top + 16,bar.number,{ color:'#000',size:plan.phone?11:10 });
       description.push(copy[0] + ' ' + bar.number);
       for (const hand of plan.hands) {
         const events = raw.events.filter(e => e.hand === hand).sort((a,b) => a.at - b.at);
@@ -285,7 +310,7 @@ function tracking(container,svg,plan,{paged,onBar}) {
       }
     }
     const width = container.clientWidth;
-    if (width > 0 && bar.width * scale > width - 20) {
+    if (width > 0 && container.scrollWidth > width && (bar.left + bar.width) * scale > width - 20) {
       // A deliberately wide single measure can exceed a narrow phone.
       // Keep the written onset and its next group visible as the beat moves.
       const currentX = cursorX(bars, bar, beat) * scale;
@@ -316,8 +341,11 @@ export function renderScore(container, study, options = {}) {
     container.replaceChildren();
     return empty;
   }
-  const header = Math.ceil(Math.max(...Object.keys(CLEFS).map(hand => stave(study,hand,true).getNoteStartX()))) + 2;
-  const plan = scoreLayout(study,{ ...options,width:container.clientWidth || 320,header });
+  const view = container.ownerDocument?.defaultView;
+  const phone = options.phone ?? (view ? phoneScore(view.innerWidth,view.innerHeight) : false);
+  const meterWidth = phone ? 4 + Math.ceil(new TimeSignature(study.meter).getWidth()*meterScale) : 0;
+  const header = Math.ceil(Math.max(...Object.keys(CLEFS).map(hand => stave(study,hand,true,phone).getNoteStartX()))) + meterWidth + 2;
+  const plan = scoreLayout(study,{ ...options,width:container.clientWidth || 320,header,phone,meterWidth });
   const renderer = new Renderer(sheet,Renderer.Backends.SVG);
   const height = plan.rowHeight * plan.rows.length;
   renderer.resize(plan.logicalWidth,height);

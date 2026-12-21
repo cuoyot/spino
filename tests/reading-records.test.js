@@ -124,7 +124,7 @@ test('reject malformed path data and raw performance arrays, leave old exercises
   assert.doesNotThrow(()=>validateData(original));
   for (const change of [
     b => {b.type='technique';}, b => {b.readingPath.level=0;}, b => {b.readingPath.variant='unrecognised';},
-    b => {b.readingPath.level=21;}, b => {b.readingPath.source='combined';}, b => {b.readingResume.beat=-1;},
+    b => {b.readingPath.level=29;}, b => {b.readingPath.source='combined';}, b => {b.readingResume.beat=-1;},
     b => {b.readingResume.assisted=0;}, b => {b.readingResume.events=[];}, b => {b.readingResume.phase='unknown';},
     b => {b.readingAttempts[0].events=[{time:100,midi:60}];}, b => {b.readingAttempts[0].day='2026-02-29';},
     b => {b.readingAttempts.push(b.readingAttempts[0]);}, b => {b.readingAttempts[0].answers=['yes'];},
@@ -188,8 +188,8 @@ test('active and routine editors offer the path alongside custom reading and kee
   const data = fixture(), b=data.active.blocks[0];
   assert.match(sessionBlockEditorMarkup(b,data,{routine:true}),/name="readingPath"/);
   assert.match(readingPathOptions(b,'piano'),/value="8" selected/);
-  assert.match(readingPathOptions(b,'piano'),/value="20"/);
-  assert.doesNotMatch(readingPathOptions(b,'mobile'),/value="(8|12|20)"/);
+  assert.match(readingPathOptions(b,'piano'),/value="28"/);
+  assert.doesNotMatch(readingPathOptions(b,'mobile'),/value="(8|12|20|21|28)"/);
   assert.equal(readReadingPath('8',b,'piano'),b.readingPath);
   const values = new FormData();
   for (const [k,v] of Object.entries({...b,readingPath:8,level:0,presentation:'auto'})) values.set(k,String(v));
@@ -246,7 +246,7 @@ test('interleaved path blocks keep the actual order of same-day attempts across 
 });
 
 test('all level variants restore the same score and compact evaluation without persisting input events', () => {
-  for (let level=1; level<=20; level++) for (const variant of variantsFor(level)) {
+  for (let level=1; level<=28; level++) for (const variant of variantsFor(level)) {
     const data=fixture(), b=data.active.blocks[0], seed=0xffffffff;
     b.readingPath={level, variant, source:'midi'};
     const study=generateStudy(level,seed,{variant});

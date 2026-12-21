@@ -1,3 +1,6 @@
+import { classicalBySeed } from './classical-tunes.js';
+import { generateHarmony, harmonyKey, harmonyMeter, harmonyStart, harmonyVariants, harmonyWindows } from './harmony.js';
+
 // Rhythms use written quarters. A negative duration is a rest, never a skipped beat.
 const lessons = [
   // Variants, minimum and maximum measures, attacks per bar and per pulse.
@@ -21,7 +24,9 @@ const lessons = [
   [['groups', 'compoundBass'], 4, 8, 8, 4],
   [['pickup', 'syncopation'], 6, 8, 8, 3],
   [['march', 'dance'], 8, 12, 8, 3],
+  ...harmonyVariants.map((variant,i)=>[[variant],i<4?4:8,i<4?12:i<7?24:32,10,4]),
 ];
+export const readingLevelCount = lessons.length;
 
 export function variantsFor(level) {
   if (!Number.isInteger(level) || !lessons[level - 1]) throw new RangeError('Unknown reading level');
@@ -453,6 +458,7 @@ function check(valid, reason) {
 }
 
 function signature(level, variant) {
+  if(level>=harmonyStart)return {meter:harmonyMeter(level),key:harmonyKey(level)};
   const meter = level === 18 ? '6/8' : level === 11 || variant === 'dance' ? '3/4' : '4/4';
   const key = level === 13 ? variant.startsWith('sharp') ? 'G' : 'F' : level === 14 ? 'Am' : 'C';
   return { meter, key };
@@ -487,17 +493,27 @@ const extended = (level,seed)=>level<=2 && seed>=extendedSeed && seed<2*extended
 export function validateStudy(study) {
   const { bars, level, meter, variant, moves } = study;
   check(variantsFor(level).includes(variant), 'variant');
-  const expected = signature(level, variant);
-  check(meter === expected.meter && study.key === expected.key, 'signature');
+  const arrangement = classicalBySeed.get(study.seed);
+  if(arrangement)check(arrangement.level===level && arrangement.variant===variant,'arrangement level');
+  const expected = arrangement || signature(level, variant);
+  check(meter === (expected.meter ?? '4/4') && study.key === expected.key, 'signature');
   const [, min, max, barLimit, pulseLimit] = lessons[level - 1];
   const positionStudy = study.position != null;
-  if(positionStudy){
+  if(arrangement)check(bars.length===arrangement.measures && !positionStudy,'arrangement length');
+  else if(positionStudy){
     check(level<=6 && [1,2,3].includes(study.position) && study.seed===-(8000+level*100+study.position), 'position study');
     check(bars.length===8,'position study length');
   }else if(extended(level,study.seed))check(bars.length===4,'independent length');
   else check(bars.length >= min && bars.length <= max, 'length');
   const positions = { ...study.windows };
-  checkWindows(positions);
+  const harmony = level>=harmonyStart;
+  if(harmony){
+    // Multi-position music bounds each hand's register separately from
+    // the span needed at any one attack. Never stretch across the register.
+    const registers=arrangement?.windows ?? harmonyWindows(level);
+    check(Object.keys(positions).length===Object.keys(registers).length &&
+      Object.entries(registers).every(([hand,notes])=>positions[hand]?.join()===notes.join()), 'registers');
+  }else checkWindows(positions);
   const last = {}, previous = {}, after = {};
   const beat = meter === '6/8' ? 1.5 : 1;
   let start = 0, moveIndex = 0, targets = 0, bassChanges = 0;
@@ -526,11 +542,16 @@ export function validateStudy(study) {
       const { hand, at, dur, notes } = e;
       check(positions[hand] && at === time[hand] && [0.5, 1, 1.5, 2, 3, 4].includes(dur) && at + dur <= bar.beats, 'voice timing');
       time[hand] += dur;
-      check(notes.length <= 1 || (level === 16 && notes.length === 2 && notes[0] !== notes[1]), 'texture');
+      if(harmony){
+        if(!notes.length)check(arrangement && !e.target,'unexpected rest');
+        else check(notes.length<=3 && notes.every((p,j)=>!j||pitchToMidi(p)>pitchToMidi(notes[j-1])) &&
+          degree(notes.at(-1))-degree(notes[0])<=(arrangement?6:5), 'chord span');
+        check(level>22 || notes.length===3,'triad');
+      }else check(notes.length <= 1 || (level === 16 && notes.length === 2 && notes[0] !== notes[1]), 'texture');
       if (level <= 3 || level === 6) check(dur === 1 && notes.length === 1, 'quarter-note melody');
       if (level <= 2) check(hand === (level === 1 ? 'R' : 'L') &&
         (positionStudy ? degree(positions[hand][1])-degree(positions[hand][0])===2 : (level === 1 ? lowTreble : upperBass.slice(0, 3)).includes(notes[0])), 'initial position');
-      if (e.tieIn || e.tieOut) check(['beatTie', 'barTie', 'syncopation'].includes(variant), 'unexpected tie');
+      if (e.tieIn || e.tieOut) check((arrangement && variant==='unfold') || ['beatTie', 'barTie', 'syncopation'].includes(variant), 'unexpected tie');
       check(!!e.tieIn === !!previous[hand]?.tieOut && (!e.tieIn || (notes.length && notes.join() === previous[hand].notes.join())), 'tie');
       previous[hand] = e;
       if (e.move) {
@@ -541,8 +562,10 @@ export function validateStudy(study) {
       } else if (after[hand]?.length) check(notes[0] === after[hand].shift(), 'follow-through');
       const [low, high] = positions[hand];
       for (const p of notes) {
-        check(/^[A-G][#b]?[34]$|^[CD]5$/.test(p) && (p.length === 2 || allowedPitches.includes(p)), 'spelling');
-        if (study.key === 'G' && p[0] === 'F') check(p === 'F#4', 'sharp missing');
+        if(arrangement)check(/^[A-G][2-5]$/.test(p)||arrangement.accidentals.includes(p),'arrangement spelling');
+        else if(harmony)check(/^[A-G]#?[2-5]$/.test(p)&&(!p.includes('#')||level===27&&p[0]==='F'),'chord spelling');
+        else check(/^[A-G][#b]?[34]$|^[CD]5$/.test(p) && (p.length === 2 || allowedPitches.includes(p)), 'spelling');
+        if (study.key === 'G' && p[0] === 'F') check(harmony ? p.startsWith('F#') : p === 'F#4', 'sharp missing');
         if (study.key === 'F' && p[0] === 'B') check(p === 'Bb4', 'flat missing');
         if (variant === 'natural') check(p !== 'G#4', 'unexpected leading tone');
         check(degree(p) >= degree(low) && degree(p) <= degree(high), 'unplanned hand movement');
@@ -552,7 +575,7 @@ export function validateStudy(study) {
         targets++;
       }
       if (notes.length && !e.tieIn) {
-        const limit = level <= 2 || level === 7 && hand === 'R' || level === 8 && hand === 'R' ? 1
+        const limit = arrangement ? 9 : harmony ? 7 : level <= 2 || level === 7 && hand === 'R' || level === 8 && hand === 'R' ? 1
           : level === 6 && variant === 'fourth' ? 3 : level < 6 ? 2 : 4;
         if (last[hand]) check(Math.abs(degree(notes[0]) - degree(last[hand].note)) <= limit, 'unplanned interval');
         last[hand] = { start: start + at, end: start + at + dur, note: notes[0], detached: e.detached };
@@ -560,7 +583,7 @@ export function validateStudy(study) {
       }
     }
     for (const hand of Object.keys(positions)) check(time[hand] === bar.beats, 'unfilled voice');
-    check(Math.max(...attacks) <= pulseLimit && attacks.reduce((a, b) => a + b) <= barLimit, 'density');
+    check(Math.max(...attacks) <= pulseLimit && attacks.reduce((a, b) => a + b) <= (arrangement ? 12 : barLimit), 'density');
     start += bar.beats;
   });
   if (level === 8) check(bassChanges === 2 && targets === 2, 'two bass changes');
@@ -574,7 +597,7 @@ export function validateStudy(study) {
 export function generateStudy(level, seed, options = {}) {
   const variants = variantsFor(level);
   const variant = options.variant ?? variants[0];
-  const defaultCount = extended(level,seed)?4:level < 3 ? 2 : level < 15 ? 4 : level < 20 ? 6 : variant === 'dance' ? 10 : 8;
+  const defaultCount = level>=harmonyStart?8:extended(level,seed)?4:level < 3 ? 2 : level < 15 ? 4 : level < 20 ? 6 : variant === 'dance' ? 10 : 8;
   const count = options.bars ?? defaultCount;
   if (!Number.isSafeInteger(seed)) throw new RangeError('Invalid reading seed');
   if (!variants.includes(variant)) throw new RangeError('Unknown reading variant');
@@ -586,7 +609,8 @@ export function generateStudy(level, seed, options = {}) {
   });
   const study = { version: 1, level, seed, variant, meter, key, windows: {}, moves: [], bars, beats: bars.reduce((total, b) => total + b.beats, 0) };
   const pick = chooser(seed);
-  if (level === 5) relay(study, pick);
+  if (level>=harmonyStart) generateHarmony(study,pick);
+  else if (level === 5) relay(study, pick);
   else if (level <= 6) firstNotes(study, pick);
   else if (level <= 11) accompaniment(study, pick);
   else if (level === 12 || level === 20) positionPiece(study, pick);

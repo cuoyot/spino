@@ -1,0 +1,15 @@
+<es-ES>
+Practica la lectura con 28 niveles. Pasa página tocando el borde de la partitura y descubre acordes, minuetos y valses con ejemplos de Bach, Petzold y Chopin. En móvil caben más compases por pantalla.
+</es-ES>
+<en-US>
+Practise sight-reading across 28 levels. Tap the edge of the score to turn the page and explore chords, minuets and waltzes with examples by Bach, Petzold and Chopin. More bars fit on a phone screen.
+</en-US>
+<ca>
+Practica la lectura amb 28 nivells. Toca la vora de la partitura per passar pàgina i descobreix acords, minuets i valsos amb exemples de Bach, Petzold i Chopin. Al mòbil hi caben més compassos per pantalla.
+</ca>
+<de-DE>
+Übe das Blattspiel in 28 Stufen. Tippe zum Umblättern auf den Notenrand. Entdecke Akkorde, Menuette und Walzer mit Beispielen von Bach, Petzold und Chopin. Auf dem Smartphone siehst du mehr Takte auf einmal.
+</de-DE>
+<hu-HU>
+Gyakorold a lapról olvasást 28 szinten. Lapozz a kotta szélére koppintva. Fedezd fel az akkordokat, a menüetteket és a keringőket Bach, Petzold és Chopin zenei példáin keresztül. Telefonon több ütem fér a képernyőre.
+</hu-HU>

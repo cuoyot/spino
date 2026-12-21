@@ -12,7 +12,7 @@ const intervals = pitches => pitches.slice(1).map((p, i) => Math.abs(staff(p) - 
 const piece = (level, variant, seed = 0) => generateStudy(level, seed, { variant });
 
 test('all reading variants meet written limits over 1,000 seeds per variant', () => {
-  for (let level = 1; level <= 20; level++) {
+  for (let level = 1; level <= 28; level++) {
     const [min, max] = lengthRange(level);
     for (const variant of variantsFor(level)) {
       const scores = new Set();

@@ -1,3 +1,5 @@
+import { classicalTunes } from './classical-tunes.js';
+import { harmonicTunes, harmonyBars, harmonyKey, harmonyMeter, harmonyWindows } from './harmony.js';
 import { studyFingerprint, validateStudy, pitchToMidi } from './studies.js';
 import { translations } from './lessons-terms.js';
 import { tunes as coreTunes } from './tunes-library.js';
@@ -5,7 +7,7 @@ import { researchTunes } from './tunes-research.js';
 
 import { positionStudies } from './position-studies.js';
 
-const tunes = [...coreTunes, ...researchTunes, ...positionStudies];
+const tunes = [...coreTunes, ...researchTunes, ...positionStudies, ...harmonicTunes, ...classicalTunes];
 
 // Seeds below zero are permanent notebook references. Never select by array
 // position or translation. Publish a new seed if the written music changes.
@@ -26,11 +28,11 @@ function addVoice(study, hand, voice) {
   part.forEach((text, i) => {
     let at = 0;
     for (const token of text.trim().split(/\s+/)) {
-      const match = /^(-|(?:[A-G][#b]?'?){1,2})(?::(0\.5|1|1\.5|[234]))?(\*?)(~?)$/.exec(token);
+      const match = /^(-|(?:[A-G][#b]?[,']?){1,3})(?::(0\.5|1|1\.5|[234]))?(\*?)(~?)$/.exec(token);
       if (!match) throw new RangeError('Invalid tune event ' + token);
       const [, pitches, duration, target, tieOut] = match;
-      const notes = [...pitches.matchAll(/([A-G][#b]?)('?)/g)].map(([,note,high]) =>
-        note + ((hand === 'R' ? 4 : 3) + Number(!!high)));
+      const notes = [...pitches.matchAll(/([A-G][#b]?)([,']?)/g)].map(([,note,octave]) =>
+        note + ((hand === 'R' ? 4 : 3) + (octave==="'"?1:octave===','?-1:0)));
       const event = {hand, at, dur:Number(duration || 1), notes};
       if (target) event.target = true;
       if (tied) event.tieIn = true;
@@ -63,6 +65,16 @@ function markShift(study, {bar, hand, to, finger}) {
 export function tuneStudy(seed) {
   const tune = bySeed.get(seed);
   if (!tune) throw new RangeError('Unknown reading tune');
+  if(tune.music){
+    const {level,variant,music,bass}=tune;
+    const bars=harmonyBars(level,music,bass);
+    const study={version:1,level,seed,variant,meter:harmonyMeter(level),key:harmonyKey(level),
+      windows:harmonyWindows(level),moves:[],bars,beats:bars.reduce((sum,b)=>sum+b.beats,0)};
+    for(const bar of bars)bar.events.sort((a,b)=>a.at-b.at);
+    validateStudy(study);
+    study.fingerprint=studyFingerprint(study);
+    return study;
+  }
   const {level, variant, key = 'C', meter = '4/4', windows, R, L} = tune;
   const count = (R || L).split('|').length;
   const bars = Array.from({length:count}, (_, i) => ({

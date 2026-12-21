@@ -13,12 +13,12 @@ const locales = ['en', 'es', 'ca', 'de', 'hu'];
 test('Every exercise and sign has a complete translation and the same stable identity', () => {
   const ids = concepts().map(x => x.id);
   assert.equal(new Set(ids).size, ids.length);
-  assert.equal(ids.length, 20 + Object.keys(supplemental).length);
+  assert.equal(ids.length, 28 + Object.keys(supplemental).length);
   for (const [j, lang] of locales.entries()) {
-    assert.equal(lessons[lang].length, 20);
-    assert.equal(chapters[lang].length, 5);
+    assert.equal(lessons[lang].length, 28);
+    assert.equal(chapters[lang].length, 7);
     assert.deepEqual(concepts(lang).map(x => x.id), ids);
-    for (let level = 1; level <= 20; level++) {
+    for (let level = 1; level <= 28; level++) {
       const row = lesson(level, lang);
       assert.equal(row.chapter, chapters[lang][Math.floor((level - 1) / 4)]);
       assert.ok(concepts(lang).find(x => x.level === level));
@@ -39,7 +39,7 @@ test('Every exercise and sign has a complete translation and the same stable ide
   }
   assert.deepEqual(lesson(1, 'es-ES'), lesson(1, 'es'));
   assert.deepEqual(lesson(1, 'eo'), lesson(1, 'en'));
-  assert.throws(() => lesson(21), RangeError);
+  assert.throws(() => lesson(29), RangeError);
   assert.throws(() => renderConcept(null, 'unknown'), RangeError);
 });
 

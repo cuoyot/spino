@@ -1,6 +1,15 @@
 // Keep translations together so each reading cue has the same meaning in all five languages.
 const languages = ['en', 'es', 'ca', 'de', 'hu'];
 const labels = {
+  landing: ['In bar {bar}, play {note} with finger {finger}.', 'En el compás {bar}, toca {note} con el dedo {finger}.', 'Al compàs {bar}, toca {note} amb el dit {finger}.', 'Spiele in Takt {bar} {note} mit Finger {finger}.', 'A(z) {bar}. ütemben játszd a(z) {note} hangot a(z) {finger}. ujjaddal.'],
+  repeatNote: ['Find where {note} repeats. Play it once per beat.', 'Busca dónde se repite {note}. Tócala una vez por pulso.', 'Cerca on es repeteix {note}. Toca-la un cop per pulsació.', 'Finde die Wiederholungen von {note}. Spiele den Ton einmal pro Schlag.', 'Keresd meg, hol ismétlődik a(z) {note}. Ütemrészenként egyszer üsd le.'],
+  page: ['Page', 'Página', 'Pàgina', 'Seite', 'Oldal'],
+  example: ['First example', 'Primer ejemplo', 'Primer exemple', 'Erstes Beispiel', 'Első példa'],
+  turnHint: ['Tap the edges of the score to turn pages.', 'Toca los bordes de la partitura para pasar página.', 'Toca les vores de la partitura per passar pàgina.', 'Tippe zum Blättern auf den Rand der Noten.', 'Lapozáshoz érintsd meg a kotta széleit.'],
+  backToBook: ['Back to the book', 'Volver al cuaderno', 'Torna al quadern', 'Zurück zum Heft', 'Vissza a füzethez'],
+  endBook: ['End of the book', 'Fin del cuaderno', 'Fi del quadern', 'Ende des Hefts', 'A füzet vége'],
+  apply: ['Done', 'Listo', 'Fet', 'Fertig', 'Kész'],
+  aids: ['Visual aids', 'Ayudas visuales', 'Ajudes visuals', 'Lesehilfen', 'Vizuális segítség'],
   previousPage: ["Previous page","Página anterior","Pàgina anterior","Vorherige Seite","Előző oldal"],
   nextPage: ["Next page","Página siguiente","Pàgina següent","Nächste Seite","Következő oldal"],
   pages: ["Score pages","Páginas de la partitura","Pàgines de la partitura","Notenseiten","Kottaoldalak"],

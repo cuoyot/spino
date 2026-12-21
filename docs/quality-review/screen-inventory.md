@@ -1,3 +1,11 @@
+2026-12-21 · PRACTICE-02/04 — [Phone engraving](captures/reading/2026-12-21-classics-03/README.md). The reading engraver affects book pages, listening, takes, inline results, concept examples and history previews. Phone and tablet dimensions select their own scale. The full tablet staff and the PDF reader remain unchanged. The review includes portrait and landscape in the integrated browser app.
+
+2026-12-21 · PRACTICE-02/04 — [Classical repertoire](captures/reading/2026-12-21-classics-03/README.md). PRACTICE-02/04 now includes classical pages in levels 23, 24 and 27. The review covers the guided scores, page turns, Listen state and paused-session return. The reading notation now handles E minor, more accidentals and closer spacing on narrow pages. The PDF reader and saved-session card are unchanged.
+
+2026-12-21 · PRACTICE-02/04 — [Chords and dances](captures/reading/2026-12-21-harmony-02/README.md). The practice book and Session now cover 168 pages in seven chapters. The responsive review includes returning to a saved score and tempo at levels 1, 22, 23 and 28. Check pages and settings passed across the tablet matrix. Landscape phones may scroll. The shared saved-session card remains unchanged. Native review is open.
+
+2026-12-21 · PRACTICE-02/04 — [Paged sight-reading book](captures/reading/2026-12-21-pages-01/README.md). PRACTICE-02 and PRACTICE-04 cover the reading header, docked or overlay index, course pages, settings, playing, results and return via Session. Shared score gesture rules are reused unchanged. The shared saved-session card is unchanged. Native review remains open. The score footer handles repeat, continuation and return from an independent result. The sidebar owns check entry and progress. The result was rechecked with the sidebar both closed and docked.
+
 2026-12-20 · PRACTICE-02/04 — [Reading settings and Session](captures/reading/2026-12-20-settings-02/README.md). Settings open across 15 size and sidebar states, score visibility, and Session → Continue exercise checked in a responsive browser. Native coverage is open.
 
 2026-12-20 · PRACTICE-02/04 — [Single-screen reading notebook](captures/reading/2026-12-20-notebook-01/README.md). Owner objective accepted. The collapsible level index and paged exercises have responsive evidence. Next, check on a physical tablet with MIDI. Layout acceptance remains open.

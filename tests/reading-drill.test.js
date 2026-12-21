@@ -86,7 +86,7 @@ function perfect(review, bpm) {
 }
 
 test('every bar in all level variants has correct playback, layout and scoring coordinates', () => {
-  for (let level = 1; level <= 20; level++) for (const variant of variantsFor(level)) {
+  for (let level = 1; level <= 28; level++) for (const variant of variantsFor(level)) {
     const score = sample(level, variant);
     for (let i = 0; i < score.bars.length; i++) {
       const review = drillStudy(score, i);
@@ -104,7 +104,7 @@ test('every bar in all level variants has correct playback, layout and scoring c
 });
 
 test('a fresh melody respects the hand positions and key shown before practice', () => {
-  for (let level = 1; level <= 20; level++) for (const variant of variantsFor(level)) {
+  for (let level = 1; level <= 28; level++) for (const variant of variantsFor(level)) {
     const model = sample(level, variant);
     const plan = s => s.moves.map(m => [m.hand,m.to,m.travel,m.finger]);
     const exposed = new Set([model.fingerprint]);

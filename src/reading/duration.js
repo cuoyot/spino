@@ -3,7 +3,7 @@ import { tunesFor, tuneStudy } from './tunes.js';
 
 // Scenarios for planning, never completion requirements. Repetitions include
 // the first play. Count-in, listening, review time and fresh checks are separate.
-const ranges = [[1,3], [3,5], [5,8], [8,10], [10,15]];
+const ranges = [[1,3], [3,5], [5,8], [8,10], [10,15], [10,15], [10,15]];
 export function readingCapacity(bpm=60) {
   if (!Number.isFinite(bpm) || bpm<30 || bpm>160) throw new RangeError('Choose a tempo between 30 and 160 bpm.');
   const seen = new Set();

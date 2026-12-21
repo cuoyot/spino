@@ -82,7 +82,7 @@ test('each level supplies a task-specific guide and only single-hand stationary 
 });
 
 test('keyboard preparation spans each planned key and lands on complete white-key boundaries', () => {
-  for (let level = 1; level <= 20; level++) {
+  for (let level = 1; level <= 28; level++) {
     for (const variant of variantsFor(level)) {
       const study = sample(level, variant);
       const keys = keyboardKeys(study, 'es');

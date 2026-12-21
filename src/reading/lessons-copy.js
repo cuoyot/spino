@@ -1,10 +1,12 @@
+import { chapterNames, harmonyLessons } from './harmony-lessons.js';
+
 // Each row gives the map title, the objective, a reading cue and a goal to check after playing.
 export const chapters = {
-  en: ['First notes', 'Two hands', 'Pulse and movement', 'Keys and harmony', 'Reading pieces'],
-  es: ['Primeras notas', 'Dos manos', 'Pulso y movimiento', 'Tonalidades y armonía', 'Lectura de piezas'],
-  ca: ['Primeres notes', 'Dues mans', 'Pulsació i moviment', 'Tonalitats i harmonia', 'Lectura de peces'],
-  de: ['Erste Noten', 'Beide Hände', 'Puls und Bewegung', 'Tonarten und Harmonie', 'Stücke lesen'],
-  hu: ['Az első hangok', 'Két kéz', 'Lüktetés és mozgás', 'Hangnemek és harmónia', 'Darabok olvasása'],
+  en: ['First notes', 'Two hands', 'Pulse and movement', 'Keys and harmony', 'Reading pieces', ...chapterNames.en],
+  es: ['Primeras notas', 'Dos manos', 'Pulso y movimiento', 'Tonalidades y armonía', 'Lectura de piezas', ...chapterNames.es],
+  ca: ['Primeres notes', 'Dues mans', 'Pulsació i moviment', 'Tonalitats i harmonia', 'Lectura de peces', ...chapterNames.ca],
+  de: ['Erste Noten', 'Beide Hände', 'Puls und Bewegung', 'Tonarten und Harmonie', 'Stücke lesen', ...chapterNames.de],
+  hu: ['Az első hangok', 'Két kéz', 'Lüktetés és mozgás', 'Hangnemek és harmónia', 'Darabok olvasása', ...chapterNames.hu],
 };
 
 export const lessons = {
@@ -29,6 +31,7 @@ export const lessons = {
     ['Compound metre', 'Feel two main beats in 6/8', 'Group the six eighth notes into two sets of three. Each group lasts one dotted quarter beat.', 'Bring out the first and fourth eighth notes.'],
     ['Off the beat', 'Find the downbeat before you play', 'A short opening bar leads into beat one. In a syncopation, the sound can begin between beats and continue across the next beat.', 'Keep the beat steady through an unexpected entry.'],
     ['Independent reading', 'Read a complete musical phrase', 'Find a pattern that returns and look for the ending that changes. If you miss a note, rejoin at the next beat you recognise.', 'Play through and describe how the phrase changes.'],
+    ...harmonyLessons('en'),
   ],
   es: [
     ['Tres teclas', 'Do, Re y Mi con la derecha', 'El Do central está en la línea corta bajo el pentagrama. Busca la tecla justo a la izquierda de dos teclas negras.', 'Repite o avanza un paso en cada pulso.'],
@@ -51,6 +54,7 @@ export const lessons = {
     ['Compás de 6/8', 'Sentir dos grupos de tres', 'Agrupa las seis corcheas de tres en tres. Cada grupo dura un pulso de negra con puntillo.', 'Marca la primera y la cuarta corchea.'],
     ['Entradas a contratiempo', 'Localizar el primer pulso antes de tocar', 'La anacrusa conduce al primer tiempo fuerte. En una síncopa el sonido puede empezar entre dos pulsos y prolongarse sobre el siguiente.', 'Mantén el pulso aunque la entrada se adelante.'],
     ['Lectura autónoma', 'Leer una frase musical completa', 'Busca un dibujo que se repita y fíjate en el final que cambia. Si fallas una nota, retoma la frase en el siguiente pulso que reconozcas.', 'Toca hasta el final y describe cómo cambia la frase.'],
+    ...harmonyLessons('es'),
   ],
   ca: [
     ['Tres tecles', 'Do, Re i Mi amb la dreta', 'El Do central és a la línia curta sota el pentagrama. Cerca la tecla just a l’esquerra de dues tecles negres.', 'Repeteix o avança un pas a cada pulsació.'],
@@ -73,6 +77,7 @@ export const lessons = {
     ['Compàs de 6/8', 'Sentir dos grups de tres', 'Agrupa les sis corxeres de tres en tres. Cada grup dura una pulsació de negra amb puntet.', 'Marca la primera i la quarta corxera.'],
     ['Entrades a contratemps', 'Localitzar el primer temps abans de tocar', 'L’anacrusi duu al primer temps fort. En una síncope el so pot començar entre dues pulsacions i allargar-se damunt la següent.', 'Mantén la pulsació encara que l’entrada s’avanci.'],
     ['Lectura autònoma', 'Llegir una frase musical completa', 'Cerca un dibuix que es repeteixi i fixa’t en el final que canvia. Si falles una nota, reprèn la frase a la pulsació següent que reconeguis.', 'Toca fins al final i descriu com canvia la frase.'],
+    ...harmonyLessons('ca'),
   ],
   de: [
     ['Drei Tasten', 'C, D und E mit rechts', 'Das mittlere C steht auf der kurzen Hilfslinie unter dem System. Suche die Taste direkt links von zwei schwarzen Tasten.', 'Wiederhole den Ton oder gehe pro Schlag einen Schritt weiter.'],
@@ -95,6 +100,7 @@ export const lessons = {
     ['6/8-Takt', 'Zwei Dreiergruppen fühlen', 'Bündle die sechs Achtel zu zwei Dreiergruppen. Jede Gruppe dauert eine punktierte Viertel.', 'Betone das erste und das vierte Achtel.'],
     ['Versetzte Einsätze', 'Die Eins vor dem Spielen finden', 'Ein Auftakt führt zur Eins. Bei einer Synkope kann der Ton zwischen zwei Schlägen beginnen und über den nächsten Schlag hinaus klingen.', 'Halte den Puls auch bei einem frühen Einsatz.'],
     ['Selbstständig lesen', 'Eine ganze Phrase lesen', 'Suche ein wiederkehrendes Muster und achte auf den veränderten Schluss. Nach einem Fehler steigst du beim nächsten erkennbaren Schlag wieder ein.', 'Spiele durch und beschreibe, wie sich die Phrase ändert.'],
+    ...harmonyLessons('de'),
   ],
   hu: [
     ['Három billentyű', 'C, D és E jobb kézzel', 'A középső C a vonalrendszer alatti rövid pótvonalon van. Keresd a két fekete billentyűtől közvetlenül balra.', 'Minden ütésre ismételj, vagy lépj egyet.'],
@@ -117,5 +123,6 @@ export const lessons = {
     ['6/8-os ütem', 'Érezz két hármas csoportot', 'Oszd a hat nyolcadot két hármas csoportra. Egy csoport egy pontozott negyed idejéig tart.', 'Emeld ki az első és a negyedik nyolcadot.'],
     ['Eltolt belépés', 'Keresd meg az első ütést játék előtt', 'A felütés az első súlyos ütéshez vezet. A szinkópa két ütés között kezdődhet, és átnyúlhat a következő ütésen.', 'Tartsd a lüktetést akkor is, ha korábban lépsz be.'],
     ['Önálló kottaolvasás', 'Olvass el egy teljes zenei mondatot', 'Keress visszatérő mintát és eltérő befejezést. Ha elvétesz egy hangot, a következő felismerhető ütésnél folytasd.', 'Játssz végig, és mondd el, hogyan változik a dallam.'],
+    ...harmonyLessons('hu'),
   ],
 };

@@ -6,6 +6,10 @@ const PRESETS = {
   14: { bar: 180, cap: 2 },
 };
 
+// Use the viewport, not the available paper width. A docked tablet index
+// must not switch the music to phone engraving.
+export const phoneScore = (width,height) => Math.min(width,height)<600;
+
 export function writtenInterval(from, to) {
   if (!from || !to) return null;
   const line = pitch => Number(pitch.at(-1)) * 7 + 'CDEFGAB'.indexOf(pitch[0]);
@@ -16,7 +20,7 @@ export function writtenInterval(from, to) {
 
 // Use one grid for both hands and every help mode. A short subdivision gets
 // more than half the distance of a quarter so its accidental and cue fit.
-function barLayout(bar, preset, wide, fullBar, available, compound) {
+function barLayout(bar, preset, wide, fullBar, available, compound, phone) {
   const unit = compound ? 0.5 : 1;
   const pulses = Array.from({ length: Math.ceil(bar.beats / unit) }, (_, i) => i * unit);
   const starts = [...new Set([...pulses, ...bar.events.map(e => e.at)])].sort((a,b) => a - b);
@@ -24,7 +28,8 @@ function barLayout(bar, preset, wide, fullBar, available, compound) {
     const end = starts[i + 1] ?? bar.beats;
     const chord = bar.events.some(e => e.at === at && e.notes.length > 1);
     const accidental = bar.events.some(e => e.at === at && e.notes.some(n => n.length > 2));
-    return { at, end, min: chord ? 46 : accidental ? 38 : 32, weight: Math.sqrt(end - at) };
+    const minimum = phone && !wide ? (chord ? 40 : accidental ? 29 : 22) : (chord ? 46 : accidental ? 38 : 32);
+    return { at, end, min:minimum, weight: Math.sqrt(end - at) };
   });
   const min = runs.reduce((n, r) => n + r.min, 0);
   const weight = runs.reduce((n, r) => n + r.weight, 0);
@@ -51,25 +56,25 @@ function barLayout(bar, preset, wide, fullBar, available, compound) {
   return { required, place };
 }
 
-export function scoreLayout(study, { width, size = 12, wide = false, header = 70, paged = false }) {
+export function scoreLayout(study, { width, size = 12, wide = false, header = 70, paged = false, phone = false, meterWidth = 0 }) {
   const preset = PRESETS[size] ?? PRESETS[12];
-  const scale = PRESETS[size] ? Number(size) / 10 : 1.2;
+  const scale = ((PRESETS[size] ? Number(size) : 12) - (phone ? 2 : 0)) / 10;
   const events = study.bars.flatMap(bar => bar.events);
   const hands = ['R', 'L'].filter(hand => events.some(e => e.hand === hand));
   const hasMoves = events.some(e => e.move);
   const hasDynamics = events.some(e => e.dynamic);
   const grand = hands.length === 2;
-  const left = grand ? 24 : 9;
+  const left = phone ? 5 : grand ? 24 : 9;
   const leading = left + header;
-  const trailing = 14;
+  const trailing = phone ? 10 : 14;
   const fullBar = study.meter === '4/4' ? 4 : 3;
   const pickup = study.bars[0].beats < fullBar;
   const available = Math.floor(width / scale) - leading - trailing;
-  const fits = study.bars.map(bar => barLayout(bar, preset, wide, fullBar, available, study.meter === '6/8'));
+  const fits = study.bars.map(bar => barLayout(bar, preset, wide, fullBar, available, study.meter === '6/8', phone));
   const usable = Math.max(available, ...fits.map(b => b.required));
   const bassMoves = grand && events.some(e => e.move && e.hand === 'L');
   const staffGap = 98 + (hasDynamics ? 25 : 0) + (bassMoves ? 24 : 0);
-  const staffTop = hasMoves ? 53 : 32;
+  const staffTop = hasMoves ? 53 : phone ? 28 : 32;
   const staffBottom = staffTop + (grand ? staffGap : 0) + 40;
   const rowHeight = staffBottom + (hasDynamics && !grand ? 68 : 46);
   // Choose whole systems together. A local "fit as many as possible"
@@ -77,7 +82,7 @@ export function scoreLayout(study, { width, size = 12, wide = false, header = 70
   // stretched bar at the end of an otherwise evenly spaced phrase.
   // Tablet pages can use a longer line when every bar retains its full
   // preferred width. The wide setting always preserves the requested gap.
-  const cap = paged && !wide ? Math.max(preset.cap, Math.min(4, Math.floor(available / preset.bar))) : preset.cap;
+  const cap = paged && !wide ? Math.max(preset.cap, Math.min(phone ? 7 : 4, Math.floor(available / preset.bar))) : preset.cap;
   const breaks = [{ cost:0 }];
   for (let end = 1; end <= fits.length; end++) {
     let used = 0;
@@ -94,7 +99,7 @@ export function scoreLayout(study, { width, size = 12, wide = false, header = 70
   for (let end = fits.length; end; end = breaks[end].first) rows.unshift(breaks[end]);
   const widest = Math.max(...rows.map(row => row.used));
   // With the same line breaks a wider measure choice also uses the margins.
-  const content = wide ? usable : Math.max(widest, usable * .91);
+  const content = wide || phone ? usable : Math.max(widest, usable * .91);
   const logicalWidth = content + leading + trailing;
   let beat = 0;
   for (const [index,row] of rows.entries()) {
@@ -102,10 +107,12 @@ export function scoreLayout(study, { width, size = 12, wide = false, header = 70
     row.top = index * rowHeight;
     row.bars = [];
     const { first, count, used } = row;
-    let x = leading;
+    // On phones the metre only consumes space on the opening system.
+    let x = leading - (index && phone ? meterWidth : 0);
+    const rowWidth = content + leading - x;
     for (let b = first; b < first + count; b++) {
       const raw = study.bars[b];
-      const barWidth = fits[b].required * content / used;
+      const barWidth = fits[b].required * rowWidth / used;
       const bar = {
         index:b, number:b + (study.firstBarNumber ?? (pickup ? 0 : 1)), row:row.index, start:beat, end:beat + raw.beats,
         ...fits[b].place(x, barWidth),
@@ -116,7 +123,7 @@ export function scoreLayout(study, { width, size = 12, wide = false, header = 70
       beat += raw.beats;
     }
   }
-  return { scale, logicalWidth, left, staffGap, staffTop, staffBottom, rowHeight, rows, bars, hands, fullBar, hasDynamics };
+  return { scale, logicalWidth, left, phone, staffGap, staffTop, staffBottom, rowHeight, rows, bars, hands, fullBar, hasDynamics };
 }
 
 // The final slot in a bar must reach the next onset, including the space

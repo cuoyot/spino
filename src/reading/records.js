@@ -1,5 +1,5 @@
 import {validEventDate} from '../companion/event-recurrence.js';
-import {variantsFor} from './studies.js';
+import {variantsFor,readingLevelCount} from './studies.js';
 
 // Store only a recipe for a study and the result of its performance. The input
 // event stream and any connected device information stay out of the notebook.
@@ -9,7 +9,7 @@ const aids = ['none', 'names', 'intervals', 'pulse', 'focus', 'start'];
 const integer = (v, max) => Number.isSafeInteger(v) && v >= 0 && v <= max;
 const tempo = v => integer(v, 160) && v >= 30;
 const fields = (v, keys) => v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).every(key => keys.includes(key));
-const validPath = p => integer(p.level, 20) && p.level > 0 && sources.includes(p.source) && variantsFor(p.level).includes(p.variant);
+const validPath = p => integer(p.level, readingLevelCount) && p.level > 0 && sources.includes(p.source) && variantsFor(p.level).includes(p.variant);
 const fingerprint = v => typeof v === 'string' && v.length > 0 && v.length <= 2048;
 const countFields = ['correct', 'total', 'onTime', 'groups', 'extras', 'targetsHit', 'targets'];
 const flags = ['passed', 'continuous', 'needsReview', 'sufficient', 'completed', 'holdsCorrect'];

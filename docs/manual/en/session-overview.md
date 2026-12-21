@@ -6,9 +6,9 @@ Long companion dialogs keep **Close** in their title bar while the content scrol
 
 ## Reading in light and dark themes
 
-Scores use black notes and staff lines on white paper in both themes. Switching themes changes the surrounding controls and keeps the music in place. In the reading path, select **No markings** to hide the blue hints. The exercise generator highlights the upcoming passage and uses colored rings to mark notes. Imported PDFs keep their original colors and annotations.
+Scores use black notes and staff lines on white paper in both themes. Switching themes changes the surrounding controls and keeps the music in place. In the reading path, select **Settings → Visual aids → No markings** to hide the blue hints. The exercise generator highlights the upcoming passage and uses colored rings to mark notes. Imported PDFs keep their original colors and annotations.
 
-In guided reading, **MIDI connected** and the device name appear beside the keyboard icon. **Choose piece** returns to the piece selector. **Listen** plays the score on the sampled grand piano. With MIDI, play the first note to start immediately. That note counts. For a count-in, press the sustain pedal or ▶. Use the count-in when the score begins with a rest. On the result screen, press a key or the sustain pedal to follow the highlighted action. During playback the pedal does not advance the exercise. With note names enabled, compare the suggested note with the key you played and keep going through mistakes. Pressing ▶ after a pause starts the piece again as practice.
+In guided reading, **MIDI connected** and the device name appear beside the keyboard icon. Open **Settings → Music** to choose a piece. **Listen** plays the score on the sampled grand piano. With MIDI, play the first note to start immediately. That note counts. For a count-in, press the sustain pedal or ▶. Use the count-in when the score begins with a rest. On the result screen, press a key or the sustain pedal to follow the highlighted action. During playback the pedal does not advance the exercise. With note names enabled, compare the suggested note with the key you played and keep going through mistakes. Pressing ▶ after a pause starts the piece again as practice.
 
 ## Prepare repertoire practice
 
@@ -200,14 +200,22 @@ Included in website beta 6.2.4-beta.6/build134. Earlier synthetic responsive beh
 
 Review the recorded time and activities, then select a face if you wish and tap **Save**. Tap the suggested name or the total duration to correct it. Tap a repertoire row to change its piece or passage, or use **+** to associate another piece with the session. The notes and next-step tiles open their own editors. **Done** returns to the summary. The original timing is preserved until you change it.
 
-## Reading path in Android beta 7
+## Reading path
 
-Choose **Practice → Sight-reading**. The notebook opens on a playable score. **Levels** opens the index and your progress for the selected level. Choose a group and tap a level to load its music. On large landscape tablets the index opens alongside the score. Close it to give the music more space. **Find my level** is available before starting a session.
+Choose **Practice → Sight-reading**. The first header row shows your level and keeps **Levels**, **Settings** and **Exit** within reach. The second row identifies the current page within that level. For playable music it also shows the number of bars and the tempo.
 
-1. Read the tip, check your starting hand and choose **Listen** to hear a guided piece. The settings button beside the controls opens piece, input, tempo and notation options. Portrait and landscape have separate notation preferences.
-2. Select **Start reading**. Follow the count-in and play through to the end. Use the arrows to preview pages before starting. During playback the score turns automatically in complete systems.
-3. Review the result below the music. Choose the next exercise or repeat. **Earlier in this practice** lets you unfold earlier results from this visit. Levels 1–6 include studies in three keyboard positions.
-4. Choose **Check level** for an unfamiliar score without hints. Asking for help or interrupting the take turns it into practice. Answer the questions yourself for acoustic piano. MIDI and on-screen practice report detected notes and timing. Each input keeps separate progress.
+The book has 28 levels. Each starts with a short score and a task to try at the piano. In the first example, play C–D–E with fingers 1–2–3 and find where the melody changes direction.
+
+Levels 21–24 introduce three-note chords, inversions and left-hand accompaniment. With the key points visible, **Dm** means D minor. In **C/E**, E is the lowest note of the C major chord. Play the three notes together, then listen for the same notes spread over several beats in the broken-chord lesson.
+
+Levels 25–28 put those patterns into minuets and waltzes. Try the waltz bass alone first. Play a low note on beat one and a lighter pair of notes on beats two and three. Add the melody while keeping the left hand steady. The last waltz, *Vals de la bahía*, has four groups of eight bars. Listen for the opening to return in bar 17.
+
+Use **Levels** and the page picker to try three classical arrangements. Level 23 has six bars of Chopin’s E minor Prelude with sustained left-hand chords. Level 24 spreads the first four bars of Bach’s C major Prelude, BWV 846, over eight bars of eighth notes. Level 27 has both halves of the Minuet in G attributed to Christian Petzold, played once each without ornaments. These pieces count as guided practice.
+
+1. Start with the short example for the new idea. Select **Listen** to hear it or **Start reading** to play after the count-in. The first two levels show the starting keys. Illustrated pages explain signs such as repeats and dynamics. Try those examples at your own pace. The settings icon controls the markings on an illustrated page.
+2. Tap the left or right edge of the music, swipe horizontally, or use the arrow buttons to turn pages. The small counter between the arrows refers to the current score. At its end, turn again to reach the next piece or level. During playback the score turns automatically in complete systems. Browsing pages does not award progress.
+3. Use **Levels** to jump to a chapter, level or page and to check progress. Large landscape tablets can keep the index beside the score. **Find my level** is available before starting a session. **Settings** groups music, exercise, instrument, tempo, visual aids, metronome, note size and bar width. Portrait and landscape have separate notation preferences. On phones the notes, clefs and time signature are smaller. A vertical line joins the two staves without the curly brace. To enlarge the score, open **Settings → Note size**. After playing, choose **Repeat**, tap the right edge of the last system or use **Next page**. At a level boundary the button names the next level. For fewer hints, choose **Settings → Visual aids → Starting notes**. Open **Levels → Earlier in this practice** to review previous results from the current visit.
+4. Choose **Levels → Check level** for an unfamiliar score without hints. Asking for help in **Settings** or interrupting the take turns it into practice. Answer the questions yourself for acoustic piano. MIDI and on-screen practice report detected notes and timing. Each input keeps separate progress. The result appears under the score. **Back to the book** returns to the page you left. After confirming a level, you can continue to the next one. Expand the progress row in **Levels** for the requirements. Only a separate check can confirm a level.
 5. To see the current block and time after starting a reading, pause and choose **Levels → Session**. **Continue exercise** reopens the score at the tempo you played.
 6. Use **Exit** to save an active practice for later or finish it. Returning to a saved exercise opens its score directly. Restart a paused take from the beginning.
 

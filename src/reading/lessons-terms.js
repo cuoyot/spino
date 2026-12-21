@@ -1,7 +1,9 @@
+import { harmonyTitles } from './harmony-lessons.js';
 const languages = ['en', 'es', 'ca', 'de', 'hu'];
 export const translations = (row, code) => row?.[languages.indexOf(code)] ?? row?.[0];
 
 export const variants = {
+  ...harmonyTitles,
   steps: ['Steps and repeats', 'Pasos y repeticiones', 'Passos i repeticions', 'Schritte und Tonwiederholungen', 'Lépések és ismétlések'],
   bassClef: ['Bass clef', 'Clave de fa', 'Clau de fa', 'Bassschlüssel', 'Basszuskulcs'],
   range: ['Five keys', 'Cinco teclas', 'Cinc tecles', 'Fünf Tasten', 'Öt billentyű'],
@@ -55,6 +57,8 @@ export const variants = {
 };
 
 const cues = {
+  halves: ['Hold each half note for two beats. Keep counting as you hold.', 'Mantén cada blanca dos pulsos. Sigue contando mientras suena.', 'Mantén cada blanca dues pulsacions. Continua comptant mentre sona.', 'Halte jede halbe Note zwei Schläge lang. Zähle dabei weiter.', 'A félkottát két ütésig tartsd. Közben folytasd a számolást.'],
+  whole: ['Find the whole note. Hold it for all four beats.', 'Localiza la redonda y mantenla durante los cuatro pulsos.', 'Localitza la rodona i mantén-la durant les quatre pulsacions.', 'Finde die ganze Note und halte sie vier Schläge lang.', 'Keresd meg az egész hangot, és tartsd négy ütésig.'],
   galleryMove: ['Look for A as you play G. During the rest move one white key to the right, from C–G to D–A. Try landing on A with finger 5.', 'Al tocar el Sol, mira el La. En el silencio mueve la mano una tecla blanca a la derecha, de Do–Sol a Re–La. Prueba a tocar el La con el dedo 5.', 'En tocar el Sol, mira el La. Durant el silenci mou la mà una tecla blanca a la dreta, de Do–Sol a Re–La. Prova de tocar el La amb el dit 5.', 'Suche beim G schon das A. Versetze die Hand in der Pause um eine weiße Taste nach rechts, von C–G nach D–A. Probiere das A mit Finger 5.', 'A G leütésekor keresd az A-t. A szünetben lépj egy fehér billentyűvel jobbra a C–G helyzetből a D–A helyzetbe. Próbáld az A-t az 5. ujjal.'],
   lowC: ['Find C3 in the second space up in the bass clef, one octave below middle C.', 'Busca el Do3 en el segundo espacio de la clave de fa, una octava por debajo del Do central.', 'Cerca el Do3 al segon espai de la clau de fa, una octava per davall del Do central.', 'Finde das C3 im zweiten Zwischenraum des Bassschlüssels, eine Oktave unter dem mittleren C.', 'Keresd a C3-at a basszuskulcs második vonalközében, egy oktávval a középső C alatt.'],
   range: ['Find the top and bottom notes of your five keys before you start. Keep a finger ready for each key.', 'Localiza los dos extremos de tus cinco teclas antes de empezar. Prepara un dedo para cada tecla.', 'Localitza els dos extrems de les cinc tecles abans de començar. Prepara un dit per a cada tecla.', 'Suche vor dem Spielen den tiefsten und höchsten Ton der fünf Tasten. Halte für jede Taste einen Finger bereit.', 'Játék előtt keresd meg az öt billentyű két szélét. Minden billentyűhöz készíts elő egy ujjat.'],

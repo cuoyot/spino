@@ -1,3 +1,4 @@
+import { harmonyVariants } from './harmony.js';
 import { lessons, chapters } from './lessons-copy.js';
 import { variants, supplemental, translations, cueFor } from './lessons-terms.js';
 import { illustrate } from './lessons-illustrations.js';
@@ -5,7 +6,7 @@ import { illustrate } from './lessons-illustrations.js';
 // These identifiers are independent of translated labels and the practice seed.
 const primary = [
   'anchor', 'fa', 'intervals', 'rests', 'relay', 'fifth', 'bass', 'changes', 'halves', 'eighths',
-  'waltz', 'move', 'key', 'minor', 'broken', 'dyad', 'tie', 'compound', 'pickup', 'phrase',
+  'waltz', 'move', 'key', 'minor', 'broken', 'dyad', 'tie', 'compound', 'pickup', 'phrase', ...harmonyVariants,
 ];
 
 function locale(lang) {

@@ -188,7 +188,7 @@ test('planned moves check preparation, landing and the next two attacks of that 
 });
 
 test('all generated lesson variants admit an accurate performance at a non-integral beat duration', () => {
-  for (let level = 1; level <= 20; level++) {
+  for (let level = 1; level <= 28; level++) {
     for (const variant of variantsFor(level)) {
       for (let seed = 0; seed < 10; seed++) {
         const study = generateStudy(level, seed, { variant });
@@ -361,4 +361,14 @@ test('the next-day reminder uses only recent successful checks for the same temp
   for(const field of [{bpm:80},{source:'manual'},{eligible:false},{fingerprint:'a'},{passed:false}]){
     assert.equal(needsAnotherDay([attempts[0],{...attempts[1],...field}],1,'midi',60,'2026-12-19'),false);
   }
+});
+
+test('a missing middle note or a rolled triad does not earn the simultaneous target',()=>{
+  const study=generateStudy(21,51);
+  const hits=play(study);
+  const full=score(study,hits);
+  assert.ok(full.passed);
+  assert.equal(score(study,hits.filter((_,i)=>i!==1)).targetsHit,full.targets-1);
+  hits[1].time+=180;
+  assert.ok(score(study,hits).targetsHit<full.targets);
 });

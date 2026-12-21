@@ -135,7 +135,7 @@ test('normal practice still records MIDI after interrupting a preview', t=>{
 test('all generated lesson variants play one attack per untied pitch', t=>{
   const {player,takes,advance,ended}=setup(t);
   let count=0;
-  for(let level=1;level<=20;level++)for(const variant of variantsFor(level)){
+  for(let level=1;level<=28;level++)for(const variant of variantsFor(level)){
     const study=generateStudy(level,4100+level,{variant});
     const {duration}=clockFor(study,120);
     const expected=study.bars.flatMap(b=>b.events).reduce((sum,e)=>sum+(e.tieIn?0:e.notes.length),0);

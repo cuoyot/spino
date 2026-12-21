@@ -5,7 +5,7 @@ import {scoreLayout} from '../src/reading/notation-layout.js';
 import {tunesFor,tuneStudy} from '../src/reading/tunes.js';
 
 test('paged scores cover every bar exactly once at tablet and phone sizes',()=>{
-  for(let n=1;n<=20;n++)for(const tune of tunesFor(n)){
+  for(let n=1;n<=28;n++)for(const tune of tunesFor(n)){
     const study=tuneStudy(tune.seed);
     for(const [width,height] of [[750,930],[950,840],[1270,680],[360,500],[790,212]]){
       for(const size of [10,12,14]){
@@ -60,4 +60,32 @@ test('wide tablets fit more measures at the same staff scale without changing th
   assert.equal(ordinary.rows.length,4);
   assert.equal(tablet.rows.length,2);
   assert.ok(tablet.bars.every(b=>b.width>=180));
+});
+
+test('score turns reach adjacent lessons only at a boundary and preview scaling preserves full systems',()=>{
+  const parts={},controls={querySelector:key=>parts[key]??={}};
+  const container={style:{},firstElementChild:{style:{}}};
+  const score={rows:[{first:0,count:2},{first:2,count:2}],rowHeight:305};
+  const pages=paginateScore(container,score,220,controls,0,{before:true,after:true,preview:true});
+  assert.equal(container.style.height,'220px');
+  assert.equal(parts['[data-rp=previousPage]'].disabled,false);
+  assert.equal(pages.turn(-1),false);
+  assert.equal(pages.turn(1),true);
+  assert.equal(pages.anchor,2);
+  assert.equal(pages.turn(1),false);
+  assert.equal(parts['[data-rp=nextPage]'].disabled,false);
+  paginateScore(container,score,220,controls,0,{before:true});
+  assert.equal(container.style.height,'305px');
+});
+
+test('the three classical arrangements fit a portrait phone at the default staff size',()=>{
+  for(const seed of [-2304,-2404,-2704]){
+    const study=tuneStudy(seed);
+    const plan=scoreLayout(study,{size:10,width:366,header:55,paged:true,phone:true});
+    assert.equal(plan.scale,.8);
+    assert.ok(plan.logicalWidth*plan.scale<=366);
+    for(const bar of plan.bars){
+      for(const run of bar.runs)assert.ok(run.w>=22);
+    }
+  }
 });

@@ -1,7 +1,7 @@
 import { progressFor } from './assessment.js';
 import { canTouch, sample } from './flow.js';
 import { readingAttempts } from './records.js';
-import { variantsFor } from './studies.js';
+import { variantsFor, readingLevelCount } from './studies.js';
 
 export const pathReading = block => block?.type === 'reading' && !block.quickPractice &&
   (!block.warmupKind || block.warmupKind === 'reading');
@@ -16,7 +16,7 @@ export function recommendReading(data, source, bpm, history = readingAttempts(da
   bpm ??= last?.bpm ?? data.preferences?.practiceDefaults?.reading?.bpm ?? 60;
   let level = last?.level ?? 1;
   if (last) {
-    for (let i = 19; i >= level; i--) {
+    for (let i = readingLevelCount - 1; i >= level; i--) {
       if (progressFor(history, i, source, bpm).confirmed) { level = i + 1; break; }
     }
   }
@@ -34,7 +34,7 @@ export function recommendReading(data, source, bpm, history = readingAttempts(da
 
 export function studySettings(study) {
   const hand = study.windows.R ? study.windows.L ? 'both' : 'right' : 'left';
-  return { hand, target: ({C:'C-major', Am:'A-natural', G:'G-major', F:'F-major'})[study.key] };
+  return { hand, target: ({C:'C-major', Am:'A-natural', Em:'E-natural', G:'G-major', F:'F-major'})[study.key] };
 }
 
 // An unpinned plan follows the student at execution time. Only the active

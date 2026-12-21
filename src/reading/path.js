@@ -1,12 +1,15 @@
+import { examplePrompt } from './example-prompts.js';
+import { tuneGuidance } from './harmony-lessons.js';
 import { recommendReading, studySettings } from './recommend.js';
-import { tunesFor, tuneStudy, tuneTitle } from './tunes.js';
 import { generateStudy, pitchToMidi, variantsFor } from './studies.js';
+import { phoneScore } from './notation-layout.js';
 import { renderScore } from './notation.js';
 import { lesson, concepts, renderConcept, variantTitle } from './lessons.js';
+import { cueFor } from './lessons-terms.js';
 import { readingCopy } from './copy.js';
 import { readingAttempts, recordAttempt } from './records.js';
 import { evaluatePerformance, combinePerformances, gradeManual, progressFor, needsAnotherDay } from './assessment.js';
-import { guideFor, stageOrder, canTouch, clockFor, sample, pickStudy, compactScores, pitchLabel, keyboardKeys } from './flow.js';
+import { guideFor, canTouch, clockFor, sample, pickStudy, compactScores, pitchLabel, keyboardKeys } from './flow.js';
 import { prepareGrand } from './grand-piano.js';
 import { createPlayer } from './player.js';
 import { midiIndicatorMarkup } from '../midi-indicator.js';
@@ -15,20 +18,21 @@ import { connectedDevices, initMidi, isNative, refreshMidi, on as onMidi } from 
 import { localDate, uid } from '../companion/model.js';
 import { icon } from '../companion/icons.js';
 import { paginateScore } from './pages.js';
+import { readingCourse, courseStudy, adjacentPage, afterReading } from './course.js';
+import { bindPageTurns } from './page-turns.js';
 import './path.css';
 
 const esc = v=>String(v??'').replace(/[<>"'&]/g,c=>({'<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','&':'&amp;'}[c]));
 const button = (action,label,cls='',attrs='')=>`<button type="button" class="${cls}" data-rp="${esc(action)}" ${attrs}>${esc(label)}</button>`;
 const choice = (action,label,on)=>button(action,label,'',`aria-pressed="${on}"`);
-const pill = text=>`<span class="rp-pill">${esc(text)}</span>`;
 const tip = (title,detail,symbol)=>`<aside class="rp-tip">${symbol?icon(symbol):''}<b>${esc(title)}</b>${detail?`<span>${esc(detail)}</span>`:''}</aside>`;
 const cue = (title,detail)=>tip(title,detail,'reading');
-const meter = (t,s,bpm,anotherDay=false)=>`<section class="rp-progress">
-  <div class="rp-line"><strong>${esc(t.progress)} · ${s.evidenceBpm || bpm} bpm</strong>
-    <div class="rp-count" aria-label="${s.successes}/3">${[1,2,3].map(i=>`<i aria-hidden="true" class="${s.successes>=i?'rp-full':''}">${s.successes>=i?'✓':i}</i>`).join('')}</div>
-  </div>
+const meter = (t,s,bpm,anotherDay=false)=>`<details class="rp-progress">
+  <summary class="rp-line"><strong>${esc(t.progress)} · ${s.evidenceBpm || bpm} bpm</strong>
+    <span class="rp-count" aria-label="${s.successes}/3">${[1,2,3].map(i=>`<i aria-hidden="true" class="${s.successes>=i?'rp-full':''}">${s.successes>=i?'✓':i}</i>`).join('')}</span>
+  </summary>
   <small>${esc(s.confirmed?t.levelPassed:s.missingVariant?t.coverage:anotherDay?t.nextDay:t.levelRule)}</small>
-</section>`;
+</details>`;
 const keyboard = (study,lang,labels=true) => {
   const keys=keyboardKeys(study,lang);
   const count=keys.filter(k=>!k.black).length;
@@ -40,6 +44,10 @@ const number = (v,lo,hi)=>Math.min(hi,Math.max(lo,Math.round(Number(v)||lo)));
 export function openPath({lang, data, block, begin, pause, resume, save, exit, firstLesson=false}) {
   const t=readingCopy(lang);
   const all=concepts(lang);
+  const course=readingCourse(lang);
+  let page, bookmark, turnHint=true;
+  const hintKey='spino.reading.turned';
+  try { turnHint=!localStorage.getItem(hintKey); } catch { /* Show the hint until the first turn. */ }
   const panel=document.createElement('dialog');
   panel.className='rp';
   panel.setAttribute('aria-label',t.course);
@@ -55,13 +63,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
   let level=current?.readingPath.level || recommendation.level;
   const stats=(l=level)=>progressFor(attempts(),l,source,bpm);
   let variant=current?.readingPath.variant || recommendation.variant;
-  let tune=chooseTune();
-  function chooseTune() {
-    const choices=tunesFor(level,lang).filter(t=>t.variant===variant);
-    const history=attempts().filter(a=>!a.discarded && a.source===source && a.level===level);
-    const seen=new Set(history.map(a=>a.seed));
-    return choices.find(t=>!seen.has(t.seed))?.seed ?? null;
-  }
+  let tune=null;
   let view='play', concept=all.find(c=>c.level===level), help=true, stage='guided', study, guide, assisted, beat=0, interrupted='', scoreView;
   let answers=[],result=null,evals=[],pieces=[],previewed=new Set(),busy=false,probe=0,example=null;
   const testLevels=[1,2,5,8];
@@ -71,12 +73,10 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
       const o=JSON.parse(localStorage.getItem(layoutKey()));
       if(o && [10,12,14].includes(o.size))return {size:o.size,wide:!!o.wide};
     } catch { /* Defaults also work when storage is disabled. */ }
-    const compact=innerHeight<=500 && innerWidth>innerHeight;
-    const preferred=level<=8||level===12?14:12;
-    const size=compact && level>=5 ? (innerHeight<365||level>10?10:12) : preferred;
+    const size=phoneScore(innerWidth,innerHeight)?10:level<=8||level===12?14:12;
     return {size,wide:false};
   }
-  let settings=layout(),metronome=true;
+  let settings=layout(),metronome=true,preferredAid=null;
   const info=()=>lesson(level,lang,variant);
   const title=()=>t.level+' '+level+' · '+info().title;
   const noteName=p=>pitchLabel(p,lang);
@@ -104,13 +104,6 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
       $('.rp-cue').innerHTML=cue(t.tip,readyMessage());
     }
   });
-  function strategy(){
-    if(study?.position)return positionLabel(study);
-    if(stage==='independent' && !assisted)return t.test;
-    if(stage==='reduced')return t.reduce;
-    if(stage==='independent')return t.assisted;
-    return info().tip;
-  }
   const clock=()=>clockFor(study,bpm);
   const player=createPlayer({onBeat,onInput,onEnd:complete,onInterrupt:interrupt,onListenEnd:endListen});
   const wide = matchMedia('(min-width: 1080px) and (min-height: 600px)');
@@ -124,13 +117,13 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16M5 8h1M5 12h1M5 16h1"/></svg>
       ${esc(t.map)}</button>
     <div class="rp-heading"><h1 class="rp-trail"></h1><div class="rp-device"></div></div>
+    <button data-rp="prepare" aria-expanded="false" aria-label="${esc(t.settings)}" title="${esc(t.settings)}">${icon('settings')}</button>
     <button data-rp="exit" class="rp-exit">${icon('close')}${esc(t.leave)}</button>
   </header>
   <div class="rp-workspace">
     <div class="rp-shade" data-dismiss></div>
     <nav id="rp-nav" aria-label="${esc(t.map)}"></nav>
     <main class="rp-notebook">
-      <div class="rp-log"></div>
       <section class="rp-cell"></section>
       <section class="rp-output" tabindex="-1"></section>
     </main>
@@ -143,6 +136,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     panel.classList.toggle('has-nav',open);
     nav.hidden=!open;
     book.inert=open&&!wide.matches;
+    $('[data-rp=prepare]').inert=book.inert;
     menu.setAttribute('aria-expanded',String(open));
     if(open) {
       drawMenu();
@@ -168,23 +162,20 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
   function positionLabel(item){
     return Object.values(item.windows).map(notes=>notes.map(noteName).join('–')).join(' / ');
   }
-  function positionSeries(){
-    return tunesFor(level,lang).filter(item=>item.position).map(item=>tuneStudy(item.seed));
-  }
   function drawMenu(){
+    const expanded=nav.querySelector('.rp-progress')?.open;
     const history=attempts();
-    const progress=Array.from({length:20},(_,i)=>progressFor(history,i+1,source,bpm));
-    const s=progress[level-1], l=info(), series=positionSeries();
-    const seen=new Set(history.filter(a=>!a.discarded&&a.source===source).map(a=>a.seed));
+    const progress=Array.from({length:course.length},(_,i)=>progressFor(history,i+1,source,bpm));
+    const s=progress[level-1], l=info();
     const later=needsAnotherDay(history,level,source,s.evidenceBpm||bpm,localDate());
     const first=browseChapter*4+1;
     const locked=player.playing || (evals.length>0&&view==='play') || view==='more'||view==='questions';
     const disabled=locked?'disabled':'';
     const resume=current?.readingResume && draft ? current.readingPath.level : null;
-    nav.innerHTML=`<div class="rp-nav-head"><strong>${esc(t.map)} <small>${progress.filter(p=>p.confirmed).length}/20</small></strong>
+    nav.innerHTML=`<div class="rp-nav-head"><strong>${esc(t.map)} <small>${progress.filter(p=>p.confirmed).length}/${course.length}</small></strong>
       <button data-rp="closeMenu" aria-label="${esc(t.close)}">${icon('close')}</button></div>
       <div class="rp-nav-body">
-        <div class="rp-chapters">${[1,5,9,13,17].map((n,i)=>choice('chapter:'+i,n+'–'+(n+3),browseChapter===i)).join('')}</div>
+        <div class="rp-chapters">${Array.from({length:course.length/4},(_,i)=>4*i+1).map((n,i)=>choice('chapter:'+i,n+'–'+(n+3),browseChapter===i)).join('')}</div>
         <h3>${esc(lesson(first,lang).chapter)}</h3>
         <div class="rp-list">${progress.slice(first-1,first+3).map((p,i)=>{
           const n=first+i;
@@ -193,9 +184,12 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
             <i>${n}</i><span>${esc(lesson(n,lang).title)}</span><b>${mark}</b></button>`;
         }).join('')}</div>
         ${resume?button('resume',t.resume+' · '+t.level+' '+resume,'rp-link',disabled):''}
-        <section class="rp-detail"><div class="rp-eyebrow">${esc(t.level)} ${level}</div>
-          <h2>${esc(l.title)}</h2><p>${esc(l.objective)}</p>
-          ${series.length?`<div class="rp-series">${series.map(item=>button('position:'+item.seed,(seen.has(item.seed)?'✓ ':'')+positionLabel(item),'',disabled+' aria-pressed="'+(study?.seed===item.seed)+'"')).join('')}</div>`:''}
+        <section class="rp-detail">
+          <h2>${esc(l.title)}</h2>
+          <select data-page aria-label="${esc(t.pages)}" ${disabled}>
+            ${!page?'<option selected disabled>'+esc(t.choosePiece)+'</option>':''}
+            ${course[level-1].map(item=>`<option value="${item.index}" ${item===page?'selected':''}>${item.index+1} · ${esc(item.intro?t.example:item.title)}</option>`).join('')}
+          </select>
           ${meter(t,s,bpm,later)}
           ${button('checkLevel',t.checkLevel,'rp-check',disabled)}
         </section>
@@ -204,7 +198,10 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
           <div class="rp-demo"></div></details>
         ${!current?button('locate',t.locate,'rp-link',disabled):button('session',t.session,'rp-link',disabled)}
         <div class="rp-probe"></div>
+        <div class="rp-log"></div>
       </div>`;
+    $('.rp-progress').open=!!expanded;
+    drawLog();
     $('.rp-concepts').ontoggle=()=>{if($('.rp-concepts')?.open)drawConcept();};
     if(!locked && (placementStudy || placementLevel))drawPlacement();
   }
@@ -212,7 +209,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     concept=all.find(c=>c.id===$('[data-concept]').value);
     $('.rp-demo').innerHTML=`<p>${esc(concept.goal)}</p><div class="rp-fragment"></div>
       ${help?tip(t.tip,concept.tip):''}${button('hint',help?t.hide:t.show,'rp-link')}
-      ${button('level:'+concept.level,t.try,'',player.playing||view==='more'||view==='questions'?'disabled':'')}`;
+      ${button('conceptPage',t.try,'',player.playing||evals.length||view==='more'||view==='questions'?'disabled':'')}`;
     renderConcept($('.rp-fragment'),concept.id,{lang,help,compact:true});
   }
   function placement(){
@@ -231,6 +228,10 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     target.scrollIntoView({block:'nearest'});
   }
   function paint(){
+    if(view==='sign'){
+      renderConcept($('.rp-illustration'),page.sign.id,{lang,help:showSigns});
+      return;
+    }
     const node=$('[data-paper]');
     if(!node?.clientWidth || !study)return;
     const anchor=study===lastStudy ? pages?.anchor??0 : 0;
@@ -238,11 +239,23 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     scoreView=renderScore(node,study,{...settings,lang,noteName,aid:guide,
       paged:true,onBar:index=>pages.showBar(index),
       ...(view==='result' && result.scores?.focusBar!=null?{mark:result.scores.focusBar}:{})});
-    const frame=$('.rp-frame');
-    // Reserve room for the beat cue, even when the previous piece fit on
-    // one page. Opening the index must not hide the first staff.
-    const height=book.clientHeight-(frame.offsetHeight-node.offsetHeight)-8;
-    pages=paginateScore(node,scoreView,height,$('.rp-pager'),anchor);
+    // Budget the whole page, including its heading, instruction, keyboard and actions.
+    // The score is the only element whose height depends on the number of systems.
+    cell.style.removeProperty('--paper-pad');
+    const height=book.clientHeight-(cell.offsetHeight-node.offsetHeight)-output.offsetHeight-2;
+    const preview=(editing||view==='result') && book.clientHeight>=600;
+    const pager=$('.rp-pager');
+    const browsing=['play','result'].includes(view)&&!editing&&page&&study.barOffset==null;
+    const after=view==='result'?result.destination.target:browsing&&adjacentPage(course,page,1);
+    pages=paginateScore(node,scoreView,height,pager,anchor,{
+      preview, before:browsing&&!!adjacentPage(course,page,-1),
+      after:!!after,
+    });
+    node.parentElement.classList.toggle('has-overflow',node.scrollWidth>node.clientWidth+1);
+    if(view==='play'&&!editing&&book.clientHeight>=580){
+      const pad=Math.max(0,Math.min((height-node.offsetHeight)/2,book.clientHeight*.09));
+      cell.style.setProperty('--paper-pad',Math.floor(pad)+'px');
+    }
     if(player.listening)scoreView.highlight(listenBeat);
     else if(beat>0){
       if(player.playing && (assisted||stage!=='independent'))scoreView.highlight(beat);
@@ -257,11 +270,13 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     const overflow=top+frame.offsetHeight-book.clientHeight;
     if(top<0 || overflow>0)book.scrollTop+=Math.min(top,overflow+4);
   }
-  let lastWidth=0,lastHeight=0,orientation=layoutKey();
+  let lastWidth=0,lastHeight=0,orientation=layoutKey(),phone=phoneScore(innerWidth,innerHeight);
   function resizeScore(){
     if(!panel.open || (book.clientWidth===lastWidth && book.clientHeight===lastHeight))return;
     lastWidth=book.clientWidth;lastHeight=book.clientHeight;
-    if(orientation!==layoutKey()){orientation=layoutKey();settings=layout();}
+    if(orientation!==layoutKey()||phone!==phoneScore(innerWidth,innerHeight)){
+      orientation=layoutKey();phone=phoneScore(innerWidth,innerHeight);settings=layout();
+    }
     paint();
     if($('.rp-concepts[open]'))drawConcept();
     if(drawer&&placementStudy&&$('.rp-probe .rp-sample'))drawPlacement();
@@ -279,8 +294,9 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     panel.dataset.screen=screen;
     acceptAfter=performance.now()+400;
     scoreView.clear();
+    $('[data-rp=prepare]').hidden=true;
     $('.rp-controls').hidden=true;
-    $('.rp-cue').hidden=true;
+    $('.rp-strip').hidden=true;
     const keys=$('.rp-keys');
     if(keys)keys.hidden=true;
     book.classList.remove('is-running');
@@ -290,23 +306,32 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
       output.querySelector('.rp-primary')?.insertAdjacentHTML('beforeend',`<span class="rp-midi-next">${esc(t.midiNext)}</span>`);
     }
     if(drawer)drawMenu();
+    book.scrollTop=0;
+    paint();
     output.focus({preventScroll:true});
     output.scrollIntoView({block:output.offsetHeight>book.clientHeight?'start':'nearest'});
   }
   function select(l,v){
     level=l;variant=v||stats().nextVariant;
-    tune=chooseTune();
+    tune=null;
     settings=layout();
     concept=all.find(c=>c.level===level);
     browseChapter=Math.floor((level-1)/4);
     placementStudy=placementLevel=null;
   }
-  function playTime(ex){
-    const sec=Math.round(clockFor(ex,bpm).duration/1000);
-    return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+  function keyDiagram(){
+    if(!study.example||level>2||source==='touch'||guide==='none')return '';
+    const tones=level===1?['C4','D4','E4']:['F3','G3','A3'];
+    const notes=level===1?['A3','B3','C4','D4','E4','F4','G4']:['D3','E3','F3','G3','A3','B3','C4'];
+    return `<div class="rp-key-map" aria-hidden="true">${notes.map((n,i)=>
+      `<span class="${tones.includes(n)?'marked':''} ${i<6&&!['B','E'].includes(n[0])?'sharp':''}">${tones.includes(n)?esc(noteName(n)):''}</span>`).join('')}</div>`;
   }
   function setup(){
-    const music=tunesFor(level,lang), variants=variantsFor(level);
+    const music=course[level-1].filter(item=>!item.sign), variants=variantsFor(level);
+    const aids=['focus','names','pulse','intervals','start','none'];
+    const independent=stage==='independent'&&!assisted;
+    const hands=Object.entries(study.windows).map(([hand,notes])=>t[hand]+' · '+[...new Set(notes.map(noteName))].join('–')).join(' / ');
+    const shift=study.moves[0];
     const plays=new Map();
     for(const a of attempts())if(a.seed<0 && !a.discarded)plays.set(a.seed,(plays.get(a.seed)||0)+1);
     const playable=canTouch(study);
@@ -317,10 +342,10 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
         <select data-${key}>${items.map(([value,name])=>`<option value="${esc(value)}" ${value===selected?'selected':''}>${esc(name)}</option>`).join('')}</select>
         <span aria-hidden="true">${esc((items.find(([value])=>value===selected)||items[0])[1])}</span>
       </span></label>`;
-    const tunes=[['',t.sight],...music.map(item=>[item.seed,item.title+(plays.has(item.seed)?' · '+plays.get(item.seed)+'×':'')])];
+    const tunes=[...(tune==null?[['current',t.check]]:[]),['',t.sight],...music.map(item=>[item.seed,(item.intro?t.example:item.title)+(plays.has(item.seed)?' · '+plays.get(item.seed)+'×':'')])];
     return `<section class="rp-setup" aria-label="${esc(t.settings)}">
       <div class="rp-pieces">
-        ${music.length?picker(t.music,'tune',tune??'',tunes):''}
+        ${music.length?picker(t.music,'tune',tune??'current',tunes):''}
         ${variants.length>1?picker(t.preset,'variant',variant,variants.map(v=>[v,variantTitle(level,lang,v)])):''}
       </div>
       <div class="rp-source" role="group" aria-labelledby="rp-instrument" aria-describedby="rp-instrument-hint">
@@ -341,8 +366,13 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
       <div class="rp-spacing" role="group" aria-labelledby="rp-spacing-label"><span id="rp-spacing-label">${esc(t.spacing)}</span>
         <div class="rp-choices">${choice('wide:0',t.standard,!settings.wide)}${choice('wide:1',t.wide,settings.wide)}</div>
       </div>
-      ${button('done',t.done,'rp-primary')}
-      <small id="rp-instrument-hint">${esc(hint)}${source==='midi'?'<span data-midi-warning> '+esc(t.disconnected)+'</span>':''}</small>
+      ${button('done',t.apply,'rp-primary')}
+      <div class="rp-assists">
+        ${independent?button('help',t.ask):picker(t.aids,'aid',guide,aids.map(a=>[a,t[a==='start'?'startNote':a]]))}
+        <button type="button" data-rp="metro" aria-pressed="${metronome}">${esc(t.click)}</button>
+        <small id="rp-instrument-hint"><span class="rp-hands">${esc(hands)}${shift?' · '+esc(t.shift+' '+shift.to.map(noteName).join('–')):''}</span>
+          ${esc(hint)}${source==='midi'?'<span data-midi-warning> '+esc(t.disconnected)+'</span>':''}</small>
+      </div>
     </section>`;
   }
 
@@ -364,30 +394,74 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     save();
   }
   function startGuided(){
-    const played=new Set(attempts().filter(a=>!a.discarded&&a.source===source).map(a=>a.seed));
-    const first=positionSeries().find(item=>!played.has(item.seed));
-    if(first){tune=first.seed;variant=first.variant;}
-    fresh('guided');
+    const history=attempts().filter(a=>!a.discarded&&a.source===source&&a.level===level);
+    const seen=new Set(history.map(a=>a.seed));
+    const list=course[level-1];
+    const lastPage=list.find(item=>item.seed===history.at(-1)?.seed && !item.sign);
+    const next=lastPage&&list[lastPage.index+1];
+    const entry=next || list.find(item=>!item.sign&&!seen.has(item.seed)) || list[0];
+    openPage(entry);
   }
   function visit(target){
+    if(current?.readingResume && current.readingPath.level===target && (draft||target!==level)){
+      if(!wide.matches)setDrawer(false);
+      return restore();
+    }
+    openPage(course[target-1][0]);
+  }
+  let showSigns=true;
+  function signSettings(){
+    return `<div class="rp-sign-settings" ${editing?'':'hidden'}>
+      ${button('signHelp',showSigns?t.hide:t.show)}
+      ${button('done',t.apply,'rp-primary')}
+    </div>`;
+  }
+  function openPage(target,backwards=false){
+    if(!target)return;
     if(!wide.matches)setDrawer(false);
-    if(target===level && view==='play'){
-      browseChapter=Math.floor((level-1)/4);
-      placementStudy=placementLevel=null;
+    select(target.level,target.variant);
+    page=target;bookmark=null;
+    editing=false;
+    if(target.sign){
+      draft=true;view='sign';panel.dataset.screen=view;
+      study=null;pages=null;scoreView=null;evals=[];pieces=[];
+      output.replaceChildren();
+      concept=page.sign;
+      heading();
+      prepareButton();
+      cell.innerHTML=pageHeading(page.title,'')+`
+        ${signSettings()}
+        <div class="rp-intro"><p>${esc(page.sign.tip)}</p></div>
+        <div class="rp-illustration" data-turn></div>
+        <div class="rp-footer"><p>${esc(page.sign.goal)}</p>${pagerMarkup()}</div>`;
+      paint();
       if(drawer)drawMenu();
+      book.scrollTop=0;
+      $('[data-rp=nextPage]').focus({preventScroll:true});
       return;
     }
-    if(current?.readingResume && current.readingPath.level===target)return restore();
-    select(target);
-    startGuided();
-  }
-  function switchPosition(seed){
-    const item=positionSeries().find(item=>item.seed===seed);
-    if(!item)return;
-    tune=seed;variant=item.variant;
-    if(!wide.matches)setDrawer(false);
+    tune=target.seed;
     fresh('guided');
+    if(backwards)pages.showBar(study.bars.length-1);
   }
+  function turnPage(delta){
+    if(player.playing||editing||leaving||book.inert||!['play','sign','result'].includes(view))return false;
+    if(pages?.turn(delta))return true;
+    if(view==='result'&&delta>0)return continueReading();
+    if(!page||study?.barOffset!=null)return false;
+    const target=adjacentPage(course,page,delta);
+    if(!target)return false;
+    openPage(target,delta<0);
+    return true;
+  }
+  function turn(delta){
+    if(turnPage(delta)&&turnHint&&page){
+      turnHint=false;
+      try{localStorage.setItem(hintKey,'1');}catch { /* In-memory only. */ }
+      $('.rp-hint')?.remove();
+    }
+  }
+  bindPageTurns(book,delta=>{if(!busy)turn(delta);});
   function markDraft(){
     draft=true;
     if(source==='touch'&&!canTouch(study))source='manual';
@@ -398,7 +472,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     if(!draft)return true;
     if(current?.readingResume){
       const state=current.readingResume, path=current.readingPath;
-      const previous=state.seed<0?tuneStudy(state.seed):generateStudy(path.level,state.seed,{variant:path.variant});
+      const previous=state.seed<0?courseStudy(state.seed):generateStudy(path.level,state.seed,{variant:path.variant});
       if(previous.fingerprint!==study.fingerprint || path.level!==level){
         archive(current,{discarded:true,phase:state.phase},[previous]);
       }
@@ -418,7 +492,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     checkpoint();
     return true;
   }
-  function fresh(phase,continuing=false){
+  function fresh(phase,continuing=false,tempo=bpm){
     if(!continuing){
       evals=[];pieces=[];
       preferMidi();
@@ -427,12 +501,18 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     const named=phase!=='independent' && tune!=null;
     if(phase==='independent'){
       tune=null;
-      for(const item of tunesFor(level))seen.add(tuneStudy(item.seed).fingerprint);
+      for(const item of course[level-1])if(!item.sign)seen.add(courseStudy(item.seed).fingerprint);
     }
-    const pick=named ? {study:tuneStudy(tune),fresh:true} : pickStudy(level,variant,seen,randomSeed(),phase==='independent');
+    if(!named&&page){
+      const next=view==='result'&&result.destination.target?.level===level&&result.destination.target;
+      bookmark={page:next||page,anchor:next?0:pages?.anchor,bpm};
+    }
+    bpm=tempo;
+    page=named?course[level-1].find(item=>item.seed===tune):null;
+    const pick=named ? {study:courseStudy(tune),fresh:true} : pickStudy(level,variant,seen,randomSeed(),phase==='independent');
     study=pick.study;stage=phase;beat=0;result=null;answers=[];
     previewed.add(study.fingerprint);
-    guide=phase==='guided'?guideFor(level):phase==='reduced'?'start':'none';
+    guide=phase==='guided'?(preferredAid??guideFor(level)):phase==='reduced'?'start':'none';
     assisted=phase!=='independent'||!pick.fresh;
     interrupted=pick.fresh?'':'freshUnavailable';
     editing=false;
@@ -451,60 +531,87 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
       else sample.replaceChildren();
     };
   }
+  function prepareButton(){
+    const gear=$('[data-rp=prepare]');
+    gear.hidden=false;
+    gear.disabled=false;
+    gear.setAttribute('aria-expanded',String(editing));
+    book.classList.toggle('is-editing',editing);
+    book.classList.toggle('is-running',player.playing);
+  }
+  function pageHeading(name,meta){
+    return `<header class="rp-page-head" aria-live="polite">
+      <div><h2>${esc(name)}</h2>${meta}</div>
+      ${page?`<span class="rp-folio">${esc(t.page)} ${page.index+1} / ${page.count}</span>`:''}
+    </header>`;
+  }
+  function pagerMarkup(){
+    return `<div class="rp-pager" role="group" aria-label="${esc(t.pages)}">
+      ${button('previousPage','‹','',`aria-label="${esc(t.previousPage)}"`)}
+      <output></output>
+      ${button('nextPage','›','',`aria-label="${esc(t.nextPage)}"`)}
+    </div>`;
+  }
+  function pageInstruction(){
+    if(stage==='independent'&&!assisted)return t.test;
+    if(stage==='reduced')return t.reduce;
+    if(page?.intro)return page.intro.tip;
+    if(page&&study.barOffset==null){
+      const example=tuneGuidance(page.seed,lang);
+      if(example)return example;
+    }
+    if(study.position)return positionLabel(study);
+    if(guide!=='none'&&study.barOffset==null){
+      const shift=study.moves[0];
+      if(shift&&!shift.unmarked){
+        const bar=study.bars.findIndex(b=>b.events.some(e=>e.move));
+        if(bar>=0)return t.landing.replace('{bar}',bar+1).replace('{note}',noteName(shift.note)).replace('{finger}',shift.finger);
+      }
+      if(level<=2){
+        const notes=study.bars[0].events.map(e=>e.notes[0]);
+        const repeated=notes.find((p,i)=>i>0&&p&&p===notes[i-1]);
+        if(repeated)return t.repeatNote.replace('{note}',noteName(repeated));
+      }
+    }
+    return cueFor(variant,lang)||info().goal;
+  }
   function playScreen(reset=false){
     view='play';panel.dataset.screen=view;
     output.replaceChildren();
     heading();
-    if(reset)drawLog();
+    prepareButton();
     const independent=stage==='independent'&&!assisted;
-    const aids=['focus','names','pulse','intervals','none'];
-    if(guide==='start')aids.unshift('start');
     const caption=interrupted?t[interrupted]:readyMessage();
-    const name=study.position?positionLabel(study):tuneTitle(study.seed,lang)||variantTitle(level,lang,variant);
-    const hands=Object.entries(study.windows).map(([hand,notes])=>study.position?t[hand]:t[hand]+' · '+notes.map(noteName).join(' – ')).join('  /  ');
-    const shift=study.moves[0];
-    const l=info();
-    const step=study.position?t.practice+' '+study.position+'/3 · ':'';
-    cell.innerHTML=`<div class="rp-intro">
-      <div class="rp-line"><div class="rp-eyebrow">${step}${esc(t[stage])}</div>
-        <small class="rp-exercise-info">${esc(t[source])} · ${study.bars.length} ${esc(t.bars.toLowerCase())} · <span data-duration>${playTime(study)}</span></small></div>
-      <h2>${esc(name)}</h2>
-      <div class="rp-advice">${icon('reading')}<p>${esc(independent?t.test:l.tip)}</p></div>
-      <div class="rp-hands">${esc(hands)}${shift?' · '+esc(t.shift+' '+shift.to.map(noteName).join(' – ')):''}</div>
-      ${editing?setup():''}
-    </div>
-    <div class="rp-frame">
-      <div class="rp-controls">
-        <button type="button" class="rp-primary" data-rp="play"><span aria-hidden="true"></span><b></b></button>
-        ${!independent?button('listen',t.listen,'rp-listen'):''}
-        <button type="button" data-rp="metro" aria-pressed="${metronome}" aria-label="${esc(t.click)} · ${bpm} bpm">♩ ${bpm}</button>
-        ${independent?button('help',t.ask):`<select data-aid aria-label="${esc(t.help)}">${aids.map(a=>`<option value="${a}" ${a===guide?'selected':''}>${esc(t[a==='start'?'startNote':a])}</option>`).join('')}</select>`}
-        <button data-rp="prepare" aria-expanded="${editing}" aria-label="${esc(t.settings)}" title="${esc(t.settings)}">${icon('settings')}</button>
-      </div>
-      <div class="rp-score">
-        <div data-paper class="rp-sheet"></div>
-        <div class="rp-strip">
-          <strong class="rp-beat" aria-live="off">${study.meter}</strong>
-          <div class="rp-cue" ${interrupted==='audioError'?'role="alert"':''}>${cue(independent?t.check:t.tip,caption)}</div>
-          <div class="rp-pager" role="group" aria-label="${esc(t.pages)}">
-            ${button('previousPage','‹','',`aria-label="${esc(t.previousPage)}"`)}
-            <output></output>
-            ${button('nextPage','›','',`aria-label="${esc(t.nextPage)}"`)}
+    const name=study.barOffset!=null?t.drill:page?.title||variantTitle(level,lang,variant);
+    const instruction=pageInstruction();
+    const prompt=page?.intro&&stage==='guided'&&study.barOffset==null&&examplePrompt(level,lang);
+    const bars=study.bars.length;
+    const meta=`<span class="rp-exercise-info">${bars} ${esc((bars===1?t.bar:t.bars).toLowerCase())} · <span data-speed>${bpm} bpm</span></span>`;
+    cell.innerHTML=`${pageHeading(name,meta)}
+      ${editing?setup():`<div class="rp-intro"><div><p>${esc(instruction)}</p>${prompt?`<p class="rp-prompt">${esc(prompt)}</p>`:""}</div>${keyDiagram()}</div>`}
+      <div class="rp-frame">
+        <div class="rp-score">
+          <div data-turn class="rp-paper"><div data-paper class="rp-sheet"></div></div>
+          <div class="rp-strip" ${!player.playing&&!interrupted&&source!=='midi'?'hidden':''}>
+            <strong class="rp-beat" aria-live="off">${study.meter}</strong>
+            <div class="rp-cue" ${interrupted==='audioError'?'role="alert"':''}>${cue(independent?t.check:t.tip,caption)}</div>
           </div>
         </div>
-      </div>
-      ${source==='touch'?keyboard(study,lang,!independent&&guide==='names'):''}
-    </div>
-    <div class="rp-below"><p><b>${esc(t.goal)}</b> · ${esc(l.goal)}</p>
-      <div class="rp-actions">${button('stop',study.seed<0?t.choosePiece:t.new)}
-        ${button('checkLevel',t.checkLevel,'rp-link')}</div>
-    </div>`;
+        ${source==='touch'&&!editing?keyboard(study,lang,!independent&&guide==='names'):''}
+        <div class="rp-footer">
+          <div class="rp-controls">
+            <button type="button" class="rp-primary" data-rp="play"><span aria-hidden="true"></span><b></b></button>
+            ${!independent?button('listen',t.listen,'rp-listen'):''}
+          </div>
+          ${turnHint&&page?`<small class="rp-hint">${esc(t.turnHint)}</small>`:''}
+          ${pagerMarkup()}
+        </div>
+      </div>`;
     updateMidi(connectedDevices());
     updateButtons();
     paint();
     if(reset) {
       book.scrollTop=0;
-      if(trail.length && innerHeight<=500)book.scrollTop=cell.offsetTop;
       if(!book.inert)$('[data-rp=play]').focus({preventScroll:true});
     }
   }
@@ -520,10 +627,8 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     const running=active&&!player.listening;
     $('[data-rp=play] b').textContent=running?t.pause:interrupted && interrupted!=='freshUnavailable'?t.restart:t.startReading;
     $('[data-rp=play]').classList.toggle('is-playing',running);
-    $('[data-rp=stop]').disabled=active||evals.length>0;
     $('[data-rp=prepare]').disabled=active||evals.length>0;
-    $('[data-rp=metro]').disabled=active;
-    $('.rp-below [data-rp=checkLevel]').disabled=active||evals.length>0;
+    $('.rp-strip').hidden=!active&&!interrupted&&source!=='midi';
     $('.rp-pager').inert=active;
     book.classList.toggle('is-running',active);
     if(drawer)drawMenu();
@@ -536,6 +641,8 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     $('.rp-beat').textContent=study.meter;
     $('.rp-cue').innerHTML=reason?cue(t.listen,t.listenError):cue(t.tip,interrupted?t[interrupted]:readyMessage());
     updateButtons();
+    if(reason)$('.rp-strip').hidden=false;
+    paint();
   }
   let cancelVoiceLoad=null;
   async function listen(){
@@ -590,7 +697,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     const expected=guidedPitch(pos);
     const detail=[expected&&t.playKey+' '+noteName(expected),expected&&Math.floor(inputBeat)===Math.floor(pos)&&lastInput].filter(Boolean).join(' · ');
     const node=$('.rp-cue span');
-    const text=detail||strategy();
+    const text=detail||t.keepPlaying;
     if(node.textContent!==text)node.textContent=text;
   }
   function onBeat(pos,count,c){
@@ -638,6 +745,7 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     checkpoint(true);
     player.play(study,bpm,source,metronome,firstKey,timestamp);
     updateButtons();
+    paint();
   }
   function interrupt(reason,manual=false){
     player.stop();assisted=true;interrupted=reason;
@@ -682,41 +790,47 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     const event=archive(current,{passed,eligible,...(scores?{scores:compactScores(scores)}:{}),
       ...(source==='manual'&&answers.length?{answers:answers.slice(0,3)}:{})});
     result={...result,passed,event};
-    const s=stats(),ix=stageOrder.indexOf(stage);
-    const complete=stage==='independent'&&eligible;
-    const anotherDay=needsAnotherDay(attempts(),level,source,s.evidenceBpm||bpm,localDate());
-    const confirmed=passed&&s.confirmed;
-    const advance=confirmed&&level<20&&(source!=='touch'||canTouch(sample(level+1)));
-    const msg=complete?(passed?confirmed?'✓ '+t.levelPassed:t.readPassed:t.retry):t.practiceOnly;
-    const done=new Set(attempts().filter(a=>!a.discarded&&a.source===source).map(a=>a.seed));
-    const nextPosition=study.position&&study.barOffset==null&&stage==='guided'?positionSeries().find(item=>!done.has(item.seed)):null;
-    const detail=nextPosition?positionLabel(nextPosition):!complete?(stage==='guided'?t.reduce:stage==='reduced'?t.test:t.assisted):!passed?info().tip:
-      advance?t.level+' '+(level+1)+' · '+lesson(level+1,lang).title:s.confirmed?t.confirmedText:s.missingVariant?variantTitle(level,lang,s.missingVariant):anotherDay?'':t.more;
+    const confirmed=passed&&stats().confirmed;
+    const advance=confirmed&&(source!=='touch'||level===course.length||canTouch(sample(level+1)));
+    const msg=eligible?(passed?confirmed?t.levelPassed:t.readPassed:t.retry):t.practiceOnly;
+    const destination=afterReading(course,{page,level,bookmark,confirmed:advance,drill:study.barOffset!=null});
+    result.destination=destination;
     const bar=scores?.focusBar;
     const focusStudy=pieces[scores?.focusStudy]||study;
     const first=focusStudy.firstBarNumber??(clockFor(focusStudy,bpm).pickup?0:1);
     trail.push({study:focusStudy,label:title()+' · '+t[stage]+' · '+bpm+' bpm',msg,detail:scores? scores.correct+'/'+scores.total+' '+t.notes+' · '+scores.onTime+'/'+scores.groups+' '+t.timing:info().goal});
-    showOutput('result',`<div class="rp-line"><span class="rp-eyebrow">${esc(t.evaluation)}</span>${pill(t[source]+' · '+bpm+' bpm')}</div>
-      <div class="rp-grid"><article><h2>${esc(msg)}</h2>${study.seed<0 && study.barOffset==null?`<strong>${esc(tuneTitle(study.seed,lang))} · ${attempts().filter(a=>!a.discarded&&a.seed===study.seed).length}×</strong>`:''}${scores?`<div class="rp-metrics">${[[scores.correct+'/'+scores.total,t.notes],[scores.onTime+'/'+scores.groups,t.timing],...(scores.targets?[[scores.targetsHit+'/'+scores.targets,t.targets]]:[])].map(([v,k])=>`<div><b>${v}</b><small>${esc(k)}</small></div>`).join('')}</div>
-      <p>${t.extra} · ${scores.extras} &nbsp; ${t.continuity} · ${scores.continuous?t.yes:t.no}</p>`:`<p>${esc(info().goal)}</p>`}
-      ${bar!=null?`<strong>${t.reviewBar} · ${bar+first} ${scores.lateBars?.includes(bar)?t.late:''}</strong>`:''}
-      </article>
-      <article>${complete?meter(t,s,bpm,anotherDay):`<div class="rp-step-done"><span>✓ ${t.completed}</span><b>${esc(t[stage==='independent'?'practice':stage])}</b></div>`}${detail?tip(t.next,detail):''}
-      ${nextPosition?button('position:'+nextPosition.seed,t.next+' · '+nextPosition.position+'/3','rp-primary'):ix<2?button('next:'+stageOrder[ix+1],t[stageOrder[ix+1]],'rp-primary'):
-        advance?button('advance',t.level+' '+(level+1)+' ›','rp-primary'):button('checkLevel',anotherDay?t.tryAgain:t.checkLevel,'rp-primary')}
-      <div class="rp-result-actions">
-      ${s.canAdvance&&!s.confirmed&&passed&&level<20?button('previewLevel',t.nextLevel):''}
-      ${ix<2?button('checkLevel',t.checkLevel):''}
-      ${bar!=null?button('drill',t.drill):''}
-      ${button('next:guided',t.review)}</div>${button('finish',t.finish,'rp-link')}</article></div>`);
     example=focusStudy;
-    if(bar!=null){
-      study=focusStudy;
-      beat=0;
-      paint();
-      output.scrollIntoView({block:'nearest'});
-    }
+    if(bar!=null){study=focusStudy;beat=0;}
+    // Keep the music and its page turns. The level meter and the rules live
+    // only in Levels. A normal practice needs no separate success screen.
+    const {target,back}=destination;
+    const next=back?t.backToBook:target&&target.level!==level?t.level+' '+target.level:t.nextPage;
+    const status=stage==='independent'?msg:!target?t.endBook:'';
+    const metrics=scores?[
+      [scores.correct+'/'+scores.total,t.notes],[scores.onTime+'/'+scores.groups,t.timing],
+      ...(scores.targets?[[scores.targetsHit+'/'+scores.targets,t.targets]]:[]),
+      ...(scores.extras?[[scores.extras,t.extra]]:[]),
+      ...(!scores.continuous?[[t.no,t.continuity]]:[]),
+    ]:[];
+    const review=bar!=null?t.reviewBar+' · '+(bar+first)+(scores.lateBars?.includes(bar)?' · '+t.late:''):'';
+    showOutput('result',`<div class="rp-page-result">
+      ${status?`<strong role="status">${passed?'✓ ':''}${esc(status)}</strong>`:''}
+      ${metrics.length?`<div class="rp-metrics">${metrics.map(([v,k])=>`<span><b>${esc(v)}</b> ${esc(k)}</span>`).join('')}</div>`:''}
+      ${review?`<strong>${esc(review)}</strong>`:''}
+      <div class="rp-result-actions">
+        ${bar!=null?button('drill',t.drill):''}
+        ${page&&study.barOffset==null?button('next:'+stage,t.repeat,target?'':'rp-primary'):''}
+        ${target?button('continuePage',next+' ›','rp-primary'):''}
+      </div></div>`);
     evals=[];pieces=[];
+  }
+  function continueReading(){
+    const {target,back,anchor}=result.destination;
+    if(!target)return false;
+    if(back&&target===bookmark?.page)bpm=bookmark.bpm;
+    openPage(target);
+    if(anchor)pages?.showBar(anchor);
+    return true;
   }
   function askToLeave(){
     if(leaving)return;
@@ -797,18 +911,14 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     const next=number(value,30,160);
     if(bpm!==next){bpm=next;markDraft();}
     $('[data-tempo]').value=bpm;
-    $('[data-duration]').textContent=playTime(study);
-    const metro=$('[data-rp=metro]');
-    metro.textContent='♩ '+bpm;
-    metro.setAttribute('aria-label',t.click+' · '+bpm+' bpm');
+    $('[data-speed]').textContent=bpm+' bpm';
     if(drawer)drawMenu();
   }
   async function checkLevel(){
     const s=stats();
     variant=s.nextVariant;
-    bpm=s.evidenceBpm||bpm;
     if(!wide.matches)setDrawer(false);
-    fresh('independent');
+    fresh('independent',false,s.evidenceBpm||bpm);
     // Keep an exposed check across a restart, even before its first note.
     await commitStudy();
   }
@@ -821,12 +931,22 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
       case 'closeMenu':return setDrawer(false,true);
       case 'chapter':browseChapter=+id;drawMenu();return $(`[data-rp="${value}"]`).focus({preventScroll:true});
       case 'level':return visit(+id);
-      case 'position':return switchPosition(+id);
+      case 'conceptPage':return openPage(course[concept.level-1].find(p=>(p.sign||p.intro)?.id===concept.id));
+      case 'continuePage':return continueReading();
       case 'resume':if(!wide.matches)setDrawer(false);return restore();
+      case 'signHelp':
+        showSigns=!showSigns;
+        $('[data-rp=signHelp]').textContent=showSigns?t.hide:t.show;
+        return paint();
       case 'done':case 'prepare':
         editing=!editing;
+        if(view==='sign'){
+          prepareButton();
+          $('.rp-sign-settings').hidden=!editing;
+          return;
+        }
         playScreen();
-        if(editing)$('.rp-setup').scrollIntoView({block:'nearest'});
+        if(editing){book.scrollTop=0;$('.rp-setup select')?.focus({preventScroll:true});}
         else {book.scrollTop=cell.offsetTop; $('[data-rp=prepare]').focus({preventScroll:true});}
         return;
       case 'locate':probe=0;return placement();
@@ -848,12 +968,8 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
       case 'play':return run();
       case 'listen':return listen();
       case 'metro':metronome=!metronome;return $('[data-rp=metro]').setAttribute('aria-pressed',String(metronome));
-      case 'help':assisted=true;guide=guideFor(level);checkpoint(player.playing);return playScreen();
-      case 'previousPage':case 'nextPage':if(!player.playing)pages.turn(key==='nextPage'?1:-1);return;
-      case 'stop':
-        if(study.seed<0)return action('prepare');
-        if(stage==='independent')return checkLevel();
-        return fresh(stage);
+      case 'help':editing=false;assisted=true;guide=guideFor(level);checkpoint(player.playing);return playScreen();
+      case 'previousPage':case 'nextPage':return turn(key==='nextPage'?1:-1);
       case 'more':return fresh(stage,true);
       case 'answer':{
         answers[Number(id)]=val;
@@ -862,11 +978,8 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
         return;
       }
       case 'grade':return finish(source==='manual'?gradeManual(answers.slice(0,3))&&answers.every(v=>v==='yes'):result.scores.passed&&answers.every(v=>v==='yes'));
-      case 'next':
-        if(id==='independent')return checkLevel();
-        return fresh(id);
+      case 'next':return fresh(id);
       case 'checkLevel':return checkLevel();
-      case 'previewLevel':case 'advance':return visit(Math.min(20,level+1));
       case 'drill':{
         const focus=example;
         if(!focus)return;
@@ -922,28 +1035,26 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     }
   });
   panel.addEventListener('change',e=>{
+    if(e.target.matches('[data-page]'))return openPage(course[level-1][Number(e.target.value)]);
     if(e.target.matches('[data-concept]')){help=true;return drawConcept();}
     if(e.target.matches('[data-variant]')){select(level,e.target.value);fresh('guided');}
     if(e.target.matches('[data-tune]')){
-      const selected=tunesFor(level,lang).find(t=>String(t.seed)===e.target.value);
+      if(e.target.value==='current')return;
+      const selected=course[level-1].find(t=>String(t.seed)===e.target.value);
       tune=selected?.seed??null;
       if(selected)variant=selected.variant;
       fresh('guided');
     }
     if(e.target.matches('[data-tempo]'))changeTempo(e.target.value);
     if(e.target.matches('[data-aid]')){
-      guide=e.target.value;assisted=true;checkpoint(player.playing);
-      // Keep held keys and the active cue mounted when changing hints.
-      if(source==='touch'){
-        const names=keyboardKeys(study,lang);
-        $('.rp-keys').querySelectorAll('[data-pitch]').forEach((key,i)=>{
-          const {black,used,label}=names[i];
-          const visible=guide==='names'&&(used||!black);
-          key.classList.toggle('rp-used',visible);
-          key.textContent=visible?(black?label.slice(0,-1):label):'';
-        });
+      guide=e.target.value;
+      if(stage!=='independent'){
+        stage=guide==='start'?'reduced':'guided';
+        preferredAid=guide==='start'?null:guide;
       }
-      paint();
+      assisted=true;checkpoint(player.playing);
+      playScreen();
+      $('[data-aid]').focus({preventScroll:true});
     }
   });
   panel.addEventListener('pointerdown',e=>{
@@ -967,11 +1078,13 @@ export function openPath({lang, data, block, begin, pause, resume, save, exit, f
     draft=false;editing=false;evals=[];pieces=[];
     select(current.readingPath.level,current.readingPath.variant);
     if(!sourceChosen)source=connectedDevices().length?'midi':current.readingPath.source;
-    if(source==='touch'&&!canTouch(state.seed<0?tuneStudy(state.seed):sample(level,variant)))source='manual';
+    if(source==='touch'&&!canTouch(state.seed<0?courseStudy(state.seed):sample(level,variant)))source='manual';
     if(current.readingPath.source!==source){current.readingPath.source=source;save();}
     bpm=current.bpm;
-    tune=tunesFor(level,lang).find(t=>t.seed===state.seed&&t.variant===variant)?.seed??null;
-    study=tune==null?generateStudy(level,state.seed,{variant}):tuneStudy(tune);
+    bookmark=null;
+    page=course[level-1].find(t=>t.seed===state.seed&&t.variant===variant);
+    tune=page?.seed??null;
+    study=tune==null?generateStudy(level,state.seed,{variant}):courseStudy(tune);
     stage=state.phase;guide=state.aid;
     beat=state.beat;assisted=tune!=null||state.assisted||state.started;interrupted=state.started?'paused':'';
     previewed.add(study.fingerprint);

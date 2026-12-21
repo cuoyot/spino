@@ -13,27 +13,33 @@ export function scorePages(rows, rowHeight, available) {
   return pages;
 }
 
-export function paginateScore(container, score, height, controls, anchor = 0) {
+export function paginateScore(container, score, height, controls, anchor = 0, {before=false, after=false, preview=false} = {}) {
   const pages = scorePages(score.rows, score.rowHeight, height);
   const previous = controls.querySelector('[data-rp=previousPage]');
   const next = controls.querySelector('[data-rp=nextPage]');
   const count = controls.querySelector('output');
   const sheet = container.firstElementChild;
-  controls.hidden = pages.length < 2;
+  controls.hidden = pages.length < 2 && !before && !after;
+  count.hidden = pages.length < 2;
+  // Only a preview may scale down a single tall system. Active notation keeps
+  // its selected size and page boundaries always remain on complete systems.
+  const scale = preview ? Math.min(1, Math.max(96,height) / score.rowHeight) : 1;
   let index = -1;
   function show(i) {
-    if (i === index || !pages[i]) return;
+    if (i === index || !pages[i]) return false;
     index = i;
     const page = pages[index];
     // Clip the SVG, leaving the full engraving and cursor in place. Keep
     // controls stationary on a short final page and after every page turn.
     sheet.style.marginBlock = '0';
-    sheet.style.transform = `translateY(-${page.offset}px)`;
-    container.style.height = Math.ceil(pages[0].height) + 'px';
+    sheet.style.transformOrigin = 'center top';
+    sheet.style.transform = `scale(${scale}) translateY(-${page.offset}px)`;
+    container.style.height = Math.ceil(pages[0].height * scale) + 'px';
     container.scrollLeft = 0;
-    previous.disabled = !index;
-    next.disabled = index === pages.length - 1;
+    previous.disabled = !index && !before;
+    next.disabled = index === pages.length - 1 && !after;
     count.textContent = `${index + 1} / ${pages.length}`;
+    return true;
   }
   function showBar(bar) {
     show(pages.findIndex(page => page.first <= bar && page.last >= bar));

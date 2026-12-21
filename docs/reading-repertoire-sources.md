@@ -46,3 +46,15 @@ The [local manifests](../Exercises_Library/manifests/) index **563 distinct work
 These are source records only. Review edition rights, melodic identity, comfortable fingering and a musically complete stopping point before admission. Prioritise **100 guided titles** across the whole course, then assess learner feedback before targeting **150–200**. An original two-bar miniature is preferable to a forced reduction of a song whose melody needs a wider hand position.
 
 For each addition, check both hands against the prepared windows, deliberate travel time, bar length, attack density, ties, target events and unique score fingerprint. Listen at practice tempo and inspect the notation in portrait tablet and landscape phone views. Keep old seeds stable when revising a score.
+
+## Keyboard repertoire · 21 December 2026
+
+[Three teaching arrangements](../src/reading/classical-tunes.js) use editions explicitly marked Public Domain by Mutopia. The app credits the composers, identifies the arrangements and engraves the notes at runtime. The application supplies the playback. No scanned pages, modern performance, MIDI file or external score file is bundled. Each item is a guided page with a permanent seed. The level check still uses unfamiliar music.
+
+| Level and seed | Keyboard source | Editorial decisions |
+| --- | --- | --- |
+| 23 · −2304 | Frédéric Chopin, [Prelude in E minor, Op. 28 No. 4](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=921), Mutopia-2007/02/01-921, Roland Goretzki, Peters edition by Herrmann Scholtz | First six full bars, without the pickup. Keep the written melody and chromatic voicings. Hold repeated left-hand chords until their notes change or the next bar begins. The excerpt ends within a phrase. Dynamics, slurs and pedaling are omitted. |
+| 24 · −2404 | Johann Sebastian Bach, [The Well-Tempered Clavier I, Prelude in C major, BWV 846](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=5), Mutopia-2011/09/12-5, Tobias Erbsland | Bars 1–4. Retain all 64 onsets, including the repeated cell. Double written values to eighth notes, with two teaching bars per source bar. Release the bass when the inner note begins. Hold that note across beat three. |
+| 27 · −2704 | Attributed to Christian Petzold, [Menuet in G, BWV Anh. 114](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=75), Mutopia-2017/01/19-75, Allen Garvin, Bach-Gesellschaft. The [score](https://www.mutopiaproject.org/ftp/BachJS/BWVAnh114/anna-magdalena-04/anna-magdalena-04-a4.pdf) notes the attribution. | Both 16-bar strains, once each, without ornaments, grace note, repeats or articulation. Combine simultaneous notes in bars 1 and 32. Simplify the overlapping bass voices in bars 25–26 and 29 into single attacks and pairs. Keep the C sharps in the second strain. |
+
+A public-domain composition and a particular edition have separate provenance. See the [Spanish Intellectual Property Act](https://www.boe.es/eli/es/rdlg/1996/04/12/1/con), articles 41 and 129. The listed editions were checked on 21 December 2026.

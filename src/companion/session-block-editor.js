@@ -2,7 +2,7 @@ import { recommendReading, sourceFor } from '../reading/recommend.js';
 import { readingCopy } from '../reading/copy.js';
 import { canTouch, sample } from '../reading/flow.js';
 import { readingPathTitle } from '../reading/record-labels.js';
-import { variantsFor } from '../reading/studies.js';
+import { variantsFor, readingLevelCount } from '../reading/studies.js';
 import { getAppLanguage, ui } from './locale.js';
 import { ACTIVITIES, readingContext } from './model.js';
 import { TARGETS } from './curriculum.js';
@@ -18,7 +18,7 @@ const generated = type => ['reading', 'technique', 'theory', 'warmup'].includes(
 
 export { readingPathTitle };
 const pathContext = (block, data) => block.readingPath ? readingContext(block.readingPath) : data.active.context;
-const levels = Array.from({length: 20}, (_, i) => i + 1);
+const levels = Array.from({length: readingLevelCount}, (_, i) => i + 1);
 let mobileLevels;
 function availableLevels(context) {
   if (context !== 'mobile') return levels;

@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>SPino · Reading pages review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#303846;color:white;font:14px system-ui}
+header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px}button,select{font:inherit;padding:5px}
+iframe{position:absolute;inset:0;border:0;transform-origin:top left}section{position:relative;margin:auto;overflow:clip}output{white-space:pre-wrap}
+details{padding:4px}pre{max-height:180px;white-space:pre-wrap;overflow:auto}
+.preview header,.preview details{display:none}
+.preview section,.preview iframe{width:100%;height:100dvh}
+</style>
+<script>if(new URLSearchParams(location.search).has('preview'))document.documentElement.classList.add('preview');</script>
+<header><strong>SPino</strong>
+<select id="size" aria-label="Screen size"></select><select id="view" aria-label="Example">
+<option value="1-0">First example</option><option value="1-1">First piece</option><option value="4-2">Dynamics</option><option value="20-1">Toy march</option><option value="19-2">Coda</option><option value="18-0">6/8</option></select>
+<select id="theme" aria-label="Theme"><option>dark</option><option>light</option></select>
+<button id="check">Check pages</button><button id="settings">Check settings</button><button id="session">Check session</button><button id="run">Check practice</button><output></output></header>
+<section><iframe title="Disposable practice notebook"></iframe></section>
+<details><summary>Measurements</summary><pre></pre></details>
+<script type="module">
+import {openPractice,build} from './bundle.js';
+import {inspectSessionReturn,inspectSettings,settingsViews} from '/tests/reading-settings-layout.js';
+const $=q=>document.querySelector(q);
+const frame=$('iframe'), report=$('output'), log=$('pre'), size=$('#size');
+const title=([w,h,nav])=>w+'×'+h+(nav?' + index':'');
+settingsViews.forEach((v,i)=>size.add(new Option(title(v),i)));
+size.value=String(settingsViews.findIndex(v=>v[0]===1180&&v[2]));
+const doc=()=>frame.contentDocument, one=q=>doc().querySelector(q);
+const el=k=>one('[data-rp="'+k+'"]');
+const step=async k=>{el(k).click();await Promise.resolve();await Promise.resolve();};
+const paint=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+function fit(){
+  const scale=Math.min(1,innerWidth/frame.width,(innerHeight-frame.parentElement.offsetTop-39)/frame.height);
+  frame.style.transform='scale('+scale+')';
+  frame.parentElement.style.width=Math.floor(frame.width*scale)+'px';
+  frame.parentElement.style.height=Math.floor(frame.height*scale)+'px';
+}
+async function resize([w,h,nav]){
+  frame.width=w;frame.height=h;fit();await paint();
+  if(one('#rp-nav').hidden===!!nav)await step('map');
+  await paint();
+}
+async function load(lang='es'){
+  await openPractice(frame,lang);
+  doc().documentElement.dataset.theme=$('#theme').value;
+}
+async function show(level,index=0){
+  if(one('#rp-nav').hidden)await step('map');
+  await step('chapter:'+Math.floor((level-1)/4));
+  await step('level:'+level);
+  if(index){
+    if(one('#rp-nav').hidden)await step('map');
+    const select=one('[data-page]');
+    select.value=index;
+    select.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+}
+function geometry(){
+  const book=one('.rp-notebook'), paper=one('[data-paper]')||one('[data-turn]'), nav=one('.rp-nav-body');
+  return {x:book.scrollWidth-book.clientWidth,y:book.scrollHeight-book.clientHeight,
+    nav:nav.scrollHeight-nav.clientHeight,paper:paper.scrollWidth-paper.clientWidth,
+    paperHeight:paper.clientHeight,folio:one('.rp-folio')?.innerText};
+}
+async function preview(){
+  const v=settingsViews[size.value];
+  frame.width=v[0];frame.height=v[1];
+  await load();
+  await show(...$('#view').value.split('-').map(Number));
+  await resize(v);
+  report.textContent=build;log.textContent=JSON.stringify(geometry());fit();
+}
+window.onresize=fit;
+for(const el of document.querySelectorAll('select'))el.onchange=preview;
+async function checkPractice(){
+  const rows=[];
+  const verify=(value,message)=>{if(!value)throw Error(message);};
+  async function wait(q){
+    for(let i=0;i<500;i++){
+      if(one(q))return;
+      await new Promise(resolve=>setTimeout(resolve,30));
+    }
+    throw Error('Missing '+q);
+  }
+  function change(q,value){
+    const select=one(q);select.value=value;
+    select.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  const check=label=>{
+    const g=geometry();rows.push({label,...g});log.textContent=JSON.stringify(rows);
+    verify(g.x<=1&&g.y<=1,label+' overflow '+JSON.stringify(g));
+    verify(!one('.rp>[role=alert]'),'Unexpected error');
+  };
+  function tap(x){
+    const paper=one('[data-turn]'),r=paper.getBoundingClientRect();
+    for(const type of ['pointerdown','pointerup'])paper.dispatchEvent(new PointerEvent(type,{bubbles:true,clientX:r.left+r.width*x,clientY:r.top+10,isPrimary:true,pointerId:1}));
+  }
+  await load();await resize([1180,820,true]);
+  const current=()=>one('.rp-page-head h2').textContent;
+  const start=current();
+  function noDuplicate(){
+    verify(doc().querySelectorAll('[data-rp=checkLevel]').length===1&&!!one('#rp-nav [data-rp=checkLevel]'),'Level button repeated');
+    verify(doc().querySelectorAll('.rp-progress').length===1&&!!one('#rp-nav .rp-progress'),'Meter repeated');
+    verify(!one('.rp-output .rp-tip,.rp-output [data-rp=finish],.rp-output article'),'Result panel returned');
+  }
+  verify(!one('.rp-progress').open,'Rules should be collapsed');
+  one('.rp-progress summary').click();verify(one('.rp-progress').open,'Level rules unavailable');
+  one('.rp-progress summary').click();
+  tap(.5);tap(.02);verify(current()===start,'Centre or first edge changed the score');
+  await step('prepare');change('[data-aid]','none');await step('metro');await step('done');
+  tap(.98);verify(current()==='La campanilla','Wrong second page');
+  await step('prepare');verify(one('[data-aid]').value==='none'&&el('metro').getAttribute('aria-pressed')==='false','Preferences reset');
+  await step('metro');change('[data-aid]','names');await step('done');tap(.02);
+  verify(current()===start&&!one('.rp-hint'),'Return or one-time hint failed');
+  await step('prepare');change('[data-tempo]','160');await step('done');
+  report.textContent='Playing first example';
+  await step('play');await wait('.is-playing');tap(.98);verify(current()===start,'Turn during playback');
+  check('count-in');await wait('[data-rp=continuePage]');check('guided result');
+  noDuplicate();
+  verify(!one('.rp-page-result [role=status]')&&el('next:guided').innerText==='Repetir','Guided assessment repeated');
+  tap(.98);verify(current()==='La campanilla','Result did not advance by edge');
+  check('after result');await step('prepare');await step('source:touch');await step('done');check('touch');
+  await step('prepare');await step('source:manual');await step('done');
+  await show(20,1);await resize([1080,810,true]);await step('prepare');await step('size:14');await step('wide:1');
+  check('large settings');await step('done');check('large score');
+  const first=one('.rp-pager output').innerText;
+  tap(.98);verify(one('.rp-pager output').innerText!==first&&current()==='Marcha de los juguetes','Skipped system');
+  let turns=0;
+  while(current()==='Marcha de los juguetes') {if(++turns>10||el('nextPage').disabled)throw Error('Missing piece');await step('nextPage');}
+  tap(.02);verify(current()==='Marcha de los juguetes'&&one('.rp-pager output').innerText!==first,'Backward page lost last system');
+  await show(4,2);verify(!!one('.rp-illustration svg'),'Missing illustration');
+  await step('prepare');await step('signHelp');await step('done');check('sign');
+  await show(1,1);await step('checkLevel');await wait('.rp [data-rp=play]');await paint();
+  verify(!one('.rp-folio')&&!el('listen'),'Independent check exposes a tune');
+  await step('prepare');verify(!!el('help'),'No way to request help');await step('done');
+  report.textContent='Checking self-assessment';
+  await step('play');await wait('[data-rp=grade]');check('self-assessment');
+  for(const a of doc().querySelectorAll('[data-rp^="answer:"][data-rp$=":yes"]')){a.click();await paint();}
+  await step('grade');await wait('[data-screen=result]');check('check result');
+  verify(!!one('.rp-progress .rp-full'),'Independent reading not recorded');
+  noDuplicate();
+  verify(one('.rp-page-result').innerText.includes('Lectura superada'),'Missing reading result');
+  for(const viewport of [[390,844],[820,1180],[1024,768],[1180,820,true]]){
+    await resize(viewport);check('result '+title(viewport));noDuplicate();
+  }
+  await step('continuePage');verify(current()==='La campanilla','Check lost the bookmarked page');
+  check('back to book');
+  await show(1);
+  await step('prepare');change('[data-aid]','start');await step('done');
+  await step('play');await wait('[data-rp="next:reduced"]');noDuplicate();check('reduced result');
+  await step('continuePage');verify(current()==='La campanilla','Reduced result lost next page');
+  await show(11,((await import('/src/reading/course.js')).readingCourse('es')[10].length-1));
+  report.textContent='Checking end of level';
+  await step('play');await wait('[data-rp=continuePage]');noDuplicate();check('last piece');
+  verify(el('continuePage').innerText.includes('Nivel 12'),'Missing level transition');
+  await step('continuePage');verify(one('.rp-trail span').textContent==='Nivel 12','Wrong level');
+  check('next level');
+  report.textContent='Practice passed · '+rows.length+' states';
+}
+async function checkPages(){
+  const observations=[],failures=[];
+  for(const v of settingsViews.filter(([w,h])=>[390,844,768,820,1024,1080,1180,1366].includes(w))){
+    await load();await resize(v);await show(1);await resize(v);
+    let count=0,last='',turns=0;
+    for(;;){
+      const g=geometry(),key=one('.rp-trail span').textContent+' '+g.folio;
+      if(key!==last){
+        count++;
+        observations.push([title(v),key,g]);
+        if(g.x>1||g.paperHeight<=0||v[0]>=700&&v[1]>=700&&(g.y>1||g.paper>1))failures.push([title(v),key,g]);
+        last=key;
+      }
+      if(el('nextPage').disabled)break;
+      if(++turns>450)throw Error('End missing at '+key);
+      if(turns%20===1){report.textContent=title(v)+' · '+key;await paint();}
+      const paper=one('[data-turn]'),r=paper.getBoundingClientRect();
+      for(const type of ['pointerdown','pointerup'])paper.dispatchEvent(new PointerEvent(type,{bubbles:true,clientX:r.right-8,clientY:r.top+10,isPrimary:true,pointerId:1}));
+    }
+    if(!one('.rp-trail span').textContent.endsWith('20')||count!==
+       (await import('/src/reading/course.js')).readingCourse('es').flat().length)throw Error('Incomplete route '+count);
+    if(!one('#rp-nav').hidden&&!one('.rp-list [aria-pressed=true]')?.dataset.rp.endsWith('20'))throw Error('Index mismatch');
+    await step('previousPage');
+    if(one('.rp-hint'))throw Error('Repeated hint');
+  }
+  log.textContent=JSON.stringify(failures)+'\n'+observations.map(row=>JSON.stringify(row)).join('\n');
+  report.textContent=failures.length+' failures / '+observations.length+' pages';
+}
+async function checkSettings(){
+  const results=[];
+  for(const lang of ['es','ca','de','en','hu']){
+    await load(lang);
+    for(const level of [1,3,18]){
+      await show(level);
+      doc().documentElement.dataset.theme=level===3?'light':'dark';
+      await step('prepare');
+      for(const v of settingsViews){
+        report.textContent=lang+' · L'+level+' · '+results.length;
+        await resize(v);
+        results.push({lang,level,view:title(v),...inspectSettings(doc()),...geometry()});
+      }
+      await step('done');
+    }
+  }
+  const failed=results.filter(r=>r.issues.length||r.y>1&&r.width>620&&r.view.split('×')[1].split(' ')[0]>=740);
+  log.textContent=failed.map(r=>JSON.stringify(r)).join('\n')+'\n'+results.map(r=>JSON.stringify(r)).join('\n');
+  report.textContent=failed.length+' failures / '+results.length+' checks';
+}
+async function checkSession(){
+  await load();await resize([1366,1024,true]);
+  const tempo=await inspectSessionReturn(doc());
+  report.textContent='Session restored at '+tempo+' bpm';
+}
+for(const [id,task] of Object.entries({check:checkPages,session:checkSession,settings:checkSettings,run:checkPractice})){
+  $('#'+id).onclick=async()=>{
+    report.textContent='Starting';
+    try{await task();}catch(e){report.textContent='ERROR '+e.message;log.textContent=e.stack+'\n'+log.textContent;}
+    fit();
+  };
+}
+if(document.documentElement.classList.contains('preview')){
+  window.onresize=null;
+  document.title='SPino · Lectura';
+  await load();
+  if(new URLSearchParams(location.search).get('preview')==='march')await show(20,1);
+}else await preview();
+</script></html>

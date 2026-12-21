@@ -39,7 +39,10 @@ test('Exit pauses reading, lets the learner stay, saves for later or opens the p
   await click('[data-rp=exit]');
   assert.equal(await evaluate("!!document.querySelector('dialog.rp')"),false);
   await click('[data-action=reading-path]');
+  await wait('#rp-nav');
+  if(await evaluate("document.querySelector('#rp-nav').hidden"))await click('[data-rp=map]');
   await click('[data-rp=checkLevel]');
+  await wait('[data-session-clock]');
   await wait('[data-rp=play]');
   for(const [w,h] of [[390,844],[740,360],[1180,820],[800,1150]])await capture('reading-'+w,w,h);
   await click('[data-rp=exit]');

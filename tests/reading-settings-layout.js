@@ -61,7 +61,7 @@ export function inspectSettings(doc) {
 }
 
 // Exercise the actual router, session card and persisted reading, never a return stub.
-export async function inspectSessionReturn(doc){
+export async function inspectSessionReturn(doc,level=1){
   const one=selector=>doc.querySelector(selector);
   async function wait(selector){
     for(let i=0;i<300;i++){
@@ -92,8 +92,8 @@ export async function inspectSessionReturn(doc){
   await action('session');
   await wait('.cp-page[data-view=session] [data-action=open-reader]');
   await wait('.cp-session-card [data-block-clock]');
-  if(one('.rp[open]')||!one('#session-current-title').textContent.includes('Nivel 1')||
-     !one('.cp-session-card').innerText.includes('En pausa'))throw Error('Expected the paused level 1 session');
+  if(one('.rp[open]')||!one('#session-current-title').textContent.includes('Nivel '+level)||
+     !one('.cp-session-card').innerText.includes('En pausa'))throw Error('Expected a paused session at level '+level);
   await click('[data-action=open-reader]');
   await wait('.rp[open] [data-paper] svg');
   if(score()!==before)throw Error('Score changed on return');

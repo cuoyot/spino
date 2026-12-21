@@ -5,7 +5,7 @@ import { pitchToMidi, studyFingerprint, validateStudy, variantsFor } from '../sr
 import { evaluatePerformance } from '../src/reading/assessment.js';
 import { clockFor } from '../src/reading/flow.js';
 
-const levels = Array.from({length:20}, (_, i) => i + 1);
+const levels = Array.from({length:28}, (_, i) => i + 1);
 
 test('the reading library has stable, distinct, playable scores in every level and language', () => {
   const ids = new Set(), fingerprints = new Set(), titles = new Set();
@@ -135,4 +135,51 @@ test('beginner position series use three ranges, a steady clock and distinct eig
     }
   }
   assert.equal(tuneStudy(-101).bars.length,2);
+});
+
+test('Bach preserves the two eight-note cells per source bar with no reattack on a tie',()=>{
+  const score=tuneStudy(-2404);
+  assert.equal(score.beats,32);
+  for(const [i,bar] of score.bars.entries()){
+    const attacks=bar.events.filter(e=>e.notes.length&&!e.tieIn);
+    assert.deepEqual(attacks.map(e=>e.at),[0,.5,1,1.5,2,2.5,3,3.5]);
+    assert.deepEqual(attacks.map(e=>e.hand),['L','L','R','R','R','R','R','R']);
+    assert.equal(attacks.flatMap(e=>e.notes).join(' '),[
+      'C4 E4 G4 C5 E5 G4 C5 E5','C4 D4 A4 D5 F5 A4 D5 F5',
+      'B3 D4 G4 D5 F5 G4 D5 F5','C4 E4 G4 C5 E5 G4 C5 E5',
+    ][Math.floor(i/2)]);
+  }
+});
+
+test('Chopin preserves the chromatic descent while holding repeated harmonies',async()=>{
+  const score=tuneStudy(-2304);
+  const {studySettings}=await import('../src/reading/recommend.js');
+  assert.equal(studySettings(score).target,'E-natural');
+  assert.equal(score.key,'Em');
+  assert.equal(score.bars.length,6);
+  assert.deepEqual(score.bars[1].events.filter(e=>e.hand==='L').map(e=>[e.at,...e.notes]),[
+    [0,'F#3','A3','E4'],[2,'F#3','A3','Eb4'],
+  ]);
+  assert.equal(score.bars[3].events.find(e=>e.hand==='R'&&e.at===3).notes[0],'Bb4');
+  assert.deepEqual(score.bars.at(-1).events.find(e=>e.hand==='L'&&e.at===2).notes,['D#3','F#3','C4']);
+});
+
+test('both strains of the Petzold minuet are played once in the written register',()=>{
+  const study=tuneStudy(-2704);
+  const upper=i=>study.bars[i-1].events.filter(e=>e.hand==='R').flatMap(e=>e.notes);
+  assert.equal(study.beats,96);
+  assert.deepEqual(upper(1),['D5','G4','A4','B4','C5']);
+  assert.deepEqual(upper(8),['A4']);
+  assert.deepEqual(upper(16),['G4']);
+  assert.equal(upper(17)[0],'B5');
+  assert.equal(upper(20)[0],'C#5');
+  assert.deepEqual(upper(32),['B3','D4','G4']);
+  for(const seed of [-2304,-2404,-2704]){
+    for(const bar of tuneStudy(seed).bars){
+      for(const event of bar.events.filter(e=>e.notes.length)){
+        const other=bar.events.find(e=>e.hand!==event.hand && e.at<=event.at && e.at+e.dur>event.at);
+        assert.ok(!event.notes.some(n=>other.notes.includes(n)),'Shared piano key');
+      }
+    }
+  }
 });

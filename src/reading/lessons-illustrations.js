@@ -1,3 +1,4 @@
+import { harmonyVariants, harmonyIndex, introductions, harmonyBars, harmonyMeter, harmonyKey } from './harmony.js';
 import { renderScore } from './notation.js';
 import { pitchLabel } from './flow.js';
 import { translations } from './lessons-terms.js';
@@ -44,6 +45,12 @@ const previews = {
   pickup: [bar(['G4']), bar(up)],
 };
 export function conceptStudy(id, level, compact = false) {
+  if (harmonyVariants[harmonyIndex(level)]===id){
+    const [music,bass]=introductions[harmonyIndex(level)];
+    const bars=harmonyBars(level,music,bass,true);
+    if(compact)bars.splice(1);
+    return {level,bars,meter:harmonyMeter(level),key:harmonyKey(level),beats:bars.reduce((n,b)=>n+b.beats,0)};
+  }
   if (!Object.hasOwn(excerpts, id)) return null;
   const meter = id === 'waltz' ? '3/4' : id === 'compound' ? '6/8' : '4/4';
   const passage = compact ? (previews[id] || excerpts[id].slice(0, 1)) : excerpts[id];

@@ -1,3 +1,11 @@
+2026-12-21 · PRACTICE-02/04 — [Phone engraving](captures/reading/2026-12-21-classics-03/README.md). Review the new compact phone layout with Miguel, particularly the opening of the Bach arrangement and the key signature in the Petzold minuet. Confirm legibility on a physical phone and the full-size score on a tablet. The classical repertoire is also awaiting review.
+
+2026-12-21 · PRACTICE-02/04 — [Classical repertoire](captures/reading/2026-12-21-classics-03/README.md). The next musical review is the progression from the repeated Bach cell through the Petzold minuet and the chromatic changes in Chopin. Try the hand shifts at the piano. Review the teaching arrangements and their difficulty with the owner. Native feedback remains open.
+
+2026-12-21 · PRACTICE-02/04 — [Chords and dances](captures/reading/2026-12-21-harmony-02/README.md). Miguel accepted the navigation. The current review covers the teaching and repertoire in 28 levels. Compare the opening example, inversions and final waltz with him at a piano. Check where the reading becomes too demanding. Native and hardware MIDI review remain open.
+
+2026-12-21 · PRACTICE-02/04 — [Paged sight-reading book](captures/reading/2026-12-21-pages-01/README.md). Keep the accepted level index and title/exit bar. The owner requested a second header line, a single settings entry, embedded theory and continuous turns. Next, review the first lesson and Toy March on a large tablet with Miguel. The layout and native use remain open. Review the inline result and return to the bookmarked page after an optional check.
+
 2026-12-20 · PRACTICE-02/04 — [Reading settings and Session](captures/reading/2026-12-20-settings-02/README.md). The full browser app passed the layout matrix and the paused session round trip. Next, inspect the open settings on an Android tablet.
 
 2026-12-20 · PRACTICE-02/04 — [Single-screen reading notebook](captures/reading/2026-12-20-notebook-01/README.md). Owner objective accepted. The collapsible level index and paged exercises have responsive evidence. Next, check on a physical tablet with MIDI. Layout acceptance remains open.

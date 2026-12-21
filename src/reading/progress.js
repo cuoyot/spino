@@ -1,3 +1,4 @@
+import { readingLevelCount } from './studies.js';
 import { escapeHTML as esc } from '../companion/activity-calendar.js';
 import { localDate } from '../companion/model.js';
 import { freshEligibleReadings, progressFor } from './assessment.js';
@@ -63,7 +64,7 @@ export function readingProgressMarkup(data, lang='en', today=localDate()) {
   const mode = id => id === 'manual' ? t.manualResult : id === 'midi' ? 'MIDI' : t.touch;
   const stamp = new Intl.DateTimeFormat(code, {day:'numeric', month:'numeric', year:'2-digit'});
   const timeline = ({source,confirmed:count,rows}) => `<table data-reading-source="${esc(source)}">
-    <caption><strong>${mode(source)}</strong>${tracks.length > 1 ? `<span>${confirmed} · ${count}/20</span>` : ''}</caption>
+    <caption><strong>${mode(source)}</strong>${tracks.length > 1 ? `<span>${confirmed} · ${count}/${readingLevelCount}</span>` : ''}</caption>
     <thead><tr><th scope="col">${t.day}</th><th scope="col">${t.level}</th><th scope="col">bpm</th><th scope="col">${t.practice}</th><th scope="col">${passed}</th></tr></thead>
     <tbody>${rows.map(r => `<tr><th scope="row"><time datetime="${r.day}">${stamp.format(new Date(r.day+'T12:00:00'))}</time></th>
       <td>${r.level}</td><td>${r.bpm}</td><td>${r.practice}</td><td>${r.checks ? r.passed+'/'+r.checks : '—'}</td></tr>`).join('')}</tbody>
@@ -81,7 +82,7 @@ export function readingProgressMarkup(data, lang='en', today=localDate()) {
       </span>
     </div>
     ${meter.successes === 3 && !meter.confirmed ? `<p>${meter.missingVariant ? t.coverage : t.nextDay}</p>` : ''}
-    <details><summary>${trend}<span>${confirmed} · ${tracks[0].confirmed}/20</span></summary>
+    <details><summary>${trend}<span>${confirmed} · ${tracks[0].confirmed}/${readingLevelCount}</span></summary>
       <p>${key}</p>${tracks.map(timeline).join('')}
     </details>
   </section>`;

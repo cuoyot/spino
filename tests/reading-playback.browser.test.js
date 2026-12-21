@@ -29,9 +29,13 @@ test('a late MIDI connection enables automatic grading and the count-in survives
     };
     (await wait('.cp-nav [data-action=practice]')).click();
     (await wait('[data-action=reading-path]')).click();
+    if((await wait('#rp-nav')).hidden)(await wait('[data-rp=map]')).click();
     (await wait('[data-rp=checkLevel]')).click();
-    await wait('[data-rp=help]');
     await wait('[data-session-clock]');
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+    (await wait('[data-rp=prepare]')).click();
+    await wait('[data-rp=help]');
+    (await wait('[data-rp=done]')).click();
     __sr.midi.simulateDevices(['USB test']);
     await wait('.rp-midi');
     const play=document.querySelector('[data-rp=play]');

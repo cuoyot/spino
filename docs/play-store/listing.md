@@ -72,7 +72,7 @@ Disponible en español, inglés, catalán, alemán y húngaro.
 
 ### Release notes — "What's new" (max. 500)
 <!-- field:es:notes -->
-Practica la lectura sin cambiar de pantalla. Abre Niveles para elegir un ejercicio y consultar tu progreso. Las pistas, la partitura y el resultado quedan juntos. La música se adapta a la tableta y las páginas avanzan solas al tocar.
+Practica la lectura con 28 niveles. Pasa página tocando el borde de la partitura y descubre acordes, minuetos y valses con ejemplos de Bach, Petzold y Chopin. En móvil caben más compases por pantalla.
 <!-- /field -->
 
 ## English — en-US
@@ -143,7 +143,7 @@ Available in English, Spanish, Catalan, German and Hungarian.
 
 ### Release notes — "What's new" (max. 500)
 <!-- field:en:notes -->
-Practise sight-reading on one screen. Open Levels to choose an exercise and check your progress. Tips, music and results stay together. The score fits your tablet and pages turn automatically as you play.
+Practise sight-reading across 28 levels. Tap the edge of the score to turn the page and explore chords, minuets and waltzes with examples by Bach, Petzold and Chopin. More bars fit on a phone screen.
 <!-- /field -->
 
 ## Other listing fields

@@ -33,7 +33,10 @@ test('The notebook opens directly on the score and every level is playable from 
   await openMenu();
   assert.equal(await text('.rp-detail h2'),'Sonido y silencio');
   await click('.rp-list [data-rp="level:1"]');
-  assert.match(await text('.rp-exercise-info'),/8 compases · \d+:\d\d$/);
+  assert.match(await text('.rp-exercise-info'),/1 compás · \d+ bpm$/);
+  assert.equal(await text('.rp-folio'),'Página 1 / 7');
+  assert.equal(await evaluate("!!document.querySelector('.rp-header [data-rp=prepare]')"),true);
+  assert.equal(await evaluate("!!document.querySelector('.rp-notebook [data-aid],.rp-notebook [data-rp=checkLevel]')"),false);
   for(const [width,height] of [[320,640],[390,844],[740,360],[768,1024],[820,1180],[1024,1366],[1180,820],[1366,1024]]){
     await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
     await evaluate('document.fonts.ready.then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true)))))');
@@ -64,12 +67,14 @@ test('The notebook opens directly on the score and every level is playable from 
   await click('[data-rp=closeMenu]');
   await openMenu();
   assert.equal(await evaluate("document.querySelector('.rp-list [aria-pressed=true]')?.dataset.rp"),'level:1');
-  for(let n=1;n<=20;n++){
+  for(let n=1;n<=28;n++){
     await openMenu();
     if(n%4===1)await click('[data-rp="chapter:'+Math.floor((n-1)/4)+'"]');
     await click('.rp-list [data-rp="level:'+n+'"]');
     await checkScore(n);
     assert.equal(await evaluate("notebook===document.querySelector('.rp-notebook')"),true);
+    assert.equal(await evaluate("notebook.scrollHeight<=notebook.clientHeight+1"),true);
+    assert.equal(await evaluate("document.querySelector('.rp-folio').textContent.startsWith('Página 1 /')"),true);
   }
   await click('[data-rp=exit]');
   assert.equal(await evaluate("!!document.querySelector('dialog.rp')"),false);

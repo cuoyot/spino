@@ -71,7 +71,7 @@ test('named practice never becomes assessment credit and skipped scores are excl
 test('capacity uses elapsed score time across voices, compound metre and pickups',()=>{
   const {chapters,totals}=readingCapacity();
   assert.equal(totals.pieces,totals.original+totals.adapted);
-  assert.equal(chapters.length,5);
+  assert.equal(chapters.length,7);
   assert.ok(totals.pieces>=85);
   for(const chapter of chapters) {
     assert.equal(chapter.low,chapter.once*chapter.min);
@@ -99,7 +99,7 @@ test('saved cards and progress agree on a short reading, including compact summa
 test('all guided scores can resume from a notebook backup including the minor key and alternate hands',async()=>{
   const {studySettings}=await import('../src/reading/recommend.js');
   const book=emptyData();
-  for(let level=1;level<=20;level++) for(const {seed,variant} of tunesFor(level)) {
+  for(let level=1;level<=28;level++) for(const {seed,variant} of tunesFor(level)) {
     const score=tuneStudy(seed);
     const pin={level,variant,source:'manual'};
     const item=block('reading',{readingPath:pin,...studySettings(score)});
