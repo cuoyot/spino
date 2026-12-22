@@ -1,0 +1,20 @@
+<es-ES>
+• SPino mantiene la pantalla encendida mientras grabas, incluso si usas un segundo móvil sin iniciar una práctica.
+• Si cambias de app o bloqueas el móvil, la grabación se detiene. SPino te confirma cuándo se ha guardado el vídeo en ese dispositivo.
+</es-ES>
+<en-US>
+• SPino keeps the screen on while recording, even on a second phone without an active practice session.
+• Switching apps or locking the phone stops recording. SPino confirms when the video has been saved on that device.
+</en-US>
+<ca>
+• SPino manté la pantalla encesa mentre graves, fins i tot si fas servir un segon mòbil sense iniciar cap pràctica.
+• Si canvies d’app o bloqueges el mòbil, la gravació s’atura. SPino et confirma quan s’ha desat el vídeo en aquest dispositiu.
+</ca>
+<de-DE>
+• Beim Aufnehmen bleibt der Bildschirm an, auch auf einem zweiten Handy ohne laufende Übungseinheit.
+• Wenn du die App wechselst oder das Handy sperrst, endet die Aufnahme. SPino bestätigt, sobald das Video auf dem Gerät gespeichert ist.
+</de-DE>
+<hu-HU>
+• A képernyő felvétel közben bekapcsolva marad akkor is, ha egy második telefonon rögzítesz, és azon nem indítottál gyakorlást.
+• Ha másik alkalmazásra váltasz vagy lezárod a telefont, a felvétel leáll. A SPino jelzi, ha a videót sikerült menteni az eszközre.
+</hu-HU>

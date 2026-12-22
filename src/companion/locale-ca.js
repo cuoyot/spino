@@ -1384,6 +1384,7 @@ Selected|Seleccionat
 Saving annotations…|Desant les anotacions…
 Could not save. Free up space and select Save before leaving.|No s’ha pogut desar. Allibera espai i selecciona Desar abans de sortir.
 Annotations saved on this device.|Anotacions desades en aquest dispositiu.
+Recording saved on this device.|Gravació desada en aquest dispositiu.
 Page parts saved.|Parts de pàgina desades.
 Could not save the page parts. Try again.|No s’han pogut desar les parts de pàgina. Torna-ho a provar.
 Could not display this page. Reopen the score.|No s’ha pogut mostrar aquesta pàgina. Torna a obrir la partitura.

@@ -207,11 +207,16 @@ export async function bootCompanion(reader) {
   }});
   const setScreenAwake = createScreenAwake(practiceScreenAwake);
   let mediaExportInProgress=false;
+  let mediaStore = null, mediaRecords = [], mediaCapture = null;
   window.addEventListener('spino:media-export',event=>{mediaExportInProgress=event.detail;syncScreenAwake();});
   function syncScreenAwake() {
-    setScreenAwake(!document.hidden && (mediaExportInProgress || practiceNeedsScreen({active:data.active,view,readerVisible:root.hidden,scoreVisible:!!scoreViewer,hidden:document.hidden}))).catch(error=>console.warn('Could not update practice screen policy.',error));
+    // A second device can be recording without running the practice timer.
+    const needed = mediaCapture?.needsScreen || mediaExportInProgress || practiceNeedsScreen({
+      active:data.active, view, readerVisible:root.hidden, scoreVisible:!!scoreViewer, hidden:document.hidden,
+    });
+    setScreenAwake(!document.hidden && needed).catch(error=>console.warn('Could not update screen policy.',error));
   }
-  let mediaStore = null, mediaRecords = [], mediaCapture = null;
+  document.addEventListener('visibilitychange',syncScreenAwake);
   const mediaCalendar = {month:localDate(),mode:'week',type:'',workId:'',date:'',limit:24};
   let streakMonth=localDate();
   function openStreak() { showDialog(ui('Keep your rhythm','Mantén tu ritmo'),streakDetailMarkup(data,streakMonth)); }
@@ -220,7 +225,7 @@ export async function bootCompanion(reader) {
   function multimedia() { return mediaMarkup(mediaRecords,data.works,mediaCalendar); }
   async function refreshMedia() { mediaRecords = await mediaStore.index(); if(['multimedia','work','progress','event','session-detail','calendar'].includes(view))render(); }
   function recordWork(id) { if(!mediaCapture)throw Error(ui('Local recording storage is unavailable. Reopen the app and try again.','El almacenamiento local de grabaciones no está disponible. Abre de nuevo la app y vuelve a intentarlo.'));if(mediaCapture.recording){mediaCapture.stop();return;}mediaCapture.open(id,currentBlock()?.workId===id?data.active?.id:null); }
-  if(mediaStore)mediaCapture=createMediaCapture({store:mediaStore,changed:refreshMedia,report:message=>toast(message),getWork:id=>data.works.find(w=>w.id===id&&!w.trashedAt),getWorks:()=>data.works.filter(w=>!w.trashedAt)});
+  if(mediaStore)mediaCapture=createMediaCapture({screenChanged:syncScreenAwake,store:mediaStore,changed:refreshMedia,report:message=>toast(message),getWork:id=>data.works.find(w=>w.id===id&&!w.trashedAt),getWorks:()=>data.works.filter(w=>!w.trashedAt)});
   let library = await store.library(), libraryFilters = {}, libraryPage = 0, libraryReady = false, catalogueSearchTimer;
   for (const e of Object.values(library.executions)) {
     if (['queued', 'downloading'].includes(e.job?.status)) e.job.status = 'paused';

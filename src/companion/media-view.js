@@ -41,7 +41,7 @@ export function mediaMarkup(records, works, {month = localDate(), mode = 'week',
   }});
   return `<section class="cp-media"><h1>${ui('Multimedia','Multimedia')}</h1><div class="cp-actions cp-media-page-actions"><button type="button" data-action="record-media" class="primary cp-record-entry">${scoreIcon('record')}<span>${ui('Record','Grabar')}</span></button></div><div class="cp-media-browser"><div class="cp-media-calendar-panel">${calendar}<div class="cp-media-filters" role="group" aria-label="${ui('Recording filters','Filtros de grabaciones')}">${['audio','video','midi'].map(kind=>typeButton(kind,`<span class="cp-media-filter-check" aria-hidden="true">${type===kind?'✓':''}</span>${activityIcon(kind)}${kindLabel(kind)}`,`cp-media-filter cp-media-filter-${kind}`)).join('')}<button type="button" class="cp-media-filter cp-media-piece-filter" data-action="media-filter-work" aria-pressed="${!!workId}" aria-haspopup="dialog"><span class="cp-media-filter-check" aria-hidden="true">${workId?'✓':''}</span>${activityIcon('piece')}<span>${selectedPiece?esc(selectedPiece.title):ui('Piece','Obra')}</span></button></div></div><div>${date?`<button type="button" class="quiet" data-action="media-clear-date">${esc(dateLabel(date))} × · ${ui('All dates','Todas las fechas')}</button>`:''}<p class="muted" role="status">${ui('Recordings','Grabaciones')}: ${matches.length}</p><div class="cp-media-list">${rows.length ? rows.map(r=>`<article class="cp-card"><h2><span class="cp-media-kind cp-media-kind-${r.kind==='midi'?'midi':r.kind==='video'?'video':'audio'}" title="${kindLabel(r.kind)}">${activityIcon(r.kind)}</span>${esc(r.title)}</h2><p>${esc(works.find(w=>w.id===r.workId)?.title || r.workTitle || ui('No piece assigned','Sin pieza asignada'))}</p><p class="muted">${kindLabel(r.kind)} · ${esc(new Date(r.createdAt).toLocaleString(getAppLanguage()))} · ${time(r.durationMs)} · ${(r.bytes/1048576).toFixed(1)} MB${r.draft?' · '+ui('Pending save','Pendiente de guardar'):r.remoteOnly?' · '+ui('In Drive · not downloaded','En Drive · sin descargar'):r.cloud&&!r.cloud.pending?' · Google Drive':' · '+ui('Local copy','Copia local')}</p><div class="cp-actions"><button data-action="media-play" data-id="${esc(r.id)}">${r.remoteOnly?ui('Download','Descargar'):r.draft?ui('Review and save','Revisar y guardar'):ui('Play','Reproducir')}</button>${r.draft||r.remoteOnly?'':shareButton(`data-action="media-share" data-id="${esc(r.id)}"`)}${!r.remoteOnly&&r.cloud?.fileId?`<button class="quiet" data-action="media-release-local" data-id="${esc(r.id)}">${ui('Remove local download','Quitar descarga local')}</button>`:''}${r.workId?`<button class="quiet" data-action="work-detail" data-id="${esc(r.workId)}">${ui('View piece','Ver obra')}</button>`:''}</div></article>`).join(''):`<div class="cp-card"><h2>${date||type||workId?ui('No recordings match these filters','No hay grabaciones con estos filtros'):records.length?(mode==='week'?ui('No recordings this week','Sin grabaciones esta semana'):ui('No recordings this month','Sin grabaciones este mes')):ui('No local recordings','Sin grabaciones locales')}</h2>${records.length?'':`<p>${ui('Use Record to capture freely or choose a repertoire piece.','Usa Grabar para una toma libre o elige una obra del repertorio.')}</p>`}</div>`}</div>${rows.length<matches.length?`<button type="button" class="quiet" data-action="media-more">${ui('Load more recordings','Cargar más grabaciones')}</button>`:''}</div></div></section>`;
 }
-export function createMediaCapture({store, changed, report, getWork, getWorks = () => [], share = shareRecording}) {
+export function createMediaCapture({store, changed, report, getWork, getWorks = () => [], share = shareRecording, screenChanged = () => {}}) {
   const panel = document.createElement('aside'); panel.id = 'cp-media-capture'; panel.hidden = true; panel.setAttribute('aria-label', ui('Recording','Grabación')); document.body.append(panel);
   let record = null, stream = null, recorder = null, chunks = [], url = '', timer = null, busy = false, stage = 'closed', startingAt = 0, bytes = 0, stopReason = '', minimized = false, returnFocus = null, requestId = 0, captureError = '', resumeRequest = null, editingTitle = false;
   let shareOperation=null;
@@ -169,7 +169,7 @@ export function createMediaCapture({store, changed, report, getWork, getWorks = 
       trimEditor?.refreshSave();
     }
   }
-  function close() { if (busy || ['requesting','recording','stopping'].includes(stage)) return;shareOperation?.controller.abort(); trimEditor?.dispose();trimEditor=null;videoSave=null; releaseURL(); panel.hidden = true; panel.replaceChildren(); stage = 'closed'; record = null; standaloneOptions = {}; editingTitle = false; releaseTracks();if(standalone){studio?.close();standalone=false;}syncScoreControls();if(returnFocus?.isConnected)returnFocus.focus();else document.querySelector('[data-action=record-media]')?.focus(); }
+  function close() { if (busy || ['requesting','recording','stopping'].includes(stage)) return;shareOperation?.controller.abort(); trimEditor?.dispose();trimEditor=null;videoSave=null; releaseURL(); panel.hidden = true; panel.replaceChildren(); stage = 'closed'; screenChanged(); record = null; standaloneOptions = {}; editingTitle = false; releaseTracks();if(standalone){studio?.close();standalone=false;}syncScoreControls();if(returnFocus?.isConnected)returnFocus.focus();else document.querySelector('[data-action=record-media]')?.focus(); }
   async function closeReview() {
     if (busy) return;
     if(videoSave){
@@ -349,6 +349,7 @@ export function createMediaCapture({store, changed, report, getWork, getWorks = 
       <div class="cp-actions ${record.draft?'':'cp-media-viewer-actions'}">${actions}${button('delete',record.draft?ui('Discard','Descartar'):ui('Delete','Eliminar'),record.draft?'danger quiet':'cp-media-delete')}</div>`;
   }
   function draw() {
+    screenChanged();
     midiPlayer?.dispose();midiPlayer=null;
     studio?.classList.toggle('is-recording-audio',standalone&&stage==='recording'&&record?.kind==='audio');
     panel.hidden = false; panel.classList.toggle('is-reviewing',stage==='review'); panel.classList.toggle('is-trimming-capture',stage==='review'&&!!videoSave); panel.classList.toggle('is-choosing',stage==='choose'); panel.classList.toggle('is-video-stage',record?.kind==='video'&&['preview','recording'].includes(stage)); panel.classList.toggle('is-recording', stage==='recording');panel.classList.toggle('is-midi-recording',stage==='recording'&&record?.kind==='midi');panel.classList.toggle('is-preview',stage==='preview'); panel.classList.toggle('is-minimized', minimized && stage==='recording');
@@ -387,8 +388,8 @@ export function createMediaCapture({store, changed, report, getWork, getWorks = 
       const state={take:record,stored:false,ready:false,pending:null};
       videoSave=state;
       busy=false;draw();
-      openTrimEditor(state);
       void saveCapturedVideo(state);
+      openTrimEditor(state);
       return;
     }
     busy=true;draw();
@@ -417,7 +418,7 @@ export function createMediaCapture({store, changed, report, getWork, getWorks = 
         state.ready=true;
         share.disabled=false;
         edit.disabled=false;
-        status.textContent='';
+        status.textContent=stopReason ? ui('Recording saved on this device.','Grabación guardada en este dispositivo.') : '';
       }catch{
         retry.hidden=false;
         status.textContent=state.stored
@@ -425,10 +426,12 @@ export function createMediaCapture({store, changed, report, getWork, getWorks = 
           :ui('Could not save the original. Free up storage and try again.','No se ha podido guardar el original. Libera espacio y vuelve a intentarlo.');
       }finally{
         state.pending=null;
+        screenChanged();
         trimEditor?.refreshSave();
       }
       if(state.stored){try{await changed();}catch{/* The local save has already committed. */}}
     })();
+    screenChanged();
     return state.pending;
   }
   function openTrimEditor(capture=null) {
@@ -852,6 +855,12 @@ export function createMediaCapture({store, changed, report, getWork, getWorks = 
   window.addEventListener('beforeunload',event=>{if(stage!=='closed'&&stage!=='choose'){event.preventDefault();event.returnValue='';}});
   return {
     get busy(){return stage!=='closed'||sharePending;},
+    // Pausing a take must not let the device sleep and finalize it. Release after
+    // the original is written, even if the user leaves the trim editor open.
+    get needsScreen(){
+      return stage==='preview' || stage==='recording' || stage==='stopping' ||
+        (stage==='review' && (videoSave ? !!videoSave.pending : busy && !!record?.draft));
+    },
     get recording(){return stage==='recording';},
     get requesting(){return stage==='requesting';},
     stop,

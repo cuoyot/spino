@@ -72,8 +72,14 @@ test('local audio/video capture, playback, restart, quota retry, device isolatio
  await send('Page.navigate',{url});await evaluate(until("document.querySelector('.cp-today')"));await click('.cp-nav [data-action=piano]');await click('[data-action=multimedia]');await evaluate(until("document.querySelectorAll('.cp-media-list article').length===2"));
  assert.equal(await evaluate(`document.querySelectorAll('.cp-media-list article').length`),2);
  assert.equal(await evaluate(`document.querySelectorAll('.cp-media select,.cp-media input').length`),0);
- await click('[data-action=media-month][data-id="-1"]');assert.equal(await evaluate(`document.querySelectorAll('.cp-media-list article').length`),0);
- await click('[data-action=media-month][data-id="1"]');assert.equal(await evaluate(`document.querySelectorAll('.cp-media-list article').length`),2);
+ // Paging moves the calendar. Only selecting a date filters the recording list.
+ await click('[data-action=media-month][data-id="-1"]');
+ assert.equal(await evaluate(`document.querySelectorAll('.cp-activity-day.has-recordings').length`),0);
+ await click('.cp-activity-day [data-action=media-date]');
+ assert.equal(await evaluate(`document.querySelectorAll('.cp-media-list article').length`),0);
+ await click('[data-action=media-clear-date]');
+ await click('[data-action=media-month][data-id="1"]');
+ assert.equal(await evaluate(`document.querySelectorAll('.cp-media-list article').length`),2);
 
  // Dated responsive evidence from synthetic data only.
  await writeFile(folder+'/notebook.fixture.json',JSON.stringify(fixture,null,2));
@@ -93,7 +99,7 @@ test('local audio/video capture, playback, restart, quota retry, device isolatio
  await click('[data-action=resume-session]');await click('.cp-session [data-action=record-work]');await click('[data-media=audio]');await evaluate(until("document.querySelector('[data-media-clock]')?.textContent==='0:01'"));
  await click('[data-action=session-change-work]');await click('#cp-dialog [data-action=session-pick-work][data-id=media-work-b]');
  await evaluate(until("document.querySelector('#media-title')&&!document.querySelector('[data-media=save]').disabled"));
- assert.equal(await evaluate(`document.querySelector('#cp-media-capture header b').textContent`),'Synthetic étude');
+ assert.equal(await evaluate(`document.querySelector('#cp-media-capture #media-title').value`),'Synthetic étude');
  assert.equal(await evaluate(`captureTracks.every(t=>t.readyState==='ended')`),true);
  await click('[data-media=delete]');await evaluate(until("document.querySelector('#cp-media-capture').hidden"));
  // Backgrounding stops capture, persists its pending draft and releases every track.
