@@ -1,3 +1,4 @@
+import {appleName} from './seo.mjs';
 import {newLanguageCopy} from './site-copy-extra.mjs';
 export const COPY = {
   "en": {
@@ -431,28 +432,28 @@ const platformCopy = {
   en: ['SPino · Piano practice tracker for Android, iPhone and iPad',
     'SPino is a free piano practice tracker for Android, iPhone and iPad. Plan sessions, mark sheet music and listen back to your recordings.',
     'Can I use SPino on iPhone, iPad and Android?',
-    'Yes. Get SPino: Piano Notebook from the App Store for iPhone and iPad, or install SPino from Google Play on Android. The APK and beta downloads are for Android only. Store versions may differ.'],
+    'Yes. Get {appleName} from the App Store for iPhone and iPad, or install SPino from Google Play on Android. The APK and beta downloads are for Android only. Store versions may differ.'],
   es: ['SPino · Práctica de piano para Android, iPhone y iPad',
     'SPino es un cuaderno de piano gratuito para Android, iPhone y iPad. Planifica sesiones, anota partituras y escucha tus grabaciones.',
     '¿Puedo usar SPino en iPhone, iPad y Android?',
-    'Sí. Descarga SPino: Piano Notebook en el App Store para iPhone y iPad o instala SPino desde Google Play en Android. El APK y la beta son solo para Android. Las versiones pueden variar entre tiendas.'],
+    'Sí. Descarga {appleName} en el App Store para iPhone y iPad o instala SPino desde Google Play en Android. El APK y la beta son solo para Android. Las versiones pueden variar entre tiendas.'],
   ca: ['SPino · Pràctica de piano per a Android, iPhone i iPad',
     'SPino és un quadern de piano gratuït per a Android, iPhone i iPad. Planifica sessions, anota partitures i escolta les gravacions.',
     'Puc fer servir SPino a l’iPhone, l’iPad i Android?',
-    'Sí. Descarrega SPino: Piano Notebook a l’App Store per a iPhone i iPad o instal·la SPino des de Google Play a Android. L’APK i la beta són només per a Android. Les versions poden variar segons la botiga.'],
+    'Sí. Descarrega {appleName} a l’App Store per a iPhone i iPad o instal·la SPino des de Google Play a Android. L’APK i la beta són només per a Android. Les versions poden variar segons la botiga.'],
   de: ['SPino · Klavier üben mit Android, iPhone und iPad',
     'SPino ist ein kostenloses Übungsheft fürs Klavier für Android, iPhone und iPad. Plane dein Üben, markiere Noten und höre deine Aufnahmen an.',
     'Gibt es SPino für iPhone, iPad und Android?',
-    'Ja. Lade SPino: Piano Notebook für iPhone und iPad im App Store oder SPino für Android bei Google Play. Die APK und die Beta sind nur für Android. Die Versionen können je nach Store abweichen.'],
+    'Ja. Lade {appleName} für iPhone und iPad im App Store oder SPino für Android bei Google Play. Die APK und die Beta sind nur für Android. Die Versionen können je nach Store abweichen.'],
   hu: ['SPino · Zongoragyakorlás Androidon, iPhone-on és iPaden',
     'A SPino ingyenes zongoranapló Androidra, iPhone-ra és iPadre. Tervezd meg a gyakorlást, jegyzetelj a kottába, és hallgasd vissza a felvételeidet.',
     'Használhatom a SPinót iPhone-on, iPaden és Androidon?',
-    'Igen. iPhone-ra és iPadre az App Store-ból töltheted le SPino: Piano Notebook néven, Androidra pedig a Google Playről. Az APK és a béta csak Androidra érhető el. Az áruházak verziói eltérhetnek.'],
+    'Igen. iPhone-ra és iPadre az App Store-ból töltheted le {appleName} néven, Androidra pedig a Google Playről. Az APK és a béta csak Androidra érhető el. Az áruházak verziói eltérhetnek.'],
 };
 for (const [lang, t] of Object.entries(COPY)) {
   const [title, description, question, answer] = platformCopy[lang];
   Object.assign(t, {title, description, lead:description});
-  t.faq[t.faq.length - 1] = [question, answer];
+  t.faq[t.faq.length - 1] = [question, answer.replace('{appleName}', appleName(lang))];
   const platform = { en:'SPino for Android', es:'SPino para Android', ca:'SPino per a Android',
     de:'SPino für Android', hu:'Android-verzió' }[lang];
   const current = text => text.replaceAll('Android 6.1', platform);

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { DOMParser } from '@xmldom/xmldom';
 import { COPY, page } from '../scripts/site/build-site.mjs';
-import { faqSection, structuredData, STABLE_RELEASE } from '../scripts/site/seo.mjs';
+import { faqSection, structuredData, STABLE_RELEASE, APP_STORE_RELEASE } from '../scripts/site/seo.mjs';
 
 const origin = 'https://spinoapp.com';
 test('sitemap lists every public page with reciprocal canonical language alternates', () => {
@@ -56,6 +56,17 @@ test('landing pages publish consistent application and visible FAQ structured da
     assert.equal(app.description, copy.lead);
     assert.equal(app.softwareVersion, undefined, 'The two stores have independent releases');
     assert.deepEqual(app.installUrl, ['https://play.google.com/store/apps/details?id=com.miguecoll.spino', 'https://apps.apple.com/app/id6828008840']);
+    const [android,apple] = app.workExample;
+    assert.equal(android.installUrl, app.installUrl[0]);
+    assert.equal(android.softwareVersion, STABLE_RELEASE.version);
+    assert.equal(apple.installUrl, app.installUrl[1]);
+    assert.equal(apple.softwareVersion, APP_STORE_RELEASE.version);
+    assert.deepEqual(apple.operatingSystem, [`iOS ${APP_STORE_RELEASE.minimumOS}+`, `iPadOS ${APP_STORE_RELEASE.minimumOS}+`]);
+    assert.equal(apple.name, ['es','ca'].includes(copy.lang) ? 'SPino: Smart Piano Notebook' : 'SPino: Piano Notebook');
+    assert.ok(copy.faq.at(-1)[1].includes(apple.name));
+    const appleText = html.match(/<p data-platform="apple">([\s\S]*?)<\/p>/)[1];
+    assert.ok(appleText.includes(apple.softwareVersion) && apple.operatingSystem.every(os=>appleText.includes(os)));
+    assert.doesNotMatch(appleText,/APK|Android/);
     assert.match(copy.description, /Android.*iPhone.*iPad/);
     assert.ok(html.includes('Android ' + STABLE_RELEASE.version));
     assert.ok(copy.faq.some(([q,a]) => q.includes('iPhone') && a.includes('App Store') && a.includes('Google Play')));

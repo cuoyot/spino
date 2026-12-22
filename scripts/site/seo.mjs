@@ -4,6 +4,12 @@ import { listing, appleListing, arcadeListing } from './store-links.mjs';
 export const ORIGIN = 'https://spinoapp.com';
 export const LANGUAGES = ['es', 'en', 'ca', 'de', 'hu'];
 export const ARCADE_LANGUAGES = ['es','en','ca'];
+// The Apple listing and the Android download may change on different dates.
+// The catalogue inventory comes from the signed iOS 7.0.0 archive, build 173.
+export const APP_STORE_RELEASE = {
+  version: '7.0.0', minimumOS: '15', catalogue: { works:85, editions:96, pdf:96, xml:0 },
+};
+export const appleName = lang => ['es','ca'].includes(lang) ? 'SPino: Smart Piano Notebook' : 'SPino: Piano Notebook';
 export const STABLE_RELEASE = { version: '7.0.0', code: '173' };
 export const PRACTICE_PATHS = {
   tracker: '/piano-practice-tracker/', reading: '/piano-sight-reading/',
@@ -50,6 +56,13 @@ export function structuredData(t) {
       { '@type': 'SoftwareApplication', '@id': appId, name: 'SPino', alternateName: ['SPino: Smart Piano Notebook', 'SPino: Piano Notebook'], url: `${ORIGIN}/`,
         description: t.description, operatingSystem: 'Android, iOS, iPadOS', applicationCategory: 'EducationalApplication',
         inLanguage: LANGUAGES, isAccessibleForFree: true, installUrl: [listing, appleListing],
+        workExample: [
+          { '@type': 'MobileApplication', '@id': `${appId}-android`, name: 'SPino', operatingSystem: 'Android',
+            softwareVersion: STABLE_RELEASE.version, installUrl: listing },
+          { '@type': 'MobileApplication', '@id': `${appId}-apple`, name: appleName(t.lang),
+            operatingSystem: [`iOS ${APP_STORE_RELEASE.minimumOS}+`, `iPadOS ${APP_STORE_RELEASE.minimumOS}+`],
+            softwareVersion: APP_STORE_RELEASE.version, installUrl: appleListing },
+        ],
         image: `${ORIGIN}/img/icon.png`, screenshot: `${ORIGIN}/img/${t.lang}/01-today.png`,
         downloadUrl: `${ORIGIN}/downloads/spino-${STABLE_RELEASE.version}-${STABLE_RELEASE.code}-android.apk`,
         license: 'https://www.gnu.org/licenses/gpl-3.0.html',

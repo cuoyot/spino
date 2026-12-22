@@ -19,7 +19,7 @@ import {fileURLToPath} from 'node:url';
 import {COPY} from './site-copy.mjs';
 import {catalogueSection} from './catalogue-section.mjs';
 import {releaseDialog} from './release-history.mjs';
-import {LANGUAGES, ARCADE_LANGUAGES, metadata, structuredData, faqSection, localizedPath, enhanceStaticPage, sitemap, ROBOTS, STABLE_RELEASE} from './seo.mjs';
+import {LANGUAGES, ARCADE_LANGUAGES, metadata, structuredData, faqSection, localizedPath, enhanceStaticPage, sitemap, ROBOTS, STABLE_RELEASE, APP_STORE_RELEASE} from './seo.mjs';
 const OUT = 'site';
 const releasePlan=JSON.parse(await readFile('scripts/store/release-plan.json','utf8'));
 const SHOT_SOURCE='docs/quality-review/captures/website/2026-10-23-de-hu-04';
@@ -47,11 +47,11 @@ function downloads(t){
  };
  const copy=copies[t.lang]||extraCopy(copies.en,t.lang);
  const releaseCopy={
- en:["Share your practice with photos and videos, explore 28 sight-reading levels and see scales on a 3D keyboard. Mark passages in your PDFs and check the time spent on each piece.", "Signed Android APK", "The latest store version appears after review."],
- es:["Comparte tus prácticas con fotos y vídeos, explora 28 niveles de lectura y visualiza escalas en el teclado 3D. Marca pasajes en tus PDF y consulta el tiempo dedicado a cada obra.", "APK de Android firmado", "La versión más reciente aparece en las tiendas tras su aprobación."],
- ca:["Comparteix les pràctiques amb fotos i vídeos, explora 28 nivells de lectura i visualitza escales al teclat 3D. Marca passatges als PDF i consulta el temps dedicat a cada obra.", "APK d’Android signat", "La versió més recent apareix a les botigues quan s’aprova."],
- de:["Teile deine Übungen mit Fotos und Videos, entdecke 28 Stufen zum Notenlesen und sieh dir Tonleitern auf der 3D-Klaviatur an. Markiere Passagen in deinen PDFs und prüfe die Übungszeit pro Stück.", "Signierte Android-APK", "Die aktuelle Version erscheint nach der Freigabe in den Stores."],
- hu:["Oszd meg a gyakorlásaidat fotókkal és videókkal, fedezd fel a kottaolvasás 28 szintjét, és nézd meg a skálákat a 3D-s billentyűzeten. Jelölj ki részleteket a PDF-ekben, és nézd meg, mennyi időt szántál az egyes darabokra.", "Aláírt Android APK", "A legújabb verzió jóváhagyás után jelenik meg az áruházakban."]
+ en:["Share your practice with photos and videos, explore 28 sight-reading levels and see scales on a 3D keyboard. Mark passages in your PDFs and check the time spent on each piece.", "Signed Android APK", "Share your practice with 20 cover designs, try 28 sight-reading levels and mark PDF scores in Studio."],
+ es:["Comparte tus prácticas con fotos y vídeos, explora 28 niveles de lectura y visualiza escalas en el teclado 3D. Marca pasajes en tus PDF y consulta el tiempo dedicado a cada obra.", "APK de Android firmado", "Comparte tus prácticas con 20 diseños de portada, prueba 28 niveles de lectura a primera vista y anota partituras PDF en Estudio."],
+ ca:["Comparteix les pràctiques amb fotos i vídeos, explora 28 nivells de lectura i visualitza escales al teclat 3D. Marca passatges als PDF i consulta el temps dedicat a cada obra.", "APK d’Android signat", "Comparteix les pràctiques amb 20 dissenys de portada, prova 28 nivells de lectura a vista i anota partitures PDF a l’Estudi."],
+ de:["Teile deine Übungen mit Fotos und Videos, entdecke 28 Stufen zum Notenlesen und sieh dir Tonleitern auf der 3D-Klaviatur an. Markiere Passagen in deinen PDFs und prüfe die Übungszeit pro Stück.", "Signierte Android-APK", "Teile deine Übung mit 20 Coverdesigns, übe das Blattspiel in 28 Stufen und markiere PDF-Noten im Studio."],
+ hu:["Oszd meg a gyakorlásaidat fotókkal és videókkal, fedezd fel a kottaolvasás 28 szintjét, és nézd meg a skálákat a 3D-s billentyűzeten. Jelölj ki részleteket a PDF-ekben, és nézd meg, mennyi időt szántál az egyes darabokra.", "Aláírt Android APK", "Oszd meg gyakorlásaidat 20 borítómintával, próbáld ki a lapról olvasás 28 szintjét, és jegyzetelj a PDF-kottákba a Stúdióban."]
  }[t.lang];
  const {version,code}=STABLE_RELEASE;
  const beta=releasePlan.beta;
@@ -62,12 +62,12 @@ function downloads(t){
   <article class="feature" data-channel="stable">
     <h3>${copy.stable} · SPino</h3>
     ${storeButtons('web')}
-    <p><strong>Android ${version} (${code})</strong><br>${releaseCopy[0]}</p>
+    <p data-platform="apple"><strong>iPhone · iPad · SPino ${APP_STORE_RELEASE.version}</strong><br>${releaseCopy[2]}<br><small>iOS ${APP_STORE_RELEASE.minimumOS}+ · iPadOS ${APP_STORE_RELEASE.minimumOS}+</small></p>
+    <p data-platform="android"><strong>Android ${version} (${code})</strong><br>${releaseCopy[0]}</p>
     <div class="download-actions">${notes(version)}</div>
     <div class="download-links">
       <a href="${t.root}downloads/spino-${version}-${code}-android.apk" download>${releaseCopy[1]}</a>
       <a href="${t.root}downloads/spino-${version}-checksums.json">SHA-256</a>
-      <span>${releaseCopy[2]}</span>
       <a href="https://github.com/cuoyot/spino/tree/v${version}">${copy.source}</a>
     </div>
   </article>

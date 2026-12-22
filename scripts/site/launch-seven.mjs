@@ -62,7 +62,7 @@ export function launchSeven(t) {
   ];
   return `<section id="spino-7" aria-labelledby="seven-title">
     <div class="seven-lead">
-      <p class="seven-label">${c.label} · Android</p>
+      <p class="seven-label">${c.label} · Android · iPhone · iPad</p>
       <h2 id="seven-title">${c.title}</h2>
       <p>${c.intro}</p>
     </div>

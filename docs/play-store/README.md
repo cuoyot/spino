@@ -57,7 +57,9 @@ installed to refresh the small previews. Keep the full-size images for zoom and 
 The visible FAQ and `FAQPage` JSON-LD use the same content. `WebSite`, `WebPage` and
 `SoftwareApplication` describe the actual app; stable download metadata shares `STABLE_RELEASE`
 with the visible Android download card. The App Store and Google Play release independently.
-Keep the shared application free of Android-specific version claims. Only link Arcade to Google Play.
+Use `APP_STORE_RELEASE` for the verified Apple version, compatibility and inventory. Keep
+each platform’s release number on its own `MobileApplication` in `workExample` and check
+the visible download card against both listings. Only link Arcade to Google Play.
 Campaign labels belong on store buttons. Use clean store URLs in structured data. Do not invent
 ratings or reviews to satisfy rich-result validators.
 
