@@ -1,0 +1,61 @@
+{
+  "version": "7.0.0",
+  "build": 169,
+  "date": "2026-12-22",
+  "base": "12e8dc623951b9c1a4c2f1549176cb27730fec56",
+  "appCommit": "7fc02242dd0952a37fdf77a0c52140302d6e3062",
+  "distribution": "website-beta",
+  "nativeEvidence": {
+    "package": "com.miguecoll.spino.beta",
+    "replacement": true,
+    "previousVersionCode": 168,
+    "versionCode": 169,
+    "foreground": "com.miguecoll.spino.MainActivity",
+    "emulator": "Pixel 3a API 34 arm64-v8a",
+    "physicalDevice": false,
+    "originalIndexedDBUnchangedBeforeLaunch": true,
+    "filesCompared": 23
+  },
+  "tests": {
+    "androidUnit": 20,
+    "androidInstrumented": 1,
+    "bundledLogoDecode": {
+      "targetSizesPx": [
+        85,
+        170,
+        230,
+        255,
+        345
+      ],
+      "decodedWidthsAndHeightsPx": [
+        128,
+        256,
+        256,
+        256,
+        512
+      ],
+      "alphaPreserved": true,
+      "allocationWithinFourBytesPerPixel": true
+    },
+    "webFilesMatchedInEachSignedPackage": 788,
+    "syncedFilesMatchedInEachSignedPackage": 790,
+    "apkSignersMatchPreviousBetaAndRelease": true,
+    "signedAabAndNotesVerifiedInZip": true,
+    "releaseSignatureMatchesPreviousAab": true,
+    "site": 32,
+    "siteBrowser": 5,
+    "focusedApp": 173,
+    "responsiveBetaCards": 20,
+    "responsiveBetaDialogs": 20,
+    "responsiveReleaseDialogs": 25,
+    "localWorkerFiles": 10,
+    "localWorkerRanges": 16,
+    "readingSettingsMeasurements": 225,
+    "broaderSuite": {
+      "passed": 700,
+      "skipped": 1,
+      "failed": 4,
+      "matchingBuild168": true
+    }
+  }
+}

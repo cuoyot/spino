@@ -8,14 +8,25 @@ import splitDownloads from '../scripts/site/download-parts.mjs';
 
 test('public site distinguishes stable and beta in every language',{timeout:45000},async t=>{
  const plan=JSON.parse(await readFile('scripts/store/release-plan.json','utf8'));
+ // Each published manifest records both channels as they stood on its release date.
  const {version}=plan.beta;
- const manifest=JSON.parse(await readFile(`docs/releases/${version}-artifacts.json`,'utf8'));
+ const latest=plan.stable.build>plan.beta.build?plan.stable:plan.beta;
+ const manifest=JSON.parse(await readFile(`docs/releases/${latest.version}-artifacts.json`,'utf8'));
  assert.deepEqual(manifest.beta,plan.beta);
  assert.deepEqual(manifest.stable,plan.stable);
- const betaManifest=JSON.parse(await readFile(`site/downloads/spino-${manifest.beta.version}-checksums.json`,'utf8')),apk=betaManifest.artifacts[0].file;
+ const loadChannel=async channel=>{
+  const current=plan[channel];
+  const published=JSON.parse(await readFile(`site/downloads/spino-${current.version}-checksums.json`,'utf8'));
+  assert.equal(published.channel,channel);
+  assert.equal(published.version,current.version);
+  assert.equal(published.build,current.build);
+  assert.deepEqual(published[channel],current);
+  assert.equal(published.artifacts[0].applicationId,channel==='stable'?'com.miguecoll.spino':'com.miguecoll.spino.beta');
+  return published;
+ };
+ const betaManifest=await loadChannel('beta'),apk=betaManifest.artifacts[0].file;
  const stableVersion=manifest.stable.version,stableBuild=manifest.stable.build;
- const stableManifest=JSON.parse(await readFile(`site/downloads/spino-${stableVersion}-checksums.json`,'utf8'));
- const stableAPK=stableManifest.artifacts[0].file;
+ const stableManifest=await loadChannel('stable'),stableAPK=stableManifest.artifacts[0].file;
  const {send,evaluate,url,errors}=await openBrowser(t,{rootDirectory:'site',companion:true});
  for(const language of ['es','en','ca','de','hu']){
   await send('Page.navigate',{url:url.replace(/\?.*$/,'')+(language==='es'?'':language+'/')});

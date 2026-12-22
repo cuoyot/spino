@@ -3,10 +3,10 @@ export const COPY = {
   "en": {
     "lang": "en",
     "root": "../",
-    "title": "SPino: Free Piano Practice App for Android",
-    "description": "Free piano practice app for Android: plan routines, annotate PDF and MusicXML scores, practise sight-reading with MIDI and track your progress. No ads.",
-    "tagline": "Your piano practice app",
-    "lead": "SPino is a free piano practice notebook for Android. Plan routines, keep PDF and MusicXML scores with annotations, practise sight-reading and track your progress. Use an acoustic piano, a compatible MIDI keyboard or the on-screen keyboard.",
+    "title": "SPino · Your piano practice notebook",
+    "description": "Plan practice, annotate scores and save recordings in your piano notebook. Choose from 28 difficulty levels to practise reading sheet music with or without hints.",
+    "tagline": "Your piano practice notebook",
+    "lead": "SPino is your free piano practice notebook. Plan your sessions, annotate PDF and MusicXML scores and listen back to recordings. Practise reading sheet music with or without hints. Choose from 28 difficulty levels.",
     "cta": "Explore the app",
     "ctaNote": "Android · iPhone · iPad · free · no ads",
     "featuresTitle": "Tools for your piano practice",
@@ -22,7 +22,7 @@ export const COPY = {
       [
         "read",
         "Read at your own pace",
-        "Fresh sight-reading and technique exercises, one hand or both. Choose a tempo or practise without a clock. Rhythm and range follow your pianist level."
+        "Pick one of 28 difficulty levels for reading sheet music. Turn hints on or off and choose your tempo. Practise technique with one hand or both."
       ],
       [
         "hands",
@@ -92,8 +92,8 @@ export const COPY = {
       "Practice-time details with combined activity and piece filters",
       "Calendar with daily practice and scheduled events"
     ],
-    "landscapeAlt": "Sight-reading in landscape with the on-screen keyboard and practice controls",
-    "wideAlt": "Two-hand sight-reading on a tablet",
+    "landscapeAlt": "Sheet music in landscape with the on-screen keyboard and practice controls",
+    "wideAlt": "Reading sheet music for both hands on a tablet",
     "shotsNote": "Responsive-browser previews of stable 6.1.0 (76), using synthetic notebooks and demo audio. The stable and Google Play downloads are labeled separately above; these are not native-device acceptance captures.",
     "privacyTitle": "Your notebook, your choice",
     "privacy": "No app account, ads or SPino-operated backend. Data stays local unless you connect Google Drive. Android 6.1 can synchronize your notebook and copy saved audio/video recordings to your own Google account. Tokens stay native; the developer receives no notebook, recordings or Google credentials. JSON copies exclude audio/video files.",
@@ -126,7 +126,7 @@ export const COPY = {
       ],
       [
         "How does SPino help me organize piano practice?",
-        "Create routines with timed blocks, schedule practice and lessons in the calendar, and review saved sessions, piece histories and weekly goals. Sight-reading, technique exercises, Hanon warm-ups and a metronome support your practice."
+        "Create routines with timed blocks, schedule practice and lessons in the calendar, and review saved sessions, piece histories and weekly goals. You can also practise reading sheet music, work on technique, warm up with Hanon or use the metronome."
       ],
       [
         "Can I synchronize my notebook between devices?",
@@ -141,10 +141,10 @@ export const COPY = {
   "es": {
     "lang": "es",
     "root": "./",
-    "title": "SPino: app gratis para practicar piano en Android",
-    "description": "App gratis de práctica de piano para Android: organiza rutinas, anota partituras PDF y MusicXML, practica lectura con MIDI y sigue tu progreso. Sin anuncios.",
-    "tagline": "Tu app para practicar piano",
-    "lead": "SPino es un cuaderno gratuito de práctica de piano para Android. Organiza rutinas, guarda partituras PDF y MusicXML con anotaciones, practica lectura y sigue tu progreso. Usa un piano acústico, un teclado MIDI compatible o el teclado en pantalla.",
+    "title": "SPino · Tu cuaderno de piano",
+    "description": "Organiza tus sesiones en tu cuaderno de piano. Practica la lectura de partituras con o sin pistas. Elige entre 28 niveles de dificultad.",
+    "tagline": "Tu cuaderno de piano",
+    "lead": "SPino es tu cuaderno de piano gratuito. Planifica tus sesiones, anota partituras PDF y MusicXML y escucha tus grabaciones. Practica la lectura de partituras con o sin pistas. Elige entre 28 niveles de dificultad.",
     "cta": "Descubre la app",
     "ctaNote": "Android · iPhone · iPad · gratis · sin anuncios",
     "featuresTitle": "Herramientas para tu práctica de piano",
@@ -160,7 +160,7 @@ export const COPY = {
       [
         "read",
         "Lee a tu ritmo",
-        "Ejercicios nuevos de lectura y técnica, con una mano o con las dos. Elige un tempo o practica sin reloj. El ritmo y el registro se adaptan a tu nivel de pianista."
+        "Elige entre 28 niveles de dificultad para la lectura de partituras. Ajusta el tempo y activa o desactiva las pistas. Practica técnica con una mano o con las dos."
       ],
       [
         "hands",
@@ -264,7 +264,7 @@ export const COPY = {
       ],
       [
         "¿Cómo me ayuda SPino a organizar la práctica de piano?",
-        "Crea rutinas con bloques de duración definida, planifica prácticas y clases en el calendario y consulta sesiones guardadas, historiales de obras y objetivos semanales. La lectura, los ejercicios de técnica, los calentamientos Hanon y el metrónomo acompañan la práctica."
+        "Crea rutinas con bloques de duración definida, planifica prácticas y clases en el calendario y consulta sesiones guardadas, historiales de obras y objetivos semanales. También puedes practicar la lectura de partituras, hacer ejercicios de técnica, calentar con Hanon o usar el metrónomo."
       ],
       [
         "¿Puedo sincronizar mi cuaderno entre dispositivos?",
@@ -279,10 +279,10 @@ export const COPY = {
   "ca": {
     "lang": "ca",
     "root": "../",
-    "title": "SPino: app gratuïta per practicar piano a Android",
-    "description": "App gratuïta de pràctica de piano per a Android: organitza rutines, anota partitures PDF i MusicXML, practica lectura amb MIDI i segueix el progrés. Sense anuncis.",
-    "tagline": "La teva app per practicar piano",
-    "lead": "SPino és un quadern gratuït de pràctica de piano per a Android. Organitza rutines, desa partitures PDF i MusicXML amb anotacions, practica lectura i segueix el progrés. Fes servir un piano acústic, un teclat MIDI compatible o el teclat en pantalla.",
+    "title": "SPino · El teu quadern de piano",
+    "description": "Organitza les sessions al teu quadern de piano. Practica la lectura de partitures amb pistes o sense. Tria entre 28 nivells de dificultat.",
+    "tagline": "El teu quadern de piano",
+    "lead": "SPino és el teu quadern de piano gratuït. Planifica les sessions, anota partitures PDF i MusicXML i escolta les gravacions. Practica la lectura de partitures amb pistes o sense. Tria entre 28 nivells de dificultat.",
     "cta": "Descobreix l’app",
     "ctaNote": "Android · iPhone · iPad · gratuït · sense anuncis",
     "featuresTitle": "Eines per a la teva pràctica de piano",
@@ -298,7 +298,7 @@ export const COPY = {
       [
         "read",
         "Llegeix al teu ritme",
-        "Exercicis nous de lectura i tècnica, amb una mà o amb totes dues. Tria un tempo o practica sense rellotge. El ritme i el registre s’adapten al teu nivell de pianista."
+        "Tria entre 28 nivells de dificultat per a la lectura de partitures. Ajusta el tempo i activa o desactiva les pistes. Practica tècnica amb una mà o amb totes dues."
       ],
       [
         "hands",
@@ -402,7 +402,7 @@ export const COPY = {
       ],
       [
         "Com m’ajuda SPino a organitzar la pràctica de piano?",
-        "Crea rutines amb blocs de durada definida, planifica pràctiques i classes al calendari i consulta sessions desades, historials d’obres i objectius setmanals. La lectura, els exercicis de tècnica, els escalfaments Hanon i el metrònom acompanyen la pràctica."
+        "Crea rutines amb blocs de durada definida, planifica pràctiques i classes al calendari i consulta sessions desades, historials d’obres i objectius setmanals. També pots practicar la lectura de partitures, fer exercicis de tècnica, escalfar amb Hanon o fer servir el metrònom."
       ],
       [
         "Puc sincronitzar el quadern entre dispositius?",

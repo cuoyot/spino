@@ -1,61 +1,41 @@
 {
   "version": "7.0.0",
-  "build": 169,
-  "date": "2026-12-22",
-  "base": "12e8dc623951b9c1a4c2f1549176cb27730fec56",
-  "appCommit": "7fc02242dd0952a37fdf77a0c52140302d6e3062",
-  "distribution": "website-beta",
+  "build": 173,
+  "validatedAt": "2026-12-22T10:49:16.022185+00:00",
+  "sourceCommit": "d54a83525a90436106a726b8b79e04603bc666fa",
   "nativeEvidence": {
-    "package": "com.miguecoll.spino.beta",
-    "replacement": true,
-    "previousVersionCode": 168,
-    "versionCode": 169,
-    "foreground": "com.miguecoll.spino.MainActivity",
-    "emulator": "Pixel 3a API 34 arm64-v8a",
-    "physicalDevice": false,
-    "originalIndexedDBUnchangedBeforeLaunch": true,
-    "filesCompared": 23
+    "applicationId": "com.miguecoll.spino",
+    "device": "Android 34 emulator",
+    "versionName": "7.0.0",
+    "versionCode": 173,
+    "previousVersionCode": 161,
+    "replacementInstall": "Success",
+    "samePackageUid": true,
+    "sameDataDirectoryInode": true,
+    "sameFirstInstallTime": true,
+    "installedApkSha256": "5ed2f2a3db1a64a35d9431ae82186dbb848b7489e1d0063c87d489a6c54b96e8",
+    "certificateMatchesStable153": true,
+    "foreground": "com.miguecoll.spino/.MainActivity",
+    "personalNotebookInspected": false,
+    "physicalDeviceAcceptance": false
   },
-  "tests": {
-    "androidUnit": 20,
-    "androidInstrumented": 1,
-    "bundledLogoDecode": {
-      "targetSizesPx": [
-        85,
-        170,
-        230,
-        255,
-        345
-      ],
-      "decodedWidthsAndHeightsPx": [
-        128,
-        256,
-        256,
-        256,
-        512
-      ],
-      "alphaPreserved": true,
-      "allocationWithinFourBytesPerPixel": true
+  "artifactEvidence": {
+    "artifact": "spino-7.0.0-173-android.apk",
+    "bytes": 84133391,
+    "sha256": "5ed2f2a3db1a64a35d9431ae82186dbb848b7489e1d0063c87d489a6c54b96e8",
+    "sourceBundle": "spino-7.0.0-173-android.aab",
+    "sourceSHA256": "816936990672dddf0aa81fb0c73662975e9fd4aadc2baca1d559233510cca4d0",
+    "certificateSHA256": "d27604f0725c3040b3a476617e1e7bc4c6d31d7aabc36a65e8a2d5cb65fc7de7",
+    "stableApk153SHA256": "0657435713e22073d6662e452cd3d60e962ba54cfea70f5498f2536f0a7bee9f",
+    "certificateMatches153": true,
+    "certificateMatchesAAB": true,
+    "mode": "universal",
+    "bundletool": "1.18.1",
+    "matchedEntries": {
+      "assets": 889,
+      "native": 8,
+      "dex": 1
     },
-    "webFilesMatchedInEachSignedPackage": 788,
-    "syncedFilesMatchedInEachSignedPackage": 790,
-    "apkSignersMatchPreviousBetaAndRelease": true,
-    "signedAabAndNotesVerifiedInZip": true,
-    "releaseSignatureMatchesPreviousAab": true,
-    "site": 32,
-    "siteBrowser": 5,
-    "focusedApp": 173,
-    "responsiveBetaCards": 20,
-    "responsiveBetaDialogs": 20,
-    "responsiveReleaseDialogs": 25,
-    "localWorkerFiles": 10,
-    "localWorkerRanges": 16,
-    "readingSettingsMeasurements": 225,
-    "broaderSuite": {
-      "passed": 700,
-      "skipped": 1,
-      "failed": 4,
-      "matchingBuild168": true
-    }
+    "publicAssets": 886
   }
 }

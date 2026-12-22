@@ -17,7 +17,7 @@ for (const copy of Object.values(COPY)) {
     const ids = elements('*').filter(el=>el.hasAttribute('id')).map(el=>el.getAttribute('id'));
     assert.equal(new Set(ids).size, ids.length);
     for (const link of links.filter(h=>h.startsWith('#'))) assert.ok(find(link.slice(1)),link);
-    for (const name of ['home','downloads','catalogue','beta','features','hanon','arcade','faq']) {
+    for (const name of ['home','spino-7','downloads','catalogue','beta','features','hanon','arcade','faq']) {
       assert.ok(links.includes('#'+name), name);
     }
     assert.ok(links.includes('journal/'));
@@ -54,7 +54,7 @@ for (const copy of Object.values(COPY)) {
       assert.equal(first,(['es','ca'].includes(copy.lang) ? ['Do','Re'] : ['C','D'])[i]);
     }
     const beta = find('beta');
-    assert.equal(elements('a',beta)[0].getAttribute('href'), elements('a',find('downloads')).find(a=>a.getAttribute('href').endsWith('beta-android.apk')).getAttribute('href'));
+    assert.equal(elements('a',beta)[0].getAttribute('href'), elements('a',find('downloads')).find(a=>a.getAttribute('href').match(/-\d+-android\.apk$/)).getAttribute('href'));
     assert.equal(elements('input',beta).filter(el=>el.getAttribute('type')==='radio').length,3);
     assert.ok(find('rd-hints').hasAttribute('checked'));
     for (const label of elements('label',beta)) assert.ok(find(label.getAttribute('for')));

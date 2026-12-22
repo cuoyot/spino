@@ -2,7 +2,7 @@
 export const ORIGIN = 'https://spinoapp.com';
 export const LANGUAGES = ['es', 'en', 'ca', 'de', 'hu'];
 export const ARCADE_LANGUAGES = ['es','en','ca'];
-export const STABLE_RELEASE = { version: '6.3.0', code: '153' };
+export const STABLE_RELEASE = { version: '7.0.0', code: '173' };
 export const localizedPath = (lang, base = '/') => {
   const prefix = lang === 'es' ? '' : `${lang}/`;
   return base.startsWith('/journal/') ? '/' + prefix + base.slice(1) : base + prefix;

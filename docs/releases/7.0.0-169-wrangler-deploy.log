@@ -1,0 +1,45 @@
+
+ ⛅️ wrangler 4.151.3 (update available 4.176.2)
+───────────────────────────────────────────────
+🌀 Building list of assets...
+✨ Read 1292 files from the assets directory /Volumes/Source/Development/Source/spino/tmp/spino-scratch.V5Jh77/site
+🌀 Starting asset upload...
+🌀 Found 21 new or modified static assets to upload. Proceeding with upload...
++ /downloads/spino-7.0.0-checksums.json
++ /ca/index.html
++ /de/index.html
++ /downloads/parts/spino-7.0.0-play-console-handoff.zip.003.bin
++ /downloads/parts/spino-7.0.0-169-android.aab.000.bin
++ /downloads/spino-7.0.0-168-checksums.json
++ /en/index.html
++ /hu/index.html
++ /downloads/parts/spino-7.0.0-169-android.aab.003.bin
++ /downloads/parts/spino-7.0.0-169-android.aab.001.bin
++ /downloads/7.0.0-release-notes.txt
++ /index.html
++ /downloads/parts/spino-7.0.0-169-beta-android.apk.004.bin
++ /downloads/parts/spino-7.0.0-169-android.apk.003.bin
++ /downloads/parts/spino-7.0.0-169-android.aab.002.bin
++ /downloads/parts/spino-7.0.0-169-android.apk.000.bin
++ /downloads/parts/spino-7.0.0-169-beta-android.apk.000.bin
++ /downloads/parts/spino-7.0.0-169-beta-android.apk.003.bin
++ /downloads/parts/spino-7.0.0-play-console-handoff.zip.000.bin
++ /downloads/parts/spino-7.0.0-play-console-handoff.zip.001.bin
++ /downloads/parts/spino-7.0.0-play-console-handoff.zip.002.bin
+Uploaded 5 of 21 assets
+Uploaded 10 of 21 assets
+Uploaded 15 of 21 assets
+Uploaded 18 of 21 assets
+Uploaded 21 of 21 assets
+✨ Success! Uploaded 21 files (1163 already uploaded) (18.27 sec)
+
+Total Upload: 169.06 KiB / gzip: 40.96 KiB
+Your Worker has access to the following bindings:
+Binding                             Resource         
+env.JOURNAL_DB (spino-journal)      D1 Database      
+env.ASSETS                          Assets           
+
+Uploaded spino (103.33 sec)
+Deployed spino triggers (1.79 sec)
+  https://spino.cuoyot.workers.dev
+Current Version ID: d0e13bd4-bfe3-456a-8863-0407d240b4ae

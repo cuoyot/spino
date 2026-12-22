@@ -2,9 +2,9 @@ import { escapeHtml as esc } from './seo.mjs';
 
 const copy = {
   es: {
-    title: 'Lectura a primera vista',
-    intro: 'Empieza con tres notas y una mano. A lo largo de 28 niveles, practica con las dos manos, prepara cambios de posición y lee piezas nuevas sin pistas.',
-    download: 'Descargar beta para Android',
+    title: 'Lectura de partituras',
+    intro: 'En estos ejemplos puedes mostrar u ocultar las pistas sobre notas, intervalos y ritmo. En tu cuaderno, elige entre 28 niveles de dificultad.',
+    download: 'Descargar para Android',
     example: 'Prueba estos ejemplos', hints: 'Pistas', labels: ['Notas', 'Intervalos', 'Ritmo'],
     names: ['Do', 'Re', 'Mi', 'Fa', 'Sol'], and: 'y', ordinal: '.ª',
     tips: ['Busca el Do en la línea corta bajo el pentagrama. Oculta las pistas e intenta encontrarlo otra vez.',
@@ -12,9 +12,9 @@ const copy = {
       'Cuenta «uno, dos y, tres, cuatro». Las dos corcheas comparten un pulso. Prueba a dar palmas sin acelerar.'],
   },
   en: {
-    title: 'Sight-reading',
-    intro: 'Start with three notes in one hand. Across 28 levels, bring in both hands, prepare changes of position and read new pieces without hints.',
-    download: 'Download the Android beta',
+    title: 'Reading sheet music',
+    intro: 'Show or hide hints for notes, intervals and rhythm in these examples. In your notebook, choose from 28 difficulty levels.',
+    download: 'Download for Android',
     example: 'Try these examples', hints: 'Hints', labels: ['Notes', 'Intervals', 'Rhythm'],
     names: ['C', 'D', 'E', 'F', 'G'], and: '&', ordinal: '',
     tips: ['Find middle C on the short line below the staff. Hide the hints and try to find it again.',
@@ -22,9 +22,9 @@ const copy = {
       'Count “one, two and, three, four”. The two eighth notes share a beat. Clap the rhythm without speeding up.'],
   },
   ca: {
-    title: 'Lectura a vista',
-    intro: 'Comença amb tres notes i una mà. Al llarg de 28 nivells, practica amb les dues mans, prepara els canvis de posició i llegeix peces noves sense pistes.',
-    download: 'Descarrega la beta per a Android',
+    title: 'Lectura de partitures',
+    intro: 'En aquests exemples pots mostrar o amagar les pistes sobre notes, intervals i ritme. Al teu quadern, tria entre 28 nivells de dificultat.',
+    download: 'Descarrega per a Android',
     example: 'Prova aquests exemples', hints: 'Pistes', labels: ['Notes', 'Intervals', 'Ritme'],
     names: ['Do', 'Re', 'Mi', 'Fa', 'Sol'], and: 'i', ordinal: 'a',
     tips: ['Cerca el Do a la línia curta sota el pentagrama. Amaga les pistes i prova de tornar-lo a trobar.',
@@ -32,9 +32,9 @@ const copy = {
       'Compta «un, dos i, tres, quatre». Les dues corxeres comparteixen una pulsació. Pica el ritme de mans sense accelerar.'],
   },
   de: {
-    title: 'Vom Blatt spielen',
-    intro: 'Beginne mit drei Noten in einer Hand. In 28 Stufen lernst du, beide Hände einzusetzen, Lagenwechsel vorzubereiten und neue Stücke ohne Hilfen zu lesen.',
-    download: 'Android-Beta herunterladen',
+    title: 'Notenlesen',
+    intro: 'Blende in diesen Beispielen Hinweise zu Noten, Intervallen und Rhythmus ein oder aus. In deinem Übungsheft stehen 28 Schwierigkeitsstufen zur Wahl.',
+    download: 'Für Android herunterladen',
     example: 'Probiere die Beispiele aus', hints: 'Hilfen', labels: ['Noten', 'Intervalle', 'Rhythmus'],
     names: ['C', 'D', 'E', 'F', 'G'], and: '+', ordinal: '',
     tips: ['Suche das mittlere C auf der kurzen Hilfslinie unter dem System. Blende die Hilfen aus und finde es erneut.',
@@ -42,9 +42,9 @@ const copy = {
       'Zähle „eins, zwei und, drei, vier“. Die beiden Achtel teilen sich einen Schlag. Klatsche den Rhythmus im gleichen Tempo.'],
   },
   hu: {
-    title: 'Lapról olvasás',
-    intro: 'Kezdj három hanggal, egy kézzel. A 28 szint során két kézzel is gyakorolhatsz, felkészülhetsz a kézhelyzetváltásokra, és segítség nélkül olvashatsz új darabokat.',
-    download: 'Android-béta letöltése',
+    title: 'Kottaolvasás',
+    intro: 'A példákban be- és kikapcsolhatod a hangokhoz, hangközökhöz és ritmushoz tartozó tippeket. A naplódban 28 nehézségi szint közül választhatsz.',
+    download: 'Letöltés Androidra',
     example: 'Próbáld ki a példákat', hints: 'Súgó', labels: ['Hangok', 'Hangközök', 'Ritmus'],
     names: ['C', 'D', 'E', 'F', 'G'], and: 'és', ordinal: '',
     tips: ['Keresd meg a középső C-t a vonalrendszer alatti rövid pótvonalon. Kapcsold ki a súgót, és keresd meg újra.',
@@ -112,12 +112,12 @@ function score(c, index) {
   </svg>`;
 }
 
-export function readingDemo(t, beta) {
+export function readingDemo(t, stable) {
   const c = copy[t.lang] || copy.en;
-  const file = `${t.root}downloads/spino-${beta.version}-${beta.build}-beta-android.apk`;
+  const file = `${t.root}downloads/spino-${stable.version}-${stable.build}-android.apk`;
   return `<section id="beta" aria-labelledby="rd-title">
     <div class="rd-intro">
-      <span class="rd-kicker">SPino 7 · Beta</span>
+      <span class="rd-kicker">SPino 7</span>
       <h2 id="rd-title">${esc(c.title)}</h2>
       <p>${esc(c.intro)}</p>
     </div>
@@ -131,6 +131,6 @@ export function readingDemo(t, beta) {
     </fieldset>
     <div class="rd-download"><a class="cta" href="${esc(file)}" download>
       <svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
-      ${esc(c.download)}</a><small>APK · ${esc(beta.version)} (${beta.build})</small></div>
+      ${esc(c.download)}</a><small>APK · ${esc(stable.version)} (${stable.build})</small></div>
   </section>`;
 }

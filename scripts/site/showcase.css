@@ -46,8 +46,8 @@ summary::-webkit-details-marker{display:none}
 main{min-height:calc(100svh - 163px);overflow-wrap:anywhere}
 main:where(:not(.journal))>*{padding-block:clamp(30px,5vw,70px)}
 @supports selector(main:has(:target)){
-  main:has(> #home)>:not(#home,#downloads):not(:target):not(:has(:target)),
-  main:has(> #home):has(>:not(#home,#downloads):target,>:not(#home,#downloads) :target)>:is(#home,#downloads){display:none!important}
+  main:has(> #home)>:not(#home,#downloads,#spino-7):not(:target):not(:has(:target)),
+  main:has(> #home):has(>:not(#home,#downloads,#spino-7):target,>:not(#home,#downloads,#spino-7) :target)>:is(#home,#downloads,#spino-7){display:none!important}
 }
 .hero{display:grid;grid-template-columns:42% 55%;align-items:center;justify-content:space-between;padding-block:clamp(52px,7vw,105px);min-height:min(715px,82svh)}
 .pitch h1{font-size:clamp(48px,6.1vw,79px);letter-spacing:-.062em;line-height:1.02;font-weight:720}

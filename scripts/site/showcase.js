@@ -36,7 +36,7 @@
       const heading = section.querySelector('h1,h2') || section;
       heading.tabIndex = -1;
       heading.focus({preventScroll:true});
-      if (section.id === 'downloads') section.scrollIntoView();
+      if (section.id === 'downloads' || section.id === 'spino-7') section.scrollIntoView();
       else scrollTo(0,0);
     }
     if (target?.id.startsWith('faq-') && target.querySelector('details')) {

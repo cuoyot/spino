@@ -3,6 +3,7 @@ import {arcadePreview} from './arcade-preview.mjs';
 import {arcadePage, arcadePrivacyPage} from './arcade-page.mjs';
 import {navigation,overview,features,footer} from './showcase.mjs';
 import {themeHead} from './theme.mjs';
+import {launchSeven, launchCopy} from './launch-seven.mjs';
 import {readingDemo} from './reading-demo.mjs';
 import {buildJournal, journalBases} from './journal.mjs';
 import {constants as fsConstants} from 'node:fs';
@@ -41,26 +42,20 @@ const TEST_DOWNLOAD_COPY=Object.fromEntries(Object.entries(COPY).map(([lang,copy
 
 function downloads(t){
  const copies={
-  en:{stable:'Stable',apk:'Get it on Google Play',betaApk:'Android beta APK',notes:'Release notes',source:'Source code',stableSummary:'Practice recording and trimming, video title cards, revised catalogue, improved Google Drive sync and repertoire in in-person lessons.',betaSummary:'Optional practice notifications: return to the piano, work towards your weekly goal and keep your weekly streak. Enable them in Profile.'},
-  es:{stable:'Estable',apk:'Descargar en Google Play',betaApk:'APK beta de Android',notes:'Notas de versión',source:'Código fuente',stableSummary:'Grabación y recorte de prácticas, portadas de vídeo, catálogo revisado, mejoras en Google Drive y repertorio en clases presenciales.',betaSummary:'Notificaciones opcionales para volver al piano, avanzar hacia el objetivo semanal y mantener la racha. Actívalas desde Perfil.'},
-  ca:{stable:'Estable',apk:'Descarrega a Google Play',betaApk:'APK beta d’Android',notes:'Notes de versió',source:'Codi font',stableSummary:'Gravació i retall de pràctiques, portades de vídeo, catàleg revisat, millores a Google Drive i repertori a les classes presencials.',betaSummary:'Notificacions opcionals per tornar al piano, avançar cap a l’objectiu setmanal i mantenir la ratxa. Activa-les des de Perfil.'}
+  en:{stable:'Stable',apk:'Get it on Google Play',betaApk:'Android beta APK',notes:'Release notes',source:'Source code'},
+  es:{stable:'Estable',apk:'Descargar en Google Play',betaApk:'APK beta de Android',notes:'Notas de versión',source:'Código fuente'},
+  ca:{stable:'Estable',apk:'Descarrega a Google Play',betaApk:'APK beta d’Android',notes:'Notes de versió',source:'Codi font'}
  };
  const copy=copies[t.lang]||extraCopy(copies.en,t.lang);
  const releaseCopy={
- en:["Use Studio to divide a piece into passages, compare related sections and review study suggestions before applying them. Play 11 Christmas carols with 22 free offline scores, grouped by level with 10-minute practice plans in English.", "Signed Android APK", "The latest store version appears after review."],
- es:["Con Studio puedes dividir una obra en pasajes, comparar secciones relacionadas y revisar propuestas de estudio antes de aplicarlas. Practica 11 villancicos con 22 partituras gratuitas sin conexión, clasificadas por nivel y con planes de 10 minutos en inglés.", "APK de Android firmado", "La versión más reciente aparece en las tiendas tras su aprobación."],
- ca:["Amb Studio pots dividir una obra en passatges, comparar seccions relacionades i revisar propostes d’estudi abans d’aplicar-les. Practica 11 nadales amb 22 partitures gratuïtes sense connexió, classificades per nivell i amb plans de 10 minuts en anglès.", "APK d’Android signat", "La versió més recent apareix a les botigues quan s’aprova."],
- de:["Mit Studio kannst du Stücke in Abschnitte gliedern, verwandte Stellen vergleichen und Übungsvorschläge vor der Übernahme prüfen. Übe 11 Weihnachtslieder mit 22 kostenlosen Offline-Notenausgaben nach Spielniveau und 10-Minuten-Übungsplänen auf Englisch.", "Signierte Android-APK", "Die aktuelle Version erscheint nach der Freigabe in den Stores."],
- hu:["A Studio segítségével szakaszokra bonthatod a darabokat, összehasonlíthatod a kapcsolódó részeket, és alkalmazás előtt áttekintheted a gyakorlási javaslatokat. Gyakorolj 11 karácsonyi dalt 22 ingyenes, offline kottával, nehézségi szint és 10 perces angol gyakorlási terv alapján.", "Aláírt Android APK", "A legújabb verzió jóváhagyás után jelenik meg az áruházakban."]
+ en:["Share your practice with photos and videos, explore 28 sight-reading levels and see scales on a 3D keyboard. Mark passages in your PDFs and check the time spent on each piece.", "Signed Android APK", "The latest store version appears after review."],
+ es:["Comparte tus prácticas con fotos y vídeos, explora 28 niveles de lectura y visualiza escalas en el teclado 3D. Marca pasajes en tus PDF y consulta el tiempo dedicado a cada obra.", "APK de Android firmado", "La versión más reciente aparece en las tiendas tras su aprobación."],
+ ca:["Comparteix les pràctiques amb fotos i vídeos, explora 28 nivells de lectura i visualitza escales al teclat 3D. Marca passatges als PDF i consulta el temps dedicat a cada obra.", "APK d’Android signat", "La versió més recent apareix a les botigues quan s’aprova."],
+ de:["Teile deine Übungen mit Fotos und Videos, entdecke 28 Stufen zum Notenlesen und sieh dir Tonleitern auf der 3D-Klaviatur an. Markiere Passagen in deinen PDFs und prüfe die Übungszeit pro Stück.", "Signierte Android-APK", "Die aktuelle Version erscheint nach der Freigabe in den Stores."],
+ hu:["Oszd meg a gyakorlásaidat fotókkal és videókkal, fedezd fel a kottaolvasás 28 szintjét, és nézd meg a skálákat a 3D-s billentyűzeten. Jelölj ki részleteket a PDF-ekben, és nézd meg, mennyi időt szántál az egyes darabokra.", "Aláírt Android APK", "A legújabb verzió jóváhagyás után jelenik meg az áruházakban."]
  }[t.lang];
  copy.stableSummary=releaseCopy[0];
- copy.betaSummary={
-  es:"Previsualiza la escala en el pentagrama y el teclado 3D. Consulta el tiempo por actividad y comparte tu práctica o tu progreso con fotos y vídeos.",
-  en:"Preview a scale on the staff and 3D keyboard. See time spent on each activity and share a session or your progress with photos and videos.",
-  ca:"Mira l’escala al pentagrama i al teclat 3D. Consulta el temps de cada activitat i comparteix una pràctica o el teu progrés amb fotos i vídeos.",
-  de:"Sieh dir die Tonleiter im Notenbild und auf der 3D-Klaviatur an. Prüfe die Übungszeit pro Aktivität und teile deine Übung oder deinen Fortschritt mit Fotos und Videos.",
-  hu:"Nézd meg a skálát a kottában és a 3D-s billentyűzeten. Ellenőrizd az egyes feladatokra fordított időt, és oszd meg a gyakorlásodat vagy a haladásodat fotókkal és videókkal.",
- }[t.lang];
+ copy.betaSummary=launchCopy(t.lang).beta;
  const card=(channel,title,version,code,summary,apk)=>`<article class="feature" data-channel="${channel}"><h3>${title} · ${version} (${code})</h3><p>${summary}</p><div class="download-actions"><a class="cta" href="${channel==='stable'?escapeHtml(playStore):`${t.root}downloads/spino-${version}-${code}-beta-android.apk`}" ${channel==='beta'?'download':''}>${apk}</a>${channel==='stable'?`<a class="cta" href="${escapeHtml(appStore)}">${({en:"Download on the App Store",es:"Descargar en App Store",ca:"Descarrega a l’App Store",de:"Im App Store laden",hu:"Letöltés az App Store-ból"})[t.lang]}</a>`:''}<button type="button" class="release-open" data-release-open="${version}">${copy.notes}</button></div><div class="download-links">${channel==='beta'?`<a href="${t.root}downloads/spino-${version}-checksums.json">SHA-256</a>`:`<a href="${t.root}downloads/spino-${version}-${code}-android.apk" download>${releaseCopy[1]}</a><a href="${t.root}downloads/spino-${version}-checksums.json">SHA-256</a><span>${releaseCopy[2]}</span>`}${channel==='stable'?`<a href="https://github.com/cuoyot/spino/tree/v${version}">${copy.source}</a>`:''}</div></article>`;
  return `<div id="downloads"><h2>${({en:"Download SPino",es:"Descarga SPino",ca:"Descarrega SPino",de:"SPino herunterladen",hu:"SPino letöltése"})[t.lang]}</h2><p class="download-note">${t.ctaNote}</p>${card('stable',copy.stable,STABLE_RELEASE.version,STABLE_RELEASE.code,copy.stableSummary,copy.apk)}${card('beta','Beta',releasePlan.beta.version,releasePlan.beta.build,copy.betaSummary,copy.betaApk)}</div>`;
 }
@@ -89,8 +84,9 @@ ${themeHead}
 ${navigation(t, languagePicker)}
 <main class="shell">
 ${overview(t,SHOTS)}
+${launchSeven(t)}
 ${downloads(t)}
-${readingDemo(t,releasePlan.beta)}
+${readingDemo(t,releasePlan.stable)}
 ${catalogueSection(t)}
 ${hanon(t)}
 ${features(t, SHOTS, shot, ICONS)}
@@ -178,7 +174,8 @@ const arcadePrivacy = join(OUT, 'arcade/privacy/index.html');
 await writeFile(arcadePrivacy, arcadePrivacyPage(await readFile(arcadePrivacy, 'utf8')));
 await writeFile(join(OUT, 'robots.txt'), ROBOTS);
 await cp('scripts/site/arcade-preview-assets', join(OUT, 'arcade-preview-assets'), { recursive:true });
-const sheets = ['showcase','score-hero','feature-tour','arcade-preview','hanon'];
+await cp('scripts/site/launch-covers', join(OUT, 'img/launch-7'), { recursive:true });
+const sheets = ['showcase','launch-seven','score-hero','feature-tour','arcade-preview','hanon'];
 const css = await Promise.all(sheets.map(name => readFile(join('scripts/site',name+'.css'),'utf8')));
 await writeFile(join(OUT,'showcase.css'),css.join('\n'));
 for (const name of ['showcase.js','theme.css','reading-demo.css']) {
