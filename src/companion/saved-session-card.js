@@ -1,7 +1,9 @@
 import { readingAttempts } from '../reading/records.js';
-import { readingResultLabel } from '../reading/record-labels.js';
+import { readingResultLabel, readingPathTitle } from '../reading/record-labels.js';
 import { ACTIVITIES, CONTEXTS } from './model.js';
 import { FACES, MOODS } from './views.js';
+import { clock } from './practice-clock.js';
+import { targetById } from './curriculum.js';
 import { icon } from './icons.js';
 import { ui, getAppLanguage } from './locale.js';
 import { formatSessionDuration } from './progress-duration.js';
@@ -45,3 +47,95 @@ export function savedSessionCardMarkup(session, works = [], { assetFor = work =>
   </article>`;
 }
 
+function measuredResult(m) {
+  if (!m) return '';
+  const source = {
+    screen: ui('On-screen responses', 'Respuestas en pantalla'),
+    midi: ui('Notes received via MIDI', 'Notas recibidas por MIDI'),
+    quiz: ui('Theory question', 'Pregunta de teoría'),
+  }[m.source];
+  const tempo = m.timing === 'wait' ? ui('No tempo', 'Sin tempo') : '';
+  const aids = m.guide === 'off' ? ui('without guide', 'sin guía') : ui('with guide', 'con guía');
+  const settings = m.bpm ? m.bpm + ui(' BPM · Aids: ', ' BPM · Ayudas: ') + aids : '';
+  return `<div class="cp-result-score">${esc(m.correct)}${ui(' correct · ', ' aciertos · ')}${esc(m.wrong)}${ui(' errors', ' errores')}</div>
+    <div class="muted">${esc([source, tempo, settings].filter(Boolean).join(' · '))}</div>`;
+}
+
+function resultRow(result, session, workName, mixed, showTime) {
+  const {block, measurement, elapsedMs} = result;
+  const {type, workId, passage} = block;
+  const title = session.lessonEventId ? ui('Lesson','Clase') : ACTIVITIES[type];
+  const attempt = block.readingAttempts?.length ? readingAttempts({sessions:[{results:[result]}]}).findLast(a => !a.discarded) : null;
+  const target = ['reading', 'technique', 'theory'].includes(type) && block.target ? targetById(block.target).label : '';
+  const subject = attempt ? readingResultLabel(attempt) : readingPathTitle(block) || target;
+  const context = result.context || session.context;
+  const sourceShown = (context === 'midi' && (measurement?.source === 'midi' || attempt?.source === 'midi')) ||
+    (context === 'mobile' && (measurement?.source === 'screen' || attempt?.source === 'touch'));
+  const details = [workId && workName(workId), subject, mixed && !sourceShown && CONTEXTS[context]].filter(Boolean);
+  const symbol = session.lessonEventId ? 'calendar' : ({warmup:'piano', theory:'reading'})[type] || type;
+  return `<li data-activity="${esc(type)}">
+    <span class="cp-result-symbol">${icon(symbol)}</span>
+    <div class="cp-result-copy">
+      <div class="cp-result-line"><strong>${esc(title)}</strong>${showTime ? `<b>${clock(elapsedMs)}</b>` : ''}</div>
+      ${details.length ? `<div class="muted">${esc(details.join(' · '))}</div>` : ''}
+      ${passage?.trim() ? `<div class="cp-result-passage">${esc(passage)}</div>` : ''}
+      ${measuredResult(measurement)}
+    </div>
+  </li>`;
+}
+
+// Detail uses the same activity colors as history, without a link back to itself.
+export function savedSessionDetailMarkup(session, {workName, lesson, recordings = '', shareLabel = ''}) {
+  const {id, results, mood, elapsedMs, date} = session;
+  const dateText = new Intl.DateTimeFormat(getAppLanguage(), {dateStyle:'full'}).format(new Date(date + 'T12:00:00'));
+  const contexts = new Set(results.map(r => r.context || session.context));
+  const mixed = contexts.size > 1;
+  const context = CONTEXTS[results[0]?.context || session.context];
+  const metadata = [
+    session.manual ? ui('Manual entry','Registro manual') : !mixed && context,
+    session.status === 'partial' && ui('Partial','Parcial'),
+  ].filter(Boolean);
+  const shown = new Set(results.map(r => r.block.workId));
+  const extraWorks = [...new Set(session.workIds)].filter(workId => workId && !shown.has(workId));
+  const timed = results.filter(r => r.elapsedMs > 0);
+  const showTime = results.length > 1 || results[0]?.elapsedMs !== elapsedMs;
+  const feedback = [
+    [ui('Practiced works','Obras practicadas'), extraWorks.map(workName).join(' · ')],
+    [ui('Comments and annotations','Comentarios y anotaciones'), session.notes],
+    [ui('Next step','Próximo paso'), session.next],
+  ].filter(([, value]) => value?.trim());
+  const more = ui('More options', 'Más opciones');
+  const option = (action, label, key = id) =>
+    `<button type="button" class="${action === 'delete-session' ? 'quiet danger' : 'quiet'}" data-action="${action}" data-id="${esc(key)}">${esc(label)}</button>`;
+  return `<h1>${esc(session.title)}</h1>
+    <article class="cp-saved-detail">
+      <div class="cp-detail-tools">
+        <button type="button" class="quiet" data-action="profile-back">${icon('back')}${ui('Back','Volver')}</button>
+        ${shareLabel ? `<button type="button" class="quiet" data-action="share-practice" data-id="${esc(id)}" aria-label="${esc(shareLabel)}">${icon('share')}${ui('Share','Compartir')}</button>` : ''}
+        <details class="cp-work-menu">
+          <summary aria-label="${esc(more)}" title="${esc(more)}">•••</summary>
+          <div class="cp-work-menu-items">
+            ${lesson ? option('event-detail', ui('View lesson','Ver clase'), lesson.id) + option('complete-lesson', ui('Edit completed lesson','Editar clase completada'), lesson.id) : ''}
+            ${option('edit-saved-practice', ui('Edit practice','Editar práctica'))}
+            ${option('edit-session-notes', ui('Edit feedback','Editar valoración'))}
+            ${option('delete-session', ui('Delete session','Eliminar sesión'))}
+          </div>
+        </details>
+      </div>
+      <section class="cp-card cp-result-summary">
+        <div class="cp-result-overview">
+          <time datetime="${esc(date)}">${esc(dateText)}</time>
+          <div class="cp-result-line">
+            <strong class="cp-result-total"><span class="sr-only">${ui('Practice time','Tiempo de práctica')} </span>${clock(elapsedMs)}</strong>
+            ${FACES[mood-1] ? `<span class="cp-result-mood"><span aria-hidden="true">${FACES[mood-1]}</span>${esc(MOODS[mood-1])}</span>` : ''}
+          </div>
+          ${metadata.length ? `<div class="muted">${esc(metadata.join(' · '))}</div>` : ''}
+          ${timed.length > 1 ? `<div class="cp-result-bar" aria-hidden="true">${timed.map(r => `<span data-activity="${esc(r.block.type)}" style="flex-grow:${Number(r.elapsedMs)}"></span>`).join('')}</div>` : ''}
+        </div>
+        ${results.length ? `<ul class="cp-result-list">${results.map(r => resultRow(r,session,workName,mixed,showTime)).join('')}</ul>` : ''}
+        ${feedback.map(([label, value]) => `<section class="cp-result-note"><h2>${esc(label)}</h2><p>${esc(value)}</p></section>`).join('')}
+      </section>
+      ${recordings}
+      <button type="button" class="primary" data-action="repeat-session" data-id="${esc(id)}">${ui('Prepare another session','Preparar otra sesión')}</button>
+    </article>`;
+}
