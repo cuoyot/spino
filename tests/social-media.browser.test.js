@@ -4,7 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { openBrowser } from './browser.js';
 import { emptyData, beginSession, finishBlock, saveSession, block } from '../src/companion/model.js';
 
-test('photo, story and square sharing export one cover and keep the remaining files in order', async (t) => {
+async function openShareEditor(t) {
   const { send, evaluate, url, errors } = await openBrowser(t, { companion: true, language: 'es' });
   const click = (selector) => evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
   const wait = async (expression) => {
@@ -42,6 +42,11 @@ test('photo, story and square sharing export one cover and keep the remaining fi
   await click('[data-action=progress]');
   await click('[data-action=share-week]');
   await wait(enabled);
+  return { send, evaluate, errors, size, shot, wait, click, enabled };
+}
+
+test('photo, story and square sharing export one cover and keep the remaining files in order', async (t) => {
+  const { evaluate, errors, size, shot, wait, click, enabled } = await openShareEditor(t);
   await evaluate(`(() => {
     window.selections=[];
     window.reviewMedia=async function(colors) {
@@ -139,5 +144,106 @@ test('photo, story and square sharing export one cover and keep the remaining fi
   await wait(enabled);
   assert.equal(await evaluate('JSON.stringify(localStorage)'), before);
   await click('#ss7-close');
+  assert.deepEqual(errors, []);
+});
+
+test('the cover strip follows the finger without selecting or blocking vertical page scroll', async (t) => {
+  const { send, evaluate, errors, size, shot, wait, click } = await openShareEditor(t);
+  await send('Emulation.setTouchEmulationEnabled', { enabled: true });
+  const touch = (type, x, y) =>
+    send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }],
+    });
+  const frame = () =>
+    evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');
+  // A fling can continue on the compositor after touchEnd. Wait for it before
+  // rotating the viewport or starting a second gesture on the same row.
+  async function settled() {
+    let last = await offset();
+    for (let stable = 0, i = 0; i < 100; i++) {
+      await frame();
+      const left = await offset();
+      stable = last === left ? stable + 1 : 0;
+      if (stable === 3) return left;
+      last = left;
+    }
+    assert.fail('Carousel did not settle');
+  }
+  const current = () => evaluate(`document.querySelector('.ss-roll [aria-pressed=true]').dataset.style`);
+  const offset = () => evaluate("document.querySelector('.ss-roll').scrollLeft");
+  for (const [width, height] of [
+    [844, 390],
+    [768, 1024],
+    [1024, 768],
+    [390, 844],
+  ]) {
+    await size(width, height);
+    await frame();
+    const start = await evaluate(`(async () => {
+      const strip = document.querySelector('.ss-roll');
+      strip.scrollTo({left:0,behavior:'instant'});
+      strip.scrollIntoView({block:'center',behavior:'instant'});
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      const rect = strip.getBoundingClientRect();
+      return { x:rect.left+rect.width*0.88, y:rect.top+rect.height/2, step:rect.width*0.34,
+        hidden: getComputedStyle(strip).scrollbarWidth==='none' &&
+          getComputedStyle(strip,'::-webkit-scrollbar').display==='none' };
+    })()`);
+    assert.ok(start.hidden);
+    const { x, y, step } = start;
+    assert.ok(await evaluate(`!!document.elementFromPoint(${x},${y})?.closest('.ss-roll')`));
+    await shot('start-' + width + 'x' + height);
+    const before = await current();
+    await frame();
+    await touch('touchStart', x, y);
+    await touch('touchMove', x - step, y);
+    await frame();
+    const middle = await offset();
+    await touch('touchMove', x - 2 * step, y);
+    await frame();
+    const end = await offset();
+    await touch('touchEnd');
+    assert.ok(middle > 0 && end > middle + step * 0.5 && end > step * 1.5, JSON.stringify({ width, middle, end }));
+    await settled();
+    assert.equal(await current(), before);
+    await shot('drag-' + width + 'x' + height);
+    if (width === 1024) {
+      await send('Emulation.setTouchEmulationEnabled', { enabled: false });
+      // Reset any residual touch fling before testing mouse drag independently.
+      await evaluate("document.querySelector('.ss-roll').scrollTo({left:0,behavior:'instant'})");
+      await frame();
+      const mouse = (type, left, buttons) =>
+        send('Input.dispatchMouseEvent', { type, x: left, y, button: 'left', buttons, clickCount: 1 });
+      await mouse('mousePressed', x, 1);
+      await mouse('mouseMoved', x - step, 1);
+      await frame();
+      await mouse('mouseMoved', x - 2 * step, 1);
+      await frame();
+      await mouse('mouseReleased', x - 2 * step, 0);
+      assert.ok((await offset()) > step);
+      assert.equal(await current(), before);
+      const position = await settled();
+      assert.ok(position > step);
+      await click('#ss7-brand');
+      await frame();
+      assert.equal(await offset(), position);
+      await send('Emulation.setTouchEmulationEnabled', { enabled: true });
+    }
+    if (width === 390) {
+      await evaluate(`document.querySelector('.ss-roll').scrollTo({left:200,behavior:'instant'})`);
+      await frame();
+      const top = await evaluate("document.querySelector('#spino-share7').scrollTop");
+      await touch('touchStart', x, y);
+      await touch('touchMove', x, y - 76);
+      await touch('touchMove', x, y - 130);
+      await touch('touchEnd');
+      await wait("document.querySelector('#spino-share7').scrollTop > " + (top + 30));
+    }
+  }
+  await click('.ss-roll [data-style=grunge]');
+  assert.equal(await current(), 'grunge');
+  await evaluate(`document.querySelector('.ss-roll').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}))`);
+  assert.equal(await current(), 'rave');
   assert.deepEqual(errors, []);
 });

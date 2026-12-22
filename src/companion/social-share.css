@@ -168,9 +168,12 @@
   gap: 5px;
   align-items: center;
   overflow-x: auto;
-  scroll-snap-type: x mandatory;
+  overflow-y: hidden;
+  touch-action: manipulation;
+  -webkit-overflow-scrolling: touch;
+  user-select: none;
   overscroll-behavior-x: contain;
-  scrollbar-width: thin;
+  scrollbar-width: none;
   padding: 3px;
   width: 100%;
 }
@@ -179,7 +182,6 @@
   padding: 3px;
   flex: 0 0 max(calc(20% - 4px), 51px);
   border: 2px solid transparent;
-  scroll-snap-align: center;
   min-width: 0;
   border-radius: 10px;
   background: transparent;
@@ -201,8 +203,16 @@
   display: block;
   object-fit: contain;
 }
-#spino-share7 .ss-roll {
-  touch-action: pan-y;
+#spino-share7 .ss-roll::-webkit-scrollbar,
+#spino-share7 .ss-list::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #spino-share7 .ss-roll {
+    scroll-behavior: smooth;
+  }
 }
 #spino-share7 .ss-files {
   margin-bottom: 8px;
@@ -210,7 +220,6 @@
 }
 #spino-share7 .ss-files .ss-list {
   padding: 2px 0;
-  scroll-snap-type: x proximity;
 }
 #spino-share7 .ss-list button {
   position: relative;

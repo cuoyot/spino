@@ -126,7 +126,6 @@ export async function openSocialShare(model, profileKey) {
     editor.hidden = false;
     root.scrollTop = 0;
     update('style', id);
-    requestAnimationFrame(() => centerInRow(roll, roll.children[order.indexOf(id)]));
   }
   for (const id of styles) {
     const button = document.createElement('button'),
@@ -323,7 +322,7 @@ export async function openSocialShare(model, profileKey) {
     [...list.children].forEach((b, i) => b.setAttribute('aria-pressed', i === selected));
     centerInRow(list, list.children[selected]);
   }
-  function render() {
+  function render(centerCover = false) {
     const week = settings.source === 'progress';
     paper.dataset.format = settings.ratio;
     all('[data-ratio]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.ratio === settings.ratio));
@@ -343,50 +342,38 @@ export async function openSocialShare(model, profileKey) {
 
     paint();
     select(0);
-    centerInRow(roll, roll.children[i]);
+    if (centerCover) centerInRow(roll, roll.children[i]);
   }
   function update(key, value) {
     settings[key] = value;
     message('');
     status.textContent = '';
-    render();
+    render(key === 'style');
   }
   function step(dir) {
     update('style', order[(order.indexOf(settings.style) + dir + styles.length) % styles.length]);
   }
   el('#ss7-prev').onclick = () => step(-1);
   el('#ss7-next').onclick = () => step(1);
-  let swipe = null,
-    ignoreTap = false;
-  roll.addEventListener('pointerdown', (e) => {
-    if (!e.isPrimary) return;
-    ignoreTap = false;
-    swipe = { x: e.clientX, y: e.clientY, id: e.pointerId };
-  });
-  roll.addEventListener('pointerup', (e) => {
-    if (!swipe || swipe.id !== e.pointerId) return;
-    const dx = e.clientX - swipe.x,
-      dy = e.clientY - swipe.y;
-    swipe = null;
-    if (Math.abs(dx) > 28 && Math.abs(dx) > 1.35 * Math.abs(dy)) {
-      ignoreTap = true;
-      step(dx > 0 ? -1 : 1);
+  // Touch and trackpad panning stay native. A mouse only captures a real drag,
+  // leaving clicks on individual covers and keyboard activation intact.
+  let mouseDrag = null;
+  roll.onpointerdown = (event) => {
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    mouseDrag = { id: event.pointerId, x: event.clientX, left: roll.scrollLeft };
+  };
+  roll.onpointermove = (event) => {
+    if (event.pointerId !== mouseDrag?.id || !(event.buttons & 1)) return;
+    const dx = event.clientX - mouseDrag.x;
+    if (!roll.hasPointerCapture(event.pointerId)) {
+      if (Math.abs(dx) < 6) return;
+      roll.setPointerCapture(event.pointerId);
     }
-  });
-  roll.addEventListener(
-    'click',
-    (e) => {
-      if (ignoreTap && e.detail > 0) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-      }
-      ignoreTap = false;
-    },
-    true,
-  );
-  roll.addEventListener('pointercancel', () => {
-    swipe = null;
-  });
+    roll.scrollTo({ left: mouseDrag.left - dx, behavior: 'instant' });
+  };
+  roll.onpointerup = roll.onpointercancel = roll.onlostpointercapture = () => {
+    mouseDrag = null;
+  };
   roll.onkeydown = (e) => {
     if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
     e.preventDefault();
@@ -581,7 +568,7 @@ export async function openSocialShare(model, profileKey) {
   root.onclose = close;
   el('#ss7-close').onclick = close;
   root.showModal();
-  render();
+  render(true);
   for (const id of order) {
     if (closed) break;
     const loaded = await loadArt(id);
