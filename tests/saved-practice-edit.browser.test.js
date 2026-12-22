@@ -17,7 +17,7 @@ test('Completed practice can be edited, cancelled and saved',async t=>{
 
  await evaluate(`document.querySelector('[name=saved-minutes-0]').value=2;document.querySelector('[name=saved-work-0]').value='new';document.querySelector('#saved-block-type').value='free';document.querySelector('#saved-block-add').click();document.querySelector('#saved-practice-form').requestSubmit()`);
  await evaluate(`new Promise(r=>{const i=setInterval(()=>{if(!document.querySelector('#cp-dialog').open){clearInterval(i);r()}},20)})`);
- assert.equal(await evaluate(`document.querySelector('.cp-number').textContent`),'7:00');
+ assert.equal(await evaluate(`document.querySelector('.cp-result-total').lastChild.textContent`),'7:00');
  assert.match(await evaluate(`document.querySelector('.cp-content').textContent`),/Keep notes/);
  assert.deepEqual(errors,[]);
 });

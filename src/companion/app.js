@@ -47,7 +47,7 @@ import {formatProgressDuration} from './progress-duration.js';
 import {workPracticeTotals, workPracticeLabel} from './work-practice.js';
 import {eventCountdown} from './event-countdown.js';
 import {eventDateTileMarkup} from './event-date-tile.js';
-import { savedSessionsMarkup } from './saved-session-card.js';
+import { savedSessionsMarkup, savedSessionDetailMarkup } from './saved-session-card.js';
 import { bindScoreThumbnails } from './score-thumbnail.js';
 import './saved-session-card.css';
 import { workDetailMarkup } from './work-detail.js';
@@ -145,14 +145,13 @@ import { pendingSessionMarkup, todayMarkup, practiceMarkup, weekAgendaMarkup, ag
 import { plannerMarkup, bindPlanner, cancelSeries } from './planner.js';
 import { bindCalendarDrag } from './calendar-drag.js';
 import { icon } from './icons.js';
-import { calendarMarkup, shiftCalendar, preparationMarkup, practiceModeMarkup, feedbackFields, readFeedback, FACES, MOODS } from './views.js';
+import { calendarMarkup, shiftCalendar, preparationMarkup, practiceModeMarkup, feedbackFields, readFeedback } from './views.js';
 
 const journalFiles = import.meta.glob('../../docs/developer-journal/*.json', { eager: true, import: 'default' });
 const journalEntries = Object.keys(journalFiles).sort().map(path => journalFiles[path]);
 
 const $ = s => document.querySelector(s);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const minutes = ms => Math.round(ms / 60000);
 const dayLabel = date => new Intl.DateTimeFormat(getAppLanguage(), { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(date + 'T12:00:00'));
 const opts = (entries, selected) => entries.map(([value, label]) => `<option value="${esc(value)}" ${value === selected ? 'selected' : ''}>${esc(label)}</option>`).join('');
 const targets = selected => opts(TARGETS.map(t => [t.id, t.label]), selected);
@@ -431,7 +430,6 @@ export async function bootCompanion(reader) {
   const workName = id => data.works.find(w => w.id === id)?.title || ui("Work", "Obra");
   const downloaded = () => [...data.downloads.map(d=>({...d,id:d.catalogId})),...data.works.filter(w=>w.assetId&&!data.downloads.some(d=>d.assetId===w.assetId))];
   const resource = id => data.works.find(w=>w.id===id) || data.downloads.find(d=>d.catalogId===id);
-  const resultText = (session, hours=false) => `${hours?formatProgressDuration(session.elapsedMs):minutes(session.elapsedMs)+' min'} · ${session.manual ? ui("Manual entry", "Registro manual") : CONTEXTS[session.context]}${session.status === 'partial' ? ui(' · Partial', ' · Parcial') : ''}${session.mood ? ` · ${FACES[session.mood-1]} ${MOODS[session.mood-1]}` : ''}`;
   const sessionOptions = () => ({ assetFor: work => work.assetId || (work.libraryId && executionFor(library, work.libraryId).assetId) });
   const sessionCards = (sessions, workId = null) => savedSessionsMarkup(sessions, data.works, { ...sessionOptions(), workId });
   function home() {
@@ -1134,7 +1132,10 @@ export async function bootCompanion(reader) {
   function sessionDetail() {
     const s=data.sessions.find(s=>s.id===detailId);if(!s)return myPiano();
     const lesson=s.lessonEventId&&findEvent(data.events,s.lessonEventId);
-    return `${titleRow(esc(s.title),`${esc(dayLabel(s.date))} · ${resultText(s)}`)}${s.lessonEventId?`<div class="cp-actions">${lesson?btn('event-detail',ui('View lesson','Ver clase'),lesson.id):''}${lesson?btn('complete-lesson',ui('Edit completed lesson','Editar clase completada'),lesson.id):''}</div>${lesson?lessonRecordings(lesson):''}`:''}<div class="cp-card"><b class="cp-number">${clock(s.elapsedMs)}${ui("</b><p class=\"muted\">Practice time", "</b><p class=\"muted\">Tiempo de práctica")}${s.manual?ui(' · entered manually', ' · registrado manualmente'):''}</p>${s.results.map(r=>`<div class="cp-block"><h3>${s.lessonEventId?ui('Lesson','Clase'):ACTIVITIES[r.block.type]} · ${clock(r.elapsedMs)}</h3><p class="muted">${CONTEXTS[r.context]}${['reading','technique','theory'].includes(r.block.type)?` · ${esc(targetById(r.block.target).label)}`:''}${r.block.workId?` · ${esc(workName(r.block.workId))}`:''}${r.block.type==='repertoire'&&r.block.workId&&r.block.passage?` · ${ui("Part", "Parte")}: ${esc(r.block.passage)}`:''}</p>${r.measurement?`<p>${r.measurement.correct}${ui(" correct · ", " aciertos · ")}${r.measurement.wrong}${ui(" errors</p><p class=\"muted\">", " errores</p><p class=\"muted\">")}${{screen:ui("On-screen responses", "Respuestas en pantalla"),midi:ui("Notes received via MIDI", "Notas recibidas por MIDI"),quiz:ui("Theory question", "Pregunta de teoría")}[r.measurement.source]}${r.measurement.timing==='wait'?ui(' · No tempo', ' · Sin tempo'):''}${r.measurement.bpm?` · ${r.measurement.bpm}${ui(" BPM · Aids: ", " BPM · Ayudas: ")}${r.measurement.guide==='off'?ui("without guide", "sin guía"):ui("with guide", "con guía")}`:''}</p>`:ui("<p class=\"muted\">Manual entry · no automatic evaluation.</p>", "<p class=\"muted\">Registro manual · sin evaluación automática.</p>")}</div>`).join('')}${s.workIds?.length?`${ui("<h3>Practiced works</h3><p>", "<h3>Obras practicadas</h3><p>")}${s.workIds.map(id=>esc(workName(id))).join(" · ")}</p>`:""}${ui("<h3 style=\"margin-top:22px\">Comments and annotations</h3><p style=\"white-space:pre-wrap\">", "<h3 style=\"margin-top:22px\">Comentarios y anotaciones</h3><p style=\"white-space:pre-wrap\">")}${esc(s.notes||ui("No annotations.", "Sin anotaciones."))}${ui("</p><h3>Next step</h3><p style=\"white-space:pre-wrap\">", "</p><h3>Próximo paso</h3><p style=\"white-space:pre-wrap\">")}${esc(s.next||ui("You can decide in your next practice.", "Puedes decidirlo en tu siguiente práctica."))}</p><div class="cp-actions">${btn('repeat-session',ui("Prepare another session", "Preparar otra sesión"),s.id,'primary')}${shareablePractice(s) ? btn('share-practice',socialEntryCopy().sharePractice,s.id) : ''}${btn('edit-saved-practice',ui('Edit practice','Editar práctica'),s.id)}${btn('edit-session-notes',ui("Edit feedback", "Editar valoración"),s.id)}${btn('delete-session',ui("Delete session", "Eliminar sesión"),s.id,'danger quiet')}</div></div>`;
+    return savedSessionDetailMarkup(s, {
+      workName, lesson, recordings: lesson ? lessonRecordings(lesson) : '',
+      shareLabel: shareablePractice(s) ? socialEntryCopy().sharePractice : '',
+    });
   }
   function updateClock(info = {time:clock(totalMs()),blockTime:clock(blockMs())}) {
     syncScreenAwake();
