@@ -19,7 +19,7 @@ Only one session can be active at a time. Starting another practice while one is
 Open **Practice** in the main navigation to choose what to play.
 
 - **Sight-reading** opens the reading path directly. Play at your piano. SPino uses a connected MIDI piano automatically. Without MIDI, you assess your own level checks. Open **Levels** to choose a piece or generate an exercise under **New score**.
-- **Quick practice** opens an untimed, one-hand exercise with on-screen keys.
+- **Quick practice** opens an untimed, one-hand exercise with on-screen keys. If you stop, choose **Close** to resume or finish to save your score. Select **Close** on the result to leave.
 - **Technique** offers **On screen** or **With piano**. With a piano, SPino uses MIDI when connected.
 - **Repertoire** and **Free practice** require a piano. They start with **With piano** selected.
 

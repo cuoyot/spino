@@ -12,6 +12,8 @@ test('work actions and every saved-session summary share the Progress card witho
   const wait = condition => evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{if(${condition}){clearInterval(timer);resolve()}else if(++n>800){clearInterval(timer);reject(Error('Work review timeout: '+${JSON.stringify(condition)}))}},20)})`);
   const click = selector => evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
   const fixture = workDetailFixture(), { data, assets } = fixture, frames = [];
+  const technique = data.sessions.find(s=>s.id==='history-session-3');
+  technique.results[0].measurement = {source:'midi', correct:8, wrong:2};
   await send('Page.navigate', { url }); await wait(`document.querySelector('.cp-today')`);
   await evaluate(`new Promise(resolve=>{const q=indexedDB.open('cuaderno-piano',1);q.onsuccess=()=>{const db=q.result,tx=db.transaction(['state','assets'],'readwrite');tx.objectStore('state').put(${JSON.stringify(data)},'current');for(const asset of ${JSON.stringify(assets)})tx.objectStore('assets').put(asset);tx.oncomplete=()=>{db.close();resolve()}}})`);
   await send('Page.reload'); await wait(`document.querySelector('.cp-today')`);
@@ -23,7 +25,7 @@ test('work actions and every saved-session summary share the Progress card witho
   await openWork(); assert.deepEqual(await summary(), expected);
   assert.match(await evaluate(`document.querySelector('${card} .cp-work-part').textContent`), /Bars 9–16/);
   assert.equal(await evaluate(`document.querySelectorAll('.cp-work-menu-items button').length`), 5);
-  assert.equal(await evaluate(`document.querySelectorAll('.cp-work-resources .cp-work-resource').length`), 2);
+  assert.deepEqual(await evaluate(`[...document.querySelectorAll('.cp-work-resources .cp-work-resource')].map(row=>row.querySelector('.cp-work-resource-open').dataset.action)`), ['open-pdf', 'open-studio', 'work-media']);
   assert.equal(await evaluate(`document.querySelector('[data-action=delete-work]').closest('details').open`), false);
   await click('.cp-work-menu summary');
   await evaluate(`document.querySelector('.cp-work-menu summary').focus()`);
@@ -79,13 +81,28 @@ test('work actions and every saved-session summary share the Progress card witho
   await click('.cp-nav [data-action=home]'); assert.deepEqual(await summary(), expected);
   assert.match(await evaluate(`document.querySelector('${card} .cp-history-note').textContent`), /Keep the melody/);
   await capture('today');
-  await click('.cp-nav [data-action=calendar]'); assert.deepEqual(await summary(), expected);
+  await click('.cp-nav [data-action=calendar]');
+  // Week uses the compact saved-session variant. Its accessible name carries the date and piece.
+  const compact = await evaluate(`(()=>{
+    const button=document.querySelector('${card}');
+    return {entry:button.closest('.cp-history-card-compact').dataset.entryId,
+      title:button.querySelector('.cp-history-title').textContent,
+      detail:button.querySelector('.cp-compact-copy small').textContent,
+      status:button.querySelector('.cp-compact-status').getAttribute('aria-label'),
+      label:button.getAttribute('aria-label')};
+  })()`);
+  assert.equal(compact.entry,'work-review-plan');
+  assert.equal(compact.title,expected[0]);
+  assert.equal(compact.detail,`09:00 · ${expected[5]} · 5 min previstos`);
+  assert.equal(compact.status,'Realizada');
+  for (const index of [0,1,2,5]) assert.ok(compact.label.includes(expected[index]),compact.label);
   assert.equal(await evaluate(`document.querySelectorAll('[data-entry-id=work-review-plan]').length`), 1);
   await capture('calendar');
-  // Month and Week both use the same renderer; the completed plan is never duplicated.
+  // Month uses the full card, including the original mood and actions.
   await click('[data-action=calendar-mode][data-id=month]');
   await click(`[data-action=select-day][data-id="${data.sessions.find(s=>s.id==='history-session-1').date}"]`);
   assert.deepEqual(await summary(), expected);
+  assert.equal(await evaluate(`document.querySelectorAll('[data-entry-id=work-review-plan]').length`), 1);
   await click(card); await wait(`document.querySelector('[data-view=session-detail]')`);
   assert.equal(await evaluate(`document.querySelector('[data-action=edit-saved-practice]').dataset.id`), 'history-session-1');
   await click('.cp-nav [data-action=calendar]');
@@ -94,7 +111,10 @@ test('work actions and every saved-session summary share the Progress card witho
   assert.equal(await evaluate(`document.querySelector('#cp-dialog .cp-history-open').dataset.id`), 'history-session-2');
   await click('#cp-dialog [data-action=close-dialog]');
   await click('.cp-nav [data-action=progress]');
-  await click('[data-action=target-history]');
+  await click('[data-action=progress-section][data-id=technique]');
+  await click('.cp-area-comparisons summary');
+  await click('[data-action=technique-target-history][data-id="C-major"]');
+  assert.deepEqual(await evaluate(`[...document.querySelectorAll('#cp-dialog[open] .cp-history-open')].map(card=>card.dataset.id)`), [technique.id]);
   assert.equal(await evaluate(`document.querySelector('#cp-dialog .cp-history-open')?.dataset.action`), 'session-detail');
   await evaluate(`document.querySelector('#cp-dialog .cp-history-open').scrollIntoView({block:'center'})`);
   if (folder) { const shot=await send('Page.captureScreenshot',{format:'png'});await writeFile(folder+'/target-dialog.png',Buffer.from(shot.data,'base64')); }

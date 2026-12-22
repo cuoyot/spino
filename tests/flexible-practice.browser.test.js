@@ -39,7 +39,7 @@ test('direct block entry retains separate times, PDF position and warm-up throug
  assert.equal(await evaluate(`document.querySelector('.pdf-widget .pdf-time').textContent`),'0:10');
  assert.equal(await evaluate(`document.querySelector('.pdf-viewer .practice-total-clock b').textContent`),'13:10');
  await evaluate(`document.querySelector('[data-pdf=timer]').click();document.querySelector('[data-pdf=next]').click()`);
- await wait(`document.querySelector('.pdf-page-count').textContent.includes('2')`);
+ await wait(`document.querySelector('.pdf-page-count').textContent.trim().startsWith('2')&&document.querySelector('.pdf-paper[aria-busy=false]')`);
  for(const theme of ['light','dark'])for(const [name,width,height] of [['phone-portrait',390,844],['phone-landscape',844,390],['tablet-portrait',768,1024],['tablet-landscape',1024,768]]){
   await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});await evaluate(`document.documentElement.dataset.theme='${theme}'`);await capture(theme+'-pdf-'+name);
   coreLayouts[theme+'-'+name]=await evaluate(`Object.fromEntries([...document.querySelectorAll('.pdf-viewer [data-practice-role]')].filter(e=>!e.hidden).map(e=>{const r=e.getBoundingClientRect();return[e.dataset.practiceRole,{left:r.left,top:r.top,width:r.width,height:r.height}]}))`);
@@ -57,7 +57,8 @@ test('direct block entry retains separate times, PDF position and warm-up throug
  assert.equal(await evaluate(`(()=>{const a=document.querySelector('.pdf-pagination').getBoundingClientRect(),b=document.querySelector('[data-pdf=record]').getBoundingClientRect();return a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom})()`),true,'The narrow-phone page indicator must not cover recording');
  await capture('small-phone-pdf');
  const tapPdfEdge=async side=>{
-  const point=await evaluate(`(()=>{const r=document.querySelector('.pdf-paper').getBoundingClientRect();return{x:${side==='prev'?'Math.max(0,r.left)+5':'Math.min(innerWidth,r.right)-5'},y:Math.max(100,r.top+100)}})()`);
+  // The viewer's tap zones are relative to the viewport, including the gutters beside a portrait page.
+  const point=await evaluate(`(()=>{const r=document.querySelector('.pdf-viewport').getBoundingClientRect();return{x:${side==='prev'?'r.left+5':'r.right-5'},y:r.top+r.height/2}})()`);
   await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...point,id:1}]});await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  };
  for(const [width,height] of [[390,844],[844,390],[768,1024],[1024,768]]){

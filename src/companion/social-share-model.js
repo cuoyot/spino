@@ -1,4 +1,5 @@
 import { ACTIVITIES, daysUntil, localDate, weekOf } from './model.js';
+import { progressType, progressTypeLabel } from './practice-area.js';
 import { getAppLanguage, ui } from './locale.js';
 
 const COPY = {
@@ -57,7 +58,7 @@ export function practiceShareModel(data, id, today = localDate()) {
   const session = data.sessions.find(s => s.id === id);
   if (!shareablePractice(session, today)) return null;
   const blocks = session.results.filter(result => result.elapsedMs > 0).map(result => result.block);
-  const activities = [...new Set(blocks.map(block => ACTIVITIES[block.type]).filter(Boolean))];
+  const activities = [...new Set(blocks.map(progressType).map(type => type === 'quick' ? progressTypeLabel(type) : ACTIVITIES[type]).filter(Boolean))];
   const ids = [...blocks.map(block => block.workId), ...(session.workIds || [])].filter(Boolean);
   return {
     source: 'practice', language: getAppLanguage(), title: socialEntryCopy().practice,
@@ -86,7 +87,7 @@ export function progressShareModel(metrics, works, { overview = false, selectedP
   const daysLabel = days + ' ' + copy.days[days === 1 ? 0 : 1];
   const sessionsLabel = sessions + ' ' + copy.sessions[sessions === 1 ? 0 : 1];
   const pieceLabel = workId ? copy.selectedPiece : '';
-  const scope = [ACTIVITIES[type], pieceLabel].filter(Boolean).join(' · ');
+  const scope = [progressTypeLabel(type), pieceLabel].filter(Boolean).join(' · ');
   const week = overview || daysUntil(end, start) === 6 || (selected && !metrics.daily && start !== end);
   return {
     source: 'progress', language: getAppLanguage(), title: week ? copy.week : copy.progress,

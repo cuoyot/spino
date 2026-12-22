@@ -13,12 +13,17 @@ import { renderScore, renderPage, pxPerBeatFor, setUserZoom } from './render.js'
 import { pageSystemCount, pageBarCount } from './page-layout.js';
 import { LANGUAGES, t, tError, setLanguage, languageForLocale, applyStatic } from './i18n.js';
 import { LEVELS, TEMPLATE_KEYS, levelIndex, isLevel, clone, exerciseOf, exportTemplate, importTemplate, DEFAULT_GOAL, prefersMidi } from './levels.js';
-import { playNote, holdNote, now as audioNow } from './audio.js';
+import { loopTechniquePulse, outputClock } from './reading/transport.js';
+import { ac, playNote, holdNote, now as audioNow } from './audio.js';
+import { engravingScale, techniqueBars } from './reading/notation-layout.js';
+import { holdGrand, warmGrand } from './reading/grand-piano.js';
 import { createMetronome } from './metronome.js';
 import { sing, syllableFor } from './voice.js';
 import * as midi from './midi.js';
 import { bootCompanion } from './companion/app.js';
-import { generateTargetBars, targetById } from './companion/curriculum.js';
+import { readingCopy } from './reading/copy.js';
+import { SCALE_AIDS, SCALE_REPEATS } from './companion/scale-patterns.js';
+import { generateTargetBars, targetById, scaleRoot } from './companion/curriculum.js';
 import { ACTIVITIES } from './companion/model.js';
 import { rhythmFigures, rhythmLevel } from './companion/rhythm-levels.js';
 import { warmupExercises, warmupLabel, warmupUnit, warmupSetLabel } from './companion/warmups.js';
@@ -145,17 +150,43 @@ function toast(text) {
 const isPhone = () => Math.min(window.innerWidth, window.innerHeight) < 600;
 const managedBothHands = () => ['reading', 'technique', 'warmup'].includes(managed?.block.type) && managed.block.hand === 'both' && managed.context !== 'mobile';
 // Warm-ups show their fingering unless hidden for that block; the saved preference is left untouched.
-const fingersShown = () => managed?.block.type === 'warmup' ? managed.fingers !== false : !!settings.fingering;
+const fingersShown = () => technique() ? managed.aid === 'fingers' : managed?.block.type === 'warmup' ? managed.fingers !== false : !!settings.fingering;
 const clef = () => managedBothHands() ? 'grand' : (settings.pianoMode ? (isPhone() ? (line && line.hand) || 'treble' : 'grand') : settings.clef === 'grand' ? 'treble' : settings.clef);
 // Managed practice supports fixed pages on phones as well as tablets.
 const selfPaced = () => managed?.context === 'mobile' && managed.block.timing === 'wait';
 const mobileKeyboardPractice = () => managed?.context === 'mobile' && settings.input === 'piano';
 const pageMode = () => selfPaced() || settings.layoutMode === 'page' && (!isPhone() || !!managed);
+const technique = () => managed?.block.type === 'technique';
+const interactivePiano = () => managed?.block.quickPractice || technique();
+const techniqueKey = () => 'spino.technique.layout.' + (innerWidth > innerHeight ? 'landscape' : 'portrait');
+function techniqueOptions() {
+  const key = techniqueKey();
+  const layouts = managed.layouts ??= {};
+  if (!layouts[key]) {
+    const saved = load(key,{});
+    layouts[key] = { size:[10,12,14].includes(saved.size) ? saved.size : (isPhone() ? 10 : 12), wide:saved.wide === true };
+  }
+  return layouts[key];
+}
+function techniqueRowHeight() {
+  const hints = managed.aid !== 'none';
+  return clef()==='grand' ? (hints?240:210) : (hints?150:130);
+}
+function techniqueScale() {
+  const scale = engravingScale(techniqueOptions().size, isPhone());
+  // Keep the three sizes distinct even on a short landscape keyboard.
+  const height = staffEl.clientHeight;
+  const grand = clef() === 'grand';
+  const fit = pageMode() ? (height-48)/techniqueRowHeight() : height/(grand?344:184);
+  return scale * Math.min(1,Math.max(.5,fit / engravingScale(14,isPhone())));
+}
 const BARS_PER_SYSTEM = 4;
-const responsiveBars = () => managed?.block.type === 'warmup'
+const responsiveBars = () => technique()
+  ? techniqueBars(staffEl.clientWidth,techniqueScale(),techniqueOptions(),clef()==='grand',managed.aid)
+  : managed?.block.type === 'warmup'
   ? pageBarCount(staffEl.clientWidth, beatsPerBar(), warmupUnit(managed.block.figures) / 4, pageZoom() * 1.08)
   : managed && staffEl.clientWidth < 600 ? 2 : BARS_PER_SYSTEM;
-const barsPerSystem = () => selfPaced() ? line?.waitBars || responsiveBars() : responsiveBars();
+const barsPerSystem = () => selfPaced() && !technique() ? line?.waitBars || responsiveBars() : responsiveBars();
 // Managed practice supports simultaneous hands on phones and tablets, including manual piano practice.
 const togetherMode = () => managedBothHands() || settings.pianoMode && settings.hands === 'together' && !isPhone() && settings.mode === 'melody';
 const MIN_KEY = 44; // CSS px; never squeeze keys to fit an entire octave
@@ -244,7 +275,47 @@ function record(n, ok, ms) {
 // Notes form an endless stream: chunks are appended ahead of the player so there is always music to
 // read ahead, and the score scrolls left as you go. line.idx is the first note not yet played.
 function genOpts() {
-  return { ...settings, clef: clef(), key: line.key, prevPos: line.lastPos, vis: settings.input === 'piano' ? { ...pianoVis, exact: settings.kbLo != null } : null, warmupSet: managed?.block.type === 'warmup' ? managed.block.exercises : null };
+  return { ...settings, clef: clef(), key: line.key,
+    scalePattern:line.scalePattern, patternStart:line.patternStart, scaleRoot:line.scaleRoot,
+    prevPos: line.lastPos, vis: settings.input === 'piano' ? { ...pianoVis, exact: settings.kbLo != null } : null, warmupSet: managed?.block.type === 'warmup' ? managed.block.exercises : null };
+}
+
+function updateTechniqueHeading(beat) {
+  if (!technique()) return;
+  const step = Math.floor(Math.max(0,timed?.countTo ?? 0,beat));
+  const index = selfPaced() ? line.idx : step * (clef() === 'grand' ? 2 : 1);
+  const current = line.notes[index];
+  if (!current || (managed.heading === current.pattern && managed.run === current.run)) return;
+  managed.heading = current.pattern;
+  managed.run = current.run;
+  const t = readingCopy(getAppLanguage());
+  const title = current.run && current.pattern === 'scale' ? t.seconds : t[current.pattern] || t.scale;
+  const counter = current.run ? ' · ' + current.run + '/' + SCALE_REPEATS : '';
+  $('#key-name').textContent = title + counter + ' · ' + managedLabel();
+}
+
+// Anchor the change to its first note, even in the middle of a system.
+// On very short staves the pinned heading alone leaves space for fingering.
+function markScaleChanges() {
+  if (!technique() || line.scalePattern !== 'cycle') return;
+  const t = readingCopy(getAppLanguage());
+  const parent = layout.page ? staffEl : layout.strip;
+  const stride = clef()==='grand' ? 2 : 1;
+  for (let i=layout.from;i<layout.to;i+=stride) {
+    const n = line.notes[i];
+    if (!i || !n.run || n.pattern === line.notes[i-1].pattern) continue;
+    const beat = line.onsets[i];
+    const row = layout.page ? layout.rows[layout.systemOf(beat)] : null;
+    const x = row ? layout.xOfNote(i) : layout.xOf(beat);
+    const y = row ? row.top + 2 : layout.top - 56 * layout.zoom;
+    if (y < 32 || (row && row.staffTop < 34)) continue;
+    const marker = document.createElement('span');
+    marker.className = 'technique-change';
+    marker.textContent = n.pattern === 'scale' ? t.seconds : t[n.pattern];
+    marker.style.left = (x - 10) + 'px';
+    marker.style.top = y + 'px';
+    parent.append(marker);
+  }
 }
 
 function appendChunk() {
@@ -299,6 +370,7 @@ function ensureAhead(beat) {
 const pageZoom = () => Math.max(0.6, Math.min(2.4, 1.0 * (settings.zoom || 1)));
 function systemsFit() {
   const h = staffEl.clientHeight || 400;
+  if (technique()) return Math.max(1,Math.min(6,Math.floor((h-48)/(techniqueRowHeight()*techniqueScale()))));
   return pageSystemCount(h,clef()==='grand',pageZoom()*1.08);
 }
 const pageBeats = () => systemsFit() * barsPerSystem() * beatsPerBar();
@@ -430,7 +502,8 @@ function newLine(forceNewKey = false, warmup = !!(line && line.warmup)) {
   // phone + piano mode: one staff at a time, the hand alternates with every new line
   const hand = settings.pianoMode && isPhone() ? (line && line.hand === 'treble' ? 'bass' : 'treble') : null;
   line = { notes: [], onsets: [], states: [], key, hand, warmup, warmPhase: 0, together: togetherMode() && !warmup, melody: settings.mode === 'melody', beats: 0, bars: 0, idx: 0, misses: 0, shownAt: performance.now() };
-  if (selfPaced()) line.waitBars = responsiveBars();
+  if (technique()) line.scalePattern = managed.block.warmupKind ? 'scale' : 'cycle';
+  if (selfPaced() && !technique()) line.waitBars = responsiveBars();
   layoutPanels();
   buildPiano();
   practiceKeyboardRange = mobileKeyboardPractice() ? { ...pianoVis } : null;
@@ -458,33 +531,49 @@ function setScroll(beat, animate) {
 }
 
 function draw(animate = false) {
-  syncPageControls();
   if (!line || !staffEl.clientWidth || !staffEl.clientHeight) return;
-  $('#key-name').textContent = managed ? `${managedLabel()} · ${settings.timeSig}` : line.warmup ? t('warmupOn', { k: keyName(line.key) }) : `${keyName(line.key)} · ${settings.timeSig}`;
+  syncPageControls();
+  if (technique()) updateTechniqueHeading(readingBeat());
+  else $('#key-name').textContent = managed ? `${managedLabel()} · ${settings.timeSig}` : line.warmup ? t('warmupOn', { k: keyName(line.key) }) : `${keyName(line.key)} · ${settings.timeSig}`;
   $('#key-label').classList.toggle('warm', !!line.warmup);
   const target = readingBeat();
+  if (interactivePiano()) waitingGuideUntil = 0;
   if (pageMode()) {
     line.pageStart ||= 0;
     // A shorter viewport may hide the active system: reframe without replacing notes.
-    if(selfPaced()&&target>=pageEnd())line.pageStart+=Math.floor((target-line.pageStart)/(barsPerSystem()*beatsPerBar()))*barsPerSystem()*beatsPerBar();
+    if (technique()) {
+      // Reflow around the current beat, including a count-in on a later page.
+      const anchor = Math.max(target,timed?.countTo ?? 0);
+      if (anchor < line.pageStart || anchor >= pageEnd()) line.pageStart = Math.floor(anchor/pageBeats())*pageBeats();
+      syncPageControls();
+    } else if(selfPaced()&&target>=pageEnd())line.pageStart+=Math.floor((target-line.pageStart)/(barsPerSystem()*beatsPerBar()))*barsPerSystem()*beatsPerBar();
     ensureAhead(target);
-    layout = renderPage(staffEl, { notes: line.notes, onsets: line.onsets, states: line.states, clef: clef(), key: line.key, beatsPerBar: beatsPerBar(), barsPerSystem: barsPerSystem(), systems: systemsFit(), startBeat: line.pageStart, zoomHint: pageZoom() * 1.08, widthHint: selfPaced() && barsPerSystem() === 2 ? 420 : 620, fingering: fingersShown() });
+
+    layout = renderPage(staffEl, { notes: line.notes, onsets: line.onsets, states: line.states, clef: clef(), key: line.key, beatsPerBar: beatsPerBar(), barsPerSystem: barsPerSystem(), systems: systemsFit(), startBeat: line.pageStart, zoomHint: technique() ? techniqueScale() : pageZoom() * 1.08, rowHeight: technique() ? techniqueRowHeight() : undefined, widthHint: technique() ? null : selfPaced() && barsPerSystem() === 2 ? 420 : 620, aid: managed?.aid, fingering: fingersShown() });
+    markScaleChanges();
+    warmKeyboard();
     showGuides();
     return;
   }
   const prev = scrollTo;
   // render from a little behind the reading position so passed notes slide away under the header
-  const behind = layout ? layout.readX / (layout.ppb * layout.zoom) + 1 : 4;
+  const behind = layout && !layout.page ? layout.readX / (layout.ppb * layout.zoom) + 1 : 4;
   let from = line.idx;
   while (from > 0 && line.onsets[from - 1] > target - behind) from--;
   // Keep complete bars: trimming mid-bar changes accidentals, beams and stem directions.
   while (from > 0 && line.notes[from - 1].bar === line.notes[from]?.bar) from--;
-  layout = renderScore(staffEl, { notes: line.notes, onsets: line.onsets, states: line.states, clef: clef(), key: line.key, beatsPerBar: beatsPerBar(), ppb: ppb(), from, to: line.notes.length, scrollBeat: target, fingering: fingersShown() });
+  layout = renderScore(staffEl, { notes: line.notes, onsets: line.onsets, states: line.states, clef: clef(), key: line.key, beatsPerBar: beatsPerBar(), ppb: ppb(), from, to: line.notes.length, scrollBeat: target, aid: managed?.aid, fingering: fingersShown(), scale: technique() ? techniqueScale() : undefined, wide: technique() && techniqueOptions().wide });
+  markScaleChanges();
+  warmKeyboard();
   if (animate && prev != null && !timed) {
     setScroll(prev, false);
     requestAnimationFrame(() => requestAnimationFrame(() => setScroll(target, true)));
   } else setScroll(target, false);
   showGuides();
+}
+
+function warmKeyboard() {
+  if (interactivePiano() && managed.context==='mobile' && settings.soundMode==='tone') warmGrand(line.notes.slice(line.idx));
 }
 
 function paintStates() {
@@ -579,7 +668,6 @@ function drawLights() {
 function refresh(animate = false) {
   if (!layout) return draw(animate);
   if (layout.page) {
-    paintStates();
     showGuides();
     return;
   }
@@ -620,6 +708,7 @@ function matches(n, answer) {
 
 function answer(a) {
   if (!readerVisible || managed?.context === 'piano' || !line || document.hidden) return;
+  if (technique() && suspendedByCompanion && $('#cp-dialog')?.open) return;
   if(timed?.suspendedAt!=null){
     if(managed?.context!=='mobile')return;
     startTimed();
@@ -633,17 +722,17 @@ function answer(a) {
   answerTimed(a);
 }
 
-  // Keep the written page fixed until every visible system has been answered.
+function wrongWaiting(target) {
+  if (target) record(target, false, 0);
+  session.wrong++; session.streak = 0;
+  if (managed?.block.quickPractice) readerEvent('quick-answer',{correct:false,ms:0});
+  feedback('✗', 'bad'); updateHud();
+}
+
+// Keep the written page fixed until every visible system has been answered.
 function answerWaiting(a) {
   const index = currentGroup().find(i => ['pending','current'].includes(line.states[i]) && matches(line.notes[i], a));
-  if (index == null) {
-    const target = line.notes[line.idx];
-    if (target) record(target, false, 0);
-    session.wrong++; session.streak = 0;
-    if(managed?.block.quickPractice)readerEvent('quick-answer',{correct:false,ms:0});
-    feedback('✗', 'bad'); updateHud();
-    return;
-  }
+  if (index == null) return wrongWaiting(line.notes[line.idx]);
   const note = line.notes[index], elapsed = Math.max(0, performance.now() - line.shownAt)+(line.responseElapsed||0);
   line.states[index] = 'correct';
   record(note, true, elapsed); session.times.push(elapsed);
@@ -651,19 +740,21 @@ function answerWaiting(a) {
   line.responseElapsed=0;
   session.best = Math.max(session.best, session.streak);
   feedback('✓ ' + noteLabel(note), 'ok');
-  const previousEnd = pageEnd();
+  const previousEnd = layout?.endBeat ?? pageEnd();
   const previousBeat = readingBeat();
   const previousSystem=layout?.page?layout.systemOf(previousBeat):0;
   advance();
+  updateTechniqueHeading(readingBeat());
   if (line.idx === line.notes.length || line.onsets[line.idx] >= previousEnd) {
     line.pageStart = previousEnd;
-    line.waitBars = responsiveBars();
+    if (!technique()) line.waitBars = responsiveBars();
     ensureAhead(previousEnd); setCurrentGroup(); draw();
   } else {
     const distance = Math.abs(readingBeat() - previousBeat);
     if(distance>0&&(!layout?.page||layout.systemOf(readingBeat())===previousSystem)&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const duration=Math.min(320,160+distance*35);
-      waitingGuideTransition=`left ${duration}ms cubic-bezier(0.42, 0, 0.58, 1)`;
+      const quick=interactivePiano();
+      const duration=quick ? Math.min(140,Math.max(45,elapsed*.45)) : Math.min(320,160+distance*35);
+      waitingGuideTransition=quick ? `transform ${duration}ms linear` : `left ${duration}ms cubic-bezier(0.42, 0, 0.58, 1)`;
       waitingGuideUntil=performance.now()+duration;
     } else {
       waitingGuideTransition='none';waitingGuideUntil=0;
@@ -689,6 +780,22 @@ function startWaiting() {
 // The score scrolls continuously at tempo past a fixed playhead.
 const beatMs = () => 60000 / settings.bpm;
 
+// Keep grading, count-in and cursor on the audible timeline. Preserve the
+// performance-time origin used by paused snapshots and by the other modes.
+function startTechniqueClock() {
+  const context = ac();
+  const clock = outputClock(context);
+  const at = performance.now();
+  timed.audioOffset = context.currentTime - at/1000;
+  const offsetMs = timed.audioOffset*1000;
+  timed.now = () => Math.max(at,clock()-offsetMs);
+  timedMetronome = loopTechniquePulse(context,{
+    origin:timed.t0/1000+timed.audioOffset, bpm:settings.bpm,
+    beats:beatsPerBar(), enabled:settings.metronome, countTo:timed.countTo ?? 0,
+  });
+}
+const timedNow = () => timed?.now ? timed.now() : performance.now();
+
 function startTimed() {
   if (!readerVisible) return;
   if (selfPaced()) return startWaiting();
@@ -698,6 +805,7 @@ function startTimed() {
     timed.audioOffset = audioNow() - performance.now() / 1000;
     timed.nextClick = Math.ceil((performance.now() - timed.t0) / beatMs());
     if (timed.countTo != null && (performance.now() - timed.t0) / beatMs() < timed.countTo) feedback(t('countIn'), '');
+    if (technique()) startTechniqueClock();
     timed.raf = requestAnimationFrame(tick); syncStartButton(); readerEvent('play'); return;
   }
   stopTimed();
@@ -716,6 +824,7 @@ function startTimed() {
     clicks: [],
     raf: 0,
   };
+  if (technique()) startTechniqueClock();
   syncStartButton();
   feedback(t('countIn'), '');
   draw();
@@ -756,7 +865,7 @@ function cancelClicks() {
 function timedBeat() {
   if (!timed) return 0;
   // During a count-in the focus waits just before the note that will start.
-  const beat = ((timed.suspendedAt ?? performance.now()) - timed.t0) / beatMs(), start = timed.countTo ?? 0;
+  const beat = ((timed.suspendedAt ?? timedNow()) - timed.t0) / beatMs(), start = timed.countTo ?? 0;
   return beat < start ? Math.max(start - 0.5, beat) : beat;
 }
 function showCount(beat) {
@@ -766,7 +875,8 @@ function showCount(beat) {
     countEl.textContent = String(left); countEl.hidden = false;
     // Sit beside the focus line, above its system, so the notes about to be read stay visible.
     const head = $('#playhead');
-    countEl.style.left = `${head.offsetLeft + 10}px`; countEl.style.top = `${Math.max(4, head.offsetTop - 50)}px`;
+    const x = technique() && layout?.page ? layout.xAtBeat(Math.max(layout.startBeat,timedBeat())) : head.offsetLeft;
+    countEl.style.left = `${x + 10}px`; countEl.style.top = `${Math.max(4, head.offsetTop - 50)}px`;
     countEl.classList.remove('tick'); void countEl.offsetWidth; countEl.classList.add('tick');
   }
 }
@@ -775,7 +885,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && waiting && !waiting.paused) companionPause();
   if (!timed) return;
   if (document.hidden && timed.suspendedAt == null) {
-    timed.suspendedAt = performance.now();
+    timed.suspendedAt = timedNow();
     cancelAnimationFrame(timed.raf);
     cancelClicks();
   } else if (!document.hidden && timed.suspendedAt != null && !managed) {
@@ -790,6 +900,12 @@ document.addEventListener('visibilitychange', () => {
 // The reading light: starts just behind the note to play, brightest right ahead of it and fading
 // to the right, with a soft vertical fall-off (the CSS mask) so it never ends in a hard edge.
 const LIGHT_BEHIND = 44; // px of light before the note, enough to hold the current head
+// Move both overlays together without laying out the score during a glide.
+function guidePosition(x) {
+  return interactivePiano()
+    ? {left:'0px', transform:`translate3d(${x}px,0,0)`}
+    : {left:`${x}px`, transform:'none'};
+}
 function lightAt(x, width, top, height, transition) {
   // The mask is fully opaque from 22% to 78%. Centre that band on the same
   // staff bounds as the cursor, keeping the fade outside the notation.
@@ -797,7 +913,7 @@ function lightAt(x, width, top, height, transition) {
   readWinEl.style.transition = transition;
   Object.assign(readWinEl.style, {
     display: 'block',
-    left: `${x - LIGHT_BEHIND}px`,
+    ...guidePosition(x - LIGHT_BEHIND),
     width: `${width}px`,
     top: `${top - (lightHeight - height) / 2}px`,
     height: `${lightHeight}px`,
@@ -807,27 +923,28 @@ function lightAt(x, width, top, height, transition) {
 
 // The red line marks the note to play (in timed mode notes cross it at their exact time);
 // the reading window highlights the notes coming next, which is what you should be reading.
-function showGuides() {
+function showGuides(repaint = true) {
   if (!layout) return;
   if (layout.page) {
     // cursor at the current note (or the beat under the clock), light on the current system
     const beat = Math.max(layout.startBeat, readingBeat());
     const row = layout.rows[layout.systemOf(beat)];
-    const x = layout.xAtBeat(beat);
+    const x = selfPaced() && interactivePiano() ? layout.xOfNote(line.idx) ?? layout.xAtBeat(beat) : layout.xAtBeat(beat);
     // Timed reading follows its clock; self-paced answers briefly ease the guide.
     const transition=selfPaced()&&performance.now()<waitingGuideUntil&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches?waitingGuideTransition:'none';
     playheadEl.style.transition = transition;
-    Object.assign(playheadEl.style, { display: 'block', left: `${x}px`, top: `${row.top + row.staffTop}px`, height: `${row.staffH}px` });
+    Object.assign(playheadEl.style, { display: 'block', ...guidePosition(x), top: `${row.top + row.staffTop}px`, height: `${row.staffH}px` });
     // bright part (up to 62% of the pool) covers at least a bar and a half ahead of the cursor
     const bars = 1.5 * beatsPerBar();
     const barPx = Math.abs(row.xAt(row.sysStart + bars) - row.xAt(row.sysStart));
     lightAt(x, Math.max(220, (barPx + LIGHT_BEHIND) / 0.62), row.top + row.staffTop, row.staffH, transition);
-    paintStates();
+    if (repaint) paintStates();
+    else if (settings.guide === 'lights') drawLights();
     return;
   }
   const top = `${layout.top}px`;
   const height = `${layout.height}px`;
-  Object.assign(playheadEl.style, { display: 'block', left: `${layout.readX}px`, top, height, transition: 'none' });
+  Object.assign(playheadEl.style, { display: 'block', left: `${layout.readX}px`, transform:'none', top, height, transition: 'none' });
   // the light pool spans from the header to the right edge; its bright centre sits on the red line and
   // its glow reaches ~60% of the look-ahead area, so the header (opaque paper) never cuts it
   const cw = staffEl.clientWidth;
@@ -868,17 +985,20 @@ function tick() {
   if (!timed || timed.suspendedAt != null) return;
   timed.raf = requestAnimationFrame(tick);
   const bm = beatMs();
-  const now = performance.now() - timed.t0;
+  const now = timedNow() - timed.t0;
   showCount(now / bm);
+  updateTechniqueHeading(now / bm);
 
-  // The audio rendering thread owns the beat grid. Frames only update controls
-  // when tempo, count-in origin or sound settings change.
-  const origin = timed.t0 / 1000 + timed.audioOffset;
-  const metroKey = JSON.stringify([origin, settings.bpm, beatsPerBar(), settings.metronome]);
-  if (metroKey !== timedMetronomeKey) {
-    timedMetronome ||= createMetronome(() => {}, error => { feedback(error.message, 'bad'); stopTimed(); });
-    timedMetronome.configure({origin, bpm: settings.bpm, beats: beatsPerBar(), firstStep: Math.ceil((audioNow() - origin) * 1000 / bm), enabled: settings.metronome});
-    timedMetronomeKey = metroKey;
+  if (!technique()) {
+    // The audio rendering thread owns the beat grid. Frames only update controls
+    // when tempo, count-in origin or sound settings change.
+    const origin = timed.t0 / 1000 + timed.audioOffset;
+    const metroKey = JSON.stringify([origin, settings.bpm, beatsPerBar(), settings.metronome]);
+    if (metroKey !== timedMetronomeKey) {
+      timedMetronome ||= createMetronome(() => {}, error => { feedback(error.message, 'bad'); stopTimed(); });
+      timedMetronome.configure({origin, bpm: settings.bpm, beats: beatsPerBar(), firstStep: Math.ceil((audioNow() - origin) * 1000 / bm), enabled: settings.metronome});
+      timedMetronomeKey = metroKey;
+    }
   }
 
   let changed = false;
@@ -901,12 +1021,15 @@ function tick() {
     setCurrentGroup();
     changed = true;
   }
-  if (ensureAhead(now / bm)) changed = true;
+  // The fixed sheet already prepared its next page. Avoid layout reads and
+  // repainting every note on frames where only the guide has moved.
+  const fixedTechnique = technique() && layout?.page;
+  if (!fixedTechnique && ensureAhead(now / bm)) changed = true;
   // fixed sheet: at the end of the page, turn it and give a bar of count-in before the next one
-  if (pageMode() && now / bm >= pageEnd()) {
+  if (pageMode() && now / bm >= (layout?.endBeat ?? pageEnd())) {
     timed.t0 += beatsPerBar() * bm;
-    timed.countTo = pageEnd();
-    maybeTurnPage(pageEnd());
+    timed.countTo = layout?.endBeat ?? pageEnd();
+    maybeTurnPage(timed.countTo);
     feedback(t('countIn'), '');
     return;
   }
@@ -914,10 +1037,11 @@ function tick() {
     refresh();
     updateHud();
   } else if (layout && layout.page) {
-    showGuides(); // cursor glides across the system
+    showGuides(!fixedTechnique); // cursor glides across the system
   } else {
     setScroll(timedBeat(), false);
-    paintStates(); // notes slide from "far" into the light and out again as the score moves
+    if (!technique()) paintStates();
+    else if (settings.guide === 'lights') drawLights();
   }
   if (now >= 0 && feedbackEl.textContent === t('countIn')) feedback('', '');
 }
@@ -926,7 +1050,7 @@ function answerTimed(a) {
   if (!timed) return;
   const bm = beatMs();
 
-  const now = performance.now() - timed.t0;
+  const now = timedNow() - timed.t0;
   // among the unplayed notes inside the tolerance window, take the one with this pitch closest in time
   let i = -1;
   for (let j = line.idx; j < line.notes.length && line.onsets[j] * bm <= now + window_(); j++) {
@@ -981,12 +1105,15 @@ function singName(midiNote, letter, acc, duration = 0.65) {
 // Sound feedback for an answer. `spelled` = { letter, acc } when answered by name.
 function answerSound(midiNote, spelled, fromMidi) {
   const target = targetNote(midiNote, spelled);
-  const playing = timed ? timed.suspendedAt == null : waiting && !waiting.paused;
+  const playing = timed ? timed.suspendedAt == null : waiting && (!waiting.paused || interactivePiano());
   const hit = playing && target && (spelled ? samePitchClass(target.midi, midiNote) : wouldMatch(midiNote));
   if (!hit) return null; // mistakes make no sound
   if (settings.soundMode === 'voice') singName(target.midi, target.letter, target.acc);
   // piano sound lasts as long as the key is held (see the pointer handlers)
-  else if (settings.soundMode === 'tone' && !fromMidi) return holdNote(spelled ? target.midi : midiNote);
+  else if (settings.soundMode === 'tone' && !fromMidi) {
+    const key = spelled ? target.midi : midiNote;
+    return interactivePiano() ? holdGrand(key) : holdNote(key);
+  }
   return null;
 }
 
@@ -1026,12 +1153,13 @@ function keyboardSize() {
   const fit = Math.max(1, Math.floor(avail / MIN_KEY));
   const need = hi - lo + 1;
   const baseCount = fit >= need ? Math.min(fit, Math.max(need, Math.ceil(avail / MAX_KEY))) : fit;
-  const count = Math.min(baseCount, Math.max(3, Math.round(baseCount / settings.kbZoom)));
+  const zoomed = Math.min(baseCount, Math.max(3, Math.round(baseCount / settings.kbZoom)));
+  const count = technique() ? Math.max(9,zoomed) : zoomed;
   return { count, keyW: avail / count };
 }
 
 // Show fewer keys when enlarged, preserving full, playable keys at both edges.
-function buildPiano() {
+function buildPiano(keepOctave = false) {
   pianoEl.hidden = settings.input !== 'piano';
   kbBar.hidden = false;
   namesEl.hidden = settings.input !== 'names';
@@ -1047,7 +1175,22 @@ function buildPiano() {
   // keyboard slider: a manual start key (settings.kbLo) or centred on the clef's range
   const maxLo = PIANO_TOP - count + 1;
   const autoLo = Math.round((lo + hi) / 2) - Math.floor((count - 1) / 2);
-  const visLo = Math.max(PIANO_BOTTOM, Math.min(maxLo, settings.kbLo ?? autoLo));
+  let visLo = Math.max(PIANO_BOTTOM, Math.min(maxLo, settings.kbLo ?? autoLo));
+  if (technique()) {
+    const target = targetById(managed.block.target);
+    const base = scaleRoot(target,clef());
+    const left = Number(target.notes[0].acc === 'b'), right = Number(target.notes[0].acc === '#');
+    // Snap manual shifts to an octave that fits on the piano. Rotation
+    // must keep every already generated note reachable.
+    const wanted = settings.kbLo == null ? base : visLo + (count-8)/2;
+    const minOctave = Math.ceil((PIANO_BOTTOM+left-base)/7);
+    const maxOctave = Math.floor((PIANO_TOP-7-right-base)/7);
+    const octave = Math.max(minOctave,Math.min(maxOctave,Math.round((wanted-base)/7)));
+    const root = keepOctave && line.scaleRoot != null ? line.scaleRoot : base + octave * 7;
+    if (!line.notes.length) line.scaleRoot = root;
+    if (settings.kbLo == null) visLo = root - Math.floor((count-8)/2);
+    visLo = Math.min(maxLo, Math.max(PIANO_BOTTOM,root+8+right-count,Math.min(root-left,visLo)));
+  }
   const visHi = visLo + count - 1;
   pianoVis = { lo: visLo, hi: visHi, loMidi: makeNote(visLo, '').midi, hiMidi: makeNote(visHi, '').midi };
   // Only the physical A0/C8 endpoints have a case cheek; a cropped viewport does not.
@@ -1111,7 +1254,7 @@ function wouldMatch(midiNote) {
   if (!line || !line.notes[line.idx]) return false;
   if (timed) {
     const bm = beatMs();
-    const now = performance.now() - timed.t0;
+    const now = timedNow() - timed.t0;
     for (let j = line.idx; j < line.notes.length && line.onsets[j] * bm <= now + window_(); j++) {
       if (['pending', 'current'].includes(line.states[j]) && Math.abs(now - line.onsets[j] * bm) <= window_() && line.notes[j].midi === midiNote) return true;
     }
@@ -1122,14 +1265,26 @@ function wouldMatch(midiNote) {
 
 function pianoPress(id, k) {
   const midiNote = +k.dataset.midi;
-  const pressedLine = line;
+  const pressedLine = line, pressedWaiting = waiting, pressedPaused = waiting?.paused;
+  const quick = selfPaced() && interactivePiano();
+  const target = quick && line?.notes[line.idx];
   const voice = answerSound(midiNote, null, false);
   const tp = touches.get(id);
   // While stopped, leave time to recognise a pinch before a touch starts the piece.
-  if ((timed && wouldMatch(midiNote)) || !tp) answer({ midi: midiNote, pitchClassOnly: false });
+  if (((timed || quick) && wouldMatch(midiNote)) || !tp) answer({ midi: midiNote, pitchClassOnly: false });
   else tp.deferred = setTimeout(() => {
     tp.deferred = null;
-    if (line === pressedLine) answer({ midi: midiNote, pitchClassOnly: false });
+    if (line !== pressedLine || !readerVisible || document.hidden || $('#cp-dialog')?.open) return;
+    // A correction may already have advanced to a note matching the wrong key.
+    // Score against the original target, never the one displayed 150 ms later.
+    if (quick) {
+      if (!waiting || waiting !== pressedWaiting || managed?.context !== 'mobile') return;
+      // A key pressed while paused resumes practice, but never undo a later pause.
+      if (pressedPaused && waiting.paused) startWaiting();
+      if (!waiting.paused) wrongWaiting(target);
+      return;
+    }
+    answer({ midi: midiNote, pitchClassOnly: false });
   }, DEFER_WRONG_MS);
   pressStart({ pointerId: id, capture: false }, k, voice);
 }
@@ -1205,7 +1360,9 @@ pianoEl.addEventListener('pointerdown', (e) => {
       const left = pianoEl.querySelector('.keys').getBoundingClientRect().left;
       gestureStart = { ...pair, distance: Math.max(24, pair.distance), zoom: settings.kbZoom, left, anchor: pianoVis.lo + (pair.x - left) / pianoKeyW };
     }
-    tp.timer = setTimeout(() => playPending(e.pointerId), 160);
+    // A legato attack can arrive while the previous finger is still down.
+    if (interactivePiano() && wouldMatch(+k.dataset.midi)) playPending(e.pointerId);
+    else tp.timer = setTimeout(() => playPending(e.pointerId), 160);
   }
 });
 
@@ -1287,7 +1444,8 @@ window.addEventListener('keydown', (e) => {
   if ('cdefgab'.includes(l) && l.length === 1) {
     const semis = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 }[l];
     const mod = e.shiftKey ? 1 : e.altKey ? -1 : 0;
-    onScreenAnswer(60 + semis + mod, true, { letter: l, acc: mod > 0 ? '#' : mod < 0 ? 'b' : '' });
+    const voice = onScreenAnswer(60 + semis + mod, true, { letter: l, acc: mod > 0 ? '#' : mod < 0 ? 'b' : '' });
+    if (interactivePiano() && voice) setTimeout(()=>voice.stop(),250);
   }
 });
 
@@ -1598,7 +1756,7 @@ function startWarmup() {
 // tapping the orange warm-up label also returns to practice
 $('#key-name').onclick = () => line && line.warmup && startWarmup();
 $('#scale-view-btn').onclick = openScaleView;
-$('#key-scale').onclick = openScaleView;
+$('#key-scale').onclick = () => technique() ? readerEvent('view-scale') : openScaleView();
 $('#scale-close').onclick = () => scaleDialog.close();
 $('#warmup-btn').onclick = startWarmup;
 $('#scale-warmup').onclick = startWarmup;
@@ -1636,6 +1794,7 @@ function syncForm() {
   for (const selector of ['[data-i18n=weakest]', '#stats-list', '#reset-stats']) dialog.querySelector(selector).hidden = manualPiano;
   $('#bpm-val').textContent = settings.bpm;
   $('#maxacc-val').textContent = settings.maxAcc;
+  dialog.querySelector('[name=zoom]').closest('label').hidden = technique();
   $('#zoom-val').textContent = `${Math.round((settings.zoom || 1) * 100)}%`;
   $('#kb-zoom-val').textContent = `${Math.round(settings.kbZoom * 100)}%`;
   dialog.querySelectorAll('[data-show]').forEach((el) => {
@@ -1829,6 +1988,7 @@ function syncQuick() {
   $('#guide-btn').classList.toggle('on', settings.guide !== 'off');
   $('#guide-btn').title = $('#guide-btn').textContent;
   $('#guide-btn').setAttribute('aria-label', $('#guide-btn').textContent);
+  $('#finger-btn').hidden = technique();
   $('#finger-btn').textContent = `${t('fingering')}: ${t(fingersShown() ? 'yes' : 'no')}`;
   $('#finger-btn').classList.toggle('on', fingersShown());
   $('#finger-btn').title = $('#finger-btn').textContent;
@@ -1871,7 +2031,7 @@ window.addEventListener('resize', () => {
   }
 });
 function nudgeBpm(delta) {
-  const at = timed && (timed.suspendedAt ?? performance.now());
+  const at = timed && (timed.suspendedAt ?? timedNow());
   const beat = timed && (at - timed.t0) / beatMs();
   forkIfLevel();
   settings.bpm = Math.max(30, Math.min(160, settings.bpm + delta));
@@ -1879,6 +2039,7 @@ function nudgeBpm(delta) {
     cancelClicks();
     timed.t0 = at - beat * beatMs();
     timed.nextClick = Math.floor(beat) + 1;
+    if (technique() && timed.suspendedAt == null) startTechniqueClock();
   }
   syncTemplateFromSettings();
   save('sr.settings', settings);
@@ -2022,6 +2183,14 @@ $('#new-key').onclick = () => {
 Object.defineProperty(window, '__sr', { get: () => ({ line, layout, settings, timed, waiting, midi }) });
 
 function companionPause() {
+  if (interactivePiano()) {
+    for (const id of pressed.keys()) silence(id);
+    for (const tp of touches.values()) {
+      clearTimeout(tp.timer);
+      clearTimeout(tp.deferred);
+      tp.pending = false;
+    }
+  }
   countEl.hidden = true;
   if (feedbackEl.textContent === t('countIn')) feedback(ui('Paused', 'En pausa'), '');
   if (waiting) {
@@ -2029,10 +2198,14 @@ function companionPause() {
     waiting.paused = true;
   }
   if (timed && timed.suspendedAt == null) {
-    timed.suspendedAt = performance.now(); cancelAnimationFrame(timed.raf); cancelClicks();
+    timed.suspendedAt = timedNow(); cancelAnimationFrame(timed.raf); cancelClicks();
   }
   suspendedByCompanion = true;
   syncStartButton(); readerEvent('pause');
+}
+function scorePresentation(block, context) {
+  if (['page','scroll'].includes(block.presentation)) return block.presentation;
+  return context !== 'mobile' && (block.type === 'warmup' || !isPhone()) ? 'page' : 'scroll';
 }
 const reader = {
   refreshSavedState() {
@@ -2049,16 +2222,44 @@ const reader = {
     $('#practice-return').textContent = '←';
     $('#practice-advance').textContent = '→';
   },
+  get techniqueDisplay() {
+    if (!technique() || !readerVisible) return null;
+    return {...techniqueOptions(), selfPaced:selfPaced(), presentation:managed.block.presentation || 'auto', aid:managed.aid, change(action) {
+      const [key,value] = action.split(':');
+      const options = techniqueOptions();
+      if (key==='size' && [10,12,14].includes(+value)) options.size=+value;
+      else if (key==='wide') options.wide=value==='1';
+      else if (key==='presentation' && !selfPaced() && ['auto','page','scroll'].includes(value)) {
+        managed.block.presentation = value;
+        settings.layoutMode = scorePresentation(managed.block,managed.context);
+        layoutPanels();
+      }
+      else if (key==='aid' && SCALE_AIDS.includes(value)) {
+        managed.aid = value;
+        save('spino.technique.aid',{aid:value});
+      }
+      else return;
+      save(techniqueKey(),options);
+      draw();
+      readerEvent('range-changed');
+    }};
+  },
   get devices() { return [...midiDevices]; },
   get warmupIndex() { return line?.warmIndex || 0; },
-  get measurement() { return { source: managed?.context === 'midi' ? 'midi' : 'screen', correct: session.correct, wrong: session.wrong, timing: selfPaced() ? 'wait' : 'timed', bpm: selfPaced() ? null : settings.bpm, input: settings.input, guide: settings.guide, fingering: settings.fingering, tolerance: selfPaced() ? null : settings.tolerance }; },
+  get measurement() { return { source: managed?.context === 'midi' ? 'midi' : 'screen', correct: session.correct, wrong: session.wrong, timing: selfPaced() ? 'wait' : 'timed', bpm: selfPaced() ? null : settings.bpm, input: settings.input, guide: settings.guide, fingering: fingersShown(), tolerance: selfPaced() ? null : settings.tolerance }; },
   get snapshot() { return line ? { line: {...clone(line),responseElapsed:(line.responseElapsed||0)+(waiting&&!waiting.paused?Math.max(0,performance.now()-line.shownAt):0)}, beat: readingBeat(), settings: clone(settings) } : null; },
   configure(block, context, snapshot = null) {
     stopTimed(); setMidiContext(context); managed = { block, context }; readerVisible = true; suspendedByCompanion = false;
+    if (technique()) {
+      const {aid} = load('spino.technique.aid',{});
+      managed.aid = SCALE_AIDS.includes(aid) ? aid : settings.fingering ? 'fingers' : 'none';
+    }
+    $('#key-scale').textContent = technique() ? readingCopy(getAppLanguage()).viewScale : '♫';
     settings.timing = selfPaced() ? 'wait' : 'timed';
-    const presentation = ['page', 'scroll'].includes(block.presentation) ? block.presentation : context !== 'mobile' && (block.type === 'warmup' || !isPhone()) ? 'page' : 'scroll';
+    const presentation = scorePresentation(block,context);
     Object.assign(settings, { templateId: null, lang: getAppLanguage(), clef: block.hand === 'left' ? 'bass' : 'treble', pianoMode: false, level: block.level ?? 0, mode: 'notes', layoutMode: presentation, input: context === 'mobile' ? block.input : 'none', bpm: block.bpm, timeSig: '4/4', ...rhythmFigures(block.figures), rhythm: rhythmLevel(block.figures), accidentals: false, kbLo: null });
     Object.assign(session, { correct: 0, wrong: 0, streak: 0, best: 0, times: [] });
+    document.body.classList.toggle('technique-practice',technique());
     document.body.classList.add('managed-practice', 'managed-practice-floating');
     $('#reader-view').hidden = false; $('#practice-toolbar').hidden = false;
     let floatingHeading=$('#practice-floating-heading');if(!floatingHeading){floatingHeading=document.createElement('div');floatingHeading.id='practice-floating-heading';$('#reader-view > header').prepend(floatingHeading);}
@@ -2069,7 +2270,9 @@ const reader = {
       if (mobileKeyboardPractice() && ['bass', 'treble'].includes(snapshot.settings?.clef)) settings.clef = snapshot.settings.clef;
       settings.bpm = Math.max(30, Math.min(160, Number(snapshot.settings?.bpm) || block.bpm));
       settings.kbLo = Number.isInteger(snapshot.settings?.kbLo) && snapshot.settings.kbLo >= PIANO_BOTTOM && snapshot.settings.kbLo <= PIANO_TOP ? snapshot.settings.kbLo : null;
-      line = clone(snapshot.line); scrollTo = snapshot.beat; layoutPanels(); buildPiano(); draw();
+      line = clone(snapshot.line);
+      if (technique()) line.scalePattern ??= block.scalePattern || 'scale';
+      scrollTo = snapshot.beat; layoutPanels(); buildPiano(true); draw();
       practiceKeyboardRange = mobileKeyboardPractice() ? { ...pianoVis } : null;
       if (selfPaced()) waiting = { paused: true };
       else timed = { t0: performance.now() - snapshot.beat * beatMs(), audioOffset: 0, nextClick: Math.ceil(snapshot.beat), suspendedAt: performance.now(), clicks: [], raf: 0 };
@@ -2085,7 +2288,14 @@ const reader = {
   pause: companionPause,
   notify: toast,
   play: startTimed,
-  stop() { stopTimed(); managed = null; readerVisible = false; $('#reader-view').hidden = true; document.body.classList.remove('managed-practice', 'managed-practice-floating'); layoutPanels(); },
+  stop() {
+    stopTimed();
+    if (technique()) {
+      $('#key-scale').textContent = '♫';
+      $('#finger-btn').hidden = false;
+    }
+    managed = null; readerVisible = false; $('#reader-view').hidden = true; document.body.classList.remove('managed-practice', 'managed-practice-floating', 'technique-practice'); layoutPanels();
+  },
   async refreshMidi() { await midi.refreshMidi(); },
   settings() { showTab('general'); syncForm(); dialog.showModal(); },
 };
@@ -2106,7 +2316,7 @@ new ResizeObserver(() => {
   const first = lastPianoW === 0;
   lastPianoW = w;
   const before = pianoVis && `${pianoVis.lo}-${pianoVis.hi}`;
-  buildPiano();
+  buildPiano(true);
   layoutPanels();
   // visible range changed (e.g. rotation): regenerate so every note is playable
   if (!first && before !== `${pianoVis.lo}-${pianoVis.hi}` && !timed && !selfPaced() && scrollTo === 0) newLine();

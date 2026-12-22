@@ -61,11 +61,12 @@ export function sessionBlockEditorMarkup(block, data, {routine=false}={}) {
     '<div data-editor-work>' + label(ui('Work', 'Obra'), select('workId', [['', ui('Choose when practising', 'Elegir al practicar')], ...works.map(work => [work.id, work.title])], block.workId)) + '</div>' +
     '<div class="cp-block-editor-grid"><div data-editor-tempo '+(routine?'data-routine-tempo hidden':'')+'>' + (routine?'<input type="hidden" name="bpm" value="'+block.bpm+'">':label(ui('Tempo · BPM', 'Tempo · BPM'), number('bpm', block.bpm, 30, 160))) + '</div>' +
     (mobile ? '<div data-editor-generated>' + label(ui('Timing', 'Ritmo'), select('timing', [['timed', ui('With tempo', 'Con tempo')], ['wait', ui('No tempo', 'Sin tempo')]], block.timing || 'timed')) + '</div>' : '') + '</div>' +
-    '<details class="cp-block-editor-more"><summary>' + ui('More settings', 'Más ajustes') + '</summary><div data-editor-generated class="cp-block-editor-grid">' +
+    (mobile ? '<div data-editor-generated>' + label(ui('Answer with', 'Responder con'), select('input', [['piano', ui('On-screen keyboard', 'Teclado en pantalla')], ['names', ui('Note names', 'Nombres de notas')]], block.input)) + '</div>' : '') +
+    '<details class="cp-block-editor-more"' + (block.type === 'technique' ? ' hidden' : '') + '><summary>' + ui('More settings', 'Más ajustes') + '</summary><div data-editor-generated class="cp-block-editor-grid">' +
     label(ui('Reading range', 'Rango de lectura'), select('level', RANGE_LEVELS, block.level ?? 0)) +
     label(ui('Rhythm level', 'Nivel de ritmo'), select('figures', rhythmOptions(), rhythmLevel(block.figures))) +
     label(ui('Score', 'Partitura'), select('presentation', [['auto', ui('Match device', 'Según dispositivo')], ['scroll', ui('Scrolling', 'Desplazamiento')], ['page', ui('Fixed page', 'Página fija')]], block.presentation || 'auto')) +
-    (mobile ? label(ui('Answer with', 'Responder con'), select('input', [['piano', ui('On-screen keyboard', 'Teclado en pantalla')], ['names', ui('Note names', 'Nombres de notas')]], block.input)) : '') + '</div>' +
+    '</div>' +
     label(ui('Focus or passage', 'Objetivo o pasaje'), '<textarea name="passage" rows="2" maxlength="10000">' + esc(block.passage) + '</textarea>') + '</details>' +
     (routine?'':'<p class="cp-block-editor-note">' + ui('Previous practice is kept.', 'Se conserva lo ya practicado.') + '</p>') + '<div class="cp-actions"><button type="button" data-action="close-dialog">' + ui('Cancel', 'Cancelar') + '</button><button type="submit" class="primary">' + (routine?ui('Apply block','Aplicar bloque'):ui('Save changes', 'Guardar cambios')) + '</button></div></form>';
 }
@@ -78,6 +79,7 @@ export function bindSessionBlockEditor(form, data) {
     if (selector) selector.hidden = !reading;
     const isGenerated = generated(fields.type.value) && !(reading && fields.readingPath?.value);
     form.querySelectorAll('[data-editor-generated]').forEach(group => group.hidden = !isGenerated);
+    form.querySelector('.cp-block-editor-more').hidden = fields.type.value === 'technique';
     form.querySelector('[data-editor-work]').hidden = fields.type.value !== 'repertoire';
     form.querySelector('[data-editor-tempo]').hidden = form.querySelector('[data-editor-tempo]').hasAttribute('data-routine-tempo') || (reading && fields.readingPath?.value === 'auto') || isGenerated && data.active.context === 'mobile' && fields.timing?.value === 'wait';
   };
@@ -96,7 +98,13 @@ export function readSessionBlockEditor(form, original, data) {
   const work = data.works.find(item => item.id === form.get('workId'));
   if (type === 'repertoire' && work?.trashedAt && work.id !== original.workId) throw Error(ui('Choose a repertoire work.', 'Elige una obra del repertorio.'));
   const values = { type, minutes: Number(form.get('minutes')), bpm: Number(form.get('bpm')), passage: String(form.get('passage') || '') };
-  if (type === 'reading' && form.get('readingPath')) {
+  if (type === 'technique') {
+    // Never copy hidden reading settings or a repertoire goal into a scale.
+    if (original.type === 'technique') delete values.passage;
+    else values.passage = '';
+    Object.assign(values,{target:String(form.get('target')),hand:String(form.get('hand')),workId:''});
+    if (mobile) Object.assign(values, { timing: String(form.get('timing')), input: String(form.get('input')) });
+  } else if (type === 'reading' && form.get('readingPath')) {
     const pin = readReadingPath(form.get('readingPath'), original, pathContext(original, data));
     if (pin !== original.readingPath) values.readingPath = pin;
     if (!generated(original.type)) Object.assign(values, { workId:'', target:'C-major' });

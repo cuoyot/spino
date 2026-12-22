@@ -11,7 +11,7 @@ test('quick practice opens an untimed single-hand reader directly and retains pe
  const firstIndex=await evaluate(`__sr.line.idx`);
  await evaluate(`(()=>{const s=__sr,n=s.line.notes[s.line.idx],key=document.querySelector('#piano [data-midi="'+n.midi+'"]');key.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1}));key.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));})()`);
  await wait(`__sr.line.idx>${firstIndex}`);
- assert.match(await evaluate(`document.querySelector('#playhead').style.transition`),/cubic-bezier|ease-in-out/,'Untimed guide eases to the next note');
+ assert.match(await evaluate(`document.querySelector('#playhead').style.transition`),/transform.*linear/,'Untimed guide moves directly to the next note');
  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
  const secondIndex=await evaluate(`__sr.line.idx`);
  await evaluate(`(()=>{const s=__sr,n=s.line.notes[s.line.idx],key=document.querySelector('#piano [data-midi="'+n.midi+'"]');key.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:2}));key.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:2}));})()`);

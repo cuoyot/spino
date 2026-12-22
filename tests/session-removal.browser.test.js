@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { openBrowser } from './browser.js';
+import { localDate } from '../src/companion/model.js';
 
 test('sessions can finish without saving and saved sessions can be deleted safely', { timeout: 60000 }, async t => {
   const { send, evaluate, url, errors } = await openBrowser(t, { companion: true });
@@ -21,10 +22,18 @@ test('sessions can finish without saving and saved sessions can be deleted safel
   await evaluate(`IDBObjectStore.prototype.put=originalPut;document.querySelector('#cp-confirm').click()`);
   await wait(`!document.querySelector('#cp-dialog').open && document.querySelector('#app-shell h1').textContent==='Hoy'`);
   let data = await stored(); assert.equal(data.active, null); assert.equal(data.sessions.length, 0);
-  await action('calendar'); await action('add-on-day'); await action('plan-practice');
+  await action('calendar');
+  await evaluate(`document.querySelector('[data-action=add-on-day][data-id="${localDate()}"]').click()`);
+  await action('plan-practice');
   await evaluate(`document.querySelector('#prepare-form').requestSubmit()`); await wait(`document.querySelector('#cp-dialog[open] form')`);
-  await evaluate(`document.querySelector('#cp-dialog form').requestSubmit()`); await wait(`document.querySelector('[data-action=start-plan]')`);
-  await action('start-plan'); await wait(`document.querySelector('[data-action=session-end]')`);
+  await evaluate(`document.querySelector('#cp-dialog form').requestSubmit()`);
+  await wait(`!document.querySelector('#cp-dialog').open && document.querySelector('.cp-week-agenda [data-action=plan-detail]')`);
+  const plan = (await stored()).plans[0];
+  assert.equal(plan.date, localDate());
+  await evaluate(`document.querySelector('.cp-week-agenda [data-action=plan-detail][data-id="${plan.id}"]').click()`);
+  await wait(`document.querySelector('#cp-dialog[open] [data-action=start-plan][data-id="${plan.id}"]')`);
+  await evaluate(`document.querySelector('#cp-dialog [data-action=start-plan]').click()`);
+  await wait(`document.querySelector('[data-action=session-end]')`);
   await action('session-end'); await wait(`document.querySelector('#cp-dialog[open] [data-action=discard-session]')`);
   await evaluate(`document.querySelector('#cp-dialog form').requestSubmit(document.querySelector('#cp-dialog button[value=save]'))`);
   await wait(`document.querySelector('.cp-today') && !document.querySelector('#cp-dialog').open`);

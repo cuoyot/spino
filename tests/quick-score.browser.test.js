@@ -15,13 +15,16 @@ test('quick score is shown, saved once at finish and retained after reload', {ti
  await evaluate(`document.querySelector('[data-action=quick-later]').click()`);
  assert.equal((await read()).active.id,pendingId);assert.equal((await read()).sessions.length,0);
  await evaluate(`document.querySelector('[data-action=resume-session]').click();document.querySelector('[data-action=open-reader]').click()`);await wait(`document.querySelector('#app-shell').hidden`);
- await evaluate(`document.querySelector('#practice-return').click()`);await wait(`document.querySelector('[data-action=quick-continue]')`);
- await evaluate(`document.querySelector('[data-action=quick-continue]').click()`);assert.equal(await evaluate(`__sr.waiting.paused`),false);
+ await evaluate(`document.querySelector('#practice-return').click()`);await wait(`document.querySelector('#cp-dialog[open] .quick-exit')`);
+ assert.equal(await evaluate(`!!document.querySelector('[data-action=quick-continue]')`),false);
+ await evaluate(`document.querySelector('#cp-dialog [data-action=close-dialog]').click()`);await wait(`!__sr.waiting.paused`);
  await evaluate(`document.querySelector('#practice-advance').click();document.querySelector('[data-action=quick-finish]').click()`);await wait(`document.querySelector('.cp-quick-result')`);assert.ok(await evaluate(`!!document.querySelector('.cp-today')`));
  const data=await read();assert.equal(data.active,null);assert.equal(data.sessions.length,1);assert.equal(data.sessions[0].quickScore.correct,1);assert.ok(data.sessions[0].quickScore.points>=100);
  assert.match(await evaluate(`document.querySelector('.cp-quick-result').textContent`),/puntos/);
  const previousBest=data.sessions[0].quickScore.points;
- await evaluate(`document.querySelector('.cp-quick-result [data-action=quick-practice]').click()`);await wait(`document.querySelector('#app-shell').hidden`);
+ assert.deepEqual(await evaluate(`[...document.querySelectorAll('#cp-dialog button')].map(b=>b.dataset.action)`),['close-dialog']);
+ await evaluate(`document.querySelector('#cp-dialog [data-action=close-dialog]').click()`);await wait(`!document.querySelector('#cp-dialog[open]')`);
+ await evaluate(`document.querySelector('.cp-nav [data-action=practice]').click();document.querySelector('.cp-practice-options [data-action=quick-practice]').click()`);await wait(`document.querySelector('#app-shell').hidden`);
  assert.equal(await evaluate(`Number(document.querySelector('[data-quick-best]').textContent)`),previousBest);
  for(let i=0;i<2;i++){
   await evaluate(`(()=>{const n=__sr.line.notes[__sr.line.idx],k=document.querySelector('#piano [data-midi="'+n.midi+'"]');k.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1}));k.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));})()`);

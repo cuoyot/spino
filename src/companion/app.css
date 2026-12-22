@@ -15,17 +15,33 @@
 .cp-preparation-warmup fieldset { border: 0; padding: 0; margin: 12px 0 0; min-width: 0; }
 .cp-preparation-warmup.is-disabled fieldset { opacity: .5; }
 .cp-scale-preview { min-width: 0; }
-.cp-scale-preview svg { display: block; width: 100%; max-width: 560px; height: auto; margin: auto; }
 .cp-block-goal { margin-top: 12px; }
-.cp-scale-preview .cp-scale-piano { margin-top: 8px; }
-.cp-scale-piano rect { stroke: #334155; stroke-width: 1; }
-.cp-scale-piano .scale-white-key rect { fill: #fff; }
-.cp-scale-piano .scale-black-key rect { fill: #18212f; }
-.cp-scale-piano .scale-white-key.is-marked rect { fill: #b5d9ff; }
-.cp-scale-piano .scale-black-key.is-marked rect { fill: #2865b8; }
-.cp-scale-piano text { fill: #143e6c; font: 10px system-ui, sans-serif; }
-.cp-scale-piano .scale-degree { font-size: 9px; font-weight: 700; }
-.cp-scale-piano .scale-black-key text { fill: #fff; }
+.cp-scale-preview > :is(svg,.cp-scale-window) { display:block; width:100%; max-width:560px; height:auto; margin:auto; }
+.cp-scale-preview .cp-scale-staff { color:#000; fill:#000; background:#fff; border-radius:8px; padding:8px 0; box-sizing:border-box; color-scheme:light; }
+.cp-scale-preview .cp-scale-staff text { fill:#000; }
+.cp-scale-preview .cp-scale-window { margin-top:6px; overflow:hidden; border-radius:6px; container-type:inline-size; }
+.cp-scale-piano { display:block; width:100%; height:auto; background:#1b222a; }
+.cp-scale-piano rect { stroke:#334155; stroke-width:1; fill:#fff; }
+.cp-scale-piano .scale-black-key rect { fill:#18212f; }
+.cp-scale-piano .scale-white-key[data-marked=true] rect { fill:#b5d9ff; }
+.cp-scale-piano .scale-black-key[data-marked=true] rect { fill:#24558b; }
+.cp-scale-piano text { fill:#102f55; font:600 12px system-ui,sans-serif; text-anchor:middle; }
+.cp-scale-piano .scale-degree { font-size:11px; }
+.cp-scale-piano .scale-black-key text { fill:#fff; font-size:10px; }
+.cp-scale-piano .scale-black-key text:not(.scale-degree) { font-size:8.5px; }
+/* On a small screen, frame the active octave at the nearest E/F boundary.
+   The original render is continuous and all eight marked keys stay visible. */
+@container (max-width:420px) {
+  [data-register=lower] .cp-scale-piano { width:calc(100% * 460 / 305); }
+  [data-register=upper] .cp-scale-piano { width:calc(100% * 460 / 365); margin-left:calc(-100% * 95 / 365); }
+}
+#cp-dialog .cp-scale-preview h3 { margin:0; text-align:center; }
+@media (orientation:landscape) and (max-height:500px) {
+  #cp-dialog:has(.cp-scale-preview) { width:min(940px,calc(100vw - 24px)); }
+  #cp-dialog .cp-scale-preview { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:center; }
+  #cp-dialog .cp-scale-preview h3 { grid-column:1/-1; }
+  #cp-dialog .cp-scale-preview > :is(svg,.cp-scale-window) { max-width:min(100%,80vh); margin:auto; }
+}
 .cp-content { max-width: 1080px; margin: 0 auto; }
 .cp-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 28px; }
 .cp-brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 650; letter-spacing: -.02em; }
@@ -114,6 +130,33 @@
 .cp-event-time-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; }
 .cp-event-time-controls select { min-width: 0; }
 .cp-block { padding: 18px; border: 1px solid var(--line); background: var(--theme-panel, #1e2127); border-radius: 16px; margin-top: 12px; }
+.cp-prepare .cp-technique-fields { grid-template-columns: repeat(2,minmax(0,1fr)); }
+#app-shell .cp-technique-fields .cp-preparation-hands { grid-column: auto; }
+#app-shell .cp-technique-fields .cp-tempo { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(80px,1fr); align-items: center; gap: 10px; }
+.cp-technique-fields + .cp-scale-preview h3 { display: none; }
+#app-shell .cp-technique-fields select { font-size: 15px; padding-inline: 8px; }
+#app-shell .cp-prepare-technique .cp-preparation-warmup.is-disabled { padding-block: 0; }
+#app-shell .cp-prepare-technique .cp-preparation-mode { margin: 0; }
+@media (min-width: 1050px) and (orientation: landscape) {
+  #app-shell .cp-prepare-technique { max-width: 1024px; }
+  .cp-prepare-technique section.cp-block:has(> .cp-technique-fields) { display: grid; grid-template-columns: 2fr 3fr; align-items: center; gap: 24px; }
+}
+@media (max-width: 600px) {
+  #app-shell .cp-page:has(.cp-prepare-technique) { padding-block: 4px; }
+  #app-shell .cp-prepare-technique #prepare-form > .cp-form-actions { bottom: -4px; padding-block: 6px; margin-top: 4px; }
+  #app-shell .cp-prepare-technique .cp-total-duration { margin-bottom: 0; }
+  #app-shell .cp-prepare-technique .cp-technique-fields + .cp-scale-preview {
+    max-width: clamp(288px, calc(100dvh - 556px), 100%); margin-inline: auto; gap: 0;
+  }
+  #app-shell .cp-prepare-technique .cp-scale-staff { padding: 2px 0; }
+  #app-shell .cp-prepare-technique .cp-block.cp-preparation-warmup.is-disabled { padding-block: 0; }
+  #app-shell .cp-technique-fields select { font-size: 14px; padding-inline: 5px; }
+  #app-shell .cp-prepare-technique .cp-block { padding: 6px 8px; margin-top: 4px; }
+  #app-shell .cp-prepare-technique .cp-technique-fields label { margin-bottom: 3px; gap: 1px; }
+}
+@media (max-width: 359px) {
+  .cp-prepare .cp-technique-fields { grid-template-columns: minmax(0,1fr); }
+}
 .cp-block-controls { display: flex; gap: 4px; }
 #app-shell .cp-block-controls button { min-width: 44px; padding: 8px; }
 .cp-notes { display: flex; gap: 6px; flex-wrap: wrap; margin: 16px 0; }
@@ -307,6 +350,12 @@
   .cp-start-row .primary { flex-basis: 100%; }
   .cp-prepare .cp-tempo { grid-column: 1; }
   .cp-prepare .cp-compact-fields { grid-template-columns: 1fr 1fr; }
+  .cp-prepare-technique #prepare-form { grid-template-columns: minmax(204px, 2fr) minmax(0, 3fr); grid-auto-rows: max-content; }
+  .cp-prepare-technique #prepare-form > .cp-block.cp-preparation-warmup { grid-column: 1; grid-row: 3; align-self: start; }
+  .cp-prepare-technique #prepare-form > .cp-block:has(> .cp-technique-fields) { grid-column: 2; grid-row: 1 / span 5; }
+  .cp-prepare-technique #prepare-form > .cp-start-row { align-self: start; }
+  #app-shell .cp-prepare-technique .cp-total-duration { grid-template-columns: auto minmax(48px,1fr); margin: 0; }
+  #app-shell .cp-prepare-technique .cp-technique-fields select { font-size: 14px; }
 }
 
 /* Activity accents identify content; written labels convey completion separately. */

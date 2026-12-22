@@ -4,6 +4,10 @@
 
 2026-12-22 · UPDATE-01 / SYSTEM-01 — [First view after a 6.3 to 7.0 upgrade](captures/profile/2026-12-22-update-7-01/index.html). Browser coverage includes two themes, five languages and four orientations. The introduction uses the shared dialog with a dedicated full-screen layout. Skip, reading entry, feature requests, deferred display and unchanged notebook data were checked. Owner and native acceptance remain open.
 
+2026-12-22 · PIANO-02 / CAL-07 / PRACTICE-02 — [Technique and Quick practice](captures/progress/2026-12-22-technique-02/README.md). PIANO-02 separates the three practice categories in charts and history. The shared saved-session card identifies quick practice. CAL-07 returns to Repertoire with Close. PRACTICE-02 uses the shared piano and a single exit from the final score. Native checks remain open.
+
+2026-12-22 · PIANO-02 — [Repertoire progress](captures/progress/2026-12-22-repertoire-01/README.md). PIANO-02 now includes sorting, per-piece practice trends and links to history, time detail and calendar events. The saved-session component is unchanged. Check four responsive sizes and native return navigation.
+
 2026-12-21 · PRACTICE-02/04 — [Compact reading settings](captures/reading/2026-12-21-compact-06/README.md). PRACTICE-02/04 covers the Levels exercise menu, reading settings, automatic MIDI and session return. PROFILE-01 also points first-time readers to their piano. The separate exercise generator retains its controls.
 
 2026-12-21 · PRACTICE-02/04 — [Reading guide and MIDI feedback](captures/reading/2026-12-21-guide-05/README.md). Covers guided pages, Listen, MIDI starts, the count-in, inline results and the visual aid selector. Browser checks used simulated MIDI. Saved summaries and independent check entry criteria are unchanged.

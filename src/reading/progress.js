@@ -45,17 +45,24 @@ export function readingTrends(attempts) {
   }));
 }
 
-export function readingProgressMarkup(data, lang='en', today=localDate()) {
+export function readingMilestone(data, today=localDate()) {
   const saved = {sessions:(data.sessions || []).filter(s => !s.date || s.date <= today)};
   const attempts = readingAttempts(saved).filter(a => a.day <= today);
   const last = attempts.findLast(a => !a.discarded);
-  if (!last) return '';
+  if (!last) return null;
+  const {level, source, bpm} = recommendReading(saved, last.source, last.bpm, attempts);
+  const meter = progressFor(attempts, level, source, bpm);
+  return {saved,attempts,level,source,bpm,meter};
+}
+
+export function readingProgressMarkup(data, lang='en', today=localDate()) {
+  const milestone = readingMilestone(data,today);
+  if (!milestone) return '';
+  const {saved,attempts,level,source,bpm,meter} = milestone;
   const locale = String(lang).toLowerCase().split(/[-_]/)[0];
   const code = Object.hasOwn(labels, locale) ? locale : 'en';
   const [trend, confirmed, passed, key] = labels[code];
   const t = readingCopy(code);
-  const {level, source, bpm} = recommendReading(saved, last.source, last.bpm, attempts);
-  const meter = progressFor(attempts, level, source, bpm);
   // Only saved reading blocks contribute time, never an entire mixed routine.
   const seconds = Math.round(saved.sessions.flatMap(s=>s.results || []).reduce((total, row) =>
     total + (row.block?.readingPath && row.elapsedMs>0 ? row.elapsedMs : 0), 0)/1000);

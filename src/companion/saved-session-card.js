@@ -4,6 +4,7 @@ import { ACTIVITIES, CONTEXTS } from './model.js';
 import { FACES, MOODS } from './views.js';
 import { icon } from './icons.js';
 import { ui, getAppLanguage } from './locale.js';
+import { progressType, progressTypeLabel } from './practice-area.js';
 import { formatSessionDuration } from './progress-duration.js';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -18,8 +19,9 @@ export function savedSessionCardMarkup(session, works = [], { assetFor = work =>
   const blocks = session.results?.length ? session.results.map(result => result.block) : session.blocks || [];
   const lastReading = blocks.some(block => block.readingAttempts?.length) ? readingAttempts({sessions:[session]}).findLast(a=>!a.discarded) : null;
   const reading = lastReading ? readingResultLabel(lastReading) : '';
-  const types = [...new Set(blocks.map(block => block.type).filter(type => ACTIVITIES[type]))];
-  const activity = types.find(type => type !== 'warmup') || types[0] || 'free';
+  const types = [...new Set(blocks.filter(block => ACTIVITIES[block.type]).map(progressType))];
+  const visual = type => type==='quick' ? 'reading' : type;
+  const activity = visual(types.find(type => type !== 'warmup') || types[0] || 'free');
   const workIds = new Set([...(session.workIds || []), ...blocks.map(block => block.workId).filter(Boolean)]);
   const pieces = works.filter(work => workIds.has(work.id));
   const score = pieces.find(work => assetFor(work));
@@ -37,7 +39,7 @@ export function savedSessionCardMarkup(session, works = [], { assetFor = work =>
       <span class="cp-history-visual" ${score ? `data-score-thumbnail="${esc(assetFor(score))}"` : ''} aria-hidden="true">${icon(activity)}</span>
       <span class="cp-history-copy"><strong class="cp-history-title">${esc(session.title)}</strong><time datetime="${esc(session.date)}">${esc(date)}</time>${pieces.length ? `<span class="cp-history-pieces">${pieces.map(work => esc(work.title)).join(' · ')}</span>` : ''}${passages.length ? `<span class="cp-work-part">${ui('Part', 'Parte')}: ${passages.map(esc).join(' · ')}</span>` : ''}</span>
       ${mood ? `<span class="cp-history-mood"><span class="cp-history-face" aria-hidden="true">${mood}</span><span>${esc(MOODS[session.mood - 1])}</span></span>` : ''}
-      <span class="cp-history-types">${types.map(type => `<span data-activity="${type}">${icon(type)}${esc(ACTIVITIES[type])}</span>`).join('')}</span>
+      <span class="cp-history-types">${types.map(type => `<span data-activity="${visual(type)}">${icon(visual(type))}${esc(type==='quick'?progressTypeLabel(type):ACTIVITIES[type])}</span>`).join('')}</span>
       ${reading ? `<span class="cp-history-reading">${esc(reading)}</span>` : ''}
       ${notes && session.notes ? `<span class="cp-history-note">${esc(session.notes)}</span>` : ''}
       <span class="cp-history-footer"><span class="cp-history-duration">${formatSessionDuration(session.elapsedMs)}</span><span class="cp-history-context">${esc(detail)}</span><span class="cp-history-link">${ui('View session', 'Ver sesión')} <span aria-hidden="true">›</span></span></span>

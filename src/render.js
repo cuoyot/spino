@@ -1,5 +1,5 @@
 import { Renderer, Stave, StaveNote, TickContext, ModifierContext, Accidental, Annotation, Beam, Dot, StaveConnector, BarlineType } from 'vexflow/bravura';
-import { clefOf, keyAccidentals } from './music.js';
+import { clefOf, keyAccidentals, pitchName } from './music.js';
 import { pageRows, pageBeatGrid } from './page-layout.js';
 
 const STAVE_GAP = 120; // logical px between treble and bass staves
@@ -41,17 +41,34 @@ function accidentalsToShow(notes, key, perNote) {
   });
 }
 
-function makeStaveNote(n, clef, accSym, fingering = false) {
+function techniqueHint(notes,i,aid) {
+  if (!aid || aid === 'none' || aid === 'fingers') return '';
+  const n = notes[i];
+  const beat = (n.start / 4) % 4;
+  if (aid === 'pulse') return String(beat + 1);
+  if (aid === 'intervals') {
+    const prev = notes[i-1]?.clef === n.clef ? notes[i-1] : notes[i-2];
+    if (prev) {
+      const distance = n.d - prev.d;
+      return distance ? (distance > 0 ? '↑' : '↓') + (Math.abs(distance)+1) : '=';
+    }
+  }
+  if (aid === 'startNote' && beat !== 0) return '';
+  if (aid === 'focus' && !n.shift && n.degree % 7 !== 0) return '';
+  return pitchName(n.letter,n.acc,false);
+}
+
+function makeStaveNote(n, clef, accSym, fingering = false, hint = '') {
   const dotted = n.dur.endsWith('d');
   const note = new StaveNote({ keys: [`${n.letter}${n.acc}/${n.octave}`], duration: n.dur.replace('d', ''), dots: dotted ? 1 : 0, clef, autoStem: true });
   if (dotted) Dot.buildAndAttach([note], { all: true });
   if (accSym) note.addModifier(new Accidental(accSym), 0);
   // recommended finger: above the right hand, below the left; an arrow marks a change of hand position
-  if (fingering && n.finger) {
-    const a = new Annotation((n.shift ? '→' : '') + n.finger);
+  if (hint || (fingering && n.finger)) {
+    const a = new Annotation(hint || (n.shift ? '→' : '') + n.finger);
     a.setVerticalJustification(clef === 'bass' ? Annotation.VerticalJustify.BOTTOM : Annotation.VerticalJustify.TOP);
     a.setFont('Arial', 11, 'bold');
-    if (n.shift) a.setStyle({ fillStyle: '#af5000', strokeStyle: '#af5000' });
+    if (fingering && n.shift) a.setStyle({ fillStyle: '#af5000', strokeStyle: '#af5000' });
     note.addModifier(a, 0);
   }
   note.setLedgerLineStyle({ strokeStyle: '#000' });
@@ -112,12 +129,12 @@ export function idealScoreHeight(cw, clef, ppb, beats = 8) {
  * Returns { xOf(beat), readX, strip, ... }: translate `strip` by (readX - xOf(beat)) to put `beat`
  * at the reading position.
  */
-export function renderScore(container, { notes, onsets, states, clef, key, beatsPerBar = 4, ppb = 60, from, to, scrollBeat = 0, fingering = false }) {
+export function renderScore(container, { notes, onsets, states, clef, key, beatsPerBar = 4, ppb = 60, from, to, scrollBeat = 0, aid, fingering = false, scale, wide = false }) {
   const grand = clef === 'grand';
   const cw = container.clientWidth;
   const ch = container.clientHeight;
   const logicalH = logicalHeight(grand);
-  const zoom = Math.max(0.45, Math.min(widthZoom(cw, ppb), ch / logicalH));
+  const zoom = Math.max(0.45, Math.min(scale ?? widthZoom(cw, ppb), ch / logicalH));
   const H = ch / zoom;
   const top = Math.max(0, (H - logicalH) / 2) + (grand ? 44 : 34);
   const clefs = grand ? ['treble', 'bass'] : [clef];
@@ -125,10 +142,10 @@ export function renderScore(container, { notes, onsets, states, clef, key, beats
 
   // x of a beat in global logical units. Time maps linearly to x (the bar-line room is spread over the bar),
   // so the score scrolls at a perfectly constant speed in timed mode.
-  const unit = ppb + BAR_GAP / beatsPerBar;
+  const unit = (ppb + BAR_GAP / beatsPerBar) * (wide ? 1.36 : 1);
   const X = (beat) => beat * unit;
   // Bar lines split the space between consecutive rhythmic slots.
-  const minSpacing = ppb >= 110 ? unit / 4 : ppb >= 74 ? unit / 2 : unit;
+  const minSpacing = scale != null ? unit : ppb >= 110 ? unit / 4 : ppb >= 74 ? unit / 2 : unit;
   const barOffset = minSpacing / 2;
 
   container.replaceChildren();
@@ -204,7 +221,7 @@ export function renderScore(container, { notes, onsets, states, clef, key, beats
   const drawn = slice.map((n, j) => {
     const i = from + j;
     const c = clefOf(n, clef);
-    const sn = makeStaveNote(n, c, accs[j], fingering);
+    const sn = makeStaveNote(n, c, accs[j], fingering, techniqueHint(notes,i,aid));
     sn.setStave(staves[clefs.indexOf(c)]).setContext(ctx);
     sn.addToModifierContext(new ModifierContext());
     placeNote(sn, xLocal(onsets[i]) + headOffset);
@@ -252,15 +269,15 @@ export function renderScore(container, { notes, onsets, states, clef, key, beats
  *
  * Returns { xOfNote(i), xAtBeat(beat), systemOf(beat), rows[], setState, from, to, zoom }.
  */
-export function renderPage(container, { notes, onsets, states, clef, key, beatsPerBar = 4, barsPerSystem = 4, systems = 3, startBeat = 0, zoomHint = 1.8, widthHint = 620, fingering = false }) {
+export function renderPage(container, { notes, onsets, states, clef, key, beatsPerBar = 4, barsPerSystem = 4, systems = 3, startBeat = 0, zoomHint = 1.8, widthHint = 620, rowHeight, aid, fingering = false }) {
   const grand = clef === 'grand';
   const cw = container.clientWidth;
   const ch = container.clientHeight;
   const clefs = grand ? ['treble', 'bass'] : [clef];
   const GAP = 90; // treble-to-bass stave distance on the sheet: compact, like printed piano music
-  const logicalH = grand ? 40 + GAP + 80 : 130; // per system, with room for ledger lines
-  const zoom = Math.max(0.6, Math.min(zoomHint, Math.max(1,ch-48) / (systems * logicalH), (cw / widthHint) * userZoom));
-  const {rowHeight:rowH,offset}=pageRows(ch,systems,logicalH,zoom);
+  const logicalH = rowHeight ?? (grand ? 40 + GAP + 80 : 130); // per system, with room for ledger lines
+  const zoom = Math.max(widthHint ? 0.6 : 0.45, Math.min(zoomHint, Math.max(1,ch-48) / (systems * logicalH), widthHint ? (cw / widthHint) * userZoom : Infinity));
+  const {rowHeight:rowH,offset}=pageRows(ch,systems,logicalH,rowHeight ? zoom/0.85 : zoom);
   const W = cw / zoom;
   const beatsPerSystem = barsPerSystem * beatsPerBar;
   const timeSig = `${beatsPerBar}/4`;
@@ -323,7 +340,7 @@ export function renderPage(container, { notes, onsets, states, clef, key, beatsP
     const drawn = idx.map((i, j) => {
       const n = notes[i];
       const c = clefOf(n, clef);
-      const sn = makeStaveNote(n, c, accs[j], fingering);
+      const sn = makeStaveNote(n, c, accs[j], fingering, techniqueHint(notes,i,aid));
       sn.setStave(staves[clefs.indexOf(c)]).setContext(ctx);
       sn.addToModifierContext(new ModifierContext());
       placeNote(sn, xLocal(onsets[i]));

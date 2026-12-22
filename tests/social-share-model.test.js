@@ -36,6 +36,22 @@ test('a practice uses the final saved duration and performed activities, excludi
   assert.equal(practiceShareModel(data, saved.id, today), null);
 });
 
+test('quick practice has its own shared label and filtered time despite being stored as reading', () => {
+  const saved = session(today, [['reading', 2], ['reading', 3]]);
+  saved.results[0].block.quickPractice = true;
+  const data = { sessions: [saved], works };
+  try {
+    setAppLanguage('es');
+    const quick = progress(data, { type: 'quick' });
+    assert.equal(quick.scope, 'Práctica rápida');
+    assert.equal(quick.elapsedMs, minutes(2));
+    assert.equal(progress(data, { type: 'reading' }).elapsedMs, minutes(3));
+    setAppLanguage('en');
+    assert.equal(practiceShareModel(data, saved.id, today).sub, 'Quick practice · Sight-reading');
+    assert.equal(progress(data, { type: 'quick' }).scope, 'Quick practice');
+  } finally { setAppLanguage('en'); }
+});
+
 test('filter intersections use the same timed blocks, distinct days and session count as practice time', () => {
   const data = { works, sessions: [
     session('2026-12-20', [['reading', 10], ['repertoire', 12, workId], ['repertoire', 18, 'b']]),

@@ -1,5 +1,21 @@
 // Catalan interface copy. Musical titles and notebook content are never translated.
 const entries = `
+Sheet music reading|Lectura de partitures
+Compare accuracy|Compara els encerts
+Last score|Última puntuació
+Personal best|Rècord
+Latest exercise|Últim exercici
+Each bar shows one week over the last three months. Select the title for saved practices or the chart for times. Quick practice is counted separately from reading.|Cada barra mostra una setmana dels darrers tres mesos. Toca el títol per veure les pràctiques desades o el gràfic per consultar els temps. La pràctica ràpida es compta a part de la lectura.
+Sort by|Ordena per
+Most practiced|Més practicades
+Recently practiced|Última pràctica
+Title (A–Z)|Títol (A–Z)
+Next event|Proper esdeveniment
+Last practice:|Última pràctica:
+Review piece and history|Revisa la peça i l’historial
+No saved practice yet.|Encara no hi ha pràctiques desades.
+Add a piece to start following its progress.|Afegeix una peça per seguir-ne el progrés.
+Only time recorded for a piece counts towards its total. Each bar shows one week over the last three months. The last bar covers this week so far. Select the chart for exact times or the title for the history.|Només se suma el temps registrat per a cada peça. Cada barra representa una setmana dels últims tres mesos. La darrera mostra el temps d’aquesta setmana fins avui. Toca el gràfic per veure els temps exactes o el títol per consultar l’historial.
 No time|Sense hora
 Your progress will appear after your first practice.|El teu progrés apareixerà després de la primera pràctica.
 Morning|Matí

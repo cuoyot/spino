@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-22",
+  "base": "8d23834f",
+  "node": "v22.23.3",
+  "works": 7,
+  "sessions": 44,
+  "events": 3,
+  "sorts": {
+    "time": [
+      "adeline",
+      "bach",
+      "satie",
+      "beethoven",
+      "chopin",
+      "etude",
+      "mozart"
+    ],
+    "recent": [
+      "chopin",
+      "adeline",
+      "bach",
+      "satie",
+      "beethoven",
+      "etude",
+      "mozart"
+    ],
+    "title": [
+      "adeline",
+      "etude",
+      "beethoven",
+      "satie",
+      "bach",
+      "chopin",
+      "mozart"
+    ],
+    "event": [
+      "bach",
+      "satie",
+      "adeline",
+      "chopin",
+      "etude",
+      "beethoven",
+      "mozart"
+    ]
+  },
+  "checks": [
+    "en/time",
+    "es/time",
+    "ca/time",
+    "de/time",
+    "hu/time",
+    "en/recent",
+    "es/recent",
+    "ca/recent",
+    "de/recent",
+    "hu/recent",
+    "en/title",
+    "es/title",
+    "ca/title",
+    "de/title",
+    "hu/title",
+    "en/event",
+    "es/event",
+    "ca/event",
+    "de/event",
+    "hu/event"
+  ],
+  "staticFrames": [
+    [
+      820,
+      1180
+    ],
+    [
+      1180,
+      820
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      844,
+      390
+    ]
+  ],
+  "sha256": {
+    "index.html": "ad62883d07c7960f442b32dc6cc09d62bd0ac986b4f70abbfc3a89bbd414c9c4",
+    "snapshot.html": "97fa91d4c799ba15f8c43239ae315ee3521780b5b629e4c82a87cd68d5018562",
+    "layouts.html": "34b8dc65ff4fd24fac8f985b333a5a2e38a759a3b9549f968bf6bfc841b8e714"
+  }
+}

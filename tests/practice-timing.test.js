@@ -53,7 +53,12 @@ test('quick games and technique retain self-paced mobile and timed piano control
       const connected = preparationMarkup(draft, 'start', data);
       assert.doesNotMatch(connected, /name="timing-0"/);
       assert.match(connected, /name="bpm-0"/);
-      assert.match(connected, /name="presentation-0"/);
+      if (type === 'technique') {
+        assert.doesNotMatch(connected, /name="(?:presentation|passage|figures|level|scalePattern)-0"|cp-details|choose-catalogue/);
+        assert.match(connected, /name="target-0"/);
+        assert.match(connected, /name="hand-0"/);
+        assert.match(waiting, /name="input-0"/);
+      } else assert.match(connected, /name="presentation-0"/);
     }
   }
 });

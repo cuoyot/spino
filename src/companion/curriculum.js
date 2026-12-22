@@ -1,3 +1,4 @@
+import { scaleStep } from './scale-patterns.js';
 import { LETTERS, keyAccidentals, makeNote, rangeFor, clampRange, barRhythm, allowedUnits, TIME_SIGS, scaleFingering } from '../music.js';
 import { ui } from './locale.js';
 import { handRhythm } from './rhythm-levels.js';
@@ -47,13 +48,34 @@ export const MODE_NAMES = modes;
 // Generate only pitches from the selected scale; never remove an accidental to fit a screen.
 // Standard scale fingering, looked up by scale degree (0 = tonic … 7 = octave).
 const fingeringKey = target => target.mode === 'major' ? target.tonic : target.tonic + 'm';
-// The hand moves only at thumb crossings: thumb under after a 3rd/4th finger, or a finger crossing over the thumb.
-function markCrossings(list) {
-  for (let i = 1; i < list.length; i++) {
-    const a = list[i - 1].finger, b = list[i].finger;
-    list[i].shift = Math.abs(list[i].d - list[i - 1].d) <= 2 && ((b === 1 && a >= 3) || (a === 1 && b >= 3));
+// Use a complete octave even when the keyboard is zoomed or shifted.
+export function scaleRoot(target,clef) {
+  const degree = LETTERS.indexOf(target.notes[0].letter);
+  return (clef === 'bass' ? 21 : 28) + degree - (degree >= 5 ? 7 : 0);
+}
+
+function techniqueBars(opts,target,phase) {
+  const beats = TIME_SIGS[opts.timeSig] || 4;
+  const hands = opts.clef === 'grand' ? ['treble','bass'] : [opts.clef || 'treble'];
+  const notes = [];
+  for (const clef of hands) {
+    const root = opts.scaleRoot ?? scaleRoot(target,clef);
+    const fingers = scaleFingering(fingeringKey(target),clef);
+    for (let i=0;i<beats*2;i++) {
+      const beat = phase*beats+i-(opts.patternStart ?? 0);
+      const step = scaleStep(opts.scalePattern,beat);
+      const prev = scaleStep(opts.scalePattern,beat-1);
+      const {degree,pattern} = step;
+      const finger = step[clef] ?? fingers[degree];
+      const last = fingers[prev.degree];
+      const shift = beat > 0 && prev.pattern === pattern && (pattern === 'scale'
+        ? (finger === 1 && last >= 3 || last === 1 && finger >= 3)
+        : step.position !== prev.position);
+      notes.push({...makeNote(root+degree,target.notes[degree % 7].acc),clef,degree,pattern,run:step.run,
+        finger,shift,units:4,dur:'q',start:i*4,bar:Math.floor(i/beats)});
+    }
   }
-  return list;
+  return notes.sort((a,b)=>a.start-b.start);
 }
 const BARS_PER_POSITION = 8, BARS_AWAY = 4;
 
@@ -120,25 +142,12 @@ function bassBars(opts, target, phase, candidates) {
 export function generateTargetBars(opts, targetId, technique = false, phase = 0) {
   const target = targetById(targetId);
   if (target.warmup) return generateWarmupBars(opts, opts.warmupSet?.map(warmupById).filter(Boolean).length ? opts.warmupSet.map(warmupById).filter(Boolean) : target.warmup, phase);
-  if (!technique && opts.clef === 'grand') {
+  if (technique) return techniqueBars(opts,target,phase);
+  if (opts.clef === 'grand') {
     // The right hand reads a melody; the left keeps one accompaniment pattern per section. Middle C separates their registers.
     if (phase === 0) bassSeed = Math.floor(Math.random() * 2 ** 31) + 1;
     return [...generateTargetBars({ ...opts, clef: 'treble', splitHands: true }, targetId, false, phase), ...generateTargetBars({ ...opts, clef: 'bass', splitHands: true, accompaniment: true }, targetId, false, phase)]
       .sort((a, b) => a.start - b.start || (a.clef === 'treble' ? -1 : 1));
-  }
-  if (technique && opts.clef === 'grand') {
-    // Parallel one-octave scales: distinct pitches, shared onsets and continuous up/down motion.
-    const beats = TIME_SIGS[opts.timeSig] || 4, root = LETTERS.indexOf(target.tonic[0].toLowerCase());
-    const notes = [];
-    for (let step = 0; step < beats * 2; step++) {
-      const cycle = (phase * beats + step) % 16, degree = cycle <= 7 ? cycle : 15 - cycle;
-      for (const [clef, octave] of [['treble', 28], ['bass', 21]]) {
-        const pitch = target.notes[degree % 7];
-        notes.push({ ...makeNote(octave + root + degree, pitch.acc), clef, units: 4, dur: 'q', start: step * 4, bar: Math.floor(step / beats), finger: scaleFingering(fingeringKey(target), clef)[degree] });
-      }
-    }
-    for (const clef of ['treble', 'bass']) markCrossings(notes.filter(n => n.clef === clef));
-    return notes;
   }
   const hand = opts.clef === 'bass' ? 'bass' : 'treble';
   const [lo, hi] = clampRange(rangeFor(hand, opts.level || 0, opts.input === 'none'), opts.vis);
@@ -161,17 +170,6 @@ export function generateTargetBars(opts, targetId, technique = false, phase = 0)
     return fits.sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))[0] ?? fallback;
   };
   const result = [];
-  if (technique) {
-    // One octave from the tonic and back, with the standard fingering for this key. The turning notes repeat
-    // so a scale starting on a black key never needs two thumb crossings in a row.
-    const span = Math.min(7, maxD - minD), first = nearestTonic(span, minD), fingers = scaleFingering(fingeringKey(target), hand);
-    const top = Math.min(span, maxD - first);
-    for (let bar = 0; bar < 2; bar++) for (let beat = 0; beat < beats; beat++) {
-      const step = (phase + bar) * beats + beat, cycle = top ? step % (top * 2 + 2) : 0, degree = cycle <= top ? cycle : top * 2 + 1 - cycle;
-      result.push({ ...note(first + degree), dur: 'q', units: 4, start: (bar * beats + beat) * 4, bar, clef: hand, finger: fingers[degree] });
-    }
-    return markCrossings(result);
-  }
   // Sight-reading stays in one five-finger position. The hand moves rarely and only at a phrase start:
   // the home position on the tonic holds for 8 bars, then a neighbouring one for 4.
   const span = Math.min(4, maxD - minD), fits = d => d >= minD && d + span <= maxD;

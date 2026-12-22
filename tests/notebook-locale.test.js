@@ -24,8 +24,12 @@ function fixture() {
 test('Spanish preparation translates timing, ranges, catalogue actions and editing hints', () => {
   const data = fixture(), snapshot = JSON.stringify(data);
   setAppLanguage('es');
-  const markup = preparationMarkup(data.routines[0], 'edit-plan', data);
-  for (const label of ['Editar práctica prevista', 'Duración total', '+ Catálogo', 'Manos', 'Rango de lectura', 'Sin tempo', '+ Añadir bloque', 'Revisar fecha y guardar']) assert.ok(markup.includes(label), label);
+  const routine = data.routines[0];
+  const markup = preparationMarkup(routine, 'edit-plan', data);
+  assert.doesNotMatch(markup,/Rango de lectura|Nivel de ritmo|name="(?:presentation|passage|scalePattern)-1"|[+] Catálogo/);
+  const quick = preparationMarkup({...routine,blocks:[block('reading',{quickPractice:true})]}, 'start', data);
+  for (const label of ['+ Catálogo','Rango de lectura','Nivel de ritmo']) assert.ok(quick.includes(label),label);
+  for (const label of ['Editar práctica prevista', 'Duración total', 'Manos', 'Sin tempo', '+ Añadir bloque', 'Revisar fecha y guardar']) assert.ok(markup.includes(label), label);
   assert.doesNotMatch(text(markup), /Edit planned|Total duration|Catalogue|Hands|Reading range|Both hands|Add block|Review date|Changes apply/);
   assert.match(markup, /value="Keep my passage"/);
   assert.match(markup, /Morning routine/);
@@ -34,7 +38,7 @@ test('Spanish preparation translates timing, ranges, catalogue actions and editi
 
 test('calendar, agenda and recurring planner switch their dates and actions at runtime', () => {
   const data = fixture();
-  const render = () => [calendarMarkup(data, '2026-10-01', 'month'), weekAgendaMarkup(data, '2026-10-01'), todayMarkup(data, () => '', '2026-10-01'), plannerMarkup(data, '2026-10-01')].join('');
+  const render = () => [agendaCard({plan:data.plans[0],id:'plan'},{detailed:true,movable:true}),calendarMarkup(data, '2026-10-01', 'month'), weekAgendaMarkup(data, '2026-10-01'), todayMarkup(data, () => '', '2026-10-01'), plannerMarkup(data, '2026-10-01')].join('');
   setAppLanguage('es');
   const spanish = render();
   assert.match(spanish, /octubre 2026/);

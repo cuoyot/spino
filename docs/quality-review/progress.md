@@ -1,4 +1,18 @@
-# Progress time chart — beta 6.1
+# Progress
+
+## 2026-12-22 — Technique and Quick practice (PIANO-02)
+
+[Technique and Quick practice](captures/progress/2026-12-22-technique-02/README.md) records the Firefox review of both progress lists and the event return. Technique uses the same rows as Repertoire, with separate totals, histories and charts for sheet music reading, technique and quick practice. A quick block keeps its original reading record and counts only towards quick practice. Saved-session cards now label these blocks as Quick practice. Check the shared label on Today, Calendar and previous history views during native review.
+
+## 2026-12-22 — Repertoire progress (PIANO-02)
+
+The accepted objective is to compare pieces by saved practice time and switch to recent practice or title. In the proposed layout, title and stage open the work history. Total time, count, last date and the user's own passage replace the repeated generic prompt. Each chart uses the peak for that piece and links to the same three-month interval in Practice time. The newest bar and its label cover this week through today.
+
+The list shows up to two linked appointments. The next eligible occurrence of each regular series can appear. A fourth order puts the nearest event first. Changing order leaves notebook records untouched. The history, event and time routes return to the source list. Activity keeps separate time filters.
+
+[Repertoire progress](captures/progress/2026-12-22-repertoire-01/README.md) includes the synthetic notebook, build details and the remaining responsive and device checks. No change to saved-session summaries or notebook format.
+
+## Progress time chart — beta 6.1
 
 Review ID: **PIANO-02**. Updated: **2026-10-15**. The owner requested a Strava-style time chart, with practice-type and repertoire-piece filters plus additional periods behind **More details**. This objective is accepted; implementation is responsive-browser verified and awaits owner visual/native acceptance.
 

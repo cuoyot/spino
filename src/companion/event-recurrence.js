@@ -77,19 +77,21 @@ export function reminderEvents(events, now = Date.now()) {
   return [...events.filter(e => !e.recurrence?.rule), ...eventsBetween(events.filter(e => e.recurrence?.rule),from,iso(timestamp(from)+366*dayMs))];
 }
 
+// Include the first day and skip exceptions without truncating far-future series.
+export function nextOccurrences(event, from, limit) {
+  if (!event.recurrence?.rule) return event.date >= from ? [event] : [];
+  const start = event.date > from ? event.date : from;
+  const count = (event.recurrence.excluded?.length || 0) + limit;
+  const last = eventDateAt(start,event.recurrence.frequency,count);
+  return eventsBetween([event],start,last.length === 10 ? last : '9999-12-31').slice(0,limit);
+}
+
 export function upcomingEvents(events, from) {
   // Each type has its own allowance; routine appointments never displace performances.
   const priority = event => ['Audición', 'Concierto'].includes(event.type) ? 0 : 1;
   const counts = new Map();
-  return events.flatMap(e => {
-    if (!e.recurrence?.rule) return e.date > from ? [e] : [];
-    const start = e.date > from ? e.date : iso(timestamp(from)+dayMs);
-    // Skip explicit exceptions without imposing a cutoff on a future series.
-    const count = (e.recurrence.excluded?.length || 0) + 2;
-    const last = eventDateAt(start,e.recurrence.frequency,count);
-    const end = last.length === 10 ? last : '9999-12-31';
-    return eventsBetween([e],start,end).slice(0,2);
-  })
+  const tomorrow = iso(timestamp(from)+dayMs);
+  return events.flatMap(e => nextOccurrences(e,tomorrow,2))
     .sort((a,b)=>priority(a)-priority(b) || a.date.localeCompare(b.date) || (a.time || '').localeCompare(b.time || ''))
     .filter(event => {
       const count = counts.get(event.type) || 0;

@@ -1,5 +1,19 @@
 # Practice rhythm and recordings
 
+## Compare pieces
+
+**Progress → Repertoire** lists pieces by total practice time, highest first. Use the sort menu to switch to the most recent practice, title or next event. Pieces without upcoming events come last in event order.
+
+Each piece shows its stage and saved activity. In a practice with several pieces, each timed block contributes only to its own piece. The weekly bars cover the last three months. Each chart scales to that piece's busiest week. The last bar shows the current week through today. A piece can show up to two upcoming calendar events.
+
+## Compare activities
+
+Open **Progress → Technique** to see **Sheet music reading**, **Technique** and **Quick practice** separately. Select an activity title to review saved practices or its weekly chart to see time over the last three months. Quick practice counts only towards its own total.
+
+Reading shows your level, tempo and independent passes. Technique shows the latest exercise and tempo. Use **Compare accuracy** to compare measured attempts with matching settings. Quick practice shows your personal best, latest score and accuracy.
+
+## Activity and recordings
+
 After saving a reading, open **Progress → Activity → Sight-reading**. The card shows the recommended level, tempo and independent readings passed out of three. Reading time includes only the reading blocks in a mixed routine.
 
 Expand **Recent progress** to see confirmed levels and compare results by day, level and tempo. SPino tracks **Self-assessment** and **MIDI** separately. If you used the on-screen keys in earlier versions of the reading path, those attempts remain in their own **On screen** history. **Practice** counts guided attempts and repeats. **Passed** shows successful independent readings out of the new scores you tried without help.

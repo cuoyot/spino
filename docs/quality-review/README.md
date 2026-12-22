@@ -4,6 +4,10 @@
 
 2026-12-22 · UPDATE-01 — [SPino 7 full-screen update](captures/profile/2026-12-22-update-7-01/README.md). The [responsive browser gallery](captures/profile/2026-12-22-update-7-01/index.html) shows the first view after a synthetic 6.3 upgrade. Review the emphasis on sight-reading and the direct entry with Miguel. Local implementation on 8d23834f, pending design and native acceptance.
 
+2026-12-22 · PIANO-02 / CAL-07 / PRACTICE-02 — [Technique and Quick practice](captures/progress/2026-12-22-technique-02/README.md). Firefox covered the three activity histories, weekly charts, return from a calendar event and a six-note quick practice. Check piano response and scrolling on an Android tablet next.
+
+2026-12-22 · PIANO-02 — [Repertoire progress](captures/progress/2026-12-22-repertoire-01/README.md). Review the compact piece list and three-month bars on a portrait tablet, then check long titles, event links and sorting on a phone. Source checks passed. Browser layout and native review are pending.
+
 2026-12-21 · PRACTICE-02/04 — [Compact reading settings](captures/reading/2026-12-21-compact-06/README.md). Review the size icons, the two bar widths and the metronome checkbox on the tablet with Miguel. The browser review covered 225 combinations. Physical input and touch acceptance remain open.
 
 2026-12-21 · PRACTICE-02/04 — [Reading guide and MIDI feedback](captures/reading/2026-12-21-guide-05/README.md). The browser guide kept moving through an 800 ms main-thread stall. The repeated Mi now keeps its pitch credit when played early. Next, check startup and steady motion against the metronome on the Android tablet with the CLP-845.

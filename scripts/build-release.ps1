@@ -13,6 +13,7 @@ npx vite build
 if ($LASTEXITCODE -ne 0) { throw 'Web build failed.' }
 npx cap sync android
 if ($LASTEXITCODE -ne 0) { throw 'Android synchronisation failed.' }
+& "$PSScriptRoot/check-practice.ps1"
 # Test the files Capacitor actually copied. Keep each run's images separate.
 $previousRoot = $env:SPINO_BROWSER_ROOT
 $previousEvidence = $env:SPINO_SETTINGS_EVIDENCE

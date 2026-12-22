@@ -1,5 +1,6 @@
+import { readingCopy } from '../reading/copy.js';
 import { readingPathTitle } from '../reading/record-labels.js';
-import { ui } from './locale.js';
+import { ui, getAppLanguage } from './locale.js';
 import { ACTIVITIES, CONTEXTS, readingContext } from './model.js';
 import { targetById } from './curriculum.js';
 import { practiceMinutes } from './practice-duration.js';
@@ -30,6 +31,7 @@ function blockTitle(block, workName) {
   if (block.type === 'repertoire') return block.workId ? workName(block.workId) : ui('Piece chosen when you practise', 'Obra a elegir al practicar');
   if (block.type === 'free') return block.passage || ui('Time at the piano', 'Tiempo al piano');
   if (block.type === 'warmup') return warmupSetLabel(warmupExercises(block).map(exercise => exercise.id));
+  if (block.type === 'technique') return readingCopy(getAppLanguage())[block.warmupKind ? 'scale' : 'cycle'] + ' · ' + targetById(block.target).label;
   return readingPathTitle(block) || targetById(block.target).label;
 }
 
