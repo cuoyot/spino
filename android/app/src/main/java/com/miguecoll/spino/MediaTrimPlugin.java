@@ -138,8 +138,13 @@ public class MediaTrimPlugin extends Plugin {
             Canvas canvas=new Canvas(bitmap);canvas.drawColor(Color.rgb(20,23,27));boolean portrait=height>width;
             float scale=width/(portrait?720f:1280f),w=width/scale,h=height/scale;canvas.scale(scale,scale);
             float size=intro?170:230,y=intro?(portrait?h*.223f:h*.167f):(h-280)/2;
-            Bitmap logo;try(InputStream input=getContext().getAssets().open("public/brand/spino-recording-symbol.png")){logo=BitmapFactory.decodeStream(input);}
-            Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);canvas.drawBitmap(logo,null,new RectF((w-size)/2,y,(w+size)/2,y+size),paint);logo.recycle();
+            Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
+            Bitmap logo=RecordingLogo.decode(getContext().getAssets(),size*scale);
+            try {
+                canvas.drawBitmap(logo,null,new RectF((w-size)/2,y,(w+size)/2,y+size),paint);
+            } finally {
+                logo.recycle();
+            }
             paint.setTextAlign(Paint.Align.CENTER);paint.setColor(Color.rgb(168,181,201));paint.setTextSize(26);paint.setTypeface(Typeface.create("sans-serif",Typeface.NORMAL));canvas.drawText("spinoapp.com",w/2,y+size+43,paint);
             if(intro){
                 paint.setTextSize(portrait?38:54);paint.setTypeface(Typeface.create("serif",Typeface.NORMAL));paint.setColor(Color.rgb(243,244,247));
