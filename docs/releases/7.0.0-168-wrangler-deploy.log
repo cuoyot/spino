@@ -1,0 +1,51 @@
+
+ ⛅️ wrangler 4.151.3 (update available 4.176.2)
+───────────────────────────────────────────────
+🌀 Building list of assets...
+✨ Read 1273 files from the assets directory /Volumes/Source/Development/Source/spino/tmp/spino-scratch.aDyolD/site
+🌀 Starting asset upload...
+🌀 Found 25 new or modified static assets to upload. Proceeding with upload...
++ /downloads/spino-7.0.0-checksums.json
++ /ca/index.html
++ /de/index.html
++ /downloads/parts/spino-7.0.0-play-console-handoff.zip.003.bin
++ /downloads/parts/spino-7.0.0-168-android.aab.000.bin
++ /downloads/spino-7.0.0-167-checksums.json
++ /index.html
++ /hu/index.html
++ /downloads/parts/spino-7.0.0-168-android.aab.003.bin
++ /downloads/parts/spino-7.0.0-168-android.aab.001.bin
++ /downloads/7.0.0-release-notes.txt
++ /en/index.html
++ /downloads/parts/spino-7.0.0-168-beta-android.apk.004.bin
++ /downloads/parts/spino-7.0.0-168-android.apk.003.bin
++ /downloads/parts/spino-7.0.0-168-android.aab.002.bin
++ /downloads/parts/spino-7.0.0-168-android.apk.000.bin
++ /downloads/parts/spino-7.0.0-168-android.apk.001.bin
++ /downloads/parts/spino-7.0.0-168-android.apk.002.bin
++ /downloads/parts/spino-7.0.0-168-beta-android.apk.000.bin
++ /downloads/parts/spino-7.0.0-168-beta-android.apk.001.bin
++ /downloads/parts/spino-7.0.0-168-beta-android.apk.002.bin
++ /downloads/parts/spino-7.0.0-168-beta-android.apk.003.bin
++ /downloads/parts/spino-7.0.0-play-console-handoff.zip.000.bin
++ /downloads/parts/spino-7.0.0-play-console-handoff.zip.001.bin
++ /downloads/parts/spino-7.0.0-play-console-handoff.zip.002.bin
+Uploaded 5 of 25 assets
+Uploaded 10 of 25 assets
+Uploaded 15 of 25 assets
+Uploaded 18 of 25 assets
+Uploaded 21 of 25 assets
+Uploaded 24 of 25 assets
+Uploaded 25 of 25 assets
+✨ Success! Uploaded 25 files (1140 already uploaded) (28.12 sec)
+
+Total Upload: 164.86 KiB / gzip: 40.26 KiB
+Your Worker has access to the following bindings:
+Binding                             Resource         
+env.JOURNAL_DB (spino-journal)      D1 Database      
+env.ASSETS                          Assets           
+
+Uploaded spino (121.39 sec)
+Deployed spino triggers (1.66 sec)
+  https://spino.cuoyot.workers.dev
+Current Version ID: 3a773b53-2e00-4741-91b7-ee455531e21e

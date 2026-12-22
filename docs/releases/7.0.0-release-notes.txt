@@ -10,6 +10,8 @@ Marca pasajes y añade notas mientras practicas.
 
 • Diario del desarrollador
 Lee la historia de SPino sin conexión desde Perfil.
+
+Al exportar vídeos, el logotipo de SPino usa menos memoria.
 </es-ES>
 <en-US>
 • Your piano practice notebook
@@ -23,6 +25,8 @@ Mark passages and add notes as you practise.
 
 • Developer journal
 Read the story behind SPino offline in Profile.
+
+The SPino logo uses less memory when you export videos.
 </en-US>
 <ca>
 • El teu quadern de piano
@@ -36,6 +40,8 @@ Marca passatges i afegeix notes mentre practiques.
 
 • Diari del desenvolupador
 Llegeix la història de SPino sense connexió des del Perfil.
+
+En exportar vídeos, el logotip de SPino utilitza menys memòria.
 </ca>
 <de-DE>
 • Dein Klaviertagebuch
@@ -49,6 +55,8 @@ Markiere Passagen und mach dir beim Üben Notizen.
 
 • Entwicklertagebuch
 Lies im Profil auch offline, wie SPino entstanden ist.
+
+Das SPino-Logo benötigt beim Videoexport weniger Speicher.
 </de-DE>
 <hu-HU>
 • A zongoranaplód
@@ -62,4 +70,6 @@ Jelölj ki részleteket és jegyzetelj gyakorlás közben.
 
 • Fejlesztői napló
 A Profilban offline is olvashatsz a SPino történetéről.
+
+Videó exportálásakor a SPino logója kevesebb memóriát igényel.
 </hu-HU>

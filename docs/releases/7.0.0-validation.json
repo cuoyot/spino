@@ -1,15 +1,15 @@
 {
   "version": "7.0.0",
-  "build": 168,
+  "build": 169,
   "date": "2026-12-22",
-  "base": "8d23834f1cf0a30ddefce78eecacf06022e9526b",
-  "appCommit": "12e8dc623951b9c1a4c2f1549176cb27730fec56",
+  "base": "12e8dc623951b9c1a4c2f1549176cb27730fec56",
+  "appCommit": "7fc02242dd0952a37fdf77a0c52140302d6e3062",
   "distribution": "website-beta",
   "nativeEvidence": {
     "package": "com.miguecoll.spino.beta",
     "replacement": true,
-    "previousVersionCode": 167,
-    "versionCode": 168,
+    "previousVersionCode": 168,
+    "versionCode": 169,
     "foreground": "com.miguecoll.spino.MainActivity",
     "emulator": "Pixel 3a API 34 arm64-v8a",
     "physicalDevice": false,
@@ -17,7 +17,26 @@
     "filesCompared": 23
   },
   "tests": {
-    "androidUnit": 18,
+    "androidUnit": 20,
+    "androidInstrumented": 1,
+    "bundledLogoDecode": {
+      "targetSizesPx": [
+        85,
+        170,
+        230,
+        255,
+        345
+      ],
+      "decodedWidthsAndHeightsPx": [
+        128,
+        256,
+        256,
+        256,
+        512
+      ],
+      "alphaPreserved": true,
+      "allocationWithinFourBytesPerPixel": true
+    },
     "webFilesMatchedInEachSignedPackage": 788,
     "syncedFilesMatchedInEachSignedPackage": 790,
     "apkSignersMatchPreviousBetaAndRelease": true,
@@ -25,8 +44,7 @@
     "releaseSignatureMatchesPreviousAab": true,
     "site": 32,
     "siteBrowser": 5,
-    "focusedApp": 169,
-    "focusedAppRetests": "The guide and MIDI playback timing checks each failed once. Three isolated guide runs, two isolated playback runs and all 169 focused checks on the synced Android web assets passed on retest.",
+    "focusedApp": 173,
     "responsiveBetaCards": 20,
     "responsiveBetaDialogs": 20,
     "responsiveReleaseDialogs": 25,
@@ -37,7 +55,7 @@
       "passed": 700,
       "skipped": 1,
       "failed": 4,
-      "matchingBuild167": true
+      "matchingBuild168": true
     }
   }
 }
