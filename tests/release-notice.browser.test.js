@@ -4,7 +4,7 @@ import {openBrowser} from './browser.js';
 import {readFile} from 'node:fs/promises';
 const version = JSON.parse(await readFile('package.json','utf8')).version;
 const stableUpdate = version === '6.2.4';
-const simulateUpgrade = `localStorage.setItem('spino.release-notice.v1','5.9.9'); ${stableUpdate ? "localStorage.removeItem('spino.release-6.2.4')" : ''}`;
+const simulateUpgrade = `localStorage.setItem('spino.release-notice.v1','${version.startsWith('7.0.') ? '6.3' : '5.9.9'}'); ${stableUpdate ? "localStorage.removeItem('spino.release-6.2.4')" : ''}`;
 test('update notice is once per installation, defers active practice and opens the existing store listing', {timeout:60000}, async t=>{
  const {send,evaluate,url,errors}=await openBrowser(t,{companion:true,releaseNotice:true});
  const wait=exp=>evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{if(${exp}){clearInterval(timer);resolve();}else if(++n>1000){clearInterval(timer);reject(Error('Release notice timeout'));}},20)})`);
@@ -14,13 +14,44 @@ test('update notice is once per installation, defers active practice and opens t
  const before=await data();
  await evaluate(simulateUpgrade);
  await send('Page.reload');await wait(`document.querySelector('[data-release-notice]')`);
- assert.match(await evaluate(`document.querySelector('[data-release-notice]').textContent`),stableUpdate ? /independiente|independently/ : version.startsWith('7.0.') ? /20[\s\S]*MIDI/ : /Studio|MusicXML/);
+ assert.match(await evaluate(`document.querySelector('[data-release-notice]').textContent`),stableUpdate ? /independiente|independently/ : version.startsWith('7.0.') ? /28[\s\S]*MIDI/ : /Studio|MusicXML/);
  assert.equal(await evaluate(`document.activeElement.id`),'cp-dialog-title');
  assert.equal(await evaluate(`getComputedStyle(document.querySelector('#cp-dialog-title')).outlineStyle`),'none');
- await evaluate(`document.querySelector('[data-release-notice] [data-action=close-dialog]').click()`);
+ await evaluate(`document.querySelector('#cp-dialog .cp-dialog-head [data-action=close-dialog]').click()`);
  await wait(`!document.querySelector('#cp-dialog').open`);assert.deepEqual(await data(),before);
  await send('Page.reload');await wait(`document.querySelector('.cp-today')`);
  assert.equal(await evaluate(`!!document.querySelector('[data-release-notice]')`),false);
+ if (version.startsWith('7.0.')) {
+  const reopen = async () => {
+    await evaluate(simulateUpgrade);
+    await send('Page.reload');
+    await wait("document.querySelector('#cp-dialog[open] .cp-seven')");
+  };
+  await reopen();
+  for (const [width,height] of [[320,568],[320,640],[390,844],[844,390],[768,1024],[1024,768]]) {
+    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
+    const result = await evaluate(`(async () => {
+      const dialog=document.querySelector('#cp-dialog'), body=dialog.querySelector('.cp-dialog-body');
+      await Promise.all([...dialog.querySelectorAll('img, image')].map(img=>img.decode()));
+      const box=dialog.getBoundingClientRect();
+      return [box.width,box.height,body.scrollWidth-body.clientWidth,body.scrollHeight-body.clientHeight,
+        [...dialog.querySelectorAll('button')].every(b=>b.offsetHeight>=44)];
+    })()`);
+    assert.deepEqual(result,[width,height,0,0,true]);
+  }
+  await evaluate("document.querySelector('[data-action=release-notice-read]').click()");
+  await wait("document.querySelector('.rp[open] [data-paper] svg')");
+  assert.equal(await evaluate("document.querySelector('#cp-dialog').open"), false);
+  await evaluate("document.querySelector('.rp [data-rp=exit]').click()");
+  await wait("!document.querySelector('.rp[open]') && document.querySelector('.cp-today')");
+  assert.deepEqual(await data(),before);
+  await reopen();
+  await evaluate("document.querySelector('.cp-seven [data-action=feature-request]').click()");
+  await wait("document.querySelector('#cp-dialog[open] #feature-request')");
+  assert.equal(await evaluate("document.querySelector('#cp-dialog').offsetWidth < innerWidth"),true);
+  await evaluate("document.querySelector('#cp-dialog .cp-dialog-head button').click()");
+  assert.deepEqual(await data(),before);
+ }
  // An upgraded installation does not interrupt an unfinished practice.
  await evaluate(`document.querySelector('[data-action=practice]').click();document.querySelector('[data-action=prepare][data-id=free]').click();document.querySelector('#prepare-form').requestSubmit()`);
  await wait(`document.querySelector('[data-action=finish-session]') || document.querySelector('[data-action=session-finish]') || document.querySelector('.cp-session')`);

@@ -53,7 +53,7 @@ test('6.3 highlights Studio and offline scores in every language', () => {
   }
 });
 
-test('7.0 introduces sight-reading once across the website beta and subsequent updates', () => {
+test('7.0 introduces the piano practice notebook once across the website beta and subsequent updates', () => {
   const storage = memory();
   storage.setItem(RELEASE_NOTICE_KEY, '6.3');
   const upgrade = createReleaseNoticeState({storage, version: '7.0.0-beta.1', existingNotebook: true});
@@ -61,14 +61,32 @@ test('7.0 introduces sight-reading once across the website beta and subsequent u
   upgrade.acknowledge();
   assert.equal(storage.getItem(RELEASE_NOTICE_KEY), '7.0');
   assert.equal(createReleaseNoticeState({storage, version: '7.0.0', existingNotebook: true}).pending, false);
-  for (const [language, phrase] of Object.entries({
-    en: 'sight-reading', es: 'lectura a primera vista', ca: 'lectura a vista',
-    de: 'Vom Blatt spielen', hu: 'Lapról olvasás',
+  for (const [language, [title, phrase, action]] of Object.entries({
+    en: ['Your piano practice notebook', 'sight-reading', 'Practise sight-reading'],
+    es: ['Tu cuaderno de piano', 'lectura de partituras', 'Practicar lectura'],
+    ca: ['El teu quadern de piano', 'lectura de partitures', 'Practica la lectura'],
+    de: ['Dein Klaviertagebuch', 'Blattspiel', 'Blattspiel üben'],
+    hu: ['A zongoranaplód', 'lapról olvasáshoz', 'Lapról olvasás'],
   })) {
     const html = releaseNoticeMarkup('7.0.0', language);
+    assert.ok(html.replaceAll(/<\/?span>/g, '').includes('<h3>' + title + '</h3>'));
     assert.ok(html.includes(phrase));
-    assert.match(html, /28.*MIDI/);
-    assert.doesNotMatch(html, /Studio|MusicXML/);
+    assert.match(html, /class="cp-seven-tablet" aria-hidden="true"/);
+    assert.match(html, /href=".\/catalogue-previews\/pdf\/mutopia-75.png"/);
+    if (language === 'es') {
+      assert.ok(html.includes('Planifica tus sesiones y sigue tu progreso. Practica la lectura de partituras con 28 niveles de dificultad.'));
+      assert.ok(html.includes('>Anotar</text>'));
+    }
+    assert.ok(html.includes('data-action="release-notice-read">' + action));
+    assert.match(html, /<p>[^<]*28[^<]*<\/p>[\s\S]*MIDI/);
+    const copy = releaseNoticeCopy(language, '7.0.0');
+    assert.match(copy.title, /SPino 7/);
+    assert.ok(copy.skip);
+    assert.equal((html.match(/<img /g) || []).length, 3);
+    assert.match(html, /data-action="release-notice-read"/);
+    assert.match(html, /data-action="release-notice-rate"/);
+    assert.match(html, /PDF/);
+    assert.doesNotMatch(html, /MusicXML|cp-release-list/);
     assert.match(html, /data-action="feature-request"/);
   }
 });

@@ -1,3 +1,15 @@
+## 2026-12-22 — UPDATE-01 · Practice notebook artwork
+
+Miguel supplied the new “Tu cuaderno de piano” message. The review keeps the wording of the practice notebook revision and uses the annotated Menuet in G from the Play graphic. The proposed tablet layout retains direct score entry, the always-visible Skip action and both feedback links. Local browser verification is [recorded separately](captures/profile/2026-12-22-update-7-03/README.md) from visual acceptance.
+
+## 2026-12-22 — UPDATE-01 · Practice notebook
+
+Miguel wants the introduction to focus on organising piano practice. The 28 levels describe the difficulty of available scores. The Spanish name is “Lectura de partituras”. The previous reading headline and references to learning on the Welcome screen have been replaced in the [local browser preview](captures/profile/2026-12-22-update-7-02/README.md). The feature illustrations, Skip and direct score access remain in place. The precise layout and native presentation await review.
+
+## 2026-12-22 — UPDATE-01 · SPino 7
+
+Miguel wants the biggest changes visible together at first glance, with an immediate way to skip the full-screen page. The proposed layout leads with sight-reading, followed by MIDI feedback, Studio in PDFs and the offline journal. Try sight-reading opens the score and Skip returns to Today. The existing update eligibility and installation-local acknowledgement stay in place. The shared dialog keeps its normal close label and dimensions for other content. [Browser findings and open review](captures/profile/2026-12-22-update-7-01/README.md).
+
 2026-12-21 · PRACTICE-02/04 — [Compact reading settings](captures/reading/2026-12-21-compact-06/README.md). Miguel asked to keep music and exercises in Levels, show note size and bar width visually, use the piano for every reading and put a single checkbox beside the tempo. The browser implementation detects a MIDI piano automatically. Older touch records keep their own history.
 
 2026-12-21 · PRACTICE-02/04 — [Reading guide and MIDI feedback](captures/reading/2026-12-21-guide-05/README.md). Miguel prioritised fluid motion, questioned the pitch assessment and asked to retain visual aids across exercises. The local implementation keeps the first key as beat one, offers a count-in via the pedal or Start reading, and explains one detected discrepancy. Independent checks still begin without help. Native and owner acceptance remain open.

@@ -35,7 +35,7 @@ export async function openBrowser(t, { companion = false, language = 'es', rootD
     if (!path.startsWith(root + '/') && !path.startsWith(root + '\\')) { res.writeHead(403).end(); return; }
     try {
       const data = await readFile(path);
-      res.setHeader('Content-Type', { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css', '.mp4': 'video/mp4' }[extname(path)] || 'application/octet-stream');
+      res.setHeader('Content-Type', { '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css', '.mp4': 'video/mp4' }[extname(path)] || 'application/octet-stream');
       // Mirror production media serving: Chromium requires byte ranges for
       // reliable video seeking before the entire file has been downloaded.
       if (extname(path) === '.mp4') {

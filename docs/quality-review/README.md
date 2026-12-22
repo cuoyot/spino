@@ -1,3 +1,9 @@
+2026-12-22 · UPDATE-01 — [SPino 7 with the annotated score](captures/profile/2026-12-22-update-7-03/README.md). The [gallery](captures/profile/2026-12-22-update-7-03/index.html) and [Spanish 1024 × 500 view](captures/profile/2026-12-22-update-7-03/es-1024x500.png) use the new practice notebook message. Review the tablet illustration and in-app controls with Miguel. Local responsive browser evidence only.
+
+2026-12-22 · UPDATE-01 / PROFILE-01 — [SPino 7 practice notebook](captures/profile/2026-12-22-update-7-02/README.md). Review the updated [five-language gallery](captures/profile/2026-12-22-update-7-02/index.html) with Miguel. The opening now covers planning, tracking practice and reading scores. This local browser revision supersedes the first layout below. Native acceptance remains open.
+
+2026-12-22 · UPDATE-01 — [SPino 7 full-screen update](captures/profile/2026-12-22-update-7-01/README.md). The [responsive browser gallery](captures/profile/2026-12-22-update-7-01/index.html) shows the first view after a synthetic 6.3 upgrade. Review the emphasis on sight-reading and the direct entry with Miguel. Local implementation on 8d23834f, pending design and native acceptance.
+
 2026-12-21 · PRACTICE-02/04 — [Compact reading settings](captures/reading/2026-12-21-compact-06/README.md). Review the size icons, the two bar widths and the metronome checkbox on the tablet with Miguel. The browser review covered 225 combinations. Physical input and touch acceptance remain open.
 
 2026-12-21 · PRACTICE-02/04 — [Reading guide and MIDI feedback](captures/reading/2026-12-21-guide-05/README.md). The browser guide kept moving through an 800 ms main-thread stall. The repeated Mi now keeps its pitch credit when played early. Next, check startup and steady motion against the metronome on the Android tablet with the CLP-845.

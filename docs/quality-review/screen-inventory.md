@@ -1,3 +1,9 @@
+2026-12-22 · UPDATE-01 — [Revised first view](captures/profile/2026-12-22-update-7-03/index.html). The annotated score is a local illustration. The update page retains the previous installation and practice safeguards. The change is confined to the introduction. Browser checks cover five languages and two themes. Native review remains open.
+
+2026-12-22 · UPDATE-01 / PROFILE-01 / PRACTICE-02 — [Practice notebook introduction](captures/profile/2026-12-22-update-7-02/README.md). The full-screen update and the reading choice under Profile → Welcome use practice-oriented wording. Evidence covers 40 responsive update views and six Spanish Welcome views. The shared reading labels were also checked in Progress. Native and owner review remain open.
+
+2026-12-22 · UPDATE-01 / SYSTEM-01 — [First view after a 6.3 to 7.0 upgrade](captures/profile/2026-12-22-update-7-01/index.html). Browser coverage includes two themes, five languages and four orientations. The introduction uses the shared dialog with a dedicated full-screen layout. Skip, reading entry, feature requests, deferred display and unchanged notebook data were checked. Owner and native acceptance remain open.
+
 2026-12-21 · PRACTICE-02/04 — [Compact reading settings](captures/reading/2026-12-21-compact-06/README.md). PRACTICE-02/04 covers the Levels exercise menu, reading settings, automatic MIDI and session return. PROFILE-01 also points first-time readers to their piano. The separate exercise generator retains its controls.
 
 2026-12-21 · PRACTICE-02/04 — [Reading guide and MIDI feedback](captures/reading/2026-12-21-guide-05/README.md). Covers guided pages, Listen, MIDI starts, the count-in, inline results and the visual aid selector. Browser checks used simulated MIDI. Saved summaries and independent check entry criteria are unchanged.

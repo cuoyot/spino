@@ -376,15 +376,15 @@ export async function bootCompanion(reader) {
   function hideReader() { if (readerMounted) { pauseSession(); reader.hide(); } root.hidden = false; readerTotal.hidden = true;void leaveReaderFullscreen(); }
   function tryReleaseNotice() {
     if (!releaseNoticeReady || !releaseNotice.pending || data.active || dialog.open || walkthrough.open || root.hidden || scoreViewer || openingScore || view !== 'home') return;
-    const copy = releaseNoticeCopy(getAppLanguage());
+    const copy = releaseNoticeCopy(getAppLanguage(), APP_VERSION);
     const nativeReview = supportsNativeReview();
-    showDialog(copy.title, releaseNoticeMarkup(APP_VERSION,getAppLanguage(),{nativeReview}),null,true);
+    showDialog(copy.title, releaseNoticeMarkup(APP_VERSION,getAppLanguage(),{nativeReview}),null,true,copy.skip);
     releaseNotice.acknowledge(nativeReview);
   }
-  function showDialog(title, body, onSubmit = null, introduction = false) {
+  function showDialog(title, body, onSubmit = null, introduction = false, closeLabel = ui('Close','Cerrar')) {
     dialogCleanup?.(); dialogCleanup = null;
     dialog.removeAttribute('aria-busy');
-    dialog.innerHTML = `<div class="cp-dialog-head"><h2 id="cp-dialog-title" ${introduction?'tabindex="-1" autofocus':''}>${esc(title)}</h2><button type="button" class="quiet" data-action="close-dialog">${ui('Close','Cerrar')}</button></div><div class="cp-dialog-body">${body}<p id="cp-form-error" role="alert"></p></div>`;
+    dialog.innerHTML = `<div class="cp-dialog-head"><h2 id="cp-dialog-title" ${introduction?'tabindex="-1" autofocus':''}>${esc(title)}</h2><button type="button" class="quiet" data-action="close-dialog">${esc(closeLabel)}</button></div><div class="cp-dialog-body">${body}<p id="cp-form-error" role="alert"></p></div>`;
     mountDialogFormActions(dialog);
     dialog.setAttribute('aria-labelledby', 'cp-dialog-title');
     dialog.querySelector('form')?.addEventListener('submit', async e => {
@@ -1932,6 +1932,7 @@ export async function bootCompanion(reader) {
     }),
     'walkthrough':()=>{if(dialog.open)dialog.close();walkthrough.start(routeSnapshot());},
     'feature-request':()=>requestFeature(getAppLanguage(),APP_VERSION,dialog,showDialog,formEnd),
+    'release-notice-read':()=>{dialog.close();return readingPath();},
     'release-notice-feedback':()=>{ window.location.href = 'mailto:support@spinoapp.com?subject=SPino%20feedback'; },
     'release-notice-rate':()=>{releaseNotice.acknowledge();dialog.close();return rateApp().catch(()=>toast(ui('Could not open the app rating.','No se pudo abrir la valoración de la app.')));},
     'rate-app':()=>rateApp().catch(()=>toast(ui('Could not open the app rating.','No se pudo abrir la valoración de la app.'))),

@@ -76,7 +76,7 @@ test('Activity uses saved results only and excludes abandoned, active, deleted a
 
 test('all locales keep the current mode and show the assessment breakdown separately', () => {
   const data = {sessions:[session(take('acoustic'),take('keys', {source:'touch'}),take('midi', {source:'midi',bpm:72}))]};
-  for (const [lang, heading] of Object.entries({en:'Sight-reading', 'es-ES':'Lectura a primera vista', ca:'Lectura a vista', de:'Vom Blatt spielen', hu:'Lapról olvasás'})) {
+  for (const [lang, heading] of Object.entries({en:'Sight-reading', 'es-ES':'Lectura de partituras', ca:'Lectura a vista', de:'Vom Blatt spielen', hu:'Lapról olvasás'})) {
     const html = readingProgressMarkup(data,lang,today);
     const doc = new DOMParser().parseFromString(html, 'text/html');
     assert.equal(doc.getElementsByTagName('h2')[0].textContent, heading);

@@ -1,3 +1,4 @@
+import { updateScore } from './update-score.js';
 import { featureLabel } from './feature-request.js';
 import { escapeHTML as esc } from './views.js';
 
@@ -43,7 +44,6 @@ const COPY = {
   de: { title: 'Neu in SPino', interface: 'Eine übersichtlichere Oberfläche', interfaceText: 'Kalender, Bibliothek und Fortschritt sind besser lesbar und die Übungssteuerung ist klarer.', catalogue: 'Ein einfacherer Katalog', catalogueText: 'Noten finden und ordnen sowie die gewünschte Ausgabe zum Üben wählen.', xml: 'Angenehmeres Lesen von MusicXML', xmlText: 'Instrumente wählen, von 20 bis 300 % zoomen und Namen, Angaben und Fingersätze ein- oder ausblenden.', feedback: 'Deine Meinung hilft uns, SPino weiter zu verbessern.', rate: 'SPino bewerten', next: 'Weiter' },
   hu: { title: 'A SPino újdonságai', interface: 'Áttekinthetőbb felület', interfaceText: 'Jobban olvasható naptár, könyvtár és fejlődési nézet, egyértelműbb gyakorlási vezérlőkkel.', catalogue: 'Kényelmesebb katalógus', catalogueText: 'Kották keresése és rendezése, valamint a gyakorolni kívánt kiadás kiválasztása.', xml: 'Kényelmesebb MusicXML-olvasás', xmlText: 'Hangszerválasztás, 20–300%-os nagyítás, valamint elrejthető nevek, szerzői adatok és ujjrendek.', feedback: 'Véleményed segít a SPino további fejlesztésében.', rate: 'SPino értékelése', next: 'Folytatás' },
 };
-export const releaseNoticeCopy = language => COPY[language] || COPY.en;
 const UPDATE_COPY = {
   en: ['A clearer practice summary, simpler calendar controls and more room for long titles on mobile.', 'I develop SPino independently. What would make your practice easier? Even a small idea can help shape the app.', 'Send feedback'],
   es: ['Un resumen de práctica más claro, controles de calendario más sencillos y más espacio para títulos largos en móvil.', 'Desarrollo SPino de forma independiente. ¿Qué te facilitaría la práctica? Hasta una pequeña idea puede ayudar a mejorar la app.', 'Enviar sugerencias'],
@@ -58,33 +58,80 @@ const STUDIO_NEWS = {
   de: [["Studio", "Mit Studio kannst du Stücke in Abschnitte gliedern, verwandte Stellen vergleichen und Übungsvorschläge vor der Übernahme prüfen."], ["Weihnachtslieder", "Übe 11 Weihnachtslieder mit 22 kostenlosen Offline-Notenausgaben nach Spielniveau und 10-Minuten-Übungsplänen auf Englisch."]],
   hu: [["Studio", "A Studio segítségével szakaszokra bonthatod a darabokat, összehasonlíthatod a kapcsolódó részeket, és alkalmazás előtt áttekintheted a gyakorlási javaslatokat."], ["Karácsonyi dalok", "Gyakorolj 11 karácsonyi dalt 22 ingyenes, offline kottával, nehézségi szint és 10 perces angol gyakorlási terv alapján."]],
 };
-const READING_NEWS = {
-  en: [
-    ['28 sight-reading levels', 'Start with three notes in one hand. Add a simple bass line and learn to prepare changes of hand position.'],
-    ['From guided to independent reading', 'Adjust note size and bar width. Use interval and pulse hints, then try a new piece without help. Review your progress with MIDI or self-assessment.'],
-    ["Developer journal", "Read the stories offline in Profile. Open the website for recent entries and comments."],
-  ],
-  es: [
-    ['28 niveles de lectura a primera vista', 'Empieza con tres notas en una mano. Añade un bajo sencillo y aprende a preparar los cambios de posición.'],
-    ['De la lectura guiada a la autónoma', 'Ajusta el tamaño de las notas y el ancho de los compases. Usa las pistas de intervalos y pulso, y prueba una pieza nueva sin ayudas. Revisa tu progreso con MIDI o una autoevaluación.'],
-    ["Diario del desarrollador", "Lee las historias sin conexión desde Perfil. En la web encontrarás las últimas entradas y los comentarios."],
-  ],
-  ca: [
-    ['28 nivells de lectura a vista', 'Comença amb tres notes amb una mà. Afegeix un baix senzill i aprèn a preparar els canvis de posició.'],
-    ['De la lectura guiada a l’autònoma', 'Ajusta la mida de les notes i l’amplada dels compassos. Fes servir les pistes d’intervals i pulsació i prova una peça nova sense ajudes. Revisa el progrés amb MIDI o una autoavaluació.'],
-    ["Diari del desenvolupador", "Llegeix les històries sense connexió des del Perfil. Al web trobaràs les darreres entrades i els comentaris."],
-  ],
-  de: [
-    ['Vom Blatt spielen in 28 Stufen', 'Beginne mit drei Noten in einer Hand. Ergänze einen einfachen Bass und lerne, Lagenwechsel vorzubereiten.'],
-    ['Schritt für Schritt selbstständig lesen', 'Passe Notengröße und Taktbreite an. Nutze Hinweise zu Intervallen und Puls und probiere dann ein neues Stück ohne Hilfen. Prüfe deinen Fortschritt mit MIDI oder per Selbsteinschätzung.'],
-    ["Entwicklertagebuch", "Lies die Geschichten im Profil offline. Auf der Website findest du die neuesten Einträge und Kommentare."],
-  ],
-  hu: [
-    ['Lapról olvasás 28 szinten', 'Kezdj három hanggal, egy kézzel. Adj hozzá egyszerű basszust, és tanuld meg előkészíteni a helyzetváltásokat.'],
-    ['Segítséggel, majd önállóan', 'Állítsd be a hangjegyméretet és az ütemszélességet. Használd a hangközök és a lüktetés jelöléseit, majd próbálj ki egy új darabot segítség nélkül. Kövesd a haladásodat MIDI-vel vagy önértékeléssel.'],
-    ["Fejlesztői napló", "A Profilban offline is olvashatod a történeteket. A legújabb bejegyzéseket és hozzászólásokat a weboldalon találod."],
-  ],
+const SEVEN = {
+  en: {
+    skip: 'Skip', title: 'Your piano practice notebook', intro: 'Plan your practice and track your progress. Choose from 28 difficulty levels for sight-reading.',
+    start: 'Practise sight-reading',
+    midi: ['MIDI feedback', 'Check notes and timing separately. Replay tricky bars.'],
+    studio: ['Studio in your PDFs', 'Mark passages and add notes as you practise.'],
+    journal: ['Developer journal', 'Read the story behind SPino offline in Profile.'],
+  },
+  es: {
+    skip: 'Saltar', title: 'Tu cuaderno de piano', intro: 'Planifica tus sesiones y sigue tu progreso. Practica la lectura de partituras con 28 niveles de dificultad.',
+    start: 'Practicar lectura',
+    midi: ['Resultados con MIDI', 'Revisa notas y ritmo por separado. Repite los compases difíciles.'],
+    studio: ['Estudio en tus PDF', 'Marca pasajes y añade notas mientras practicas.'],
+    journal: ['Diario del desarrollador', 'Lee la historia de SPino sin conexión desde Perfil.'],
+  },
+  ca: {
+    skip: 'Ometre', title: 'El teu quadern de piano', intro: 'Planifica les sessions i segueix el teu progrés. Practica la lectura de partitures amb 28 nivells de dificultat.',
+    start: 'Practica la lectura',
+    midi: ['Resultats amb MIDI', 'Revisa notes i ritme per separat. Repeteix els compassos difícils.'],
+    studio: ['Estudi als teus PDF', 'Marca passatges i afegeix notes mentre practiques.'],
+    journal: ['Diari del desenvolupador', 'Llegeix la història de SPino sense connexió des del Perfil.'],
+  },
+  de: {
+    skip: 'Überspringen', title: 'Dein Klaviertagebuch', intro: 'Plane deine Übezeit und verfolge deine Fortschritte. Übe das Blattspiel in 28 Schwierigkeitsstufen.',
+    start: 'Blattspiel üben',
+    midi: ['MIDI-Feedback', 'Prüfe Töne und Rhythmus getrennt. Wiederhole schwierige Takte.'],
+    studio: ['Studio im PDF', 'Markiere Passagen und mach dir beim Üben Notizen.'],
+    journal: ['Entwicklertagebuch', 'Lies im Profil auch offline, wie SPino entstanden ist.'],
+  },
+  hu: {
+    skip: 'Kihagyás', title: 'A zongoranaplód', intro: 'Tervezd meg a gyakorlást, és kövesd a fejlődésed. A lapról olvasáshoz 28 nehézségi szint közül választhatsz.',
+    start: 'Lapról olvasás',
+    midi: ['MIDI-visszajelzés', 'Ellenőrizd külön a hangokat és a ritmust. Ismételd a nehéz ütemeket.'],
+    studio: ['Stúdió a PDF-ben', 'Jelölj ki részleteket és jegyzetelj gyakorlás közben.'],
+    journal: ['Fejlesztői napló', 'A Profilban offline is olvashatsz a SPino történetéről.'],
+  },
 };
+
+const isSeven = version => /^7\.0\./.test(version);
+export function releaseNoticeCopy(language, version) {
+  const copy = COPY[language] || COPY.en;
+  if (!isSeven(version)) return copy;
+  return { ...copy, title: 'SPino 7', skip: (SEVEN[language] || SEVEN.en).skip };
+}
+
+function sevenMarkup(language, copy) {
+  const t = SEVEN[language] || SEVEN.en;
+  const feature = key => {
+    const [title, detail] = t[key];
+    return `<li><img src="./brand/update-${key}.svg" alt="" width="144" height="104">
+      <div><h4>${esc(title)}</h4><p>${esc(detail)}</p></div></li>`;
+  };
+  return `<section class="cp-seven" data-release-notice>
+    <div class="cp-seven-cover">
+      ${updateScore(language)}
+      <h3>${esc(t.title).replace(/piano|Klavier|zongora/, '<span>$&</span>')}</h3>
+      <p>${esc(t.intro)}</p>
+      <button type="button" data-action="release-notice-read">${esc(t.start)}
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </button>
+    </div>
+    <ul>${feature('midi')}${feature('studio')}${feature('journal')}</ul>
+    <footer>
+      <button type="button" data-action="release-notice-rate">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 3.1 6.5 7 1-5.1 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5.1-5 7-1Z"/></svg>
+        ${esc(copy.rate)}
+      </button>
+      <button type="button" data-action="feature-request">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9H9Zm0 3h6m-4 3h2"/></svg>
+        ${esc(featureLabel(language))}
+      </button>
+    </footer>
+  </section>`;
+}
 export function releaseNoticeMarkup(version, language, {nativeReview = false} = {}) {
   const c = releaseNoticeCopy(language);
   if (version === INDEPENDENT_RELEASE) {
@@ -99,7 +146,8 @@ export function releaseNoticeMarkup(version, language, {nativeReview = false} = 
       </div>
     </section>`;
   }
-  const seriesNews = /^7\.0\./.test(version) ? READING_NEWS : /^6\.3\./.test(version) ? STUDIO_NEWS : null;
+  if (isSeven(version)) return sevenMarkup(language, c);
+  const seriesNews = /^6\.3\./.test(version) ? STUDIO_NEWS : null;
   const news = seriesNews
     ? seriesNews[language] || seriesNews.en
     : [[c.interface,c.interfaceText],[c.catalogue,c.catalogueText],[c.xml,c.xmlText]];

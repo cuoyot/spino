@@ -1,0 +1,601 @@
+{
+  "runId": "2026-12-22-update-7-03",
+  "title": "Update highlights in version 7",
+  "date": "2026-12-22",
+  "stateLabels": {
+    "en-dark": "English · dark",
+    "en-light": "English · light",
+    "es-dark": "Spanish · dark",
+    "es-light": "Spanish · light",
+    "ca-dark": "Catalan · dark",
+    "ca-light": "Catalan · light",
+    "de-dark": "German · dark",
+    "de-light": "German · light",
+    "hu-dark": "Hungarian · dark",
+    "hu-light": "Hungarian · light"
+  },
+  "languageLabel": "Five languages",
+  "surface": "Responsive production browser with a disposable synthetic notebook. Native review pending.",
+  "galleryDescription": "Choose a language and theme to see the full update screen on phones and tablets. Each image shows the first view of a synthetic upgrade from 6.3.",
+  "reviewHref": "README.md",
+  "fixture": "Empty notebook from first launch, preferences set per view, previous series 6.3",
+  "base": "8d23834f1cf0a30ddefce78eecacf06022e9526b",
+  "version": "7.0.0",
+  "sha256": {
+    "src/companion/welcome.js": "a22aacb2b0979a8fc0761eb2e42375ef0e7a3fc45375ea363ad4d828260fdd28",
+    "src/reading/copy.js": "a183637f1f1a488be5091b84bade9225984e5cb4827cd9964f455180c9b9440b",
+    "src/companion/app.js": "a764ccabd4b4efb259487517ab3dbfac796256d0e13d475c53690bbf635cebde",
+    "src/companion/release-notice.js": "7237b57bfcb78e80fb88269557d8a5af7a58efa668763b4be4298bd86dcd35b4",
+    "src/companion/release-notice.css": "889bde459dfa29e64b1a00c04732811ff56c5096551089374125c08fc49d922d",
+    "src/companion/update-score.js": "4f396f1a2fbad865c9ea6cf16954d68f2e5d5a6684a44a29af1b5c3c96396f55",
+    "public/catalogue-previews/pdf/mutopia-75.png": "ebcc4877d3174c2c7d511c24a1cf51f36a2c864d7ee790678e533d0fbfaac4dc",
+    "public/brand/spino-7-piano.webp": "1d90e48038a53a70dc7e93c3eb09de6fa803db35533df4f20bed38e71bbd9f47",
+    "public/brand/update-midi.svg": "90731969e755514b5d9f698e3309eeac212db60871c5cb8bbd24ef9f584c2d59",
+    "public/brand/update-studio.svg": "f14b8d714e957896069831acd502b1b485dbaef84fca5990b52a7e45d49224c0",
+    "public/brand/update-journal.svg": "d1e6ea5dc27147d5b6a23619044bc29278bf8be4499da80482837aa67939cc18",
+    "artifacts/update-review-7-03/dist/index.html": "934b7400c21934ee488288f68803cb8d7353af416196da91136b9c4e0e5713a9"
+  },
+  "results": [
+    {
+      "state": "en-dark",
+      "id": "390x844",
+      "label": "390 × 844",
+      "width": 390,
+      "height": 844,
+      "frames": [
+        {
+          "path": "en-dark-390x844-overview.png",
+          "sha256": "f647c87206133e983df74798cfee1e65cd111cfa887b56237f9c66951d80474a",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "en-dark",
+      "id": "844x390",
+      "label": "844 × 390",
+      "width": 844,
+      "height": 390,
+      "frames": [
+        {
+          "path": "en-dark-844x390-overview.png",
+          "sha256": "4aa846ce4dd31a07a07f3aee0bafcafa2afc77a6815a6eec3d3fbae714eb5ac5",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "en-dark",
+      "id": "768x1024",
+      "label": "768 × 1024",
+      "width": 768,
+      "height": 1024,
+      "frames": [
+        {
+          "path": "en-dark-768x1024-overview.png",
+          "sha256": "dd3bf0e012f8bfd7b66532241a415297019d071e10c33c634b9bc380bc1c384a",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "en-dark",
+      "id": "1024x768",
+      "label": "1024 × 768",
+      "width": 1024,
+      "height": 768,
+      "frames": [
+        {
+          "path": "en-dark-1024x768-overview.png",
+          "sha256": "fb5ffbbb7b9908a8f29dbb6047497c13fc01fc5f088b18cbd7b6af2017a48d7b",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "en-light",
+      "id": "390x844",
+      "label": "390 × 844",
+      "width": 390,
+      "height": 844,
+      "frames": [
+        {
+          "path": "en-light-390x844-overview.png",
+          "sha256": "60f4d25deaa0da692b23e6252d226f385b2ceca8c65d3d54ebfa839a71683fa3",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "en-light",
+      "id": "844x390",
+      "label": "844 × 390",
+      "width": 844,
+      "height": 390,
+      "frames": [
+        {
+          "path": "en-light-844x390-overview.png",
+          "sha256": "177183ee51888eb492af37ba1fb487b92115ed61f0e36f5ee0e097b45762405a",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "en-light",
+      "id": "768x1024",
+      "label": "768 × 1024",
+      "width": 768,
+      "height": 1024,
+      "frames": [
+        {
+          "path": "en-light-768x1024-overview.png",
+          "sha256": "c149f7a4da706c6f3815ad919f1860898710f4b328d615551461d2073835adf0",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "en-light",
+      "id": "1024x768",
+      "label": "1024 × 768",
+      "width": 1024,
+      "height": 768,
+      "frames": [
+        {
+          "path": "en-light-1024x768-overview.png",
+          "sha256": "c594e0d364c87e4e49ede1b9a1f8a4d03778256dcee1cc89dd8602706cd96ae3",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "es-dark",
+      "id": "390x844",
+      "label": "390 × 844",
+      "width": 390,
+      "height": 844,
+      "frames": [
+        {
+          "path": "es-dark-390x844-overview.png",
+          "sha256": "b0347181de720c04cf6c5bce494dd169ba13070730b55c9c5036dfa602edad28",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "es-dark",
+      "id": "844x390",
+      "label": "844 × 390",
+      "width": 844,
+      "height": 390,
+      "frames": [
+        {
+          "path": "es-dark-844x390-overview.png",
+          "sha256": "eafd1dbf4fba3d68cb5a328685711befdba5d9525b77c587fad72f73b33c93f0",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "es-dark",
+      "id": "768x1024",
+      "label": "768 × 1024",
+      "width": 768,
+      "height": 1024,
+      "frames": [
+        {
+          "path": "es-dark-768x1024-overview.png",
+          "sha256": "b4559f8e430d243171295156c3f1d5075fa0c3be5f90a493b33c68faddb52dfe",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "es-dark",
+      "id": "1024x768",
+      "label": "1024 × 768",
+      "width": 1024,
+      "height": 768,
+      "frames": [
+        {
+          "path": "es-dark-1024x768-overview.png",
+          "sha256": "eb0123821cd08624eced9e3cd165c45e12c7f1f391bfe53bc5ba8b1027a68260",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "es-light",
+      "id": "390x844",
+      "label": "390 × 844",
+      "width": 390,
+      "height": 844,
+      "frames": [
+        {
+          "path": "es-light-390x844-overview.png",
+          "sha256": "0460012b188d152bb364f4cc9a134047de3a350c6948a3bee76b5119eadf4d7d",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "es-light",
+      "id": "844x390",
+      "label": "844 × 390",
+      "width": 844,
+      "height": 390,
+      "frames": [
+        {
+          "path": "es-light-844x390-overview.png",
+          "sha256": "6ddaeb04639b75c61ff043719c7f27468d795155b544b6b59633acee2b774e3b",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "es-light",
+      "id": "768x1024",
+      "label": "768 × 1024",
+      "width": 768,
+      "height": 1024,
+      "frames": [
+        {
+          "path": "es-light-768x1024-overview.png",
+          "sha256": "b98b479e8a1ef268f6694ba2d41ce582ec96c9ae1ba04257c8110e2a17c530e6",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "es-light",
+      "id": "1024x768",
+      "label": "1024 × 768",
+      "width": 1024,
+      "height": 768,
+      "frames": [
+        {
+          "path": "es-light-1024x768-overview.png",
+          "sha256": "f3178b36772a79e76d532c48dc64caeeaf0c3376d7193caf1d1f415fb501363b",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "ca-dark",
+      "id": "390x844",
+      "label": "390 × 844",
+      "width": 390,
+      "height": 844,
+      "frames": [
+        {
+          "path": "ca-dark-390x844-overview.png",
+          "sha256": "92982a44d037027265270d560af5fe6ce8f5cdf1c34d3fb9588eccca953413a9",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "ca-dark",
+      "id": "844x390",
+      "label": "844 × 390",
+      "width": 844,
+      "height": 390,
+      "frames": [
+        {
+          "path": "ca-dark-844x390-overview.png",
+          "sha256": "76fb2ee759675bdf1a3a28b965fd2b4d08953452dc25affc332391b5dfcf17fd",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "ca-dark",
+      "id": "768x1024",
+      "label": "768 × 1024",
+      "width": 768,
+      "height": 1024,
+      "frames": [
+        {
+          "path": "ca-dark-768x1024-overview.png",
+          "sha256": "b801e278aa9f8332650c713c756f73b2a76458bca490544651ff4d6c161825f5",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "ca-dark",
+      "id": "1024x768",
+      "label": "1024 × 768",
+      "width": 1024,
+      "height": 768,
+      "frames": [
+        {
+          "path": "ca-dark-1024x768-overview.png",
+          "sha256": "b6db09c4c59a26046ec4c9ca58ac89239c68caa3972385252c5dd1536cf647a2",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "ca-light",
+      "id": "390x844",
+      "label": "390 × 844",
+      "width": 390,
+      "height": 844,
+      "frames": [
+        {
+          "path": "ca-light-390x844-overview.png",
+          "sha256": "af0c454aa30e1e5a6ab7b09637a2bf826e6334bf105e1eb10255974e3eb0f65a",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "ca-light",
+      "id": "844x390",
+      "label": "844 × 390",
+      "width": 844,
+      "height": 390,
+      "frames": [
+        {
+          "path": "ca-light-844x390-overview.png",
+          "sha256": "73a1fa5878b8cf0b481593df29a83a5d706a67e2a22be0c1d705f39fe945e633",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "ca-light",
+      "id": "768x1024",
+      "label": "768 × 1024",
+      "width": 768,
+      "height": 1024,
+      "frames": [
+        {
+          "path": "ca-light-768x1024-overview.png",
+          "sha256": "6213b0078be9ce82f6843110d0897952425010b881d18652278c024221d3a0af",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "ca-light",
+      "id": "1024x768",
+      "label": "1024 × 768",
+      "width": 1024,
+      "height": 768,
+      "frames": [
+        {
+          "path": "ca-light-1024x768-overview.png",
+          "sha256": "9ca0460dc7b429df805dd57c461d92a5712a2153262ccbf410292065c7caaa91",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "de-dark",
+      "id": "390x844",
+      "label": "390 × 844",
+      "width": 390,
+      "height": 844,
+      "frames": [
+        {
+          "path": "de-dark-390x844-overview.png",
+          "sha256": "f5d81b52cfb908e2ac9d7f4e76b04f2a1c77e476dd86e16728919d80dc8b6b4d",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "de-dark",
+      "id": "844x390",
+      "label": "844 × 390",
+      "width": 844,
+      "height": 390,
+      "frames": [
+        {
+          "path": "de-dark-844x390-overview.png",
+          "sha256": "dcd4c673390df246441d48c2e67e99b63cc755196168f91755b34ccfa1376033",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "de-dark",
+      "id": "768x1024",
+      "label": "768 × 1024",
+      "width": 768,
+      "height": 1024,
+      "frames": [
+        {
+          "path": "de-dark-768x1024-overview.png",
+          "sha256": "3061d1bce313e689c375e2a27b28863bad89967d5952cc343f9358e207ae4042",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "de-dark",
+      "id": "1024x768",
+      "label": "1024 × 768",
+      "width": 1024,
+      "height": 768,
+      "frames": [
+        {
+          "path": "de-dark-1024x768-overview.png",
+          "sha256": "fed52acb3081a7915e45d94cf5e7dc1114489f1faa2e162d1031e8f6c0adba20",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "de-light",
+      "id": "390x844",
+      "label": "390 × 844",
+      "width": 390,
+      "height": 844,
+      "frames": [
+        {
+          "path": "de-light-390x844-overview.png",
+          "sha256": "533bdc8b00eb98b3a936896203dc73ca70cc5a93194817abcd97675268f0da92",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "de-light",
+      "id": "844x390",
+      "label": "844 × 390",
+      "width": 844,
+      "height": 390,
+      "frames": [
+        {
+          "path": "de-light-844x390-overview.png",
+          "sha256": "c2b22a3cf8ff9c98074ff59bb28deb8d191e2c18348f559cf90f5e56692b1c12",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "de-light",
+      "id": "768x1024",
+      "label": "768 × 1024",
+      "width": 768,
+      "height": 1024,
+      "frames": [
+        {
+          "path": "de-light-768x1024-overview.png",
+          "sha256": "1ae92ca093089452f3f551c61d95bac3dadefa4e0ec91e364f87570753f92194",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "de-light",
+      "id": "1024x768",
+      "label": "1024 × 768",
+      "width": 1024,
+      "height": 768,
+      "frames": [
+        {
+          "path": "de-light-1024x768-overview.png",
+          "sha256": "1bfcef0261893c1485549abd90f9da012199fafe7d6c7f4b63c968d9ae1499db",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "hu-dark",
+      "id": "390x844",
+      "label": "390 × 844",
+      "width": 390,
+      "height": 844,
+      "frames": [
+        {
+          "path": "hu-dark-390x844-overview.png",
+          "sha256": "f6d2b8f26fb04d914fdf79aa79108d58534ca3c605fa38703165d5dcc3be2d17",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "hu-dark",
+      "id": "844x390",
+      "label": "844 × 390",
+      "width": 844,
+      "height": 390,
+      "frames": [
+        {
+          "path": "hu-dark-844x390-overview.png",
+          "sha256": "9e6ba836a2f909300bd861d263ce4d494c276999eb12a0aabc368f576afd01f5",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "hu-dark",
+      "id": "768x1024",
+      "label": "768 × 1024",
+      "width": 768,
+      "height": 1024,
+      "frames": [
+        {
+          "path": "hu-dark-768x1024-overview.png",
+          "sha256": "51fe7229769ae0e44e2d43fe8e0037393d3cf5efebc79a41dffaa77de3975551",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "hu-dark",
+      "id": "1024x768",
+      "label": "1024 × 768",
+      "width": 1024,
+      "height": 768,
+      "frames": [
+        {
+          "path": "hu-dark-1024x768-overview.png",
+          "sha256": "9d61f3304f28a5dff91b9fd9f18ac39ddf36ceb4519571ff4830c7b2d68dd2c8",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "hu-light",
+      "id": "390x844",
+      "label": "390 × 844",
+      "width": 390,
+      "height": 844,
+      "frames": [
+        {
+          "path": "hu-light-390x844-overview.png",
+          "sha256": "6d2d74d26607ad69d8323ee528ded3854f50ec0ca9d8954f96d69959dcc9d623",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "hu-light",
+      "id": "844x390",
+      "label": "844 × 390",
+      "width": 844,
+      "height": 390,
+      "frames": [
+        {
+          "path": "hu-light-844x390-overview.png",
+          "sha256": "fed06b737f8b75e92c9657261d5b189e2b8d5c5e533ee787c7ec84b6a52591a7",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "hu-light",
+      "id": "768x1024",
+      "label": "768 × 1024",
+      "width": 768,
+      "height": 1024,
+      "frames": [
+        {
+          "path": "hu-light-768x1024-overview.png",
+          "sha256": "dceb2068f7632154f5d874198e64d29d37c68cbf9bc6ff2e2668c0fc4dd93b99",
+          "scrollTop": 0
+        }
+      ]
+    },
+    {
+      "state": "hu-light",
+      "id": "1024x768",
+      "label": "1024 × 768",
+      "width": 1024,
+      "height": 768,
+      "frames": [
+        {
+          "path": "hu-light-1024x768-overview.png",
+          "sha256": "4d0d6ba5e12109302d65840790b36760d4de18e3d468d9b093684e3fe94aa6c6",
+          "scrollTop": 0
+        }
+      ]
+    }
+  ],
+  "runtimeErrors": []
+}

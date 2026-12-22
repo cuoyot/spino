@@ -31,8 +31,9 @@ async function start(t, language) {
   return {send,evaluate,errors,wait,click,notebook};
 }
 
-test('welcome fits both orientations, edits the profile and opens a piano lesson before starting practice', async t=>{
+test('welcome fits both orientations, edits the profile and opens a score before starting practice', async t=>{
   const {send,evaluate,errors,wait,click,notebook} = await start(t,'es-ES');
+  assert.equal(await evaluate("document.querySelector('[data-start=reading] strong').textContent"), 'Quiero practicar la lectura de partituras');
   const folder=process.env.SPINO_WELCOME_EVIDENCE;
   if (folder) await mkdir(folder,{recursive:true});
   for (const [width,height] of [[320,568],[390,844],[844,390],[800,1280],[1180,820],[740,360]]) {
