@@ -1,0 +1,30 @@
+<es-ES>
+• Recorre las 20 portadas de un gesto
+Al compartir una práctica o tu progreso desde el móvil o la tableta, desliza el dedo en horizontal. Si lo haces rápido, las portadas siguen avanzando al levantar el dedo. Toca una para elegirla.
+
+El carrusel ya no muestra la barra de desplazamiento.
+</es-ES>
+<en-US>
+• Browse 20 covers with a swipe
+When sharing a practice session or your progress on a phone or tablet, swipe left or right. A quick flick keeps the covers moving after you lift your finger. Tap a cover to select it.
+
+The cover carousel now hides its scrollbar.
+</en-US>
+<ca>
+• Recorre les 20 portades amb un gest
+Quan comparteixis una pràctica o el teu progrés des del mòbil o la tauleta, llisca el dit en horitzontal. Si ho fas de pressa, les portades continuen avançant quan aixeques el dit. Toca’n una per triar-la.
+
+El carrusel ja no mostra la barra de desplaçament.
+</ca>
+<de-DE>
+• Durch 20 Titelbilder wischen
+Wenn du eine Übung oder deinen Fortschritt auf dem Smartphone oder Tablet teilst, wische nach links oder rechts. Bei einem schnellen Wisch gleiten die Bilder weiter, wenn du den Finger anhebst. Tippe auf ein Bild, um es auszuwählen.
+
+Die Bildlaufleiste unter den Titelbildern ist ausgeblendet.
+</de-DE>
+<hu-HU>
+• Lapozz a 20 borító között
+Amikor telefonon vagy táblagépen megosztod a gyakorlásodat vagy a haladásodat, húzd az ujjad balra vagy jobbra. Gyors mozdulat után a borítók tovább gördülnek, amikor felemeled az ujjad. Koppints a kívánt borítóra a kiválasztásához.
+
+A borítók alatti görgetősáv már nem látható.
+</hu-HU>
