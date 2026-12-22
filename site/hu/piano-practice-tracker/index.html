@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zongoragyakorlási napló · SPino</title>
+<meta name="description" content="Állíts be heti célt, majd írd be, hány percet zongoráztál naponta. Ha megőriznéd a naplót, nyomtasd ki, mielőtt elhagyod az oldalt.">
+<link rel="canonical" href="https://spinoapp.com/hu/piano-practice-tracker/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="alternate" hreflang="es" href="https://spinoapp.com/piano-practice-tracker/">
+<link rel="alternate" hreflang="en" href="https://spinoapp.com/en/piano-practice-tracker/">
+<link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/piano-practice-tracker/">
+<link rel="alternate" hreflang="de" href="https://spinoapp.com/de/piano-practice-tracker/">
+<link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/piano-practice-tracker/">
+<link rel="alternate" hreflang="x-default" href="https://spinoapp.com/piano-practice-tracker/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SPino">
+<meta property="og:url" content="https://spinoapp.com/hu/piano-practice-tracker/">
+<meta property="og:locale" content="hu_HU">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ca_ES">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:title" content="Zongoragyakorlási napló · SPino">
+<meta property="og:description" content="Állíts be heti célt, majd írd be, hány percet zongoráztál naponta. Ha megőriznéd a naplót, nyomtasd ki, mielőtt elhagyod az oldalt.">
+<meta property="og:image" content="https://spinoapp.com/img/feature.png">
+<meta property="og:image:alt" content="Zongoragyakorlási napló · SPino">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Zongoragyakorlási napló · SPino">
+<meta name="twitter:description" content="Állíts be heti célt, majd írd be, hány percet zongoráztál naponta. Ha megőriznéd a naplót, nyomtasd ki, mielőtt elhagyod az oldalt.">
+<meta name="twitter:image" content="https://spinoapp.com/img/feature.png">
+<meta name="twitter:image:alt" content="Zongoragyakorlási napló · SPino">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://spinoapp.com/hu/piano-practice-tracker/#webpage","url":"https://spinoapp.com/hu/piano-practice-tracker/","name":"Zongoragyakorlási napló · SPino","description":"Állíts be heti célt, majd írd be, hány percet zongoráztál naponta. Ha megőriznéd a naplót, nyomtasd ki, mielőtt elhagyod az oldalt.","inLanguage":"hu","isPartOf":{"@id":"https://spinoapp.com/#website"},"mentions":{"@id":"https://spinoapp.com/#app","@type":"SoftwareApplication","name":"SPino","url":"https://spinoapp.com/"},"mainEntity":{"@type":"LearningResource","@id":"https://spinoapp.com/hu/piano-practice-tracker/#exercise","name":"Zongoragyakorlási napló","description":"Állíts be heti célt, majd írd be, hány percet zongoráztál naponta. Ha megőriznéd a naplót, nyomtasd ki, mielőtt elhagyod az oldalt.","inLanguage":"hu","isAccessibleForFree":true,"learningResourceType":"exercise","mainEntityOfPage":{"@id":"https://spinoapp.com/hu/piano-practice-tracker/#webpage"},"hasPart":{"@type":"Question","name":"Mennyit gyakoroljak naponta?","acceptedAnswer":{"@type":"Answer","text":"Oszd el a heti célt a gyakorlásra szánt napok számával. Ha öt nap alatt 100 percet szeretnél gyakorolni, tervezz napi 20 percet. Jegyezd fel, melyik ütem ment már könnyen, és hol kezded holnap."}}}}</script>
+<link rel="icon" href="../../img/icon-64.png">
+<link rel="apple-touch-icon" href="../../img/icon.png">
+<script>
+(() => {
+  const root = document.documentElement, key = 'spino.site.theme';
+  function apply(theme) {
+    const light = theme === 'light';
+    root.dataset.theme = light ? 'light' : 'dark';
+    document.querySelectorAll('.theme-toggle').forEach(button => {
+      button.title = light ? button.dataset.dark : button.dataset.light;
+      button.setAttribute('aria-label', button.title);
+    });
+  }
+  function restore() {
+    try { apply(localStorage.getItem(key)); } catch { apply(root.dataset.theme); }
+  }
+  restore();
+  document.addEventListener('DOMContentLoaded', () => {
+    apply(root.dataset.theme);
+    document.querySelectorAll('.theme-toggle').forEach(button => button.addEventListener('click', () => {
+      apply(root.dataset.theme === 'light' ? 'dark' : 'light');
+      try { localStorage.setItem(key, root.dataset.theme); } catch {}
+    }));
+  });
+  window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+  window.addEventListener('storage', event => { if (event.key === key) restore(); });
+})();
+</script>
+<link rel="stylesheet" href="../../theme.css">
+<link rel="stylesheet" href="../../showcase.css">
+<link rel="stylesheet" href="../../study-tracker.css">
+<script defer src="../../showcase.js"></script>
+<script defer src="../../study-tracker.js"></script>
+</head>
+<body>
+<header class="masthead">
+    <nav class="shell" aria-label="SPino">
+      <a class="brand" href="/hu/"><img src="../../img/mark-128.png" width="34" height="34" alt="">SPino</a>
+      <details class="explore">
+        <summary><span>Felfedezés</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><svg class="hamburger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></summary>
+        <div class="flyout">
+          <a href="/hu/">Kezdőlap</a><a href="/hu/#features">Funkciók</a>
+          <a href="/hu/#spino-7">SPino 7</a>
+          <a href="/hu/#beta">Kottaolvasás</a>
+          <a href="/hu/#catalogue">Katalógus</a>
+          <a href="/hu/#hanon">Hanon</a><a href="/hu/journal/">Napló</a>
+          <a href="/hu/#arcade">SPino Arcade</a><a href="/hu/#faq">Súgó</a>
+        </div>
+      </details>
+      <div class="shortcuts"><a href="/hu/#features">Funkciók</a><a href="/hu/#catalogue">Katalógus</a><a href="/hu/journal/">Napló</a><a href="/hu/#spino-7">SPino 7</a></div>
+      <div class="utilities"><button class="theme-toggle" type="button" aria-label="Váltás világos módra" data-light="Váltás világos módra" data-dark="Váltás sötét módra">
+    <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <g class="theme-sun"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></g>
+      <path class="theme-moon" d="M20.9 14.1A9.2 9.2 0 0 1 9.9 3.1a9.2 9.2 0 1 0 11 11Z"/>
+    </svg>
+  </button><details class="language-picker"><summary aria-label="Magyar — Nyelv módosítása" title="Magyar"><span class="flag flag-hu" aria-hidden="true"></span></summary><div class="language-options"><a href="../../piano-practice-tracker/" lang="es" hreflang="es"><span class="flag flag-es" aria-hidden="true"></span>Español</a><a href="../../en/piano-practice-tracker/" lang="en" hreflang="en"><span class="flag flag-en" aria-hidden="true"></span>English</a><a href="../../ca/piano-practice-tracker/" lang="ca" hreflang="ca"><span class="flag flag-ca" aria-hidden="true"></span>Català</a><a href="../../de/piano-practice-tracker/" lang="de" hreflang="de"><span class="flag flag-de" aria-hidden="true"></span>Deutsch</a></div></details></div>
+      <a href="#get-spino" class="cta nav-download">Letöltés</a>
+    </nav>
+  </header>
+<main class="shell study">
+  <article>
+    <header>
+      <a href="../#practice">Ingyenes zongoragyakorlatok</a>
+      <h1>Zongoragyakorlási napló</h1>
+      <p>Állíts be heti célt, majd írd be, hány percet zongoráztál naponta. Ha megőriznéd a naplót, nyomtasd ki, mielőtt elhagyod az oldalt.</p>
+    </header>
+    <div id="exercise">
+      <noscript><p>Az interaktív gyakorlathoz engedélyezd a JavaScriptet.</p></noscript>
+      <div class="stp-tracker" role="group" aria-label="Heti zongoragyakorlás" data-remaining="Még {n} perc a célig" data-over="{n} perccel a cél felett" data-reached="Elérted a célt" data-error="Egész perceket adj meg. A napi érték 0 és 1440, a heti cél 1 és 10080 között lehet.">
+    <div class="stp-print-only"><strong>SPino · Heti zongoragyakorlás</strong><span>A hét kezdete __________________</span></div>
+    <div class="stp-header">
+      <strong class="stp-title" data-mine="Saját hetem">Mintahét</strong>
+      <label class="stp-target">Heti cél
+        <span><input class="stp-goal" type="number" inputmode="numeric" autocomplete="off" disabled required value="150" min="1" max="10080" step="1"> perc</span>
+      </label>
+    </div>
+    <div class="stp-week"><label class="stp-day">
+      <span class="stp-name">H</span>
+      <span class="stp-track" aria-hidden="true"><span style="--stp-height:66.66666666666666%"></span></span>
+      <input type="number" inputmode="numeric" min="0" max="1440" step="1" autocomplete="off" disabled
+        value="20" placeholder="0" aria-label="hétfő · perc">
+    </label><label class="stp-day">
+      <span class="stp-name">K</span>
+      <span class="stp-track" aria-hidden="true"><span style="--stp-height:100%"></span></span>
+      <input type="number" inputmode="numeric" min="0" max="1440" step="1" autocomplete="off" disabled
+        value="30" placeholder="0" aria-label="kedd · perc">
+    </label><label class="stp-day">
+      <span class="stp-name">Sze</span>
+      <span class="stp-track" aria-hidden="true"><span style="--stp-height:0%"></span></span>
+      <input type="number" inputmode="numeric" min="0" max="1440" step="1" autocomplete="off" disabled
+        value="" placeholder="0" aria-label="szerda · perc">
+    </label><label class="stp-day">
+      <span class="stp-name">Cs</span>
+      <span class="stp-track" aria-hidden="true"><span style="--stp-height:83.33333333333334%"></span></span>
+      <input type="number" inputmode="numeric" min="0" max="1440" step="1" autocomplete="off" disabled
+        value="25" placeholder="0" aria-label="csütörtök · perc">
+    </label><label class="stp-day">
+      <span class="stp-name">P</span>
+      <span class="stp-track" aria-hidden="true"><span style="--stp-height:50%"></span></span>
+      <input type="number" inputmode="numeric" min="0" max="1440" step="1" autocomplete="off" disabled
+        value="15" placeholder="0" aria-label="péntek · perc">
+    </label><label class="stp-day">
+      <span class="stp-name">Szo</span>
+      <span class="stp-track" aria-hidden="true"><span style="--stp-height:0%"></span></span>
+      <input type="number" inputmode="numeric" min="0" max="1440" step="1" autocomplete="off" disabled
+        value="" placeholder="0" aria-label="szombat · perc">
+    </label><label class="stp-day">
+      <span class="stp-name">V</span>
+      <span class="stp-track" aria-hidden="true"><span style="--stp-height:0%"></span></span>
+      <input type="number" inputmode="numeric" min="0" max="1440" step="1" autocomplete="off" disabled
+        value="" placeholder="0" aria-label="vasárnap · perc">
+    </label></div>
+    <div class="stp-summary" role="status" aria-atomic="true">
+      <div class="stp-results">
+        <span>Gyakorlási idő <strong><span class="stp-total">90</span> perc</strong></span>
+        <span class="stp-message">Még 60 perc a célig</span>
+      </div>
+      <progress class="stp-progress" aria-label="Heti cél" max="150" value="90"></progress>
+    </div>
+    <div class="stp-tools" hidden>
+      <button type="button" class="stp-reset">Hét törlése</button>
+      <button type="button" class="stp-example" hidden>Mintahét</button>
+      <button type="button" class="stp-print">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 13h12v8H6zM16 10.5h2"/></svg>Nyomtatás
+      </button>
+    </div>
+    <p class="stp-hint" hidden>Írd be, hány percet gyakoroltál naponta. Kilépés előtt nyomtasd ki a hetet. A bejegyzéseket nem mentjük.</p>
+  </div>
+    </div>
+    <section class="study-tip"><h2>Mennyit gyakoroljak naponta?</h2><p>Oszd el a heti célt a gyakorlásra szánt napok számával. Ha öt nap alatt 100 percet szeretnél gyakorolni, tervezz napi 20 percet. Jegyezd fel, melyik ütem ment már könnyen, és hol kezded holnap.</p></section>
+  </article>
+  <section id="get-spino">
+    <div><h2>A SPino ingyenes letöltése</h2><p>A SPinóban darabonként mentheted a gyakorlásaidat, és összevetheted az időt a heti céloddal.</p></div>
+    <div class="practice-stores">
+    <a class="cta" href="https://play.google.com/store/apps/details?id=com.miguecoll.spino&amp;referrer=utm_source%3Dspinoapp.com%26utm_medium%3Dreferral%26utm_campaign%3Dspino_tracker">Google Play <small>Android</small></a>
+    <a class="cta" href="https://apps.apple.com/app/apple-store/id6828008840?pt=129697450&amp;ct=spino_tracker&amp;mt=8">App Store <small>iPhone · iPad</small></a>
+  </div>
+  </section>
+  <section id="practice" aria-labelledby="practice-title">
+    <h2 id="practice-title">Ingyenes zongoragyakorlatok</h2>
+    <div><a href="../piano-sight-reading/">Olvass nyolc hangot <span aria-hidden="true">→</span></a><a href="../annotate-sheet-music/">Írj ujjrendet <span aria-hidden="true">→</span></a><a href="../hanon-exercises/">Játssz Hanont <span aria-hidden="true">→</span></a></div>
+  </section>
+</main>
+</body>
+</html>

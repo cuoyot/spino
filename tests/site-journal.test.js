@@ -38,6 +38,24 @@ function links(node, url) {
     .map(a => new URL(a.getAttribute('href'), url).href);
 }
 
+const authorUrl = journal('es') + '#miguel-coll';
+const author = { '@type':'Person', '@id':authorUrl, url:authorUrl, name:'Miguel Coll' };
+
+function checkPosting(post, item, lang) {
+  const url = journal(lang, item.id);
+  assert.equal(post['@type'], 'BlogPosting', url);
+  assert.equal(post['@id'], url + '#post', url);
+  assert.equal(post.mainEntityOfPage['@id'], url + '#webpage', url);
+  assert.equal(post.url, url);
+  assert.equal(post.inLanguage, item[lang] ? lang : item.en ? 'en' : 'es', url);
+  assert.deepEqual(post.author, author, url);
+  assert.equal(post.headline, story(item, lang).title, url);
+  assert.equal(post.description, story(item, lang).paragraphs[0], url);
+  assert.equal(post.image, origin + '/img/journal/' + item.id + '.svg', url);
+  assert.equal(post.datePublished, item.date, 'Never infer a full publication date from a month or a recollection');
+  assert.equal(post.dateModified, undefined, url);
+}
+
 function checkMetadata(doc, lang, entry) {
   const url = journal(lang, entry?.id);
   const title = entry ? story(entry, lang).title : journalCopy(lang).heading;
@@ -77,23 +95,45 @@ function checkMetadata(doc, lang, entry) {
   }
   const meta = key => elements(doc, 'meta').find(m => (m.getAttribute('name') || m.getAttribute('property')) === key)?.getAttribute('content');
   assert.equal(meta('description'), description, url);
+  assert.equal(meta('author'), author.name, url);
+  assert.equal(meta('article:published_time'), entry?.date, url);
   assert.equal(meta('og:url'), url);
   assert.equal(meta('og:type'), entry ? 'article' : 'website', url);
   const data = elements(doc, 'script').filter(s => s.getAttribute('type') === 'application/ld+json')
     .map(s => JSON.parse(s.textContent)).flatMap(data => data['@graph'] || data);
   const schema = data.find(item => item['@type'] === (entry ? 'BlogPosting' : 'Blog'));
   assert.equal(schema?.url, url, url);
-  assert.equal(schema.inLanguage, lang, url);
-  assert.equal(schema.author.name, 'Miguel Coll', url);
+  assert.deepEqual(schema.author, author, url);
   assert.equal(schema.description, description, url);
+  const webpage = data.find(item => item['@type'] === (entry ? 'WebPage' : 'CollectionPage'));
+  assert.equal(webpage.url, url);
+  assert.equal(webpage['@id'], url + '#webpage');
+  assert.equal(webpage.inLanguage, lang);
+  assert.equal(webpage.isPartOf['@id'], origin + '/#website');
+  assert.equal(webpage.about['@id'], origin + '/#app');
+  assert.equal(webpage.mainEntity['@id'], schema['@id']);
+  assert.equal(schema.mainEntityOfPage['@id'], webpage['@id']);
   if (entry) {
-    assert.equal(schema.headline, title, url);
+    checkPosting(schema, entry, lang);
     assert.equal(schema.isPartOf.url, journal(lang), url);
-    assert.equal(schema.datePublished, entry.date, 'Never infer a full publication date from a month or a recollection');
+    assert.equal(schema.isPartOf['@id'], journal(lang) + '#blog', url);
+    assert.equal(schema.articleBody, story(entry, lang).paragraphs.join('\n\n'), url);
+    const byline = elements(doc, 'a').find(a => a.getAttribute('rel') === 'author');
+    assert.equal(text(byline), author.name, url);
+    assert.equal(new URL(byline.getAttribute('href'), url).href, journal(lang) + '#miguel-coll', url);
+    const svg = new DOMParser().parseFromString(read(new URL(schema.image).pathname), 'image/svg+xml');
+    assert.equal(svg.documentElement.namespaceURI, 'http://www.w3.org/2000/svg');
+    assert.equal(svg.documentElement.getAttribute('viewBox'), '0 0 400 320');
+    const visible = elements(elements(doc, 'article')[0], 'svg')[0];
+    const paths = node => elements(node, 'path').map(path => path.getAttribute('d'));
+    assert.deepEqual(paths(svg), paths(visible), 'Structured image must match the illustrated cover');
   } else {
+    assert.equal(schema['@id'], url + '#blog', url);
     assert.equal(schema.name, title, url);
-    assert.deepEqual(schema.blogPost.map(post => [post.headline, post.url]),
-      entries.map(item => [story(item, lang).title, journal(lang, item.id)]));
+    assert.equal(schema.inLanguage, lang, url);
+    assert.equal(text(doc.getElementById('miguel-coll')), author.name, url);
+    assert.equal(schema.blogPost.length, entries.length);
+    schema.blogPost.forEach((post, index) => checkPosting(post, entries[index], lang));
   }
 }
 

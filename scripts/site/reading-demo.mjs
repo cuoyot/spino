@@ -1,10 +1,10 @@
+import {practiceLink, storeButtons} from './practice-links.mjs';
 import { escapeHtml as esc } from './seo.mjs';
 
 const copy = {
   es: {
     title: 'Lectura de partituras',
     intro: 'En estos ejemplos puedes mostrar u ocultar las pistas sobre notas, intervalos y ritmo. En tu cuaderno, elige entre 28 niveles de dificultad.',
-    download: 'Descargar para Android',
     example: 'Prueba estos ejemplos', hints: 'Pistas', labels: ['Notas', 'Intervalos', 'Ritmo'],
     names: ['Do', 'Re', 'Mi', 'Fa', 'Sol'], and: 'y', ordinal: '.ª',
     tips: ['Busca el Do en la línea corta bajo el pentagrama. Oculta las pistas e intenta encontrarlo otra vez.',
@@ -14,7 +14,6 @@ const copy = {
   en: {
     title: 'Reading sheet music',
     intro: 'Show or hide hints for notes, intervals and rhythm in these examples. In your notebook, choose from 28 difficulty levels.',
-    download: 'Download for Android',
     example: 'Try these examples', hints: 'Hints', labels: ['Notes', 'Intervals', 'Rhythm'],
     names: ['C', 'D', 'E', 'F', 'G'], and: '&', ordinal: '',
     tips: ['Find middle C on the short line below the staff. Hide the hints and try to find it again.',
@@ -24,7 +23,6 @@ const copy = {
   ca: {
     title: 'Lectura de partitures',
     intro: 'En aquests exemples pots mostrar o amagar les pistes sobre notes, intervals i ritme. Al teu quadern, tria entre 28 nivells de dificultat.',
-    download: 'Descarrega per a Android',
     example: 'Prova aquests exemples', hints: 'Pistes', labels: ['Notes', 'Intervals', 'Ritme'],
     names: ['Do', 'Re', 'Mi', 'Fa', 'Sol'], and: 'i', ordinal: 'a',
     tips: ['Cerca el Do a la línia curta sota el pentagrama. Amaga les pistes i prova de tornar-lo a trobar.',
@@ -34,7 +32,6 @@ const copy = {
   de: {
     title: 'Notenlesen',
     intro: 'Blende in diesen Beispielen Hinweise zu Noten, Intervallen und Rhythmus ein oder aus. In deinem Übungsheft stehen 28 Schwierigkeitsstufen zur Wahl.',
-    download: 'Für Android herunterladen',
     example: 'Probiere die Beispiele aus', hints: 'Hilfen', labels: ['Noten', 'Intervalle', 'Rhythmus'],
     names: ['C', 'D', 'E', 'F', 'G'], and: '+', ordinal: '',
     tips: ['Suche das mittlere C auf der kurzen Hilfslinie unter dem System. Blende die Hilfen aus und finde es erneut.',
@@ -44,7 +41,6 @@ const copy = {
   hu: {
     title: 'Kottaolvasás',
     intro: 'A példákban be- és kikapcsolhatod a hangokhoz, hangközökhöz és ritmushoz tartozó tippeket. A naplódban 28 nehézségi szint közül választhatsz.',
-    download: 'Letöltés Androidra',
     example: 'Próbáld ki a példákat', hints: 'Súgó', labels: ['Hangok', 'Hangközök', 'Ritmus'],
     names: ['C', 'D', 'E', 'F', 'G'], and: 'és', ordinal: '',
     tips: ['Keresd meg a középső C-t a vonalrendszer alatti rövid pótvonalon. Kapcsold ki a súgót, és keresd meg újra.',
@@ -129,8 +125,10 @@ export function readingDemo(t, stable) {
       <label for="rd-hints">${esc(c.hints)}<span aria-hidden="true"></span></label>
       ${c.tips.map((tip,i) => `<div id="rd-panel-${i}" class="rd-panel">${score(c,i)}<p>${esc(tip)}</p></div>`).join('')}
     </fieldset>
-    <div class="rd-download"><a class="cta" href="${esc(file)}" download>
-      <svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
-      ${esc(c.download)}</a><small>APK · ${esc(stable.version)} (${stable.build})</small></div>
+    <div class="rd-download">
+      ${practiceLink(t.lang, 'reading')}
+      ${storeButtons('demo')}
+      <a href="${esc(file)}" download>Android APK · ${esc(stable.version)} (${stable.build})</a>
+    </div>
   </section>`;
 }

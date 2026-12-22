@@ -1,3 +1,38 @@
+#practice,#get-spino{border-top:1px solid var(--line)}
+#practice h2,#get-spino h2,.study-tip h2{font-size:clamp(23px,2.4vw,32px);line-height:1.16}
+#practice>div{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 24px;margin-top:18px}
+#practice a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:50px;border-bottom:1px solid var(--line);font-size:17px;font-weight:550}
+#practice a span{font-size:23px}
+.practice-stores{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.practice-stores a.cta{display:flex;flex-direction:column;gap:1px;min-width:132px;border-radius:14px;font-weight:640;line-height:1.25}
+.practice-stores a.cta small{color:white;font-size:12px;font-weight:450}
+#catalogue .practice-stores{margin-block:20px 10px}
+#catalogue a[download],#beta a[download]{font-size:14px}
+.study article{display:grid;grid-template-columns:2fr 3fr;gap:clamp(30px,4vw,56px);align-items:center;overflow-wrap:anywhere;hyphens:auto}
+.study article>header{align-self:end}
+.study article>header>a{display:inline-block;font-size:15px;font-weight:600;margin-bottom:16px}
+.study h1{hyphens:manual;font-size:clamp(38px,4.6vw,67px);line-height:1.02;letter-spacing:-.05em}
+.study article>header p{font-size:clamp(18px,1.5vw,21px);line-height:1.48;margin-top:18px}
+.study #exercise{grid-column:2;grid-row:1/3;min-width:0}
+.study-tip{align-self:start}
+.study-tip p,#get-spino p{color:var(--muted);max-width:60ch;margin-top:12px}
+.study #get-spino{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:22px;padding-block:36px}
+.study #get-spino>div:first-child{flex:1 1 50%}
+.study #practice>div{grid-template-columns:repeat(3,1fr)}
+@media(max-width:900px){
+  .study article{grid-template-columns:100%;gap:24px;padding-top:22px}
+  .study.shell{max-width:660px}
+  .study #exercise{grid-column:auto;grid-row:auto}
+  .study article>header>a{margin-bottom:10px}
+  .study article>header p{margin-top:12px}
+  #practice>div,.study #practice>div{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:560px){
+  #practice>div,.study #practice>div{grid-template-columns:100%;gap:0}
+  .practice-stores{width:100%}
+  .practice-stores a.cta,#beta .rd-download .practice-stores a.cta{flex:1 1 114px;min-width:0;padding:10px 8px;font-size:15px}
+}
+
 .flag-de{background:linear-gradient(#171717 33.33%,#ce2028 33.33% 66.66%,#ffce36 66.66%)}.flag-hu{background:linear-gradient(#ce293e 33.33%,#fff 33.33% 66.66%,#477050 66.66%)}.language-picker{position:relative;z-index:5}.language-picker summary{list-style:none;cursor:pointer;border:1px solid #615b72;border-radius:10px;padding:10px;display:flex;align-items:center;background:#29263a}.language-picker summary::-webkit-details-marker{display:none}.language-picker summary:focus-visible,.language-picker a:focus-visible{outline:3px solid #ffdf69;outline-offset:3px}.language-options{position:absolute;right:0;top:100%;margin-top:8px;min-width:160px;background:#29263a;border:1px solid #615b72;border-radius:12px;padding:5px;box-shadow:0 8px 24px #0005}.language-options a{display:flex;align-items:center;gap:10px;color:#fff5ee;text-decoration:none;padding:10px;border-radius:7px;white-space:nowrap}.language-options a:hover{background:#454057}.flag{display:inline-block;width:30px;height:21px;border-radius:3px;box-shadow:0 0 0 1px #ffffff40;flex-shrink:0}.flag-es{background:linear-gradient(#b72730 25%,#ffd451 25% 75%,#b72730 75%)}.flag-ca{background:repeating-linear-gradient(to bottom,#f5ce43 0 11.11%,#c9353d 11.11% 22.22%)}.flag-en{background:linear-gradient(90deg,transparent 41%,#c83041 41% 59%,transparent 59%),linear-gradient(transparent 35%,#c83041 35% 65%,transparent 65%),linear-gradient(90deg,transparent 32%,#fff 32% 68%,transparent 68%),linear-gradient(transparent 25%,#fff 25% 75%,transparent 75%),linear-gradient(33deg,transparent 43%,#fff 43% 48%,#c83041 48% 52%,#fff 52% 57%,transparent 57%),linear-gradient(-33deg,transparent 43%,#fff 43% 48%,#c83041 48% 52%,#fff 52% 57%,transparent 57%),#253d88}
 .release-open,.release-dialog button{font:inherit;min-height:44px;cursor:pointer;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);padding:8px 14px}.release-open{color:var(--accent)}.release-dialog{width:min(850px,calc(100% - 24px));max-height:85dvh;padding:0;border:1px solid var(--line);border-radius:20px;background:var(--panel);color:var(--text);overflow:hidden}.release-dialog[open]{display:flex;flex-direction:column}.release-dialog::backdrop{background:#000a}.release-dialog header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;border-bottom:1px solid var(--line);flex:none}.release-dialog h2{font-size:22px;margin:0}.release-dialog header button{min-width:44px;font-size:26px;padding:0;flex:none}.release-body{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:0 20px 20px}.release-body>p{color:var(--muted)}.release-dialog details{border-bottom:1px solid var(--line);padding:12px 0}.release-dialog summary{cursor:pointer;min-height:44px;align-content:center;font-weight:650}.release-dialog p,.release-dialog li{overflow-wrap:anywhere}.release-dialog code{font-size:.9em}.release-open:focus-visible,.release-dialog :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 /* SPino public product pages. The hash selects a chapter even with scripting disabled. */
@@ -46,8 +81,8 @@ summary::-webkit-details-marker{display:none}
 main{min-height:calc(100svh - 163px);overflow-wrap:anywhere}
 main:where(:not(.journal))>*{padding-block:clamp(30px,5vw,70px)}
 @supports selector(main:has(:target)){
-  main:has(> #home)>:not(#home,#downloads,#spino-7):not(:target):not(:has(:target)),
-  main:has(> #home):has(>:not(#home,#downloads,#spino-7):target,>:not(#home,#downloads,#spino-7) :target)>:is(#home,#downloads,#spino-7){display:none!important}
+  main:has(> #home)>:not(#home,#downloads,#spino-7,#practice):not(:target):not(:has(:target)),
+  main:has(> #home):has(>:not(#home,#downloads,#spino-7,#practice):target,>:not(#home,#downloads,#spino-7,#practice) :target)>:is(#home,#downloads,#spino-7,#practice){display:none!important}
 }
 .hero{display:grid;grid-template-columns:42% 55%;align-items:center;justify-content:space-between;padding-block:clamp(52px,7vw,105px);min-height:min(715px,82svh)}
 .pitch h1{font-size:clamp(48px,6.1vw,79px);letter-spacing:-.062em;line-height:1.02;font-weight:720}

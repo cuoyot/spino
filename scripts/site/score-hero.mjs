@@ -19,7 +19,7 @@ const icon = (name, x, y, size) => scoreIcon(name).replace('<svg ', `<svg x="${x
 // edition (2017/01/19-75). Keep the original PDF preview intact underneath.
 function page(t) {
   return `<g transform="translate(74 0) scale(.925)">
-    <image href="${t.root}img/menuet-bwv-anh-114.png" width="1061" height="1500"/>
+    <image href="${t.root}img/menuet-bwv-anh-114.webp" width="1061" height="1500"/>
     <g fill="${blue}" text-anchor="middle" font-size="33" font-weight="700" stroke="white" stroke-width="3" paint-order="stroke fill">
       ${[225,269,297,326,355,396].map((x,i) => `<text x="${x}" y="${158 - Math.min(i,4)*2}">${[5,1,2,3,4,5][i]}</text>`).join('')}
     </g>

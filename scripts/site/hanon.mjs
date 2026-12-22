@@ -1,3 +1,4 @@
+import {practiceLink} from './practice-links.mjs';
 import { HANON } from '../../src/companion/warmups.js';
 
 const copy = {
@@ -61,7 +62,7 @@ export function hanon(t) {
   const video = t.root+'media/hanon-warmups-2026-10-20';
   return `<section id="hanon" class="hanon-demo" aria-labelledby="hanon-title">
     <div class="hn-lead"><div><h2 id="hanon-title">${t.hanon.title}</h2><p>${c.intro}</p></div>
-      <figure><video controls playsinline preload="none" width="1920" height="804" poster="${video}.jpg" aria-label="${t.hanon.label}" aria-describedby="hanon-caption"><source src="${video}.mp4" type="video/mp4"><a href="${video}.mp4">${t.hanon.fallback}</a></video><figcaption id="hanon-caption"><span>${t.hanon.caption}</span><a href="${video}-credits.txt">${t.hanon.credits}</a></figcaption></figure>
+      <figure><video controls playsinline preload="none" width="1920" height="804" data-poster="${video}.jpg" aria-label="${t.hanon.label}" aria-describedby="hanon-caption"><source src="${video}.mp4" type="video/mp4"><a href="${video}.mp4">${t.hanon.fallback}</a></video><figcaption id="hanon-caption"><span>${t.hanon.caption}</span><a href="${video}-credits.txt">${t.hanon.credits}</a></figcaption></figure>
     </div>
     <div class="hn-demo">
       <div><h3>${c.title}</h3><p>${c.challenge}</p></div>
@@ -70,6 +71,7 @@ export function hanon(t) {
         ${fingering(c,0)}${fingering(c,1)}<p>${c.key}</p>
       </fieldset>
     </div>
+    <p>${practiceLink(t.lang, "hanon")}</p>
     <h3 class="hn-listen">${c.listen}</h3>
     <ol class="hn-tips">${c.tips.map(([label,body])=>`<li><h4>${label}</h4><p>${body}</p></li>`).join('')}</ol>
     <div class="hn-app"><div><h3>${c.app}</h3><p>${c.guide}</p></div><a class="cta" href="#downloads">${({en:'Download',es:'Descargar',ca:'Descarrega',de:'Download',hu:'Letöltés'})[t.lang]} SPino</a></div>

@@ -143,7 +143,14 @@ document.querySelector('.difficulty-picker').addEventListener('focusout',event=>
 
 function protectionFeedback(result,label){return label+' · '+(result.lifeLost?t('heart hit','corazón golpeado'):t('protected','protegido')+' · '+result.mistakes+'/'+result.limit);}
 
-for(const instrument of instruments)loadInstrument(instrument.id);
+// The opening phrase always uses piano. Prioritize it, then load one bank at a
+// time for later intermissions so the menu avoids fetching all 259 samples.
+$('start').addEventListener('click', async () => {
+  await loadPiano();
+  for (const {id} of instruments) {
+    if (id !== 'piano') await loadInstrument(id);
+  }
+}, {once:true});
 
 const midi=createMidi(note=>{if($('midi-dialog').open){$('midi-test-note').textContent=t('Note received','Nota recibida')+': '+pitchName(note,true);return;}if(document.querySelector('[data-midi="'+note+'"]'))input(note);},(enabled,count,devices=[],selected)=>{
  $('midi-toggle').setAttribute('aria-pressed',String(enabled));$('midi-toggle').classList.toggle('connected',enabled);

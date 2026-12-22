@@ -192,6 +192,7 @@ footer.shell>span:last-child { flex-basis:100%;font-size:13px }
 .arcade-privacy h1 { font-size:clamp(36px,5vw,58px);margin-bottom:20px }
 .arcade-privacy h2 { font-size:26px;margin:36px 0 12px }
 .arcade-privacy p { line-height:1.65 }
+.arcade-privacy p a { text-decoration:underline; text-underline-offset:.18em }
 @media (max-width:1000px) {
   .masthead nav { gap:14px }
   .pitch .actions .cta { padding-inline:17px }

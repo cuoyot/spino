@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piano practice tracker · SPino</title>
+<meta name="description" content="Set a weekly goal and enter the minutes you played each day. Print your log before leaving the page to keep a copy.">
+<link rel="canonical" href="https://spinoapp.com/en/piano-practice-tracker/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="alternate" hreflang="es" href="https://spinoapp.com/piano-practice-tracker/">
+<link rel="alternate" hreflang="en" href="https://spinoapp.com/en/piano-practice-tracker/">
+<link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/piano-practice-tracker/">
+<link rel="alternate" hreflang="de" href="https://spinoapp.com/de/piano-practice-tracker/">
+<link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/piano-practice-tracker/">
+<link rel="alternate" hreflang="x-default" href="https://spinoapp.com/piano-practice-tracker/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SPino">
+<meta property="og:url" content="https://spinoapp.com/en/piano-practice-tracker/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="ca_ES">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="hu_HU">
+<meta property="og:title" content="Piano practice tracker · SPino">
+<meta property="og:description" content="Set a weekly goal and enter the minutes you played each day. Print your log before leaving the page to keep a copy.">
+<meta property="og:image" content="https://spinoapp.com/img/feature.png">
+<meta property="og:image:alt" content="Piano practice tracker · SPino">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Piano practice tracker · SPino">
+<meta name="twitter:description" content="Set a weekly goal and enter the minutes you played each day. Print your log before leaving the page to keep a copy.">
+<meta name="twitter:image" content="https://spinoapp.com/img/feature.png">
+<meta name="twitter:image:alt" content="Piano practice tracker · SPino">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://spinoapp.com/en/piano-practice-tracker/#webpage","url":"https://spinoapp.com/en/piano-practice-tracker/","name":"Piano practice tracker · SPino","description":"Set a weekly goal and enter the minutes you played each day. Print your log before leaving the page to keep a copy.","inLanguage":"en","isPartOf":{"@id":"https://spinoapp.com/#website"},"mentions":{"@id":"https://spinoapp.com/#app","@type":"SoftwareApplication","name":"SPino","url":"https://spinoapp.com/"},"mainEntity":{"@type":"LearningResource","@id":"https://spinoapp.com/en/piano-practice-tracker/#exercise","name":"Piano practice tracker","description":"Set a weekly goal and enter the minutes you played each day. Print your log before leaving the page to keep a copy.","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"exercise","mainEntityOfPage":{"@id":"https://spinoapp.com/en/piano-practice-tracker/#webpage"},"hasPart":{"@type":"Question","name":"How much should I practise each day?","acceptedAnswer":{"@type":"Answer","text":"Work backwards from the days you have. For a 100-minute week with five practice days, plan 20 minutes each. After each session, write down the last bar you played comfortably and the bar to start with tomorrow."}}}}</script>
+<link rel="icon" href="../../img/icon-64.png">
+<link rel="apple-touch-icon" href="../../img/icon.png">
+<script>
+(() => {
+  const root = document.documentElement, key = 'spino.site.theme';
+  function apply(theme) {
+    const light = theme === 'light';
+    root.dataset.theme = light ? 'light' : 'dark';
+    document.querySelectorAll('.theme-toggle').forEach(button => {
+      button.title = light ? button.dataset.dark : button.dataset.light;
+      button.setAttribute('aria-label', button.title);
+    });
+  }
+  function restore() {
+    try { apply(localStorage.getItem(key)); } catch { apply(root.dataset.theme); }
+  }
+  restore();
+  document.addEventListener('DOMContentLoaded', () => {
+    apply(root.dataset.theme);
+    document.querySelectorAll('.theme-toggle').forEach(button => button.addEventListener('click', () => {
+      apply(root.dataset.theme === 'light' ? 'dark' : 'light');
+      try { localStorage.setItem(key, root.dataset.theme); } catch {}
+    }));
+  });
+  window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+  window.addEventListener('storage', event => { if (event.key === key) restore(); });
+})();
+</script>
+<link rel="stylesheet" href="../../theme.css">
+<link rel="stylesheet" href="../../showcase.css">
+<link rel="stylesheet" href="../../study-tracker.css">
+<script defer src="../../showcase.js"></script>
+<script defer src="../../study-tracker.js"></script>
+</head>
+<body>
+<header class="masthead">
+    <nav class="shell" aria-label="SPino">
+      <a class="brand" href="/en/"><img src="../../img/mark-128.png" width="34" height="34" alt="">SPino</a>
+      <details class="explore">
+        <summary><span>Explore</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><svg class="hamburger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></summary>
+        <div class="flyout">
+          <a href="/en/">Home</a><a href="/en/#features">Features</a>
+          <a href="/en/#spino-7">SPino 7</a>
+          <a href="/en/#beta">Reading sheet music</a>
+          <a href="/en/#catalogue">Catalogue</a>
+          <a href="/en/#hanon">Hanon</a><a href="/en/journal/">Journal</a>
+          <a href="/en/#arcade">SPino Arcade</a><a href="/en/#faq">Help</a>
+        </div>
+      </details>
+      <div class="shortcuts"><a href="/en/#features">Features</a><a href="/en/#catalogue">Catalogue</a><a href="/en/journal/">Journal</a><a href="/en/#spino-7">SPino 7</a></div>
+      <div class="utilities"><button class="theme-toggle" type="button" aria-label="Switch to light mode" data-light="Switch to light mode" data-dark="Switch to dark mode">
+    <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <g class="theme-sun"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></g>
+      <path class="theme-moon" d="M20.9 14.1A9.2 9.2 0 0 1 9.9 3.1a9.2 9.2 0 1 0 11 11Z"/>
+    </svg>
+  </button><details class="language-picker"><summary aria-label="English — Change language" title="English"><span class="flag flag-en" aria-hidden="true"></span></summary><div class="language-options"><a href="../../piano-practice-tracker/" lang="es" hreflang="es"><span class="flag flag-es" aria-hidden="true"></span>Español</a><a href="../../ca/piano-practice-tracker/" lang="ca" hreflang="ca"><span class="flag flag-ca" aria-hidden="true"></span>Català</a><a href="../../de/piano-practice-tracker/" lang="de" hreflang="de"><span class="flag flag-de" aria-hidden="true"></span>Deutsch</a><a href="../../hu/piano-practice-tracker/" lang="hu" hreflang="hu"><span class="flag flag-hu" aria-hidden="true"></span>Magyar</a></div></details></div>
+      <a href="#get-spino" class="cta nav-download">Download</a>
+    </nav>
+  </header>
+<main class="shell study">
+  <article>
+    <header>
+      <a href="../#practice">Free piano practice tools</a>
+      <h1>Piano practice tracker</h1>
+      <p>Set a weekly goal and enter the minutes you played each day. Print your log before leaving the page to keep a copy.</p>
+    </header>
+    <div id="exercise">
+      <noscript><p>Enable JavaScript to interact with this exercise.</p></noscript>
+      <div class="stp-tracker" role="group" aria-label="Weekly piano practice" data-remaining="{n} min to go" data-over="{n} min above goal" data-reached="Goal reached" data-error="Use whole minutes. Enter 0–1440 per day and 1–10080 for the weekly goal.">
+    <div class="stp-print-only"><strong>SPino · Weekly piano practice</strong><span>Week of __________________</span></div>
+    <div class="stp-header">
+      <strong class="stp-title" data-mine="Your week">Example week</strong>
+      <label class="stp-target">Weekly goal
+        <span><input class="stp-goal" type="number" inputmode="numeric" autocomplete="off" disabled required value="150" min="1" max="10080" step="1"> min</span>
+      </label>
+    </div>
+    <div class="stp-week"><label class="stp-day">
+      <span class="stp-name">Mon</span>
+      <span class="stp-track" aria-hidden="true"><span style="--stp-height:66.66666666666666%"></span></span>
+      <input type="number" inputmode="numeric" min="0" max="1440" step="1" autocomplete="off" disabled
+        value="20" placeholder="0" aria-label="Monday · min">
+    </label><label class="stp-day">
+      <span class="stp-name">Tue</span>
+      <span class="stp-track" aria-hidden="true"><span style="--stp-height:100%"></span></span>
+      <input type="number" inputmode="numeric" min="0" max="1440" step="1" autocomplete="off" disabled
+        value="30" placeholder="0" aria-label="Tuesday · min">
+    </label><label class="stp-day">
+      <span class="stp-name">Wed</span>
+      <span class="stp-track" aria-hidden="true"><span style="--stp-height:0%"></span></span>
+      <input type="number" inputmode="numeric" min="0" max="1440" step="1" autocomplete="off" disabled
+        value="" placeholder="0" aria-label="Wednesday · min">
+    </label><label class="stp-day">
+      <span class="stp-name">Thu</span>
+      <span class="stp-track" aria-hidden="true"><span style="--stp-height:83.33333333333334%"></span></span>
+      <input type="number" inputmode="numeric" min="0" max="1440" step="1" autocomplete="off" disabled
+        value="25" placeholder="0" aria-label="Thursday · min">
+    </label><label class="stp-day">
+      <span class="stp-name">Fri</span>
+      <span class="stp-track" aria-hidden="true"><span style="--stp-height:50%"></span></span>
+      <input type="number" inputmode="numeric" min="0" max="1440" step="1" autocomplete="off" disabled
+        value="15" placeholder="0" aria-label="Friday · min">
+    </label><label class="stp-day">
+      <span class="stp-name">Sat</span>
+      <span class="stp-track" aria-hidden="true"><span style="--stp-height:0%"></span></span>
+      <input type="number" inputmode="numeric" min="0" max="1440" step="1" autocomplete="off" disabled
+        value="" placeholder="0" aria-label="Saturday · min">
+    </label><label class="stp-day">
+      <span class="stp-name">Sun</span>
+      <span class="stp-track" aria-hidden="true"><span style="--stp-height:0%"></span></span>
+      <input type="number" inputmode="numeric" min="0" max="1440" step="1" autocomplete="off" disabled
+        value="" placeholder="0" aria-label="Sunday · min">
+    </label></div>
+    <div class="stp-summary" role="status" aria-atomic="true">
+      <div class="stp-results">
+        <span>Practice time <strong><span class="stp-total">90</span> min</strong></span>
+        <span class="stp-message">60 min to go</span>
+      </div>
+      <progress class="stp-progress" aria-label="Weekly goal" max="150" value="90"></progress>
+    </div>
+    <div class="stp-tools" hidden>
+      <button type="button" class="stp-reset">Clear week</button>
+      <button type="button" class="stp-example" hidden>Example week</button>
+      <button type="button" class="stp-print">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 13h12v8H6zM16 10.5h2"/></svg>Print
+      </button>
+    </div>
+    <p class="stp-hint" hidden>Enter minutes for each day. Print your week before leaving. Entries are not saved.</p>
+  </div>
+    </div>
+    <section class="study-tip"><h2>How much should I practise each day?</h2><p>Work backwards from the days you have. For a 100-minute week with five practice days, plan 20 minutes each. After each session, write down the last bar you played comfortably and the bar to start with tomorrow.</p></section>
+  </article>
+  <section id="get-spino">
+    <div><h2>Get SPino for free</h2><p>In SPino, save sessions by piece and compare your practice time with your weekly goal.</p></div>
+    <div class="practice-stores">
+    <a class="cta" href="https://play.google.com/store/apps/details?id=com.miguecoll.spino&amp;referrer=utm_source%3Dspinoapp.com%26utm_medium%3Dreferral%26utm_campaign%3Dspino_tracker">Google Play <small>Android</small></a>
+    <a class="cta" href="https://apps.apple.com/app/apple-store/id6828008840?pt=129697450&amp;ct=spino_tracker&amp;mt=8">App Store <small>iPhone · iPad</small></a>
+  </div>
+  </section>
+  <section id="practice" aria-labelledby="practice-title">
+    <h2 id="practice-title">Free piano practice tools</h2>
+    <div><a href="../piano-sight-reading/">Read eight notes <span aria-hidden="true">→</span></a><a href="../annotate-sheet-music/">Mark a score <span aria-hidden="true">→</span></a><a href="../hanon-exercises/">Play Hanon No. 1 <span aria-hidden="true">→</span></a></div>
+  </section>
+</main>
+</body>
+</html>

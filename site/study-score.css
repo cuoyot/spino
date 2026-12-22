@@ -1,0 +1,98 @@
+.sap-exercise {
+  container-type: inline-size;
+  background: var(--panel, #f3f6fa);
+  border: 1px solid var(--line, #d6deea);
+  border-radius: 20px;
+  overflow: hidden;
+  color: var(--text, #192941);
+  box-shadow: 0 8px 26px #152b5010;
+  text-align: left;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.sap-exercise * { box-sizing: border-box }
+.sap-exercise [hidden] { display: none }
+.sap-exercise button {
+  appearance: none;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  touch-action: manipulation;
+}
+.sap-exercise :is(a,button):focus-visible { outline: 3px solid var(--accent, #0664c7); outline-offset: 2px }
+.sap-paper { background: white; color: #16273b; padding: clamp(12px,4cqw,26px) 0 0; color-scheme: light }
+.sap-paper :is(a,button):focus-visible { outline-color: #005fc5 }
+.sap-head, .sap-controls { padding-inline: clamp(12px,4cqw,26px) }
+.sap-head, .sap-actions { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap }
+.sap-head strong { display: block; font: bold clamp(22px,5.5cqw,32px)/1.15 Georgia,serif; color: #172335 }
+.sap-head div span { font-size: 13px; color: #55647b }
+.sap-head a { color: #005ab5; font-size: 14px; font-weight: 550; padding-block: 8px }
+.sap-palette {
+  display: flex;
+  align-items: center;
+  gap: clamp(5px,1.5cqw,10px);
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-top: 14px;
+  border-top: 1px solid #e4e9f0;
+}
+.sap-palette > span { color: #465671; margin-right: 4px; font-size: 14px; font-weight: 600 }
+.sap-exercise .sap-finger {
+  width: clamp(44px,9cqw,52px);
+  height: 44px;
+  background: #edf4fe;
+  font: 650 18px/1 system-ui,sans-serif;
+  color: #0959ad;
+  border-radius: 11px;
+}
+.sap-exercise .sap-finger[aria-pressed=true] { background: #0665c8; color: #fff; box-shadow: 0 2px 6px #0051b02e }
+.sap-exercise .sap-help { color: #465671; font: 400 14px/1.45 system-ui,sans-serif; margin: 12px 0 0; text-align: left }
+.sap-music { position: relative; margin: 16px auto 0; width: min(96%,630px) }
+.sap-staff { display: block; width: 100%; height: auto }
+.sap-ink { fill: #ffde72; opacity: .53 }
+.sap-unmarked .sap-ink { opacity: 0 }
+.sap-exercise .sap-note {
+  position: absolute;
+  top: 0;
+  width: 13.6%;
+  height: 82%;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  border-radius: 10px;
+}
+.sap-exercise .sap-note:disabled { opacity: 1; cursor: default }
+.sap-note span {
+  display: grid;
+  place-items: center;
+  width: 59%;
+  aspect-ratio: 1;
+  align-self: flex-start;
+  border-radius: 50%;
+  background: #e6f0ff;
+  color: #005abd;
+  font: 680 clamp(15px,4.8cqw,30px)/1 system-ui,sans-serif;
+}
+.sap-note span:empty { background: white; border: 1.5px dashed #7b98c3 }
+.sap-note span:empty::after { content: '+'; color: #5677a7; font-weight: 400 }
+.sap-actions { border-top: 1px solid var(--line,#d6deea); padding: 10px clamp(8px,2.4cqw,18px) }
+.sap-actions button { min-height: 44px; padding: 6px 10px; font-size: 14px; font-weight: 550;
+  display: inline-flex; align-items: center; gap: 7px; border-radius: 10px }
+.sap-actions .sap-mark[aria-pressed=true] { color: #714d00; background: #ffefbf }
+.sap-reset span { font-size: 20px; line-height: 1 }
+.sap-status { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+@container (max-width: 430px) {
+  .sap-palette { justify-content: space-between }
+  .sap-palette > span { width: 100% }
+  .sap-actions button { font-size: 13px; padding-inline: 5px; gap: 4px }
+}
+@media (hover: hover) {
+  .sap-note:enabled:hover { background: #1b7dfa13 }
+  .sap-note:enabled:hover span, .sap-exercise .sap-finger[aria-pressed=false]:hover { background: #cde2ff }
+  .sap-actions button:hover { text-decoration: underline; text-underline-offset: .25em }
+}

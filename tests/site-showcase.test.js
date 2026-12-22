@@ -34,7 +34,8 @@ for (const copy of Object.values(COPY)) {
     const score = elements('svg',find('home')).find(el=>el.getAttribute('class')==='score-hero');
     assert.match(score.getAttribute('aria-label'), /PDF/i);
     assert.equal(score.getAttribute('role'),'img');
-    assert.equal(elements('image',score)[0].getAttribute('href'),copy.root+'img/menuet-bwv-anh-114.png');
+    assert.equal(elements('image',score)[0].getAttribute('href'),copy.root+'img/menuet-bwv-anh-114.webp');
+    assert.deepEqual(readFileSync('site/img/menuet-bwv-anh-114.webp'),readFileSync('scripts/site/hero-previews/menuet.webp'));
     assert.deepEqual(readFileSync('site/img/menuet-bwv-anh-114.png'),readFileSync('public/catalogue-previews/pdf/mutopia-75.png'));
     const labels = elements('text',score).map(node=>node.textContent);
     assert.equal(labels.filter(text=>text==='12:48').length,2);
@@ -54,7 +55,7 @@ for (const copy of Object.values(COPY)) {
       assert.equal(first,(['es','ca'].includes(copy.lang) ? ['Do','Re'] : ['C','D'])[i]);
     }
     const beta = find('beta');
-    assert.equal(elements('a',beta)[0].getAttribute('href'), elements('a',find('downloads')).find(a=>a.getAttribute('href').match(/-\d+-android\.apk$/)).getAttribute('href'));
+    assert.equal(elements('a',beta).find(el=>el.hasAttribute('download')).getAttribute('href'), elements('a',find('downloads')).find(a=>a.getAttribute('href').match(/-\d+-android\.apk$/)).getAttribute('href'));
     assert.equal(elements('input',beta).filter(el=>el.getAttribute('type')==='radio').length,3);
     assert.ok(find('rd-hints').hasAttribute('checked'));
     for (const label of elements('label',beta)) assert.ok(find(label.getAttribute('for')));

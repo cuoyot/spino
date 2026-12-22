@@ -1,3 +1,5 @@
+import {buildPractice} from './practice.mjs';
+import {practiceLinks, storeButtons} from './practice-links.mjs';
 import {hanon} from './hanon.mjs';
 import {arcadePreview} from './arcade-preview.mjs';
 import {arcadePage, arcadePrivacyPage} from './arcade-page.mjs';
@@ -17,8 +19,7 @@ import {fileURLToPath} from 'node:url';
 import {COPY} from './site-copy.mjs';
 import {catalogueSection} from './catalogue-section.mjs';
 import {releaseDialog} from './release-history.mjs';
-import {appStore, playStore} from './store-links.mjs';
-import {LANGUAGES, ARCADE_LANGUAGES, escapeHtml, metadata, structuredData, faqSection, localizedPath, enhanceStaticPage, sitemap, ROBOTS, STABLE_RELEASE} from './seo.mjs';
+import {LANGUAGES, ARCADE_LANGUAGES, metadata, structuredData, faqSection, localizedPath, enhanceStaticPage, sitemap, ROBOTS, STABLE_RELEASE} from './seo.mjs';
 const OUT = 'site';
 const releasePlan=JSON.parse(await readFile('scripts/store/release-plan.json','utf8'));
 const SHOT_SOURCE='docs/quality-review/captures/website/2026-10-23-de-hu-04';
@@ -38,13 +39,11 @@ const ICONS = {
   lock: icon('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
 };
 
-const TEST_DOWNLOAD_COPY=Object.fromEntries(Object.entries(COPY).map(([lang,copy])=>[lang,copy.testDownload]));
-
 function downloads(t){
  const copies={
-  en:{stable:'Stable',apk:'Get it on Google Play',betaApk:'Android beta APK',notes:'Release notes',source:'Source code'},
-  es:{stable:'Estable',apk:'Descargar en Google Play',betaApk:'APK beta de Android',notes:'Notas de versión',source:'Código fuente'},
-  ca:{stable:'Estable',apk:'Descarrega a Google Play',betaApk:'APK beta d’Android',notes:'Notes de versió',source:'Codi font'}
+  en:{stable:'Stable',betaApk:'Android beta APK',notes:'Release notes',source:'Source code'},
+  es:{stable:'Estable',betaApk:'APK beta de Android',notes:'Notas de versión',source:'Código fuente'},
+  ca:{stable:'Estable',betaApk:'APK beta d’Android',notes:'Notes de versió',source:'Codi font'}
  };
  const copy=copies[t.lang]||extraCopy(copies.en,t.lang);
  const releaseCopy={
@@ -54,10 +53,34 @@ function downloads(t){
  de:["Teile deine Übungen mit Fotos und Videos, entdecke 28 Stufen zum Notenlesen und sieh dir Tonleitern auf der 3D-Klaviatur an. Markiere Passagen in deinen PDFs und prüfe die Übungszeit pro Stück.", "Signierte Android-APK", "Die aktuelle Version erscheint nach der Freigabe in den Stores."],
  hu:["Oszd meg a gyakorlásaidat fotókkal és videókkal, fedezd fel a kottaolvasás 28 szintjét, és nézd meg a skálákat a 3D-s billentyűzeten. Jelölj ki részleteket a PDF-ekben, és nézd meg, mennyi időt szántál az egyes darabokra.", "Aláírt Android APK", "A legújabb verzió jóváhagyás után jelenik meg az áruházakban."]
  }[t.lang];
- copy.stableSummary=releaseCopy[0];
- copy.betaSummary=launchCopy(t.lang).beta;
- const card=(channel,title,version,code,summary,apk)=>`<article class="feature" data-channel="${channel}"><h3>${title} · ${version} (${code})</h3><p>${summary}</p><div class="download-actions"><a class="cta" href="${channel==='stable'?escapeHtml(playStore):`${t.root}downloads/spino-${version}-${code}-beta-android.apk`}" ${channel==='beta'?'download':''}>${apk}</a>${channel==='stable'?`<a class="cta" href="${escapeHtml(appStore)}">${({en:"Download on the App Store",es:"Descargar en App Store",ca:"Descarrega a l’App Store",de:"Im App Store laden",hu:"Letöltés az App Store-ból"})[t.lang]}</a>`:''}<button type="button" class="release-open" data-release-open="${version}">${copy.notes}</button></div><div class="download-links">${channel==='beta'?`<a href="${t.root}downloads/spino-${version}-checksums.json">SHA-256</a>`:`<a href="${t.root}downloads/spino-${version}-${code}-android.apk" download>${releaseCopy[1]}</a><a href="${t.root}downloads/spino-${version}-checksums.json">SHA-256</a><span>${releaseCopy[2]}</span>`}${channel==='stable'?`<a href="https://github.com/cuoyot/spino/tree/v${version}">${copy.source}</a>`:''}</div></article>`;
- return `<div id="downloads"><h2>${({en:"Download SPino",es:"Descarga SPino",ca:"Descarrega SPino",de:"SPino herunterladen",hu:"SPino letöltése"})[t.lang]}</h2><p class="download-note">${t.ctaNote}</p>${card('stable',copy.stable,STABLE_RELEASE.version,STABLE_RELEASE.code,copy.stableSummary,copy.apk)}${card('beta','Beta',releasePlan.beta.version,releasePlan.beta.build,copy.betaSummary,copy.betaApk)}</div>`;
+ const {version,code}=STABLE_RELEASE;
+ const beta=releasePlan.beta;
+ const title=({en:"Download SPino",es:"Descarga SPino",ca:"Descarrega SPino",de:"SPino herunterladen",hu:"SPino letöltése"})[t.lang];
+ const notes=id=>`<button type="button" class="release-open" data-release-open="${id}">${copy.notes}</button>`;
+ return `<div id="downloads">
+  <h2>${title}</h2><p class="download-note">${t.description}</p>
+  <article class="feature" data-channel="stable">
+    <h3>${copy.stable} · SPino</h3>
+    ${storeButtons('web')}
+    <p><strong>Android ${version} (${code})</strong><br>${releaseCopy[0]}</p>
+    <div class="download-actions">${notes(version)}</div>
+    <div class="download-links">
+      <a href="${t.root}downloads/spino-${version}-${code}-android.apk" download>${releaseCopy[1]}</a>
+      <a href="${t.root}downloads/spino-${version}-checksums.json">SHA-256</a>
+      <span>${releaseCopy[2]}</span>
+      <a href="https://github.com/cuoyot/spino/tree/v${version}">${copy.source}</a>
+    </div>
+  </article>
+  <article class="feature" data-channel="beta">
+    <h3>Beta · Android ${beta.version} (${beta.build})</h3>
+    <p>${launchCopy(t.lang).beta}</p>
+    <div class="download-actions">
+      <a class="cta" href="${t.root}downloads/spino-${beta.version}-${beta.build}-beta-android.apk" download>${copy.betaApk}</a>
+      ${notes(beta.version)}
+    </div>
+    <div class="download-links"><a href="${t.root}downloads/spino-${beta.version}-checksums.json">SHA-256</a></div>
+  </article>
+ </div>`;
 }
 
 function languagePicker(lang,root,trail='',languages=LANGUAGES){const names={"es":"Español","en":"English","ca":"Català","de":"Deutsch","hu":"Magyar"};return `<details class="language-picker"><summary aria-label="${names[lang]} — ${lang==='de'?'Sprache ändern':lang==='hu'?'Nyelv módosítása':lang==='ca'?'Canvia l’idioma':lang==='es'?'Cambiar idioma':'Change language'}" title="${names[lang]}"><span class="flag flag-${lang}" aria-hidden="true"></span></summary><div class="language-options">${languages.filter(l=>l!==lang).map(l=>`<a href="${root}${l==='es'?'':l+'/'}${trail}" lang="${l}" hreflang="${l}"><span class="flag flag-${l}" aria-hidden="true"></span>${names[l]}</a>`).join('')}</div></details>`; }
@@ -72,7 +95,7 @@ function page(t) {
 <meta name="description" content="${t.description}">
 ${metadata({path:localizedPath(t.lang),lang:t.lang,title:t.title,description:t.description,translationBase:'/'})}
 ${structuredData(t)}
-<link rel="icon" href="${t.root}img/icon.png">
+<link rel="icon" href="${t.root}img/icon-64.png">
 <link rel="apple-touch-icon" href="${t.root}img/icon.png">
 ${themeHead}
 <link rel="stylesheet" href="${t.root}theme.css">
@@ -84,6 +107,7 @@ ${themeHead}
 ${navigation(t, languagePicker)}
 <main class="shell">
 ${overview(t,SHOTS)}
+${practiceLinks(t.lang)}
 ${launchSeven(t)}
 ${downloads(t)}
 ${readingDemo(t,releasePlan.stable)}
@@ -117,18 +141,23 @@ for (const t of Object.values(COPY)) {
   const dir = t.lang === 'es' ? OUT : join(OUT, t.lang);
   await mkdir(join(OUT, 'img', t.lang), { recursive: true }); await mkdir(dir, { recursive: true });
   await writeFile(join(dir, 'index.html'), page(t));
+  await copyFile(`scripts/site/hero-previews/${t.lang}.webp`, join(OUT, 'img', t.lang, 'today-432.webp'));
   for (const name of SHOTS) await copyFile(`${['03-repertoire','06-progress','09-calendar'].includes(name)?REVIEW_SHOT_SOURCE:SHOT_SOURCE}/${t.lang}/phone/${name}.png`, join(OUT, 'img', t.lang, `${name}.png`));
   for(const name of ['catalogue','period-author','preview']) await copyFile(`${SHOT_SOURCE}/${t.lang}/phone/catalogue-${name}.png`,join(OUT,'img',t.lang,`catalogue-${name}-beta8.png`));
   await copyFile(`${SHOT_SOURCE}/${t.lang}/tablet/wide-reading.png`, join(OUT, 'img', t.lang, 'wide-reading.png'));
   await copyFile(`${SHOT_SOURCE}/${t.lang}/phone-landscape/landscape-reading.png`, join(OUT, 'img', t.lang, 'landscape-reading.png'));
 }
+await copyFile('scripts/site/hero-previews/menuet.webp', join(OUT, 'img', 'menuet-bwv-anh-114.webp'));
 await copyFile('public/catalogue-previews/pdf/mutopia-75.png', join(OUT, 'img', 'menuet-bwv-anh-114.png'));
+await copyFile('public/brand/spino-mark-128.png', join(OUT, 'img', 'mark-128.png'));
+await copyFile('public/brand/spino-icon-64.png', join(OUT, 'img', 'icon-64.png'));
 await copyFile('assets/brand/spino-symbol-512.png', join(OUT, 'img', 'icon.png'));
 await copyFile('assets/brand/play-store-feature-1024x500.png', join(OUT, 'img', 'feature.png'));
 // The privacy policy is the reviewed Play Store page, with a way back to the home page.
 const policy = (await readFile('docs/play-store/privacy-policy.html', 'utf8'))
   .replace('<main>', '<main>\n<p><a href="../">← SPino</a></p>')
-  .replace('<head>', '<head>\n<link rel="icon" href="../img/icon.png">');
+  .replace('Privacy policy of SPino: Smart Piano Notebook for Android.', 'How SPino handles your practice notebook, scores, recordings, permissions and optional backups. Read the policy in English or Spanish.')
+  .replace('<head>', '<head>\n<link rel="icon" href="../img/icon-64.png">');
 await mkdir(join(OUT, 'privacy'), { recursive: true });
 await writeFile(join(OUT, 'privacy', 'index.html'), enhanceStaticPage(policy, {path:'/privacy/',lang:'en'}));
 await writeFile(join(OUT, '_headers'), `/*
@@ -175,7 +204,8 @@ await writeFile(arcadePrivacy, arcadePrivacyPage(await readFile(arcadePrivacy, '
 await writeFile(join(OUT, 'robots.txt'), ROBOTS);
 await cp('scripts/site/arcade-preview-assets', join(OUT, 'arcade-preview-assets'), { recursive:true });
 await cp('scripts/site/launch-covers', join(OUT, 'img/launch-7'), { recursive:true });
-const sheets = ['showcase','launch-seven','score-hero','feature-tour','arcade-preview','hanon'];
+await buildPractice(OUT,languagePicker);
+const sheets = ['practice','showcase','launch-seven','score-hero','feature-tour','arcade-preview','hanon'];
 const css = await Promise.all(sheets.map(name => readFile(join('scripts/site',name+'.css'),'utf8')));
 await writeFile(join(OUT,'showcase.css'),css.join('\n'));
 for (const name of ['showcase.js','theme.css','reading-demo.css']) {

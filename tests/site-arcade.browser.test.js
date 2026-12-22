@@ -87,3 +87,28 @@ test('Arcade fits each locale, guides the first notes and shares the SPino theme
   })()`), { opened:true, source:true, alt:true });
   assert.deepEqual(errors, []);
 });
+
+test('Arcade Flow prioritizes the piano and loads later instruments only after Play', {timeout:30000}, async t => {
+  const { send, evaluate, url, errors } = await openBrowser(t, { companion:true, rootDirectory:'site' });
+  await send('Page.navigate', {url:url + 'arcade/flow/'});
+  const sampled = await evaluate(`(async () => {
+    performance.setResourceTimingBufferSize(600);
+    const banks = () => performance.getEntriesByType('resource')
+      .filter(e => e.name.endsWith('.mp3')).map(e => e.name.split('/').at(-2));
+    async function waitFor(n) {
+      for (let i=0; i<300 && banks().length<n; i++) await new Promise(resolve=>setTimeout(resolve,30));
+      return banks();
+    }
+    const before = await waitFor(37);
+    document.getElementById('start').click();
+    const playing = !document.getElementById('game').hidden;
+    const after = await waitFor(259);
+    return { before, playing, after, indexed: !document.querySelector('meta[name=robots]').content.includes('noindex') };
+  })()`);
+  assert.equal(sampled.indexed, false);
+  assert.deepEqual(sampled.before, Array(37).fill('piano'));
+  assert.ok(sampled.playing);
+  assert.equal(sampled.after.length, 259);
+  assert.equal(new Set(sampled.after).size, 7);
+  assert.deepEqual(errors, []);
+});

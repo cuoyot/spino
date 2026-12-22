@@ -1,11 +1,17 @@
+import { listing, appleListing, arcadeListing } from './store-links.mjs';
+
 // Shared public URLs keep HTML metadata, language alternates and the sitemap aligned.
 export const ORIGIN = 'https://spinoapp.com';
 export const LANGUAGES = ['es', 'en', 'ca', 'de', 'hu'];
 export const ARCADE_LANGUAGES = ['es','en','ca'];
 export const STABLE_RELEASE = { version: '7.0.0', code: '173' };
+export const PRACTICE_PATHS = {
+  tracker: '/piano-practice-tracker/', reading: '/piano-sight-reading/',
+  score: '/annotate-sheet-music/', hanon: '/hanon-exercises/',
+};
 export const localizedPath = (lang, base = '/') => {
   const prefix = lang === 'es' ? '' : `${lang}/`;
-  return base.startsWith('/journal/') ? '/' + prefix + base.slice(1) : base + prefix;
+  return base === '/arcade/' ? base + prefix : '/' + prefix + base.slice(1);
 };
 export const absoluteUrl = path => new URL(path, ORIGIN).href;
 export const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
@@ -41,13 +47,13 @@ export function structuredData(t) {
       { '@type': 'WebSite', '@id': `${ORIGIN}/#website`, url: `${ORIGIN}/`, name: 'SPino', alternateName: 'Smart Piano Notebook', inLanguage: LANGUAGES },
       { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: t.title, description: t.description, inLanguage: t.lang,
         isPartOf: { '@id': `${ORIGIN}/#website` }, about: { '@id': appId }, mainEntity: { '@id': appId }, hasPart: { '@id': `${url}#faq` } },
-      { '@type': 'SoftwareApplication', '@id': appId, name: 'SPino: Smart Piano Notebook', url: `${ORIGIN}/`,
-        description: t.lead, operatingSystem: 'Android, iOS, iPadOS', applicationCategory: 'EducationalApplication',
-        inLanguage: LANGUAGES, isAccessibleForFree: true, softwareVersion: STABLE_RELEASE.version,
+      { '@type': 'SoftwareApplication', '@id': appId, name: 'SPino', alternateName: ['SPino: Smart Piano Notebook', 'SPino: Piano Notebook'], url: `${ORIGIN}/`,
+        description: t.description, operatingSystem: 'Android, iOS, iPadOS', applicationCategory: 'EducationalApplication',
+        inLanguage: LANGUAGES, isAccessibleForFree: true, installUrl: [listing, appleListing],
         image: `${ORIGIN}/img/icon.png`, screenshot: `${ORIGIN}/img/${t.lang}/01-today.png`,
         downloadUrl: `${ORIGIN}/downloads/spino-${STABLE_RELEASE.version}-${STABLE_RELEASE.code}-android.apk`,
         license: 'https://www.gnu.org/licenses/gpl-3.0.html',
-        sameAs: ['https://apps.apple.com/app/id6828008840', 'https://github.com/cuoyot/spino', 'https://play.google.com/store/apps/details?id=com.miguecoll.spino'],
+        sameAs: [appleListing, 'https://github.com/cuoyot/spino', listing],
         featureList: t.features.map(([, title, description]) => `${title}: ${description}`),
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR', url: `${url}#downloads` } },
       { '@type': 'FAQPage', '@id': `${url}#faq`, url: `${url}#faq`, name: t.faqTitle, inLanguage: t.lang,
@@ -64,14 +70,29 @@ export function faqSection(t) {
 // Existing Arcade and privacy documents keep their reviewed content and receive the same metadata.
 export function enhanceStaticPage(html, options) {
   const title = html.match(/<title>([^<]+)<\/title>/)[1];
-  const description = html.match(/<meta name="description" content="([^"]*)"/i)?.[1] || title;
+  const arcade = options.translationBase === '/arcade/';
+  const arcadePrivacy = options.path === '/arcade/privacy/';
+  const description = arcadePrivacy
+    ? 'How SPino Arcade stores scores and settings on Android, uses Bluetooth MIDI and handles player privacy.'
+    : html.match(/<meta name="description" content="([^"]*)"/i)?.[1] || title;
   const url = absoluteUrl(options.path);
+  const page = {
+    '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${url}#webpage`,
+    url, name: title, description, inLanguage: options.lang, isPartOf: { '@id': `${ORIGIN}/#website` },
+    about: { '@id': absoluteUrl(arcade || arcadePrivacy ? '/arcade/#app' : '/#app') },
+  };
+  if (arcade) page.mainEntity = {
+    '@type': 'SoftwareApplication', '@id': page.about['@id'], name: 'SPino Arcade',
+    url: absoluteUrl('/arcade/'), image: absoluteUrl(options.image), operatingSystem: 'Android',
+    applicationCategory: 'GameApplication', installUrl: arcadeListing, description,
+  };
+  if (arcadePrivacy) html = html.replace('<title>', `<meta name="description" content="${description}">\n<title>`);
   return html.replace(/<link rel="alternate" hreflang="[^"]+" href="[^"]+">/g, '')
-    .replace('<title>', `${metadata({ ...options, title, description })}\n${jsonLd({ '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${url}#webpage`, url, name: title, description, inLanguage: options.lang, isPartOf: { '@id': `${ORIGIN}/#website` } })}\n<title>`);
+    .replace('<title>', `${metadata({ ...options, title, description })}\n${jsonLd(page)}\n<title>`);
 }
 
 export function sitemap(journalBases = []) {
-  const groups = ['/', '/arcade/', ...journalBases];
+  const groups = ['/', '/arcade/', ...Object.values(PRACTICE_PATHS), ...journalBases];
   const entries = groups.flatMap(base => (base === '/arcade/' ? ARCADE_LANGUAGES : LANGUAGES).map(lang => ({ path: localizedPath(lang, base), base })));
   entries.push({ path: '/privacy/' }, { path: '/arcade/privacy/' });
   // No build-time lastmod: rebuilding assets alone does not change a page's content.

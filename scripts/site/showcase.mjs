@@ -33,14 +33,14 @@ const labels = {
 };
 const chevron = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>';
 
-export function navigation(t, picker, trail = '') {
+export function navigation(t, picker, trail = '', download = '') {
   const c = labels[t.lang];
   const root = trail ? localizedPath(t.lang) : '';
-  const journal = `<a href="${root}journal/"${trail?' aria-current="location"':''}>${c.journal}</a>`;
+  const journal = `<a href="${root}journal/"${trail.startsWith('journal/')?' aria-current="location"':''}>${c.journal}</a>`;
   const quickLinks = `<a href="${root}#features">${c.tools}</a><a href="${root}#catalogue">${c.scores}</a>${journal}<a href="${root}#spino-7">SPino 7</a>`;
   return `<header class="masthead">
     <nav class="shell" aria-label="SPino">
-      <a class="brand" href="${root || '#home'}"><img src="${t.root}img/icon.png" width="34" height="34" alt="">SPino</a>
+      <a class="brand" href="${root || '#home'}"><img src="${t.root}img/mark-128.png" width="34" height="34" alt="">SPino</a>
       <details class="explore">
         <summary><span>${c.explore}</span>${chevron}<svg class="hamburger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></summary>
         <div class="flyout">
@@ -54,7 +54,7 @@ export function navigation(t, picker, trail = '') {
       </details>
       <div class="shortcuts">${quickLinks}</div>
       <div class="utilities">${themeButton(t.lang)}${picker(t.lang,t.root,trail)}</div>
-      <a href="${root}#downloads" class="cta nav-download">${c.download}</a>
+      <a href="${download || root + '#downloads'}" class="cta nav-download">${c.download}</a>
     </nav>
   </header>`;
 }
@@ -74,7 +74,7 @@ export function overview(t, shots) {
       <div class="devices">
         <div class="tablet">${scoreHero(t)}</div>
         <div class="mobile">
-          ${[0,2,5].map((idx,i)=>`<img class="phone" width="1080" height="1920" src="${photo(shots[idx])}" alt="${t.shotAlt[idx]}" ${i?'hidden':'fetchpriority="high"'}>`).join('')}
+          ${[0,2,5].map((idx,i)=>`<img class="phone" width="1080" height="1920" src="${photo(shots[idx])}" ${i ? '' : `srcset="${t.root}img/${t.lang}/today-432.webp 432w, ${photo(shots[idx])} 1080w" sizes="(max-width: 760px) 22vw, 155px"`} alt="${t.shotAlt[idx]}" ${i?'hidden loading="lazy" decoding="async" fetchpriority="low"':'fetchpriority="high"'}>`).join('')}
         </div>
       </div>
       <div class="selector" role="group" aria-label="${t.shotsTitle}" hidden>

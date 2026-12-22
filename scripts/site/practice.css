@@ -1,0 +1,34 @@
+#practice,#get-spino{border-top:1px solid var(--line)}
+#practice h2,#get-spino h2,.study-tip h2{font-size:clamp(23px,2.4vw,32px);line-height:1.16}
+#practice>div{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 24px;margin-top:18px}
+#practice a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:50px;border-bottom:1px solid var(--line);font-size:17px;font-weight:550}
+#practice a span{font-size:23px}
+.practice-stores{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.practice-stores a.cta{display:flex;flex-direction:column;gap:1px;min-width:132px;border-radius:14px;font-weight:640;line-height:1.25}
+.practice-stores a.cta small{color:white;font-size:12px;font-weight:450}
+#catalogue .practice-stores{margin-block:20px 10px}
+#catalogue a[download],#beta a[download]{font-size:14px}
+.study article{display:grid;grid-template-columns:2fr 3fr;gap:clamp(30px,4vw,56px);align-items:center;overflow-wrap:anywhere;hyphens:auto}
+.study article>header{align-self:end}
+.study article>header>a{display:inline-block;font-size:15px;font-weight:600;margin-bottom:16px}
+.study h1{hyphens:manual;font-size:clamp(38px,4.6vw,67px);line-height:1.02;letter-spacing:-.05em}
+.study article>header p{font-size:clamp(18px,1.5vw,21px);line-height:1.48;margin-top:18px}
+.study #exercise{grid-column:2;grid-row:1/3;min-width:0}
+.study-tip{align-self:start}
+.study-tip p,#get-spino p{color:var(--muted);max-width:60ch;margin-top:12px}
+.study #get-spino{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:22px;padding-block:36px}
+.study #get-spino>div:first-child{flex:1 1 50%}
+.study #practice>div{grid-template-columns:repeat(3,1fr)}
+@media(max-width:900px){
+  .study article{grid-template-columns:100%;gap:24px;padding-top:22px}
+  .study.shell{max-width:660px}
+  .study #exercise{grid-column:auto;grid-row:auto}
+  .study article>header>a{margin-bottom:10px}
+  .study article>header p{margin-top:12px}
+  #practice>div,.study #practice>div{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:560px){
+  #practice>div,.study #practice>div{grid-template-columns:100%;gap:0}
+  .practice-stores{width:100%}
+  .practice-stores a.cta,#beta .rd-download .practice-stores a.cta{flex:1 1 114px;min-width:0;padding:10px 8px;font-size:15px}
+}

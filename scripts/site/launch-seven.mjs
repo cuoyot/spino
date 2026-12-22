@@ -62,7 +62,7 @@ export function launchSeven(t) {
   ];
   return `<section id="spino-7" aria-labelledby="seven-title">
     <div class="seven-lead">
-      <p class="seven-label">${c.label}</p>
+      <p class="seven-label">${c.label} · Android</p>
       <h2 id="seven-title">${c.title}</h2>
       <p>${c.intro}</p>
     </div>
@@ -71,7 +71,7 @@ export function launchSeven(t) {
       <span class="sr" id="seven-example">${c.example}</span>
       <div class="seven-stack">
         ${c.styles.map((name,i)=>`<input class="sr" type="radio" name="seven-cover" id="seven-cover-${i}"${i===0?' checked':''}>
-        <label for="seven-cover-${i}"><img width="486" height="864" loading="lazy" decoding="async" src="${t.root}img/launch-7/${t.lang}-${i+1}.webp" alt=""><span>${name}</span></label>`).join('\n        ')}
+        <label for="seven-cover-${i}"><img width="486" height="864" loading="lazy" decoding="async" fetchpriority="low" src="${t.root}img/launch-7/${t.lang}-${i+1}.webp" alt=""><span>${name}</span></label>`).join('\n        ')}
       </div>
     </fieldset>
     <ul class="seven-notes">${items.map(([name,detail,path],i)=>`

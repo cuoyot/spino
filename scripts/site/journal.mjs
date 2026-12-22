@@ -14,7 +14,10 @@ for (const { id } of entries) {
   if (!/^[a-z0-9-]+$/.test(id) || ids.has(id)) throw Error(`Invalid journal identifier: ${id}`);
   ids.add(id);
 }
-const author = 'Miguel Coll';
+const authorUrl = absoluteUrl('/journal/#miguel-coll');
+const author = { '@type':'Person', '@id':authorUrl, url:authorUrl, name:'Miguel Coll' };
+const website = { '@id':absoluteUrl('/#website') };
+const notebook = { '@id':absoluteUrl('/#app') };
 const route = entry => entry ? `/journal/${entry.id}/` : '/journal/';
 export const journalBases = [route(), ...entries.map(route)];
 export const journalLink = (lang, path = localizedPath(lang,route())) => `<a class="journal-link" href="${path}">${esc(journalCopy(lang).title)}</a>`;
@@ -40,10 +43,13 @@ const covers = {
   'sight-reader': ['#4248ad','#e796ff','<path d="M-99 4Q0-106 99 4Q0 114-99 4Z"/><circle cy="4" r="40" fill="#262258"/><circle cx="12" cy="-9" r="11"/>'],
 };
 
-function cover(item) {
+const imagePath = item => `/img/journal/${item.id}.svg`;
+
+function cover(item, standalone = false) {
   const [ink, sky, symbol] = covers[item.id] || covers.bach;
   const id = 'sky-' + item.id;
-  return `<svg class="cover" viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  const attributes = standalone ? 'xmlns="http://www.w3.org/2000/svg" width="1200" height="960"' : 'class="cover" aria-hidden="true"';
+  return `<svg ${attributes} viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="${id}" x1="0" y1="0" x2=".95" y2=".6">
       <stop stop-color="#161737"/><stop offset=".54" stop-color="${ink}"/><stop offset="1" stop-color="${sky}"/>
     </linearGradient></defs>
@@ -80,14 +86,36 @@ function renderPage(lang, current, picker) {
     const label = (item.date ? dates : months).format(new Date(stamp));
     return `<time datetime="${esc(stamp)}">${esc(label)}</time>`;
   }
-  const byline = `<span class="byline">${author}</span>`;
-  const data = {
-    '@context':'https://schema.org', '@type':current?'BlogPosting':'Blog',
-    url, inLanguage:lang, description, author:{'@type':'Person', name:author},
-    ...(current ? { headline:text.title, isPartOf:{'@type':'Blog',url:absoluteUrl(href()),name:t.heading},
-      ...(current.date ? {datePublished:current.date} : {}) }
-    : {name:t.heading, blogPost:entries.map(item => ({'@type':'BlogPosting',headline:story(item).title,url:absoluteUrl(href(item))}))}),
+  const byline = current
+    ? `<a class="byline" rel="author" href="${href()}#miguel-coll">${esc(author.name)}</a>`
+    : `<span class="byline" id="miguel-coll">${esc(author.name)}</span>`;
+
+  // Use one identity per translation across the index and individual entries.
+  const journalUrl = absoluteUrl(href());
+  const blog = { '@type':'Blog', '@id':journalUrl + '#blog', url:journalUrl, name:t.heading, inLanguage:lang };
+  function posting(item) {
+    const postUrl = absoluteUrl(href(item));
+    const content = story(item);
+    return {
+      '@type':'BlogPosting', '@id':postUrl + '#post', url:postUrl, inLanguage:contentLanguage(item),
+      mainEntityOfPage:{ '@id':postUrl + '#webpage' }, headline:content.title, description:content.paragraphs[0],
+      author, image:absoluteUrl(imagePath(item)),
+      // Some recollections only have a month. Never infer a day from the build.
+      ...(item.date ? {datePublished:item.date} : {}),
+    };
+  }
+  const mainEntity = current ? {
+    ...posting(current), isPartOf:blog, articleBody:text.paragraphs.join('\n\n'),
+  } : {
+    ...blog, author, description, isPartOf:website, mainEntityOfPage:{ '@id':url + '#webpage' },
+    blogPost:entries.map(posting),
   };
+  const page = {
+    '@type':current ? 'WebPage' : 'CollectionPage', '@id':url + '#webpage',
+    url, name:title, description, inLanguage:lang, isPartOf:website, about:notebook,
+    mainEntity:{ '@id':mainEntity['@id'] },
+  };
+  const data = { '@context':'https://schema.org', '@graph':[page, mainEntity] };
   const [read, newerLabel, homeLabel] = copy[lang];
   const newer = entries[position-1];
   const arrow = '<svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>';
@@ -97,7 +125,7 @@ function renderPage(lang, current, picker) {
     return item ? `<a href="${href(item)}"><span>${esc(label)}${arrow}</span><strong lang="${contentLanguage(item)}">${esc(story(item).title)}</strong></a>` : '';
   }
   const body = current ? `<div class="page-links">${all}<span>${esc(t.title)}</span></div>
-    <article lang="${contentLanguage(current)}">
+    <article id="post" lang="${contentLanguage(current)}">
       <div class="title-page">
         <div>
           <div class="meta" lang="${lang}">${byline} · ${date(current)}</div>
@@ -112,7 +140,7 @@ function renderPage(lang, current, picker) {
       <nav aria-label="${esc(t.title)}">${adjacent(older,t.older)}${adjacent(newer,newerLabel)}</nav>
       <div class="page-links">${all}${home}</div>
     </footer>`
-    : `<div class="intro">
+    : `<div class="intro" id="blog">
       <div><span class="kicker">${esc(t.title)}</span><h1>${esc(t.heading)}</h1></div>
       <div><p>${esc(t.intro)}</p>${byline}</div>
     </div>
@@ -136,9 +164,11 @@ ${i===0?`          <span class="read" lang="${lang}">${esc(read)}${arrow}</span>
 ${themeHead}
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
+<meta name="author" content="${esc(author.name)}">
+${current?.date ? `<meta property="article:published_time" content="${esc(current.date)}">` : ''}
 ${metadata({ path, lang, title, description, translationBase:route(current), type:current?'article':'website' })}
 ${jsonLd(data)}
-<link rel="icon" href="/img/icon.png">
+<link rel="icon" href="/img/icon-64.png">
 <link rel="stylesheet" href="/showcase.css">
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/journal.css">
@@ -147,7 +177,7 @@ ${current?'<link rel="stylesheet" href="/comments.css"><script type="module" src
 </head>
 <body>
 ${navigation({lang,root:'/'}, picker, route(current).slice(1))}
-<main class="shell journal">${body}</main>
+<main class="shell journal" id="webpage">${body}</main>
 </body>
 </html>
 `;
@@ -161,6 +191,11 @@ export async function buildJournal(out, picker) {
   }
   const styles = await readFile(new URL('./journal.css',import.meta.url), 'utf8');
   await writeFile(join(out,'journal.css'), styles);
+  // Publish the same artwork that readers see, once for all five translations.
+  await mkdir(join(out,'img/journal'), { recursive:true });
+  for (const item of entries) {
+    await writeFile(join(out, imagePath(item)), cover(item, true));
+  }
   for (const lang of LANGUAGES) {
     for (const item of [null, ...entries]) {
       const dir = join(out, localizedPath(lang,route(item)));

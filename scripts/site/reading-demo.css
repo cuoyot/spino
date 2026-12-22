@@ -17,7 +17,7 @@
 #beta .rd-download { grid-area: download; align-self: start; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
 #beta .cta { padding: 14px 18px; font-size: 1rem; text-wrap: balance; line-height: 1.35; }
 #beta .cta svg { flex: none; }
-#beta small { color: var(--muted); font-size: .825rem; font-variant-numeric: tabular-nums; }
+#beta .cta small { color: white; font-size: 12px; }
 #beta .rd-player {
   grid-area: player;
   position: relative;
