@@ -101,15 +101,15 @@
 #cp-dialog:has(.cp-seven) button:hover { text-decoration: underline; text-underline-offset: .2em; }
 #cp-dialog .cp-seven-cover button:hover { background: #ffe2a6; text-decoration: none; }
 #cp-dialog .cp-seven ul {
-  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4vw;
+  display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 2.4vw;
   padding: clamp(16px,3.2vh,50px) var(--right) clamp(20px,4vh,54px) var(--left);
   list-style: none; text-align: center;
 }
 .cp-seven li img {
-  width: min(16vw, 20vh, 202px); height: auto; display: block;
+  width: min(14vw, 18vh, 172px); height: auto; display: block;
   margin: 0 auto clamp(6px,1.35vh,16px);
 }
-.cp-seven h4 { margin: 0; font-size: clamp(18px,2.1vw,25px); letter-spacing: -.025em; line-height: 1.2; }
+.cp-seven h4 { margin: 0; font-size: clamp(17px,1.9vw,25px); letter-spacing: -.025em; line-height: 1.2; }
 #cp-dialog .cp-seven li p {
   margin: .4em auto 0; color: var(--theme-muted); font-size: clamp(15px,1.55vw,18px);
   max-width: 32ch; text-wrap: balance;
@@ -120,7 +120,7 @@
   padding: 6px env(safe-area-inset-right) max(6px,env(safe-area-inset-bottom)) env(safe-area-inset-left);
 }
 
-@media (max-aspect-ratio: 9/10) and (min-height: 720px), (orientation: portrait) and (max-width: 500px) {
+@media (max-aspect-ratio: 9/10) and (min-height: 720px), (orientation: portrait) and (max-width: 640px) {
   #cp-dialog .cp-seven-cover {
     --title: clamp(32px, min(8.7vw, 4.7vh), 60px);
   }
@@ -128,25 +128,25 @@
     height: 82%; right: auto; left: 72%;
     transform: translateX(-72%);
   }
-  #cp-dialog .cp-seven-cover p { font-size: clamp(15px,3.85vw,21px); }
+  #cp-dialog .cp-seven-cover p { font-size: clamp(15px,min(3.85vw,2.1vh),21px); }
   #cp-dialog .cp-seven ul {
-    grid-template-columns: 1fr; gap: clamp(12px, 2.3vh, 34px); text-align: left;
-    padding-block: clamp(18px, 3.3vh, 44px);
+    grid-template-columns: 1fr; gap: clamp(10px, 1.65vh, 26px); text-align: left;
+    padding-block: clamp(12px, 2.25vh, 42px);
   }
   .cp-seven li { display: flex; align-items: center; gap: 3.2vw; }
-  .cp-seven li img { flex: none; margin: 0; width: min(26vw, 14vh, 172px); }
-  .cp-seven h4 { font-size: clamp(17px,4.5vw,26px); }
-  #cp-dialog .cp-seven li p { margin: 4px 0 0; max-width: 41ch; font-size: clamp(14px,3.7vw,20px); text-wrap: pretty; }
+  .cp-seven li img { flex: none; margin: 0; width: min(24vw, 11vh, 150px); }
+  .cp-seven h4 { font-size: clamp(17px,min(4.5vw,2.35vh),26px); }
+  #cp-dialog .cp-seven li p { margin: 4px 0 0; max-width: 41ch; font-size: clamp(14px,min(3.7vw,1.9vh),20px); text-wrap: pretty; }
 }
 @media (min-width: 375px) and (max-width: 550px) and (min-height: 720px) {
   #cp-dialog .cp-seven h3 { width: 88%; }
 }
-@media (max-height: 720px) and (max-width: 500px), (max-width: 360px) {
+@media (max-height: 750px) and (max-width: 640px) and (orientation: portrait), (max-width: 360px) {
   #cp-dialog:has(.cp-seven) { --gutter: 16px; }
   #cp-dialog .cp-seven-cover { --title: 29px; padding-block: 10px 24px; }
   #cp-dialog .cp-seven-cover p { margin-block: 10px 14px; font-size: 14px; }
-  #cp-dialog .cp-seven ul { gap: 12px; padding-block: 16px; }
-  .cp-seven li img { width: 22vw; }
+  #cp-dialog .cp-seven ul { gap: 8px; padding-block: 12px; }
+  .cp-seven li img { width: min(19vw, 11vh); }
   .cp-seven h4 { font-size: 16px; }
   #cp-dialog .cp-seven li p { font-size: 13px; }
   #cp-dialog .cp-seven footer button { font-size: 13px; gap: 5px; }
@@ -154,23 +154,28 @@
 }
 @media (max-width: 360px) and (max-height: 610px) {
   #cp-dialog:has(.cp-seven) .cp-dialog-head { padding-block: env(safe-area-inset-top) 0; }
-  #cp-dialog .cp-seven-cover { --title: 26px; padding-block: 10px 18px; }
-  #cp-dialog .cp-seven ul { gap: 8px; padding-block: 10px; }
+  #cp-dialog .cp-seven-cover { --title: 26px; padding-block: 6px 12px; }
+  #cp-dialog .cp-seven ul { gap: 5px; padding-block: 7px; }
 }
 @media (min-aspect-ratio: 9/10) and (max-height: 700px) {
   #cp-dialog .cp-seven-cover { --title: clamp(29px, 5vw, 40px); padding-block: 12px 24px; }
   #cp-dialog .cp-seven-cover p { font-size: 16px; }
-  #cp-dialog .cp-seven ul { padding-block: 12px 16px; }
+  #cp-dialog .cp-seven ul { padding-block: 10px 12px; }
 }
-@media (max-width: 550px), (orientation: landscape) and (max-height: 580px) and (max-width: 959px) {
+@media (orientation: landscape) and (min-height: 581px) and (max-height: 700px) and (max-width: 959px) {
+  #cp-dialog .cp-seven-cover p { margin-block: 9px 14px; }
+  .cp-seven li img { width: min(12vw, 15vh); margin-bottom: 6px; }
+  #cp-dialog .cp-seven li p { font-size: 14px; line-height: 1.3; }
+}
+@media (max-width: 550px), (orientation: landscape) and (max-height: 580px) and (max-width: 959px), (orientation: landscape) and (max-height: 470px) {
   #cp-dialog .cp-seven-cover { grid-template-columns: 55% 41%; column-gap: 4%; }
   #cp-dialog .cp-seven h3, #cp-dialog .cp-seven-cover button { grid-column: 1 / -1; }
   .cp-seven-tablet { grid-row: 2; width: 100%; margin-block: 21px; }
 }
-@media (orientation: landscape) and (max-height: 580px) and (max-width: 959px) {
+@media (orientation: landscape) and (max-height: 580px) and (max-width: 959px), (orientation: landscape) and (max-height: 470px) {
   #cp-dialog:has(.cp-seven) { --gutter: 3.5vw; }
   #cp-dialog:has(.cp-seven) .cp-dialog-head { padding-block: env(safe-area-inset-top) 0; }
-  #cp-dialog .cp-seven { grid-template-columns: 48% 52%; grid-template-rows: 1fr auto; }
+  #cp-dialog .cp-seven { grid-template-columns: 46% 54%; grid-template-rows: 1fr auto; }
   #cp-dialog .cp-seven-cover {
     --title: clamp(25px, min(4.6vw,8.5vh), 42px);
     grid-row: span 2;
@@ -180,27 +185,39 @@
   #cp-dialog .cp-seven-cover p { font-size: clamp(13px,1.8vw,16px); margin-block: 10px 16px; }
   #cp-dialog .cp-seven-cover button { padding: .65em 1em; font-size: 14px; }
   #cp-dialog .cp-seven ul {
-    grid-template-columns: 1fr; gap: 6px; align-content: space-evenly; text-align: left;
+    grid-template-columns: 1fr; gap: 4px; align-content: space-evenly; text-align: left;
     padding: 8px var(--right) 8px 1.5vw;
   }
   .cp-seven li { display: flex; align-items: center; gap: 1.6vw; }
-  .cp-seven li img { margin: 0; flex: none; width: min(12vw,24vh); }
-  .cp-seven h4 { font-size: clamp(15px,2vw,20px); }
+  .cp-seven li img { margin: 0; flex: none; width: min(10vw,21vh); }
+  .cp-seven h4 { font-size: clamp(15px,min(2vw,4.6vh),20px); }
   #cp-dialog .cp-seven li p { font-size: clamp(13px,1.7vw,16px); margin: 3px 0 0; line-height: 1.28; text-wrap: pretty; }
   .cp-seven footer { gap: 1vw; padding-block: 0 env(safe-area-inset-bottom); }
   #cp-dialog .cp-seven footer button { font-size: 13px; gap: 6px; }
 }
 
-@media (min-width: 960px) and (max-height: 700px) {
-  #cp-dialog .cp-seven-cover { --title: clamp(40px, 9.5vh, 58px); }
-  .cp-seven-tablet { width: min(91%, 62vh); }
-  #cp-dialog .cp-seven ul { gap: 2vw; text-align: left; padding: 12px 3.5vw; }
-  .cp-seven li { display: flex; align-items: flex-start; gap: 1vw; }
-  .cp-seven li img { flex: none; width: 7vw; margin: 12px 0 0; }
-  .cp-seven h4 { font-size: 20px; }
-  #cp-dialog .cp-seven li p { margin: 6px 0 0; font-size: 16px; text-wrap: pretty; }
+@media (min-width: 960px) and (min-height: 471px) and (max-height: 700px) {
+  #cp-dialog .cp-seven-cover { --title: clamp(36px, 8.2vh, 56px); padding-block: 10px 16px; }
+  .cp-seven-tablet { width: min(91%, 56vh); }
+  #cp-dialog .cp-seven ul { gap: 9px 3vw; grid-template-columns: 1fr 1fr; text-align: left; padding: 11px 4vw; }
+  .cp-seven li { display: flex; align-items: center; gap: 1vw; }
+  .cp-seven li img { flex: none; width: min(8vw,16vh); margin: 0; }
+  .cp-seven h4 { font-size: clamp(17px,3.55vh,20px); }
+  #cp-dialog .cp-seven li p { margin: 3px 0 0; font-size: clamp(14px,2.8vh,16px); text-wrap: pretty; }
   #cp-dialog .cp-seven h3 { width: 92%; }
-  #cp-dialog .cp-seven-cover p { margin-block: 10px 16px; width: 100%; }
+  #cp-dialog .cp-seven-cover p { margin-block: 8px 12px; width: 100%; font-size: clamp(16px,3.25vh,20px); }
   #cp-dialog .cp-seven-cover button { padding: .6em 1em; }
   .cp-seven footer { padding-block: 0 env(safe-area-inset-bottom); }
+}
+
+@media (max-height: 820px) and (max-width: 640px), (orientation: landscape) and (max-height: 390px) {
+  #cp-dialog .cp-seven li p { margin-top: 2px; line-height: 1.23; }
+  #cp-dialog .cp-seven-cover p { margin-block: 8px 12px; line-height: 1.32; }
+  .cp-seven-tablet { margin-block: 12px; }
+}
+@media (orientation: landscape) and (max-height: 370px) {
+  #cp-dialog .cp-seven ul { padding-block: 4px; gap: 3px; }
+  .cp-seven li { gap: 1vw; }
+  .cp-seven li img { width: 8.5vw; }
+  #cp-dialog .cp-seven-cover { padding-block: 5px max(10px,env(safe-area-inset-bottom)); }
 }

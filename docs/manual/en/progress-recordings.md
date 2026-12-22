@@ -1,5 +1,9 @@
 # Practice rhythm and recordings
 
+## Share a practice or a period
+
+Open a saved practice and tap **Share**, or select a period in the practice time chart and choose **Share progress**. Check the period and data in the preview. Swipe through the covers, choose a format and adjust the visible information. When adding photos and videos, the first photo carries the overlay. Additional media keeps its original content. The receiving app determines which file combinations it accepts.
+
 ## Compare pieces
 
 **Progress → Repertoire** lists pieces by total practice time, highest first. Use the sort menu to switch to the most recent practice, title or next event. Pieces without upcoming events come last in event order.

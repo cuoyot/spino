@@ -1,3 +1,5 @@
+2026-12-22 · PRACTICE-02/04, PIANO-02, C-PRACTICE — The saved session card module now renders full practice details with precise time, proportional block durations, Share and the secondary action menu. Technique includes the scale preview and the reference inside the exercise. See the [integration review](captures/session/2026-12-22-web-beta-172/README.md).
+
 ## 2026-12-01 — Score page gestures
 
 PRACTICE-05 / SCORE-01 / SCORE-02 and shared C-SCORE are reopened for the owner's report of accidental panning while turning pages. The accepted objective is wider edge targets, less sensitive panning and quick swipe page turns. Local implementation and [eight synthetic responsive browser frames](captures/session/2026-12-01-score-page-gestures-01/README.md) verify both directions, drift tolerance, cancelled/multiple-pointer rejection and deliberate PDF repositioning. Existing annotation persistence, saved framing and shared PDF/MusicXML clock checks pass. Earlier single-row controls and minimized grip/clock behavior are retained. The preview is responsive browser evidence; exact gesture feel awaits owner feedback and physical-device acceptance. No APK or publication.

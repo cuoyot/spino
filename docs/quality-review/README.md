@@ -1,3 +1,5 @@
+2026-12-22 · PRACTICE-02/04, PIANO-02, C-PRACTICE — Review the merged website beta on a real piano next. The saved practice detail, Technique and sharing use the same release build. See the [integration review](captures/session/2026-12-22-web-beta-172/README.md).
+
 2026-12-22 · UPDATE-01 — [SPino 7 with the annotated score](captures/profile/2026-12-22-update-7-03/README.md). The [gallery](captures/profile/2026-12-22-update-7-03/index.html) and [Spanish 1024 × 500 view](captures/profile/2026-12-22-update-7-03/es-1024x500.png) use the new practice notebook message. Review the tablet illustration and in-app controls with Miguel. Local responsive browser evidence only.
 
 2026-12-22 · UPDATE-01 / PROFILE-01 — [SPino 7 practice notebook](captures/profile/2026-12-22-update-7-02/README.md). Review the updated [five-language gallery](captures/profile/2026-12-22-update-7-02/index.html) with Miguel. The opening now covers planning, tracking practice and reading scores. This local browser revision supersedes the first layout below. Native acceptance remains open.

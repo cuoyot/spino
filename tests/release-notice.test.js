@@ -53,6 +53,35 @@ test('6.3 highlights Studio and offline scores in every language', () => {
   }
 });
 
+test('the 6.3.0 upgrade and the earlier 7.0 preview each show the four highlights once', () => {
+  const marker = 'spino.release-notice.7-social';
+  for (const previous of ['6.3.0','7.0']) {
+    const storage = memory();
+    if (previous === '6.3.0') {
+      createReleaseNoticeState({storage,version:previous,existingNotebook:false});
+      assert.equal(storage.getItem(RELEASE_NOTICE_KEY),'6.3');
+    } else {
+      storage.setItem(RELEASE_NOTICE_KEY,previous);
+    }
+    const upgrade = () => createReleaseNoticeState({storage,version:'7.0.0',existingNotebook:true});
+    const notice = upgrade();
+    assert.equal(notice.pending,true);
+    assert.equal(storage.getItem(marker),null);
+    assert.equal(upgrade().pending,true);
+    notice.acknowledge();
+    assert.equal(storage.getItem(marker),'seen');
+    assert.equal(upgrade().pending,false);
+  }
+  const fresh = memory();
+  assert.equal(createReleaseNoticeState({storage:fresh,version:'7.0.0',existingNotebook:false}).pending,false);
+  assert.equal(fresh.getItem(marker),'seen');
+  assert.equal(createReleaseNoticeState({storage:fresh,version:'7.0.0',existingNotebook:true}).pending,false);
+  const beta = memory();
+  beta.setItem(RELEASE_NOTICE_KEY,'7.0');
+  createReleaseNoticeState({storage:beta,version:'7.0.1-beta.3',existingNotebook:true}).acknowledge();
+  assert.equal(createReleaseNoticeState({storage:beta,version:'7.0.0',existingNotebook:true}).pending,false);
+});
+
 test('7.0 introduces the piano practice notebook once across the website beta and subsequent updates', () => {
   const storage = memory();
   storage.setItem(RELEASE_NOTICE_KEY, '6.3');
@@ -82,7 +111,9 @@ test('7.0 introduces the piano practice notebook once across the website beta an
     const copy = releaseNoticeCopy(language, '7.0.0');
     assert.match(copy.title, /SPino 7/);
     assert.ok(copy.skip);
-    assert.equal((html.match(/<img /g) || []).length, 3);
+    assert.deepEqual([...html.matchAll(/<img src="\.\/brand\/update-(\w+)\.svg"/g)].map(match => match[1]),
+      ['social', 'midi', 'studio', 'journal']);
+    assert.match(html, /<h4>[^<]+<\/h4><p>[^<]*20[^<]*<\/p>/);
     assert.match(html, /data-action="release-notice-read"/);
     assert.match(html, /data-action="release-notice-rate"/);
     assert.match(html, /PDF/);

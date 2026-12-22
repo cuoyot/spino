@@ -37,9 +37,9 @@ try {
  }
  assert.deepEqual(errors,[]);
  const files=['src/companion/welcome.js','src/reading/copy.js','src/companion/app.js','src/companion/release-notice.js','src/companion/release-notice.css',
-   'src/companion/update-score.js','public/catalogue-previews/pdf/mutopia-75.png','public/brand/spino-7-piano.webp',...['midi','studio','journal'].map(id=>'public/brand/update-'+id+'.svg'),(process.env.SPINO_BROWSER_ROOT || 'dist')+'/index.html'];
+   'src/companion/update-score.js','public/catalogue-previews/pdf/mutopia-75.png','public/brand/spino-7-piano.webp',...['social','midi','studio','journal'].map(id=>'public/brand/update-'+id+'.svg'),(process.env.SPINO_BROWSER_ROOT || 'dist')+'/index.html'];
  const metadata={
-   runId,title:'Update highlights in version 7',date:runId.slice(0,10),stateLabels,languageLabel:'Five languages',
+   runId,title:'SPino 7 · Optional sharing preview',date:runId.slice(0,10),stateLabels,languageLabel:'Five languages',
    surface:'Responsive production browser with a disposable synthetic notebook. Native review pending.',
    galleryDescription:'Choose a language and theme to see the full update screen on phones and tablets. Each image shows the first view of a synthetic upgrade from 6.3.',
    reviewHref:'README.md',fixture:'Empty notebook from first launch, preferences set per view, previous series 6.3',

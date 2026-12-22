@@ -1,3 +1,5 @@
+2026-12-22 · PRACTICE-02/04, PIANO-02, C-PRACTICE — Reopened saved practice detail, setup and active technique, and sharing from history and progress. Physical MIDI and social network handoff remain device checks. See the [integration review](captures/session/2026-12-22-web-beta-172/README.md).
+
 2026-12-22 · UPDATE-01 — [Revised first view](captures/profile/2026-12-22-update-7-03/index.html). The annotated score is a local illustration. The update page retains the previous installation and practice safeguards. The change is confined to the introduction. Browser checks cover five languages and two themes. Native review remains open.
 
 2026-12-22 · UPDATE-01 / PROFILE-01 / PRACTICE-02 — [Practice notebook introduction](captures/profile/2026-12-22-update-7-02/README.md). The full-screen update and the reading choice under Profile → Welcome use practice-oriented wording. Evidence covers 40 responsive update views and six Spanish Welcome views. The shared reading labels were also checked in Progress. Native and owner review remain open.

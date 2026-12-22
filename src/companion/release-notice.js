@@ -4,6 +4,7 @@ import { escapeHTML as esc } from './views.js';
 
 export const INDEPENDENT_RELEASE = '6.2.4';
 const UPDATE_KEY = 'spino.release-6.2.4';
+const SOCIAL_NOTICE_KEY = 'spino.release-notice.7-social';
 
 export const RELEASE_NOTICE_KEY = 'spino.release-notice.v1';
 
@@ -13,17 +14,23 @@ export function createReleaseNoticeState({ storage, version, existingNotebook })
   try {
     const series = value => String(value || '').match(/^(\d+\.\d+)(?:\.|-|$)/)?.[1];
     const current = series(version), seen = series(storage.getItem(RELEASE_NOTICE_KEY));
+    // Earlier 7.0 testers saw the original three highlights before sharing shipped.
+    const sharingUpdate = current === '7.0' && seen === current && storage.getItem(SOCIAL_NOTICE_KEY) !== 'seen';
     pending = version === INDEPENDENT_RELEASE
       ? Boolean(existingNotebook && !storage.getItem(UPDATE_KEY))
-      : Boolean(existingNotebook && current && seen && seen !== current);
+      : Boolean(existingNotebook && current && seen && (seen !== current || sharingUpdate));
     if (version === INDEPENDENT_RELEASE && !existingNotebook) storage.setItem(UPDATE_KEY, 'seen');
-    if (!pending && current) storage.setItem(RELEASE_NOTICE_KEY, current);
+    if (!pending && current) {
+      if (current === '7.0') storage.setItem(SOCIAL_NOTICE_KEY, 'seen');
+      storage.setItem(RELEASE_NOTICE_KEY, current);
+    }
   } catch { /* Unavailable preference storage must not create repeated prompts. */ }
   return {
     get pending() { return pending; },
     acknowledge(nativeReview = false) {
       pending = false;
       try {
+        if (isSeven(version)) storage.setItem(SOCIAL_NOTICE_KEY, 'seen');
         if (version === INDEPENDENT_RELEASE) storage.setItem(UPDATE_KEY, nativeReview ? 'review-pending' : 'seen');
         storage.setItem(RELEASE_NOTICE_KEY, version.match(/^(\d+\.\d+)/)?.[1] || version); } catch {}
     },
@@ -62,6 +69,7 @@ const SEVEN = {
   en: {
     skip: 'Skip', title: 'Your piano practice notebook', intro: 'Plan your practice and track your progress. Choose from 28 difficulty levels for sight-reading.',
     start: 'Practise sight-reading',
+    social: ['Share on social media', 'Show your progress with 20 designs, photos and videos.'],
     midi: ['MIDI feedback', 'Check notes and timing separately. Replay tricky bars.'],
     studio: ['Studio in your PDFs', 'Mark passages and add notes as you practise.'],
     journal: ['Developer journal', 'Read the story behind SPino offline in Profile.'],
@@ -69,6 +77,7 @@ const SEVEN = {
   es: {
     skip: 'Saltar', title: 'Tu cuaderno de piano', intro: 'Planifica tus sesiones y sigue tu progreso. Practica la lectura de partituras con 28 niveles de dificultad.',
     start: 'Practicar lectura',
+    social: ['Comparte en redes', 'Muestra tu progreso con 20 diseños, fotos y vídeos.'],
     midi: ['Resultados con MIDI', 'Revisa notas y ritmo por separado. Repite los compases difíciles.'],
     studio: ['Estudio en tus PDF', 'Marca pasajes y añade notas mientras practicas.'],
     journal: ['Diario del desarrollador', 'Lee la historia de SPino sin conexión desde Perfil.'],
@@ -76,6 +85,7 @@ const SEVEN = {
   ca: {
     skip: 'Ometre', title: 'El teu quadern de piano', intro: 'Planifica les sessions i segueix el teu progrés. Practica la lectura de partitures amb 28 nivells de dificultat.',
     start: 'Practica la lectura',
+    social: ['Comparteix a les xarxes', 'Mostra el teu progrés amb 20 dissenys, fotos i vídeos.'],
     midi: ['Resultats amb MIDI', 'Revisa notes i ritme per separat. Repeteix els compassos difícils.'],
     studio: ['Estudi als teus PDF', 'Marca passatges i afegeix notes mentre practiques.'],
     journal: ['Diari del desenvolupador', 'Llegeix la història de SPino sense connexió des del Perfil.'],
@@ -83,6 +93,7 @@ const SEVEN = {
   de: {
     skip: 'Überspringen', title: 'Dein Klaviertagebuch', intro: 'Plane deine Übezeit und verfolge deine Fortschritte. Übe das Blattspiel in 28 Schwierigkeitsstufen.',
     start: 'Blattspiel üben',
+    social: ['Auf Social Media teilen', 'Zeig deine Fortschritte mit 20 Designs, Fotos und Videos.'],
     midi: ['MIDI-Feedback', 'Prüfe Töne und Rhythmus getrennt. Wiederhole schwierige Takte.'],
     studio: ['Studio im PDF', 'Markiere Passagen und mach dir beim Üben Notizen.'],
     journal: ['Entwicklertagebuch', 'Lies im Profil auch offline, wie SPino entstanden ist.'],
@@ -90,6 +101,7 @@ const SEVEN = {
   hu: {
     skip: 'Kihagyás', title: 'A zongoranaplód', intro: 'Tervezd meg a gyakorlást, és kövesd a fejlődésed. A lapról olvasáshoz 28 nehézségi szint közül választhatsz.',
     start: 'Lapról olvasás',
+    social: ['Oszd meg a haladásod', 'Posztolj fotókat és videókat. Válassz 20 sablon közül.'],
     midi: ['MIDI-visszajelzés', 'Ellenőrizd külön a hangokat és a ritmust. Ismételd a nehéz ütemeket.'],
     studio: ['Stúdió a PDF-ben', 'Jelölj ki részleteket és jegyzetelj gyakorlás közben.'],
     journal: ['Fejlesztői napló', 'A Profilban offline is olvashatsz a SPino történetéről.'],
@@ -119,7 +131,7 @@ function sevenMarkup(language, copy) {
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
       </button>
     </div>
-    <ul>${feature('midi')}${feature('studio')}${feature('journal')}</ul>
+    <ul>${feature('social')}${feature('midi')}${feature('studio')}${feature('journal')}</ul>
     <footer>
       <button type="button" data-action="release-notice-rate">
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 3.1 6.5 7 1-5.1 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5.1-5 7-1Z"/></svg>

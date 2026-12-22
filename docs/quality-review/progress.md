@@ -1,3 +1,5 @@
+2026-12-22 · PRACTICE-02/04, PIANO-02, C-PRACTICE — The saved practice view shares the same session ID as the entries in history. Charts distinguish Quick practice and reading when sharing a filtered period. See the [integration review](captures/session/2026-12-22-web-beta-172/README.md).
+
 # Progress
 
 ## 2026-12-22 — Technique and Quick practice (PIANO-02)

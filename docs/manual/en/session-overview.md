@@ -143,6 +143,10 @@ Starting practice opens the score automatically when the current block is repert
 
 **Edit score** and **Finish practice** stay visible in the expanded PDF and MusicXML floating controls. Edit pauses timing automatically and opens the annotation/framing tools. **Done editing** or Back returns to running score practice after pending changes are saved. Finish stops timing, saves pending annotations/views and opens feedback; it does not save the practice history automatically. A failed write leaves editing paused for retry. This 2026-10-14 behavior is included in published beta 5/build44 and browser-verified. Android replacement installation/version/foreground are confirmed; native PDF timing acceptance remains open.
 
+### Preparing technique
+
+Choose a hand, a scale or mode, and a tempo. Check the notes on the staff and the highlighted keys before you start. In the exercise, **Show scale** opens the reference without advancing the score. Closing the reference returns to the same position. In the automatic sequence, the heading tracks the current variation and repetition, for example thirds, 1/4. Use the floating controls to change the display or visual aid.
+
 ### Preparing repertoire
 
 When preparing repertoire, swipe the equal-size cards under **On your stand** and tap a piece. A colored card and checkmark identify the selected piece, with its full title below. **Other pieces** opens search across your repertoire by title or composer, including pieces outside the stand and excluding the bin. Choose **Search the full catalogue** there to browse catalogue scores, or **Choose when practising** to decide later. Download and score checks still apply to catalogue scores. Returning to preparation preserves your choices. This local follow-up is verified in responsive browsers; physical-device visual acceptance remains open.
@@ -153,7 +157,11 @@ The free-practice metronome opens in a fullscreen workspace. Tempo, volume, beat
 
 ### Correcting completed practice
 
-Open a saved practice and choose **Edit practice**. Adjust minutes and seconds for each block, change a repertoire block's worked score and passage, or add a repertoire, free-practice, reading or technique block. Save updates the total and practiced works; Cancel leaves the record unchanged. The original session date, identity, notes and feedback are preserved. Changing a block's score removes its old automatic measurement so it is not attributed to the replacement score. **Edit feedback** remains available separately.
+Open a saved practice to review its exact duration. A coloured bar shows how the time splits across blocks. Each row identifies the activity, the scale or piece when available, and any recorded measurements. Worked passages, notes and next steps appear only when present.
+
+Use **Share** at the top to open the cover editor. **Prepare another session** starts a new draft based on this session.
+
+Choose **More options (•••) → Edit practice**. Adjust minutes and seconds for each block, change a repertoire block's worked score and passage, or add a repertoire, free-practice, reading or technique block. Save updates the total and practiced works; Cancel leaves the record unchanged. The original session date, identity, notes and feedback are preserved. Changing a block's score removes its old automatic measurement so it is not attributed to the replacement score. **Edit feedback** and **Delete session** are in the same menu.
 
 ### Reviewing progress
 

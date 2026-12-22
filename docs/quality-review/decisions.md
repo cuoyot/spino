@@ -1,3 +1,5 @@
+2026-12-22 · PRACTICE-02/04, PIANO-02, C-PRACTICE — Miguel requested the saved practice detail from 8a032f91, the technique preview and exercises from 7947104b, and the 171 sharing carousel in one website beta. The approved detail replaces the provisional reconstruction. See the [integration review](captures/session/2026-12-22-web-beta-172/README.md).
+
 ## 2026-12-22 — UPDATE-01 · Practice notebook artwork
 
 Miguel supplied the new “Tu cuaderno de piano” message. The review keeps the wording of the practice notebook revision and uses the annotated Menuet in G from the Play graphic. The proposed tablet layout retains direct score entry, the always-visible Skip action and both feedback links. Local browser verification is [recorded separately](captures/profile/2026-12-22-update-7-03/README.md) from visual acceptance.
