@@ -71,6 +71,31 @@ export function scheduleStudy(context, clock, enabled, directStart) {
   }
 }
 
+// A technique block has no fixed duration. Repeat one measure of the same
+// PCM clicks as reading. Correct fractional frame lengths with playbackRate
+// so tempo stays exact even when a measure does not fit whole sample frames.
+export function loopTechniquePulse(context, {origin, bpm, beats, enabled, countTo}) {
+  const period = 60 / bpm;
+  const rate = context.sampleRate;
+  const frames = Math.round(rate * beats * period);
+  const buffer = context.createBuffer(1,frames,rate);
+  const data = buffer.getChannelData(0);
+  const normal = pulse(rate,false);
+  for (let i=0;i<beats;i++) data.set(i ? normal : pulse(rate,true),Math.round(i*frames/beats));
+  const first = Math.max(countTo-beats,Math.ceil((context.currentTime-origin)/period));
+  if (!enabled && first>=countTo) return null;
+  const source = context.createBufferSource();
+  source.buffer = buffer;
+  source.loop = true;
+  source.playbackRate.value = frames / (rate * beats * period);
+  source.connect(context.destination);
+  const phase = ((first%beats)+beats)%beats;
+  source.start(origin+first*period,Math.round(phase*frames/beats)/rate);
+  if (!enabled) source.stop(origin+countTo*period);
+  source.onended=()=>source.disconnect();
+  return {stop(){source.stop();source.disconnect();}};
+}
+
 // Map event and animation times onto the audible audio timeline. Some
 // WebViews only expose the render clock, which advances in audio quanta.
 // Interpolate between observations instead of stepping the cursor by quanta.

@@ -43,6 +43,16 @@
 .practice-widget.score-widget-minimized.has-active-recording .practice-widget-secondary > :not([data-pdf=record],[data-xml=record]) { display:none; }
 .managed-practice-widget .pdf-panel > button,.managed-practice-widget [data-managed-generated] > button { display:block; width:100%; text-align:left; }
 .managed-practice-widget.practice-widget { z-index:30; }
+.managed-practice-widget .pdf-panel:has([data-technique]) { margin-bottom:18px; }
+.managed-tempo[hidden] { display:none; }
+.managed-practice-widget .rp-engraving { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:8px; margin-bottom:8px; }
+.managed-practice-widget .rp-engraving [role=group] { display:grid; grid-auto-flow:column; grid-template-rows:auto 44px; gap:3px 0; }
+.managed-practice-widget .rp-size { grid-template-columns:repeat(3,44px); }
+.managed-practice-widget .rp-spacing { grid-template-columns:repeat(2,minmax(54px,1fr)); min-width:128px; }
+.managed-practice-widget .rp-engraving span { grid-column:1/-1; font-size:12px; font-weight:600; color:var(--theme-text); }
+.practice-widget.managed-practice-widget .rp-engraving button { display:grid; place-items:center; background:var(--theme-control); padding:0; }
+.practice-widget.managed-practice-widget .rp-engraving button[aria-pressed=true] { border-color:var(--theme-accent); background:var(--theme-tint); color:var(--theme-link); }
+.practice-widget.managed-practice-widget .rp-engraving button svg { width:auto; height:auto; }
 .managed-tempo { display:flex;align-items:center;justify-content:space-between;gap:8px; }
 .managed-practice-widget [data-managed-free] { display:flex;gap:8px;align-items:center; }
 .managed-practice-floating:has(#reader-view:not([hidden])) { box-sizing:border-box;padding-bottom:112px; }
@@ -76,3 +86,48 @@
 .managed-practice.managed-practice-floating:is([data-context=piano],[data-context=midi]) #staff { top:0;bottom:max(120px,calc(env(safe-area-inset-bottom) + 112px));left:0;right:0; }
 .managed-practice.managed-practice-floating:is([data-context=piano],[data-context=midi]) #score-pages { bottom:max(8px,env(safe-area-inset-bottom)); }
 .managed-practice.managed-practice-floating:is([data-context=piano],[data-context=midi]) .practice-turn-zone { bottom:0; }
+
+/* Use the free space next to the floating timer for feedback on short phones. */
+@media (orientation:landscape) and (max-height:500px) and (min-width:540px) {
+  body.managed-practice-floating.technique-practice[data-context=mobile]:has(#reader-view:not([hidden])) {
+    padding-bottom:102px;
+    grid-template-rows:minmax(0,1fr) var(--input-height) auto;
+  }
+  .technique-practice[data-context=mobile] #reader-view > header { display:none; }
+  .managed-practice-floating.technique-practice[data-context=mobile] #reader-view #status-row {
+    position:fixed; left:12px; bottom:10px; right:276px; height:78px;
+    display:grid; grid-template-columns:1fr; grid-template-rows:32px 38px; gap:0;
+  }
+  .technique-practice[data-context=mobile] #status-row #feedback { justify-content:flex-start; font-size:14px; }
+  .technique-practice[data-context=mobile] #key-label { height:22px; width:auto; font-size:12px; }
+  .managed-practice-floating.technique-practice[data-context=mobile] #score-pages { left:auto; right:4px; padding:2px 6px; }
+  .managed-practice-floating.technique-practice[data-context=mobile] #staff { bottom:0; }
+}
+
+.managed-scale-settings { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:10px; }
+.managed-scale-settings label { display:grid; gap:4px; min-width:0; font-size:12px; font-weight:600; color:var(--theme-text); }
+.managed-scale-settings label:only-child { grid-column: 1 / -1; }
+.managed-scale-settings select { min-width:0; width:100%; min-height:42px; padding:4px; font-size:14px; color:var(--theme-text); background:var(--theme-control); border:1px solid var(--theme-border); border-radius:8px; }
+body.managed-practice.technique-practice #key-label {
+  top:0; left:82px; right:6px; width:auto; max-width:none; height:44px;
+  background:transparent; color:#111; padding:0; z-index:6;
+  grid-template-columns:minmax(0,1fr) auto; pointer-events:none;
+}
+body.managed-practice.technique-practice #key-name {
+  line-height:1.15; white-space:normal; text-align:center; font-size:clamp(13px,2vw,18px);
+}
+body.managed-practice.technique-practice #key-scale {
+  display:block; visibility:visible; pointer-events:auto; width:auto; padding:0 10px;
+  height:36px; border:1px solid #bacbdc; color:#164773; background:#f2f7fc; font-size:13px;
+}
+@media (orientation:landscape) and (max-height:500px) {
+  body.managed-practice.technique-practice #key-label { height:36px; }
+  body.managed-practice.technique-practice #key-scale { height:32px; }
+}
+
+body.technique-practice .technique-change {
+  position:absolute; pointer-events:none; white-space:nowrap; color:#15273d;
+  font:700 clamp(12px,1.7vw,16px)/1.2 system-ui,sans-serif;
+}
+body.technique-practice #score-pages { background:#edf2f7; color:#15273d; }
+body.technique-practice #practice-floating-heading { visibility:hidden; }

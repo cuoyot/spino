@@ -11,6 +11,7 @@ npx vite build
 if ($LASTEXITCODE -ne 0) { throw 'Web build failed.' }
 npx cap sync android
 if ($LASTEXITCODE -ne 0) { throw 'Android synchronisation failed.' }
+& "$PSScriptRoot/check-practice.ps1"
 Push-Location android
 try {
   .\gradlew.bat assembleDebug --console=plain

@@ -1,3 +1,4 @@
+import { SCALE_PATTERNS } from './scale-patterns.js';
 import { clearReadingRuntime, validReadingBlock } from '../reading/records.js';
 import { EVENT_FREQUENCIES, validEventDate } from './event-recurrence.js';
 import { ui, APP_LANGUAGES } from './locale.js';
@@ -123,6 +124,7 @@ const number = v => Number.isFinite(v) && v >= 0;
 const validTarget = v => TARGETS.some(t => t.id === v);
 const date = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && localDate(v) === v;
 function validBlock(b) {
+  if (b?.scalePattern !== undefined && !SCALE_PATTERNS.includes(b.scalePattern)) return false;
   if (!validReadingBlock(b)) return false;
   if(b?.warmupKind!==undefined&&!['free','hanon','reading','scales'].includes(b.warmupKind))return false;
   if(b?.quickPractice!==undefined&&typeof b.quickPractice!=='boolean')return false;
@@ -143,6 +145,9 @@ function validMeasurement(value) {
 function validReaderSnapshot(snap) {
   if (snap == null) return true;
   const line = snap.line;
+  if (line?.scaleRoot !== undefined && (!Number.isInteger(line.scaleRoot) || line.scaleRoot < 5 || line.scaleRoot > 49)) return false;
+  if (line?.scalePattern !== undefined && !SCALE_PATTERNS.includes(line.scalePattern)) return false;
+  if (line?.patternStart !== undefined && (!Number.isInteger(line.patternStart) || line.patternStart < 0 || line.patternStart > line.beats)) return false;
   if(line?.responseElapsed!==undefined&&!number(line.responseElapsed))return false;
   return obj(snap) && validMusic(line) && Array.isArray(line.states) && line.states.length === line.notes.length &&
     line.states.every(state => ['pending', 'current', 'correct', 'late', 'missed', 'played'].includes(state)) &&

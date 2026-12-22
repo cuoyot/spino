@@ -1,3 +1,4 @@
+import { scalePreviewMarkup } from './scale-preview.js';
 import { developerJournalMarkup } from './developer-journal.js';
 import {readingCopy} from '../reading/copy.js';
 import {readingProgressMarkup} from '../reading/progress.js';
@@ -242,6 +243,7 @@ export async function bootCompanion(reader) {
     pause: pauseSession,
     stop: () => stopPracticeBlock().catch(error=>toast(error.message)),
     returnToSession: () => { hideReader(); pauseSession(); go('session'); },
+    techniqueDisplay: () => reader.techniqueDisplay,
     settings: () => $('#q-clef').click(),
     guide: () => $('#practice-guide').click(),
     midi: () => root.querySelector('[data-action=midi-settings]')?.click(),
@@ -352,7 +354,10 @@ export async function bootCompanion(reader) {
     const measured = reader.measurement;
     return { ...measured, correct: measured.correct + (readerBase?.correct || 0), wrong: measured.wrong + (readerBase?.wrong || 0) };
   };
+  let quickSaveTimer;
   function checkpoint() {
+    clearTimeout(quickSaveTimer);
+    quickSaveTimer = null;
     syncScreenAwake();
     if (!data.active || sessionWriting) return;
     savePracticeTime(); data.active.currentMeasurement = measurement();
@@ -580,6 +585,7 @@ export async function bootCompanion(reader) {
     draft.context = preparePurpose==='routine'?'piano':fields.get('context');
     if(preparePurpose==='routine') { draft.routinePolicy.warmup=fields.has('routine-warmup');if(fields.has('warmup-minutes'))draft.routinePolicy.warmupMinutes=Number(fields.get('warmup-minutes')); }
     draft.blocks.forEach((b,i)=>{
+      const previousType = b.type;
       for (const key of ['type','target','hand','figures','input','workId','passage','presentation','timing']) if(fields.has(`${key}-${i}`)) b[key]=String(fields.get(`${key}-${i}`));
       for (const key of ['minutes','bpm','level']) if(fields.has(`${key}-${i}`)) b[key]=Number(fields.get(`${key}-${i}`));
       if (pathReading(b)) {
@@ -592,6 +598,8 @@ export async function bootCompanion(reader) {
         if(pin)b.readingPath=pin;else delete b.readingPath;
       }
       if(b.hand==='both' && (draft.context==='mobile' || !['reading','technique','warmup'].includes(b.type))) b.hand='right';
+      if(b.type!=='technique') delete b.scalePattern;
+      else if(previousType!=='technique') Object.assign(b,{workId:'',passage:'',presentation:'auto',target:b.target||'C-major'});
       if(b.type!=='warmup') delete b.exercises;
       if(b.type==='warmup' && !b.target?.startsWith('hanon-')) Object.assign(b,warmupBlockValues(data));
       if(['reading','technique'].includes(b.type) && b.target?.startsWith('hanon-')) b.target='C-major';
@@ -999,7 +1007,7 @@ export async function bootCompanion(reader) {
     const forwardLabel=lastBlock?ui('Feedback','Valoración'):`${ui('Next','Siguiente')}: ${ACTIVITIES[next.type]}`;
     forward.innerHTML=`<span class="practice-nav-label">${esc(forwardLabel)}</span><span aria-hidden="true">→</span>`;
     forward.setAttribute('aria-label',forwardLabel);forward.title=forwardLabel;
-    forward.onclick=()=>{hideReader();if(lastBlock)endSession();else nextBlock();};
+    forward.onclick=()=>{if(s.quickScore)return quickExitDialog();hideReader();if(lastBlock)endSession();else nextBlock();};
     $('#practice-guide').hidden=b.type!=='warmup';$('#practice-guide').onclick=()=>{reader.pause();showWarmupGuide(b,true);};
     $('#practice-guide').setAttribute('aria-label',ui('How to play this warm-up','Cómo se toca este calentamiento'));$('#practice-guide').title=$('#practice-guide').getAttribute('aria-label');
     if(b.type==='warmup'&&!s.readerSnapshot&&!blockMs()){showWarmupGuide(b,true);updateClock();return;}
@@ -1077,8 +1085,14 @@ export async function bootCompanion(reader) {
   }
   function quickExitDialog() {
     if(!data.active?.quickScore)return;
+    const session = data.active;
+    const resume = session.runningSince != null && root.hidden && readerMounted;
     pauseSession();
-    showDialog(ui('Finish this practice?','¿Terminar esta práctica?'),`<div class="quick-exit"><p><strong>${data.active.quickScore.points}</strong> ${ui('points so far','puntos hasta ahora')}</p><p class="muted">${ui('Finish to save your score, or keep your place and continue later.','Termina para guardar tu puntuación o conserva tu progreso para continuar más tarde.')}</p><div class="quick-result-actions">${btn('quick-finish',ui('Finish and see score','Terminar y ver puntuación'),'','primary')}${btn('quick-later',ui('Continue later','Continuar más tarde'))}${btn('quick-continue',ui('Keep practising','Seguir practicando'),'','quiet')}</div></div>`);
+    dialog.returnValue = '';
+    showDialog(ui('Finish this practice?','¿Terminar esta práctica?'),`<div class="quick-exit"><p><strong>${data.active.quickScore.points}</strong> ${ui('points so far','puntos hasta ahora')}</p><p class="muted">${ui('Finish to save your score, or keep your place and continue later.','Termina para guardar tu puntuación o conserva tu progreso para continuar más tarde.')}</p><div class="quick-result-actions">${btn('quick-finish',ui('Finish and see score','Terminar y ver puntuación'),'','primary')}${btn('quick-later',ui('Continue later','Continuar más tarde'))}</div></div>`);
+    dialogCleanup = () => {
+      if (resume && !dialog.returnValue && !document.hidden && root.hidden && data.active === session) reader.play();
+    };
   }
   async function endQuickPractice() {
     const previousBest=data.active.quickBest??quickRecords(data.sessions)[0]?.quickScore.points??0;
@@ -1115,7 +1129,7 @@ export async function bootCompanion(reader) {
     readerTotal.hidden = !data.active || !root.hidden || !readerMounted;
     document.querySelectorAll('[data-session-clock]').forEach(el=>{updateClockDisplay(el,info.time,totalMs(),data.active?.runningSince!=null);});
     const blockTime=clock(displayedBlockMs());
-    if(data.active?.quickScore && $('#practice-floating-heading')) $('#practice-floating-heading').textContent=ui('Quick practice','Práctica rápida')+' · '+data.active.quickScore.points+ui(' points',' puntos');
+    if(data.active?.quickScore) updateQuickHeading();
     updateManagedPracticeWidget(practiceWidget,{visible:!!data.active && (root.hidden && readerMounted || view==='free-practice'),key:data.active?.id+':'+currentBlock()?.id,time:blockTime,elapsedMs:displayedBlockMs(),running:data.active?.runningSince!=null,free:currentBlock()?.type==='free',warmup:currentBlock()?.type==='warmup',bpm:$('#bpm-show')?.textContent||currentBlock()?.bpm,keepTimeInBackground:data.active?.keepTimeInBackground});
     document.querySelectorAll('[data-block-clock], #practice-clock').forEach(el=>{updateClockDisplay(el,blockTime,displayedBlockMs(),data.active?.runningSince!=null);});
   }
@@ -1723,9 +1737,8 @@ export async function bootCompanion(reader) {
     'media-toggle-month':()=>{mediaCalendar.mode=mediaCalendar.mode==='week'?'month':'week';render();root.querySelector('[data-action=media-toggle-month]')?.focus({preventScroll:true});},
     'media-month':id=>{mediaCalendar.month=shiftCalendar(mediaCalendar.month,Number(id),mediaCalendar.mode);render();root.querySelector(`[data-action=media-month][data-id="${id}"]`)?.focus({preventScroll:true});},
     'close-dialog':()=>{if(!dialogBusy())dialog.close();},
-    'quick-finish':async()=>{dialog.close();await endQuickPractice();},
-    'quick-later':()=>{dialog.close();hideReader();checkpoint();go('practice');},
-    'quick-continue':()=>{dialog.close();reader.play();},
+    'quick-finish':async()=>{dialog.close('finish');await endQuickPractice();},
+    'quick-later':()=>{dialog.close('later');hideReader();checkpoint();go('practice');},
     'resume-session':()=>go('session'),
     'weekly-planner':()=>{dialog.close();go('planner');},
     'calendar-day':id=>{selectedDate=id;calendarMode='week';go('calendar');root.querySelector('.selected-day')?.scrollIntoView({block:'center'});},
@@ -2071,20 +2084,43 @@ export async function bootCompanion(reader) {
     if(e.target.id==='background-timer'&&data.active){data.active.keepTimeInBackground=e.target.checked;checkpoint();}
     if(e.target.id==='calendar-date'){if(e.target.value){selectedDate=e.target.value;render();}}
     if(e.target.id==='catalog-target'){filteredTarget=e.target.value;render();}
+    if (view==='prepare' && /^target-\d+$/.test(e.target.name)) {
+      const preview=e.target.closest('.cp-block')?.querySelector('.cp-scale-preview');
+      if (preview) preview.outerHTML=scalePreviewMarkup(e.target.value);
+    }
     if(view==='prepare'&&(e.target.name?.startsWith('type-')||e.target.name?.startsWith('timing-')||['context','include-warmup','warmup-kind','warmup-target','warmup-exercise'].includes(e.target.name))){const wasMobile=draft.context==='mobile',total=Number($('#practice-duration').value);readDraft();if(['include-warmup','context'].includes(e.target.name))draft=resizePreparationWarmup(draft,data,total);if(e.target.name==='context'&&wasMobile&&draft.context!=='mobile'&&!draft.id)for(const b of draft.blocks)if(['reading','technique'].includes(b.type))b.hand=practiceDefaults(data.preferences,b.type).hand;if(preparePurpose!=='routine'&&!draft.id&&draft.blocks.length===1)draft.title=ACTIVITIES[draft.blocks[0].type];render();if(e.target.name==='include-warmup')root.querySelector('[name=include-warmup]')?.focus({preventScroll:true});}
     if(e.target.dataset.milestone!=null){const event=findEvent(data.events,detailId);if(event){event.milestones[+e.target.dataset.milestone].done=e.target.checked;data.events=saveEventOccurrence(data.events,event);try{await persist();}catch{}}}
   });
   window.addEventListener('piano:play',()=>{if(data.active){accrue(data.active);data.active.runningSince=Date.now();checkpoint();}});
+  function updateQuickHeading() {
+    const heading = $('#practice-floating-heading');
+    const label = ui('Quick practice','Práctica rápida')+' · '+data.active.quickScore.points+ui(' points',' puntos');
+    if (heading && heading.textContent !== label) heading.textContent = label;
+  }
   window.addEventListener('piano:quick-answer',event=>{
     if(!data.active?.quickScore||!currentBlock()?.quickPractice)return;
     data.active.quickScore=addQuickAnswer(data.active.quickScore,event.detail.correct,event.detail.ms);
-    const display=$('#practice-quick-score');if(display){display.textContent=data.active.quickScore.points;display.classList.remove('is-gain','is-loss');void display.offsetWidth;display.classList.add(event.detail.correct?'is-gain':'is-loss');}
+    updateQuickHeading();
+    const display=$('#practice-quick-score');
+    if(display){
+      display.textContent=data.active.quickScore.points;
+      display.className=event.detail.correct?'is-gain':'is-loss';
+      display.onanimationend=()=>display.classList.remove('is-gain','is-loss');
+    }
     const best=data.active.quickBest??quickRecords(data.sessions)[0]?.quickScore.points??0;
     const meter=$('#timing-mode .quick-game-meter i');if(meter)meter.style.width=`${best?Math.min(100,data.active.quickScore.points/best*100):0}%`;
     if(best>0&&data.active.quickScore.points>best&&!data.active.quickRecordBeaten){data.active.quickRecordBeaten=true;$('#timing-mode').classList.add('is-record');}
-    checkpoint();
+    // Keep notebook copies and writes out of the key handler. Pausing, leaving
+    // and finishing still flush the latest score and cursor immediately.
+    quickSaveTimer ??= setTimeout(checkpoint, 250);
   });
   window.addEventListener('piano:pause',()=>{if(data.active){pause(data.active);stopMetro();updateClock();}});
+  window.addEventListener('piano:view-scale',()=>{
+    const b=currentBlock();
+    if (!readerMounted || b?.type!=='technique') return;
+    pauseSession();
+    showDialog(readingCopy(getAppLanguage()).scale,scalePreviewMarkup(b.target));
+  });
   window.addEventListener('piano:range-changed',()=>{if(data.active&&readerMounted){checkpoint();updateClock();}});
   window.addEventListener('piano:midi-lost',()=>{
     // The reading player handles device loss while the score remains available for study.

@@ -10,6 +10,16 @@ const PRESETS = {
 // must not switch the music to phone engraving.
 export const phoneScore = (width,height) => Math.min(width,height)<600;
 
+export const engravingScale = (size,phone) => ((PRESETS[size] ? Number(size) : 12) - (phone ? 2 : 0)) / 10;
+
+// Scales use four evenly spaced quarter notes per measure. Keep the two
+// staves on the same grid and fit whole measures when changing the spacing.
+export function techniqueBars(width,scale,{size,wide},grand,aid) {
+  const available = width / scale - (grand ? 144 : 120);
+  const normal = Math.max(available >= (aid === 'names' ? 280 : 200) ? 2 : 1,Math.min(4,Math.floor(available / PRESETS[size].bar)));
+  return wide ? Math.max(1,Math.floor(normal / 1.36)) : normal;
+}
+
 export function writtenInterval(from, to) {
   if (!from || !to) return null;
   const line = pitch => Number(pitch.at(-1)) * 7 + 'CDEFGAB'.indexOf(pitch[0]);
@@ -58,7 +68,7 @@ function barLayout(bar, preset, wide, fullBar, available, compound, phone) {
 
 export function scoreLayout(study, { width, size = 12, wide = false, header = 70, paged = false, phone = false, meterWidth = 0 }) {
   const preset = PRESETS[size] ?? PRESETS[12];
-  const scale = ((PRESETS[size] ? Number(size) : 12) - (phone ? 2 : 0)) / 10;
+  const scale = engravingScale(size,phone);
   const events = study.bars.flatMap(bar => bar.events);
   const hands = ['R', 'L'].filter(hand => events.some(e => e.hand === hand));
   const hasMoves = events.some(e => e.move);
