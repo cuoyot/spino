@@ -1,0 +1,686 @@
+#spino-share7 {
+  --ink: var(--theme-text);
+  --sub: var(--theme-muted);
+  --line: var(--theme-line);
+  --surface: var(--theme-panel);
+  --stage: var(--theme-bg);
+  --ui: var(--theme-link);
+  --pick: var(--theme-tint);
+  --track: var(--theme-border);
+  --action: #2468bc;
+  background: var(--stage);
+  border: 0;
+  width: min(760px, 100%);
+  max-width: 100%;
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 12px);
+  margin: auto;
+  overscroll-behavior: contain;
+  overflow: auto;
+  color: var(--ink);
+  font:
+    14px/1.35 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  container-type: inline-size;
+  padding: 0 8px 8px;
+  border-radius: 18px;
+}
+#spino-share7 * {
+  box-sizing: border-box;
+}
+#spino-share7 [hidden] {
+  display: none !important;
+}
+#spino-share7 .ss-demo {
+  max-width: 735px;
+  margin: auto;
+}
+#spino-share7 button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  white-space: normal;
+  line-height: 1.3;
+  font-weight: 550;
+  min-height: 44px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 10px;
+}
+#spino-share7 button:hover {
+  border-color: var(--ui);
+}
+#spino-share7 button:active {
+  opacity: 0.82;
+}
+#spino-share7 button svg {
+  height: 17px;
+  width: 17px;
+}
+#spino-share7 .ss-shell {
+  display: grid;
+  grid-template-columns: 54% 46%;
+  overflow: hidden;
+  border-radius: 20px;
+  box-shadow: 0 5px 25px #0f24451a;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+#spino-share7 .ss-stage {
+  background: var(--stage);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 16px 13px;
+}
+#spino-share7 .ss-paper {
+  width: min(100%, 344px);
+  aspect-ratio: 4/5;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  background: var(--stage);
+  color: #fff8e9;
+  container-type: inline-size;
+  box-shadow: 0 6px 21px #0a244735;
+  border-radius: 5px;
+}
+#spino-share7 [data-format='story'] {
+  width: min(100%, 244px);
+  aspect-ratio: 9/16;
+}
+#spino-share7 [data-format='square'] {
+  aspect-ratio: 1;
+}
+#spino-share7 .ss-paper canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+#spino-share7 .ss-paper[data-photo='true'] canvas {
+  touch-action: none;
+  cursor: grab;
+}
+#spino-share7 .ss-plain {
+  position: absolute;
+  inset: 0;
+  background: #101217;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#spino-share7 .ss-plain img,
+#spino-share7 .ss-plain video {
+  object-fit: contain;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#spino-share7 .ss-styles {
+  width: 100%;
+  max-width: 348px;
+}
+#spino-share7 .ss-chooser,
+#spino-share7 .ss-line,
+#spino-share7 .ss-files-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+#spino-share7 .ss-chooser button {
+  width: 44px;
+  background: transparent;
+  border-color: transparent;
+  color: var(--ui);
+  padding: 0;
+}
+#spino-share7 .ss-chooser button:hover {
+  background: var(--surface);
+}
+#spino-share7 .ss-chooser button svg {
+  width: 21px;
+  height: 21px;
+}
+#spino-share7 .ss-name {
+  font-weight: 620;
+  font-size: 15px;
+}
+#spino-share7 .ss-name small {
+  margin-left: 7px;
+  color: var(--sub);
+  font-size: 12px;
+  font-weight: 450;
+}
+#spino-share7 .ss-roll,
+#spino-share7 .ss-list {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  padding: 3px;
+  width: 100%;
+}
+#spino-share7 .ss-roll button,
+#spino-share7 .ss-list button {
+  padding: 3px;
+  flex: 0 0 max(calc(20% - 4px), 51px);
+  border: 2px solid transparent;
+  scroll-snap-align: center;
+  min-width: 0;
+  border-radius: 10px;
+  background: transparent;
+}
+#spino-share7 .ss-roll button:hover,
+#spino-share7 .ss-list button:hover {
+  background: var(--pick);
+}
+#spino-share7 .ss-roll button[aria-pressed='true'],
+#spino-share7 .ss-list button[aria-pressed='true'] {
+  border-color: var(--ui);
+  background: var(--surface);
+}
+#spino-share7 .ss-roll canvas {
+  border-radius: 4px;
+  width: 100%;
+  height: auto;
+  max-height: 86px;
+  display: block;
+  object-fit: contain;
+}
+#spino-share7 .ss-roll {
+  touch-action: pan-y;
+}
+#spino-share7 .ss-files {
+  margin-bottom: 8px;
+  min-width: 0;
+}
+#spino-share7 .ss-files .ss-list {
+  padding: 2px 0;
+  scroll-snap-type: x proximity;
+}
+#spino-share7 .ss-list button {
+  position: relative;
+  flex: 0 0 62px;
+  aspect-ratio: 1;
+  padding: 2px;
+  overflow: hidden;
+}
+#spino-share7 .ss-list canvas {
+  width: 100%;
+  height: 100%;
+  border-radius: 5px;
+  object-fit: cover;
+}
+#spino-share7 .ss-list span {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  background: #0b1528df;
+  padding: 2px 4px;
+  line-height: 1.3;
+  color: #fff;
+  border-radius: 4px;
+  font-size: 10px;
+}
+#spino-share7 .ss-line {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  margin-top: 3px;
+}
+#spino-share7 .ss-line button {
+  font-size: 12px;
+  min-width: 44px;
+  padding: 4px 8px;
+  min-height: 44px;
+}
+#spino-share7 .ss-line button:disabled {
+  opacity: 0.35;
+}
+#spino-share7 .ss-line #ss7-remove {
+  margin-left: auto;
+}
+#spino-share7 #ss7-pin {
+  color: var(--ui);
+}
+#spino-share7 .ss-only {
+  color: var(--sub);
+  font-size: 12px;
+  margin: 6px 0 0;
+  line-height: 1.35;
+}
+#spino-share7 .ss-clean {
+  display: grid;
+  place-items: center;
+  gap: 12px;
+  padding: 8px;
+}
+#spino-share7 .ss-clean strong {
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--sub);
+}
+#spino-share7 .ss-clean button {
+  color: var(--ui);
+}
+#spino-share7 .ss-crop {
+  margin-top: 5px;
+}
+#spino-share7 .ss-files-heading span {
+  font-weight: 400;
+}
+#spino-share7 .ss-size {
+  font-size: 12px;
+  color: var(--sub);
+  letter-spacing: 0.04em;
+}
+#spino-share7 .ss-options {
+  padding: 23px 20px 14px;
+  min-width: 0;
+}
+#spino-share7 h2 {
+  color: var(--ink);
+  font-size: 20px;
+  letter-spacing: -0.55px;
+  line-height: 1.18;
+  font-weight: 700;
+  margin: 0;
+}
+#spino-share7 .ss-section {
+  color: var(--sub);
+  font-size: 12px;
+  font-weight: 650;
+  margin: 14px 0 7px;
+}
+#spino-share7 .ss-ratios {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+#spino-share7 .ss-ratios button {
+  flex-direction: column;
+  font-size: 12px;
+  gap: 5px;
+  padding: 9px 0;
+}
+#spino-share7 .ss-ratios [aria-pressed='true'] {
+  background: var(--pick);
+  color: var(--ui);
+  border-color: currentColor;
+  font-weight: 700;
+}
+#spino-share7 .ss-ratios span {
+  display: block;
+  width: 17px;
+  height: 21px;
+  border: 1.6px solid currentColor;
+  border-radius: 3px;
+}
+#spino-share7 [data-ratio='story'] span {
+  width: 12px;
+}
+#spino-share7 [data-ratio='square'] span {
+  width: 21px;
+}
+#spino-share7 .ss-photoline {
+  display: flex;
+  gap: 6px;
+  color: var(--ui);
+}
+#spino-share7 #ss7-add {
+  flex: 1;
+}
+#spino-share7 .ss-fields label,
+#spino-share7 .ss-crop label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 14px;
+}
+#spino-share7 .ss-crop label {
+  justify-content: flex-start;
+}
+#spino-share7 .ss-crop input[type='range'] {
+  width: 75%;
+  accent-color: var(--ui);
+}
+#spino-share7 .ss-fields label + label {
+  border-top: 1px solid var(--line);
+}
+#spino-share7 input[role='switch'] {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  border-radius: 18px;
+  flex: none;
+  width: 36px;
+  height: 21px;
+  padding: 3px;
+  background: var(--track);
+}
+#spino-share7 input[role='switch']:before {
+  display: block;
+  content: '';
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #fff;
+}
+#spino-share7 input[role='switch']:checked {
+  background: var(--action);
+}
+#spino-share7 input[role='switch']:checked:before {
+  transform: translateX(15px);
+}
+#spino-share7 .ss-go {
+  width: 100%;
+  margin-top: 15px;
+  background: var(--action);
+  color: white;
+  border-color: transparent;
+}
+#spino-share7 #ss7-error {
+  font-size: 13px;
+  margin-top: 9px;
+  color: var(--sub);
+}
+@media (pointer: coarse) {
+  #spino-share7 .ss-line button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  #spino-share7 .ss-fields label,
+  #spino-share7 .ss-crop label {
+    min-height: 44px;
+  }
+}
+@container (max-width:544px) {
+  #spino-share7 .ss-shell {
+    display: flex;
+    flex-direction: column;
+    max-width: 395px;
+    margin: auto;
+  }
+  #spino-share7 .ss-stage {
+    padding: 13px;
+    gap: 9px;
+  }
+  #spino-share7 .ss-paper {
+    max-width: min(296px, 39dvh);
+  }
+  #spino-share7 .ss-paper[data-format='story'] {
+    max-width: min(200px, 24dvh);
+  }
+  #spino-share7 .ss-styles {
+    max-width: 323px;
+  }
+  #spino-share7 .ss-options {
+    padding: 17px 15px 10px;
+  }
+  #spino-share7 .ss-section {
+    margin-top: 12px;
+  }
+}
+#spino-share7 #ss7-catalog {
+  background: var(--surface);
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+#spino-share7 .ss-cathead,
+#spino-share7 .ss-categories {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#spino-share7 .ss-cathead {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+#spino-share7 .ss-cathead h2 {
+  font-size: 22px;
+}
+#spino-share7 .ss-open {
+  font-size: 13px;
+  border-color: transparent;
+  background: var(--pick);
+  color: var(--ui);
+}
+#spino-share7 #ss7-browse {
+  margin: 8px auto 0;
+}
+#spino-share7 .ss-categories {
+  margin-bottom: 15px;
+}
+#spino-share7 .ss-categories button {
+  border-radius: 24px;
+  padding: 7px 12px;
+  font-size: 12px;
+  min-height: 34px;
+}
+#spino-share7 .ss-categories [aria-pressed='true'] {
+  color: white;
+  background: var(--action);
+  border-color: transparent;
+}
+#spino-share7 .ss-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px 10px;
+}
+#spino-share7 .ss-grid button {
+  display: flex;
+  align-self: start;
+  flex-flow: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  color: var(--ink);
+  gap: 7px;
+  text-align: left;
+  background: transparent;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.28;
+  font-weight: 550;
+}
+#spino-share7 .ss-grid canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  box-shadow: 0 1px 5px #0e233a26;
+}
+#spino-share7 .ss-grid button:hover,
+#spino-share7 .ss-grid button[aria-pressed='true'] {
+  color: var(--ui);
+}
+#spino-share7 .ss-grid button:hover canvas,
+#spino-share7 .ss-grid button[aria-pressed='true'] canvas {
+  outline: 2px solid var(--ui);
+  outline-offset: 2px;
+}
+#spino-share7 .ss-grid button[aria-pressed='true'] span:before {
+  content: '✓ ';
+  font-weight: bold;
+}
+#spino-share7 .ss-categories button[aria-pressed='true'] {
+  font-weight: 700;
+}
+@media (pointer: coarse) {
+  #spino-share7 .ss-categories button {
+    min-height: 44px;
+  }
+}
+@container (max-width:610px) {
+  #spino-share7 .ss-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container (max-width:440px) {
+  #spino-share7 .ss-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #spino-share7 #ss7-catalog {
+    padding: 10px;
+  }
+  #spino-share7 .ss-categories button {
+    padding: 7px 10px;
+  }
+}
+
+#spino-share7::backdrop {
+  background: #071224ab;
+}
+#spino-share7 .ss-head {
+  display: flex;
+  position: sticky;
+  top: 0;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 6px 6px 10px;
+  background: var(--stage);
+  z-index: 2;
+}
+#spino-share7 .ss-head button {
+  min-width: 44px;
+  border: 0;
+  background: transparent;
+}
+#spino-share7 .ss-head button svg {
+  width: 24px;
+  height: 24px;
+}
+#spino-share7 .ss-options {
+  padding-top: 8px;
+}
+#spino-share7 input[type='checkbox'] {
+  accent-color: var(--action);
+  margin: 0;
+}
+#spino-share7 select {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+  min-height: 44px;
+  min-width: 0;
+  max-width: 62%;
+  background: var(--stage);
+  color: var(--ink);
+  font: inherit;
+}
+#spino-share7 .ss-options button:disabled {
+  opacity: 0.55;
+}
+#spino-share7 .ss-edit {
+  width: 100%;
+  min-width: 0;
+}
+#spino-share7 .ss-name {
+  text-align: center;
+}
+#spino-share7 .ss-stage {
+  overflow: hidden;
+}
+#spino-share7 .ss-paper img {
+  max-height: 100%;
+}
+#spino-share7 .ss-shell {
+  align-items: stretch;
+}
+#spino-share7 #ss7-error {
+  color: var(--theme-danger);
+}
+#spino-share7 #ss7-status {
+  font-size: 13px;
+  margin: 6px 0;
+  text-align: center;
+}
+#spino-share7 .ss-list {
+  margin-bottom: 4px;
+}
+#spino-share7 button:focus-visible {
+  outline: 2px solid var(--ui);
+  outline-offset: -2px;
+}
+html:has(#spino-share7[open]) {
+  overflow: hidden;
+}
+@media (min-width: 570px) {
+  #spino-share7 .ss-paper[data-format='story'] {
+    width: min(244px, 27dvh);
+  }
+}
+@media (max-height: 500px) and (min-width: 570px) {
+  #spino-share7 .ss-paper {
+    max-width: 42dvh;
+  }
+  #spino-share7 .ss-paper[data-format='story'] {
+    max-width: 29dvh;
+  }
+  #spino-share7 .ss-stage {
+    justify-content: flex-start;
+  }
+  #spino-share7 .ss-styles {
+    max-width: 260px;
+  }
+  #spino-share7 .ss-roll canvas {
+    max-height: 50px;
+  }
+}
+
+#spino-share7 .ss-flat {
+  color: var(--ui);
+  border-color: transparent;
+  width: 100%;
+  margin-top: 3px;
+  background: transparent;
+}
+#spino-share7 .ss-crop input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+}
+#spino-share7 .ss-fields label,
+#spino-share7 .ss-crop label {
+  color: var(--ink);
+  margin: 0;
+  line-height: 1.35;
+}
+#spino-share7 .ss-list button {
+  cursor: pointer;
+}
+#spino-share7 .ss-list button:disabled {
+  cursor: default;
+}
+#spino-share7 .ss-grid span {
+  overflow-wrap: anywhere;
+}
+#spino-share7 #ss7-status:empty {
+  margin: 0;
+}
+#spino-share7 .ss-stage {
+  position: relative;
+}
+#spino-share7 .ss-paper[data-format='square'] {
+  aspect-ratio: 1/1;
+}

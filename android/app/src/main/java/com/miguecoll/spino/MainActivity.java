@@ -30,6 +30,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(PlayReviewPlugin.class);
         registerPlugin(NotebookPlugin.class);
         registerPlugin(MediaSharePlugin.class);
+        registerPlugin(SocialSharePlugin.class);
         registerPlugin(MediaCameraPlugin.class);
         registerPlugin(MediaTrimPlugin.class);
         registerPlugin(ScorePrinterPlugin.class);

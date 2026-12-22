@@ -1,4 +1,5 @@
 import {localDate, weekOf, addDays, daysUntil, ACTIVITIES} from './model.js';
+import {shareablePractice, socialEntryCopy} from './social-share-model.js';
 import {ui, getAppLanguage} from './locale.js';
 import {formatProgressDuration as durationLabel} from './progress-duration.js';
 
@@ -23,9 +24,9 @@ export function practiceTime(data,{range='3m',type='',workId='',today=localDate(
     buckets.push({start:cursor<start?start:cursor,end:daily?cursor:[addDays(cursor,6),today].sort()[0],ms:0});
   }
   let totalMs=0,previousMs=0,weekMs=0;
-  const sessions=[],days=new Set(),week=weekOf(today),byDate=new Map();
+  const sessions=[],week=weekOf(today),byDate=new Map();
   for(const session of data.sessions) {
-    if(session.date>today||!(session.elapsedMs>0))continue;
+    if(!shareablePractice(session, today))continue;
     // Only explicitly timed blocks may be assigned to a type or a piece.
     // Session-wide work tags cannot divide a mixed practice's time reliably.
     const ms=!type&&!workId?session.elapsedMs:(session.results||[]).reduce((sum,r)=>sum+((!type||r.block.type===type)&&(!workId||r.block.workId===workId)?Math.max(0,r.elapsedMs):0),0);
@@ -33,10 +34,10 @@ export function practiceTime(data,{range='3m',type='',workId='',today=localDate(
     if(session.date>=week)weekMs+=ms;
     if(session.date>=previousStart&&session.date<=previousEnd)previousMs+=ms;
     if(session.date<start)continue;
-    totalMs+=ms;sessions.push(session);days.add(session.date);byDate.set(session.date,(byDate.get(session.date)||0)+ms);
+    totalMs+=ms;sessions.push(session);byDate.set(session.date,(byDate.get(session.date)||0)+ms);
   }
   for(const bucket of buckets)for(let date=bucket.start;date<=bucket.end;date=addDays(date,1))bucket.ms+=byDate.get(date)||0;
-  return {start,end:today,previousStart,previousEnd,totalMs,previousMs,weekMs,sessions,days:days.size,buckets,daily};
+  return {start,end:today,previousStart,previousEnd,totalMs,previousMs,weekMs,sessions,days:byDate.size,byDate,buckets,daily};
 }
 
 export function timeChartMarkup(metrics, {selectable=false, selectedWeek=metrics.buckets.at(-1)?.start, selectionAction='progress-time-week'}={}) {
@@ -59,13 +60,14 @@ export function timeChartMarkup(metrics, {selectable=false, selectedWeek=metrics
 }
 
 export function practiceTimeOverviewMarkup(data, selectedWeek='') {
-  if (!data.sessions.some(session => session.date <= localDate() && session.elapsedMs > 0)) {
+  const today = localDate();
+  if (!data.sessions.some(session => shareablePractice(session, today))) {
     return `<section class="cp-card cp-time-overview"><h2>${ui('Practice time','Tiempo de práctica')}</h2><p class="muted">${ui('Your progress will appear after your first practice.','Tu progreso aparecerá después de tu primera práctica.')}</p><button type="button" data-action="practice">${ui('Practice','Practicar')}</button></section>`;
   }
-  const m=practiceTime(data,{overview:true});
+  const m=practiceTime(data,{overview:true,today});
   const selected=m.buckets.find(b=>b.start===selectedWeek)||m.buckets.at(-1),current=selected===m.buckets.at(-1);
   const title=current?ui('This week','Esta semana'):dateRange(selected.start,selected.end);
-  return `<section class="cp-card cp-time-overview"><div class="cp-time-summary" aria-live="polite" aria-atomic="true"><h2>${esc(title)}</h2><div class="cp-time-stats"><div><strong>${durationLabel(selected.ms)}</strong><span>${ui('Practice time','Tiempo de práctica')}</span></div>${data.preferences.weeklyMinutes>0?`<div><strong>${durationLabel(data.preferences.weeklyMinutes*60000)}</strong><span>${current?ui('Weekly goal','Objetivo semanal'):ui('Current weekly goal','Objetivo semanal actual')}</span></div>`:''}</div></div><p class="cp-time-caption muted">${ui('Past 12 weeks','Últimas 12 semanas')}</p>${timeChartMarkup(m,{selectable:true,selectedWeek:selected.start})}<button type="button" class="cp-time-more" data-action="progress-time">${ui('More details','Más detalles')} <span aria-hidden="true">→</span></button></section>`;
+  return `<section class="cp-card cp-time-overview"><div class="cp-time-summary" aria-live="polite" aria-atomic="true"><h2>${esc(title)}</h2><div class="cp-time-stats"><div><strong>${durationLabel(selected.ms)}</strong><span>${ui('Practice time','Tiempo de práctica')}</span></div>${data.preferences.weeklyMinutes>0?`<div><strong>${durationLabel(data.preferences.weeklyMinutes*60000)}</strong><span>${current?ui('Weekly goal','Objetivo semanal'):ui('Current weekly goal','Objetivo semanal actual')}</span></div>`:''}</div></div><p class="cp-time-caption muted">${ui('Past 12 weeks','Últimas 12 semanas')}</p>${timeChartMarkup(m,{selectable:true,selectedWeek:selected.start})}<div class="cp-time-actions"><button type="button" class="cp-time-more" data-action="progress-time">${ui('More details','Más detalles')} <span aria-hidden="true">→</span></button>${selected.ms > 0 ? `<button type="button" class="cp-time-more" data-action="share-week" data-id="${selected.start}">${socialEntryCopy().shareWeek}</button>` : ''}</div></section>`;
 }
 
 export function practiceTimeDetailMarkup(data,filters={}) {
@@ -79,7 +81,7 @@ export function practiceTimeDetailMarkup(data,filters={}) {
   const percentage=m.previousMs>0?Math.round((m.totalMs-m.previousMs)/m.previousMs*100):null;
   const rangeLabels=[ui('7D','7D'),ui('1M','1M'),ui('3M','3M'),ui('6M','6M'),ui('YTD','Año'),ui('1Y','1A')];
   const rangeNames=[ui('7 days','7 días'),ui('1 month','1 mes'),ui('3 months','3 meses'),ui('6 months','6 meses'),ui('Year to date','Año actual'),ui('1 year','1 año')];
-  return `<div class="cp-time-filters"><label>${ui('Practice type','Tipo de práctica')}<select id="progress-time-type" data-time-filter="type">${options([['',ui('All practice','Toda la práctica')],...Object.entries(ACTIVITIES).filter(([id])=>id!=='theory'||data.sessions.some(s=>s.results?.some(r=>r.block.type===id)))],type)}</select></label><label class="cp-time-work-filter">${ui('Repertoire piece','Pieza del repertorio')}<span class="cp-time-work-control"><span aria-hidden="true">${esc(works.get(workId) || ui('All pieces','Todas las piezas'))}</span><select id="progress-time-work" data-time-filter="workId">${options([['',ui('All pieces','Todas las piezas')],...works],workId)}</select></span></label></div><section class="cp-card cp-time-detail"><h2>${selected?esc(selectedLabel):ui('Total practice time','Tiempo total de práctica')}</h2><div class="cp-time-total" aria-live="polite" aria-atomic="true"><strong>${durationLabel(selected?selected.ms:m.totalMs)}</strong><span class="muted">${selected?ui('Practice time','Tiempo de práctica'):esc(dateRange(m.start,m.end))}</span></div><p class="cp-time-comparison muted">${selected?`<button type="button" class="cp-time-reset" data-action="progress-time-clear">${ui('Total practice time','Tiempo total de práctica')}</button><span>${esc(dateRange(m.start,m.end))}</span>`:`${percentage===null?ui('No practice in the previous period','Sin práctica en el periodo anterior'):`${percentage>0?'+':''}${percentage}% ${ui('vs. previous period','frente al periodo anterior')}`}<span>${esc(dateRange(m.previousStart,m.previousEnd))}</span>`}</p>${timeChartMarkup(m,{selectable:true,selectedWeek:selected?.start||'',selectionAction:'progress-time-point'})}<nav class="cp-time-ranges" aria-label="${ui('Date range','Rango de fechas')}">${TIME_RANGES.map((id,i)=>`<button type="button" data-action="progress-time-range" data-id="${id}" aria-label="${rangeNames[i]}" aria-pressed="${id===range}">${rangeLabels[i]}</button>`).join('')}</nav><p class="cp-time-scope muted">${ui('Filters count only time recorded for matching blocks.','Los filtros cuentan solo el tiempo registrado en los bloques que coinciden.')}</p>${timeChartValues(m)}</section>`;
+  return `<div class="cp-time-filters"><label>${ui('Practice type','Tipo de práctica')}<select id="progress-time-type" data-time-filter="type">${options([['',ui('All practice','Toda la práctica')],...Object.entries(ACTIVITIES).filter(([id])=>id!=='theory'||data.sessions.some(s=>s.results?.some(r=>r.block.type===id)))],type)}</select></label><label class="cp-time-work-filter">${ui('Repertoire piece','Pieza del repertorio')}<span class="cp-time-work-control"><span aria-hidden="true">${esc(works.get(workId) || ui('All pieces','Todas las piezas'))}</span><select id="progress-time-work" data-time-filter="workId">${options([['',ui('All pieces','Todas las piezas')],...works],workId)}</select></span></label></div><section class="cp-card cp-time-detail"><h2>${selected?esc(selectedLabel):ui('Total practice time','Tiempo total de práctica')}</h2><div class="cp-time-total" aria-live="polite" aria-atomic="true"><strong>${durationLabel(selected?selected.ms:m.totalMs)}</strong><span class="muted">${selected?ui('Practice time','Tiempo de práctica'):esc(dateRange(m.start,m.end))}</span></div>${(selected ? selected.ms : m.totalMs) > 0 ? `<button type="button" class="cp-time-share" data-action="share-progress">${socialEntryCopy().shareProgress}</button>` : ''}<p class="cp-time-comparison muted">${selected?`<button type="button" class="cp-time-reset" data-action="progress-time-clear">${ui('Total practice time','Tiempo total de práctica')}</button><span>${esc(dateRange(m.start,m.end))}</span>`:`${percentage===null?ui('No practice in the previous period','Sin práctica en el periodo anterior'):`${percentage>0?'+':''}${percentage}% ${ui('vs. previous period','frente al periodo anterior')}`}<span>${esc(dateRange(m.previousStart,m.previousEnd))}</span>`}</p>${timeChartMarkup(m,{selectable:true,selectedWeek:selected?.start||'',selectionAction:'progress-time-point'})}<nav class="cp-time-ranges" aria-label="${ui('Date range','Rango de fechas')}">${TIME_RANGES.map((id,i)=>`<button type="button" data-action="progress-time-range" data-id="${id}" aria-label="${rangeNames[i]}" aria-pressed="${id===range}">${rangeLabels[i]}</button>`).join('')}</nav><p class="cp-time-scope muted">${ui('Filters count only time recorded for matching blocks.','Los filtros cuentan solo el tiempo registrado en los bloques que coinciden.')}</p>${timeChartValues(m)}</section>`;
 }
 function timeChartValues(m) {
   return `<details class="cp-time-values"><summary>${ui('View chart values','Ver valores de la gráfica')}</summary><table><thead><tr><th>${ui('Period','Periodo')}</th><th>${ui('Practice time','Tiempo de práctica')}</th></tr></thead><tbody>${m.buckets.map(b=>`<tr><td>${esc(b.start===b.end?dateLabel(b.start):dateRange(b.start,b.end))}</td><td>${durationLabel(b.ms)}</td></tr>`).join('')}</tbody></table></details>`;

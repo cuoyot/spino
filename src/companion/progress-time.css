@@ -50,3 +50,7 @@
   .cp-time-work-control:focus-within > span { outline: 2px solid var(--theme-link); }
   #app-shell .cp-time-work-control > select { position: absolute; inset: 0; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 }
+
+.cp-time-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+#app-shell .cp-time-actions .cp-time-more { flex: 1 1 156px; width: auto; min-width: 0; gap: 6px; }
+#app-shell .cp-time-share { margin-top: 12px; border-radius: 24px; }

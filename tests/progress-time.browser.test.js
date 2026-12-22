@@ -139,10 +139,18 @@ test('practice chart details filter actual blocks, navigate ranges/back and fit 
   assert.deepEqual(after,notebook);
  }
  const noGoal=emptyData();noGoal.preferences.weeklyMinutes=0;await seed('es','light',noGoal);
+ assert.equal(await evaluate(`!!document.querySelector('.cp-time-overview [data-action=practice]')`),true);
+ assert.equal(await evaluate(`!!document.querySelector('[data-action=share-week]')`),false);
+ // A saved session outside the chart distinguishes an empty period from first use.
+ const past=new Date(addDays(today,-400)+'T09:00:00').getTime();
+ const old=beginSession({title:'Past practice',context:'piano',blocks:[block('free')]},past);
+ old.elapsedMs=old.blockElapsedMs=60000;saveSession(noGoal,old,{},past);
+ await seed('es','light',noGoal);
  await evaluate(`document.querySelectorAll('.cp-time-week')[0].dispatchEvent(new MouseEvent('click',{bubbles:true}))`);
  assert.equal(await evaluate(`document.querySelector('.cp-time-stats strong').textContent`),'0 min');
  assert.equal(await evaluate(`!!document.querySelector('.cp-time-week[aria-pressed=true][data-id="${addDays(monday,-77)}"]')`),true);
  assert.equal(await evaluate(`document.querySelectorAll('.cp-time-stats strong').length`),1);
+ assert.equal(await evaluate(`!!document.querySelector('[data-action=share-week]')`),false);
  await send('Emulation.setDeviceMetricsOverride',{width:320,height:640,deviceScaleFactor:1,mobile:true});await shot('selected-empty-week','es','light',320,640);
  await evaluate(`document.querySelector('[data-action=progress-time]').click()`);
  assert.equal(await total(),'0 min');await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await shot('empty','es','light',390,844);

@@ -36,7 +36,9 @@ import {connectDriveMedia,pauseDriveMedia} from './drive-media-native.js';
 import {createMediaSync} from './media-sync.js';
 import {mediaSyncMarkup,driveLastCheck} from './drive-sync-view.js';
 import {readMediaWifiOnly,saveMediaWifiOnly} from './media-network.js';
-import { practiceTimeOverviewMarkup, practiceTimeDetailMarkup, TIME_RANGES } from './progress-time.js';
+import { openSocialShare, handleSocialShareBack, clearSocialShareUsage } from './social-share.js';
+import { practiceShareModel, progressShareModel, shareablePractice, socialEntryCopy } from './social-share-model.js';
+import { practiceTime, practiceTimeOverviewMarkup, practiceTimeDetailMarkup, TIME_RANGES } from './progress-time.js';
 import './progress-time.css';
 import {formatProgressDuration} from './progress-duration.js';
 import {workPracticeTotals, workPracticeLabel} from './work-practice.js';
@@ -191,6 +193,8 @@ export async function bootCompanion(reader) {
   const cloudTransport = driveNotebookAvailable() ? createNotebookTransport() : CloudBackup;
   let connectionFeedback=false,driveConnecting = false, mediaSync = null, storageManager=null, storageUI=null, storageCoordinator=null, completeZipExportUI=null, completeBackupBusy=false;
   const recoveredNotebook=localStorage.getItem('spino.recovered-notebook');
+  const coverProfile = recoveredNotebook || 'local';
+  let savedShareId = '';
   function refreshSyncIndicator() {
     updateSyncIndicator(root.querySelector('[data-sync-indicator]'), cloud?.state, mediaSync?.state);
   }
@@ -277,6 +281,7 @@ export async function bootCompanion(reader) {
     root.querySelector('.cp-page')?.scrollTo(0, enteringLibrary?libraryScroll[enteringLibrary]:0);
   };
   function navigateBack() {
+    if (handleSocialShareBack()) return true;
     if (sessionWriting) return true;
     if (sessionDrag?.active) { render(); return true; }
     // Cancel the topmost modal first; score handlers preserve pause and save-error rules.
@@ -422,7 +427,17 @@ export async function bootCompanion(reader) {
   const resultText = (session, hours=false) => `${hours?formatProgressDuration(session.elapsedMs):minutes(session.elapsedMs)+' min'} · ${session.manual ? ui("Manual entry", "Registro manual") : CONTEXTS[session.context]}${session.status === 'partial' ? ui(' · Partial', ' · Parcial') : ''}${session.mood ? ` · ${FACES[session.mood-1]} ${MOODS[session.mood-1]}` : ''}`;
   const sessionOptions = () => ({ assetFor: work => work.assetId || (work.libraryId && executionFor(library, work.libraryId).assetId) });
   const sessionCards = (sessions, workId = null) => savedSessionsMarkup(sessions, data.works, { ...sessionOptions(), workId });
-  function home() { return todayMarkup(data, icon, localDate(), sessionOptions(), playBeta); }
+  function home() {
+    const today = localDate();
+    const saved = savedShareId && data.sessions.find(s => s.id === savedShareId);
+    const prompt = saved && !data.active && shareablePractice(saved, today) ? `
+      <div class="cp-saved-prompt">
+        <strong role="status">${socialEntryCopy().saved}</strong>
+        ${btn('share-practice', socialEntryCopy().sharePractice, saved.id, 'quiet')}
+        <button type="button" class="quiet" data-action="dismiss-share" aria-label="${ui('Close','Cerrar')}">${icon('close')}</button>
+      </div>` : '';
+    return prompt + todayMarkup(data, icon, today, sessionOptions(), playBeta);
+  }
   function practice() { return practiceMarkup(data, icon); }
   let calendarWeekAnchor = null, calendarWeekCount = 3, calendarStart = '';
   let calendarNeedsPosition = false;
@@ -464,6 +479,10 @@ export async function bootCompanion(reader) {
   }
   let progressSection='activity',progressTimeWeek='',progressTimePoint='';
   const timeFilters={range:'3m',type:'',workId:''};
+  function shareProgress(filters) {
+    const model = progressShareModel(practiceTime(data, filters), data.works, filters);
+    if (model) return openSocialShare(model, coverProfile);
+  }
   function progressTime() {
     return `<div class="cp-progress-page">${titleRow(ui('Practice time','Tiempo de práctica'),'',btn('profile-back',ui('‹ Progress','‹ Progreso'),'','quiet'))}${practiceTimeDetailMarkup(data,{...timeFilters,selectedPeriod:progressTimePoint})}</div>`;
   }
@@ -1038,7 +1057,9 @@ export async function bootCompanion(reader) {
         if (Number(f.get('practicedMinutes')) !== Number(initialMinutes)) adjustPracticeTime(saved,Math.round(Number(f.get('practicedMinutes'))*60000));
         delete saved.readerSnapshot; delete saved.currentMeasurement; delete saved.blockRuntime;
       })) return;
-      await reminders(); dialog.close(); root.hidden=false; go('home');
+      await reminders(); dialog.close(); root.hidden=false;
+      savedShareId = saved.id;
+      go('home');
       reviewAfterPractice(saved);
     });
     const close = dialog.querySelector('.cp-dialog-head button');
@@ -1087,7 +1108,7 @@ export async function bootCompanion(reader) {
   function sessionDetail() {
     const s=data.sessions.find(s=>s.id===detailId);if(!s)return myPiano();
     const lesson=s.lessonEventId&&findEvent(data.events,s.lessonEventId);
-    return `${titleRow(esc(s.title),`${esc(dayLabel(s.date))} · ${resultText(s)}`)}${s.lessonEventId?`<div class="cp-actions">${lesson?btn('event-detail',ui('View lesson','Ver clase'),lesson.id):''}${lesson?btn('complete-lesson',ui('Edit completed lesson','Editar clase completada'),lesson.id):''}</div>${lesson?lessonRecordings(lesson):''}`:''}<div class="cp-card"><b class="cp-number">${clock(s.elapsedMs)}${ui("</b><p class=\"muted\">Practice time", "</b><p class=\"muted\">Tiempo de práctica")}${s.manual?ui(' · entered manually', ' · registrado manualmente'):''}</p>${s.results.map(r=>`<div class="cp-block"><h3>${s.lessonEventId?ui('Lesson','Clase'):ACTIVITIES[r.block.type]} · ${clock(r.elapsedMs)}</h3><p class="muted">${CONTEXTS[r.context]}${['reading','technique','theory'].includes(r.block.type)?` · ${esc(targetById(r.block.target).label)}`:''}${r.block.workId?` · ${esc(workName(r.block.workId))}`:''}${r.block.type==='repertoire'&&r.block.workId&&r.block.passage?` · ${ui("Part", "Parte")}: ${esc(r.block.passage)}`:''}</p>${r.measurement?`<p>${r.measurement.correct}${ui(" correct · ", " aciertos · ")}${r.measurement.wrong}${ui(" errors</p><p class=\"muted\">", " errores</p><p class=\"muted\">")}${{screen:ui("On-screen responses", "Respuestas en pantalla"),midi:ui("Notes received via MIDI", "Notas recibidas por MIDI"),quiz:ui("Theory question", "Pregunta de teoría")}[r.measurement.source]}${r.measurement.timing==='wait'?ui(' · No tempo', ' · Sin tempo'):''}${r.measurement.bpm?` · ${r.measurement.bpm}${ui(" BPM · Aids: ", " BPM · Ayudas: ")}${r.measurement.guide==='off'?ui("without guide", "sin guía"):ui("with guide", "con guía")}`:''}</p>`:ui("<p class=\"muted\">Manual entry · no automatic evaluation.</p>", "<p class=\"muted\">Registro manual · sin evaluación automática.</p>")}</div>`).join('')}${s.workIds?.length?`${ui("<h3>Practiced works</h3><p>", "<h3>Obras practicadas</h3><p>")}${s.workIds.map(id=>esc(workName(id))).join(" · ")}</p>`:""}${ui("<h3 style=\"margin-top:22px\">Comments and annotations</h3><p style=\"white-space:pre-wrap\">", "<h3 style=\"margin-top:22px\">Comentarios y anotaciones</h3><p style=\"white-space:pre-wrap\">")}${esc(s.notes||ui("No annotations.", "Sin anotaciones."))}${ui("</p><h3>Next step</h3><p style=\"white-space:pre-wrap\">", "</p><h3>Próximo paso</h3><p style=\"white-space:pre-wrap\">")}${esc(s.next||ui("You can decide in your next practice.", "Puedes decidirlo en tu siguiente práctica."))}</p><div class="cp-actions">${btn('repeat-session',ui("Prepare another session", "Preparar otra sesión"),s.id,'primary')}${btn('edit-saved-practice',ui('Edit practice','Editar práctica'),s.id)}${btn('edit-session-notes',ui("Edit feedback", "Editar valoración"),s.id)}${btn('delete-session',ui("Delete session", "Eliminar sesión"),s.id,'danger quiet')}</div></div>`;
+    return `${titleRow(esc(s.title),`${esc(dayLabel(s.date))} · ${resultText(s)}`)}${s.lessonEventId?`<div class="cp-actions">${lesson?btn('event-detail',ui('View lesson','Ver clase'),lesson.id):''}${lesson?btn('complete-lesson',ui('Edit completed lesson','Editar clase completada'),lesson.id):''}</div>${lesson?lessonRecordings(lesson):''}`:''}<div class="cp-card"><b class="cp-number">${clock(s.elapsedMs)}${ui("</b><p class=\"muted\">Practice time", "</b><p class=\"muted\">Tiempo de práctica")}${s.manual?ui(' · entered manually', ' · registrado manualmente'):''}</p>${s.results.map(r=>`<div class="cp-block"><h3>${s.lessonEventId?ui('Lesson','Clase'):ACTIVITIES[r.block.type]} · ${clock(r.elapsedMs)}</h3><p class="muted">${CONTEXTS[r.context]}${['reading','technique','theory'].includes(r.block.type)?` · ${esc(targetById(r.block.target).label)}`:''}${r.block.workId?` · ${esc(workName(r.block.workId))}`:''}${r.block.type==='repertoire'&&r.block.workId&&r.block.passage?` · ${ui("Part", "Parte")}: ${esc(r.block.passage)}`:''}</p>${r.measurement?`<p>${r.measurement.correct}${ui(" correct · ", " aciertos · ")}${r.measurement.wrong}${ui(" errors</p><p class=\"muted\">", " errores</p><p class=\"muted\">")}${{screen:ui("On-screen responses", "Respuestas en pantalla"),midi:ui("Notes received via MIDI", "Notas recibidas por MIDI"),quiz:ui("Theory question", "Pregunta de teoría")}[r.measurement.source]}${r.measurement.timing==='wait'?ui(' · No tempo', ' · Sin tempo'):''}${r.measurement.bpm?` · ${r.measurement.bpm}${ui(" BPM · Aids: ", " BPM · Ayudas: ")}${r.measurement.guide==='off'?ui("without guide", "sin guía"):ui("with guide", "con guía")}`:''}</p>`:ui("<p class=\"muted\">Manual entry · no automatic evaluation.</p>", "<p class=\"muted\">Registro manual · sin evaluación automática.</p>")}</div>`).join('')}${s.workIds?.length?`${ui("<h3>Practiced works</h3><p>", "<h3>Obras practicadas</h3><p>")}${s.workIds.map(id=>esc(workName(id))).join(" · ")}</p>`:""}${ui("<h3 style=\"margin-top:22px\">Comments and annotations</h3><p style=\"white-space:pre-wrap\">", "<h3 style=\"margin-top:22px\">Comentarios y anotaciones</h3><p style=\"white-space:pre-wrap\">")}${esc(s.notes||ui("No annotations.", "Sin anotaciones."))}${ui("</p><h3>Next step</h3><p style=\"white-space:pre-wrap\">", "</p><h3>Próximo paso</h3><p style=\"white-space:pre-wrap\">")}${esc(s.next||ui("You can decide in your next practice.", "Puedes decidirlo en tu siguiente práctica."))}</p><div class="cp-actions">${btn('repeat-session',ui("Prepare another session", "Preparar otra sesión"),s.id,'primary')}${shareablePractice(s) ? btn('share-practice',socialEntryCopy().sharePractice,s.id) : ''}${btn('edit-saved-practice',ui('Edit practice','Editar práctica'),s.id)}${btn('edit-session-notes',ui("Edit feedback", "Editar valoración"),s.id)}${btn('delete-session',ui("Delete session", "Eliminar sesión"),s.id,'danger quiet')}</div></div>`;
   }
   function updateClock(info = {time:clock(totalMs()),blockTime:clock(blockMs())}) {
     syncScreenAwake();
@@ -1100,6 +1121,7 @@ export async function bootCompanion(reader) {
   }
   let historyThumbnails = null;
   function render() {
+    if (view !== 'home' || data.active) savedShareId = '';
     const previousCalendar = root.querySelector('.cp-page[data-view=calendar]');
     const calendarPosition = view === 'calendar' && calendarWeekAnchor === selectedDate && !calendarNeedsPosition && previousCalendar?.dataset.calendarAnchor === selectedDate && previousCalendar?.dataset.calendarMode === calendarMode ? captureCalendarPosition(root) : null;
     const previousSpin = root.querySelector('.cp-sync-status svg')?.getAnimations().find(animation => animation.animationName === 'cp-sync-spin');
@@ -1424,7 +1446,7 @@ export async function bootCompanion(reader) {
       `${inspection.converted ? "This organized notebook will be converted to the supported notebook format before restoration. Its original file is kept. " : ""}${counts.annotatedScores} annotated scores (${counts.marks} marks). ${backup.data.sessions.length} sessions, ${backup.data.works.length} works, ${backup.data.plans.length} plans and ${backup.assets.length} scores. This will replace the notebook in this app installation. Save a ZIP backup first if you want to keep it. Cloud synchronization will be disconnected; existing cloud files will remain.`,
       `${inspection.converted ? "Este cuaderno organizado se convertirá al formato de cuaderno compatible antes de restaurarla. El archivo original se conserva. " : ""}${counts.annotatedScores} partituras anotadas (${counts.marks} anotaciones). ${backup.data.sessions.length} sesiones, ${backup.data.works.length} obras, ${backup.data.plans.length} planes y ${backup.assets.length} partituras. Se reemplazará el cuaderno de esta instalación. Guarda primero una copia de seguridad ZIP si quieres conservarlos. Se desconectará la sincronización en la nube; los archivos existentes en la nube se conservarán.`
     ), async () => {
-      await cloud?.disconnect(); await store.restore(pendingRestore); data = backup.data; await reminders(); location.reload();
+      await cloud?.disconnect(); await store.restore(pendingRestore); clearSocialShareUsage(coverProfile); data = backup.data; await reminders(); location.reload();
     });
     dialog.addEventListener('close', () => { restoringBackup = false; }, { once: true });
   }
@@ -1542,7 +1564,7 @@ export async function bootCompanion(reader) {
         const blob=(await storageManager.complete()).blob;
         await verifyDeviceReset({localText:await store.export(data),remoteText:remote.text,rows:await mediaStore.index(),remoteFiles:inventory.remoteFiles,load:id=>mediaStore.get(id),...link});
         const archive=await retainResetArchive(blob,link);localStorage.setItem('spino.reset-recovery',JSON.stringify({archive,link}));
-        await cloud.disconnect();await cloudTransport.drive.clearDeviceCache();await store.clear();await mediaStore.clear();location.reload();
+        await cloud.disconnect();await cloudTransport.drive.clearDeviceCache();await store.clear();clearSocialShareUsage(coverProfile);await mediaStore.clear();location.reload();
       }finally{completeBackupBusy=false;}
     });
   }
@@ -1887,6 +1909,16 @@ export async function bootCompanion(reader) {
     'continue-piano':()=>switchSessionContext('piano'),
     'delete-session':id=>confirm(ui("Delete saved session", "Eliminar sesión guardada"), ui("Delete this session and its feedback from history and progress totals? Any linked practice plan will become pending again. Works, scores and annotations will be kept.", "¿Eliminar esta sesión y su valoración del historial y del progreso? La práctica planificada asociada volverá a estar pendiente. Se conservarán las obras, partituras y anotaciones."), async()=>{const next=copy(data);deleteSession(next,id);await store.save(next);data=next;await reminders();go('progress');}),
     'session-detail':id=>{dialog.close();go('session-detail',id);},
+    'dismiss-share':()=>{
+      savedShareId = '';
+      root.querySelector('.cp-saved-prompt')?.remove();
+    },
+    'share-practice':id=>{
+      const model = practiceShareModel(data, id);
+      if (model) return openSocialShare(model, coverProfile);
+    },
+    'share-week':id=>shareProgress({ overview:true, selectedPeriod:id }),
+    'share-progress':()=>shareProgress({ ...timeFilters, selectedPeriod:progressTimePoint }),
     'repeat-session':id=>{const s=data.sessions.find(s=>s.id===id);prepare('reading',{title:s.title,context:s.context,blocks:s.blocks});},
     'progress-time-week':id=>{progressTimeWeek=id;const scroll=root.querySelector('.cp-page').scrollTop;render();root.querySelector('.cp-page').scrollTop=scroll;root.querySelector(`[data-action=progress-time-week][data-id="${CSS.escape(id)}"]`)?.focus({preventScroll:true});},
     'progress-time-point':id=>{progressTimePoint=progressTimePoint===id?'':id;const scroll=root.querySelector('.cp-page').scrollTop;render();root.querySelector('.cp-page').scrollTop=scroll;root.querySelector(`[data-action=progress-time-point][data-id="${CSS.escape(id)}"]`)?.focus({preventScroll:true});},
@@ -1991,7 +2023,7 @@ export async function bootCompanion(reader) {
     'cloud-disconnect':()=>confirm(ui("Disconnect cloud synchronization","Desconectar sincronización en la nube"),ui("The connection on this device will stop. Files saved in the cloud will be kept.", "Se detendrá la conexión en este dispositivo. Los archivos guardados en la nube se conservarán."),async()=>{mediaSync?.pause();if(driveNotebookAvailable())await pauseDriveMedia();await cloud.disconnect();}),
     'cloud-restore':async()=>{if(downloads.busy||libraryDownloads.busy||cloud?.busy)throw new Error(ui("Pause transfers before importing a notebook.","Pausa las transferencias antes de importar un cuaderno."));pauseSession();restoringBackup=true;try{const result=await CloudBackup.pickBackup();if(result.text)reviewBackupRestore(result.text);else restoringBackup=false;}catch(error){restoringBackup=false;throw error;}},
     'cloud-recovery':async()=>{if(cloud?.busy)throw new Error(ui("Wait for cloud synchronization to finish.","Espera a que termine la sincronización en la nube."));pauseSession();reviewBackupRestore((await CloudBackup.readRecovery()).text);},
-    'erase-data':()=>confirm(ui("Erase the notebook", "Borrar el cuaderno"),ui("Local data, scores and recordings will be deleted. Exported backups will not be deleted.", "Se eliminarán los datos locales, las partituras y las grabaciones. Las copias que hayas exportado no se borrarán."),async()=>{if(mediaCapture?.busy)throw Error(ui('Finish the recording first.','Termina primero la grabación.'));if(downloads.busy||libraryDownloads.busy||cloud?.busy)throw new Error(ui("Pause downloads before erasing the notebook.", "Pausa las descargas antes de borrar el cuaderno."));await syncReminders({plans:[],events:[]});mediaSync?.stop();if(driveNotebookAvailable())await pauseDriveMedia();await cloud?.disconnect();await cloudTransport.drive?.clearDeviceCache?.();if(cloudAvailable()&&cloudPlatform()==='android')await CloudBackup.clearRecovery();await store.clear();await mediaStore?.clear();location.reload();}),
+    'erase-data':()=>confirm(ui("Erase the notebook", "Borrar el cuaderno"),ui("Local data, scores and recordings will be deleted. Exported backups will not be deleted.", "Se eliminarán los datos locales, las partituras y las grabaciones. Las copias que hayas exportado no se borrarán."),async()=>{if(mediaCapture?.busy)throw Error(ui('Finish the recording first.','Termina primero la grabación.'));if(downloads.busy||libraryDownloads.busy||cloud?.busy)throw new Error(ui("Pause downloads before erasing the notebook.", "Pausa las descargas antes de borrar el cuaderno."));await syncReminders({plans:[],events:[]});mediaSync?.stop();if(driveNotebookAvailable())await pauseDriveMedia();await cloud?.disconnect();await cloudTransport.drive?.clearDeviceCache?.();if(cloudAvailable()&&cloudPlatform()==='android')await CloudBackup.clearRecovery();await store.clear();clearSocialShareUsage(coverProfile);await mediaStore?.clear();location.reload();}),
   };
   const SCORE_OPENERS=new Set(['open-score-practice','open-pdf','library-preview','library-segment-preview','print-work','library-print']);
   root.addEventListener('click', event => {

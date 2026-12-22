@@ -102,3 +102,12 @@
 #app-shell .cp-today-idea.is-play-beta small { color:#c1e8e7; }
 #app-shell .cp-today-idea.is-play-beta svg { color:#83f0d7; }
 #app-shell .cp-today-idea.is-play-beta svg:first-child { color:#ffda87; }
+
+#app-shell .cp-saved-prompt {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 12px;
+  padding: 6px 8px 6px 14px; border-radius: 14px;
+  background: var(--browse-blue-tint, var(--theme-tint)); color: var(--theme-text); font-size: 14px;
+}
+#app-shell .cp-saved-prompt strong { margin-inline-end: auto; }
+#app-shell .cp-saved-prompt button { min-height: 44px; min-width: 44px; padding: 6px; color: var(--theme-link); }
+#app-shell .cp-saved-prompt svg { width: 18px; height: 18px; vertical-align: middle; }
