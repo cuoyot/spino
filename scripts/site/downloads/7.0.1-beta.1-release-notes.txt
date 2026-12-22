@@ -1,0 +1,50 @@
+<es-ES>
+• Comparte una práctica o tu progreso
+Desde una práctica guardada o desde Progreso, crea tu portada con o sin foto propia. Elige entre 20 diseños en formato foto, cuadrado o historia.
+
+• Añade fotos y vídeos
+Ordénalos como quieras. Solo la primera foto muestra tus datos. Los vídeos y las demás fotos quedan sin sobreimpresiones.
+
+• Tú decides dónde publicarlo
+Guarda los archivos o elige una app en el menú Compartir de Android. SPino no publica nada automáticamente.
+</es-ES>
+<en-US>
+• Share a practice session or your progress
+Create a cover from a saved session or from Progress. Choose from 20 cover designs in photo, square or story format, with or without your own photo.
+
+• Add photos and videos
+Arrange them in any order. Only the first photo shows your stats. All videos and other photos stay free of overlays.
+
+• Choose where to post
+Save the files or pick an app from the Android share menu. SPino never posts automatically.
+</en-US>
+<ca>
+• Comparteix una pràctica o el teu progrés
+Crea una portada des d’una pràctica desada o des de Progrés. Tria entre 20 dissenys en format de foto, quadrat o d’història, amb foto pròpia o sense.
+
+• Afegeix fotos i vídeos
+Ordena’ls com vulguis. Només la primera foto mostra les teves dades. Els vídeos i les altres fotos queden sense sobreimpressions.
+
+• Tu decideixes on publicar-ho
+Desa els fitxers o tria una aplicació des d’Android. SPino no publica res automàticament.
+</ca>
+<de-DE>
+• Übung oder Fortschritt teilen
+Erstelle ein Titelbild für eine gespeicherte Übung oder deinen Fortschritt. Wähle aus 20 Designs im Foto-, Quadrat- oder Storyformat, mit oder ohne eigenes Foto.
+
+• Fotos und Videos hinzufügen
+Lege die Reihenfolge fest. Nur auf dem ersten Foto erscheinen deine Übungsdaten. Videos und weitere Fotos bleiben ohne Einblendungen.
+
+• Ziel wählen
+Speichere die Dateien oder wähle über „Teilen“ in Android eine App. SPino veröffentlicht nichts automatisch.
+</de-DE>
+<hu-HU>
+• Gyakorlás vagy haladás megosztása
+Készíts borítót egy mentett gyakorláshoz vagy a Haladás nézetben. Válassz 20 sablon közül fotó, négyzet vagy történet formátumban, saját fotóval vagy anélkül.
+
+• Fotók és videók hozzáadása
+Rendezd őket tetszés szerint. A gyakorlási adataid csak az első fotón jelennek meg.
+
+• Te döntesz
+Mentsd a fájlokat, vagy válassz alkalmazást az Android megosztási menüjében. A SPino semmit sem tesz közzé automatikusan.
+</hu-HU>
