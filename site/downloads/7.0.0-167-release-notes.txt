@@ -1,0 +1,15 @@
+<es-ES>
+Los ajustes de lectura ocupan menos espacio. Elige la pieza o el ejercicio en Niveles. Tres notas y dos compases te muestran el tamaño y el espaciado disponibles. Activa el metrónomo junto al tempo. Toca siempre en el piano. Si lo conectas por MIDI, SPino lo detecta automáticamente.
+</es-ES>
+<en-US>
+Reading settings take up less space. Choose a piece or exercise in Levels. Three notes and two bars show the available sizes and spacing. Switch the metronome on or off next to the tempo. Play on your piano and SPino will detect it automatically if you connect it via MIDI.
+</en-US>
+<ca>
+Els ajustos de lectura ocupen menys espai. Tria la peça o l’exercici a Nivells. Tres notes i dos compassos et mostren les mides i l’espaiat disponibles. Activa el metrònom al costat del tempo. Toca al piano i, si el connectes per MIDI, SPino el detectarà automàticament.
+</ca>
+<de-DE>
+Die Leseeinstellungen brauchen weniger Platz. Wähle Stück oder Übung unter „Stufen“. Drei Noten und zwei Takte zeigen die verfügbaren Größen und Abstände. Das Metronom lässt sich direkt neben dem Tempo ein- und ausschalten. Spiel auf deinem Klavier. SPino erkennt es automatisch, wenn du es über MIDI anschließt.
+</de-DE>
+<hu-HU>
+Az olvasási beállítások kevesebb helyet foglalnak. A darabot vagy a gyakorlatot a Szintek panelen választhatod ki. Három hangjegy és két ütem mutatja a választható méreteket és térközöket. A metronómot a tempó mellett kapcsolhatod be. Ha MIDI-n keresztül csatlakoztatod a zongorádat, a SPino automatikusan felismeri.
+</hu-HU>

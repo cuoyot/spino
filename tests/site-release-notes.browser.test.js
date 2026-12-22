@@ -18,10 +18,10 @@ test('release notes show current and historical versions in a responsive accessi
     await wait(`document.querySelector('#release-notes').open`);
     const state=await evaluate(`(()=>{const d=document.querySelector('#release-notes'),r=d.getBoundingClientRect(),b=d.querySelector('[data-release-close]').getBoundingClientRect(),body=d.querySelector('.release-body');return{modal:d.matches(':modal'),current:d.querySelector('details[open]')?.dataset.version,history:[...d.querySelectorAll('details')].map(e=>e.dataset.version),bounds:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight,overflow:d.scrollWidth>d.clientWidth+1,pageOverflow:document.documentElement.scrollWidth>innerWidth+1,closeVisible:b.top>=0&&b.bottom<=innerHeight&&b.width>=44&&b.height>=44,scrollable:body.scrollHeight>body.clientHeight,focusInDialog:d.contains(document.activeElement)}})()`);
     assert.equal(state.modal,true);assert.equal(state.current,stable.version);
-    for(const version of ['7.0.0','7.0.0-166','7.0.0-165','6.0.0','6.0.0-beta.13','6.0.0-beta.1','5.2.7','5.2.3','5.1.1','4.0'])assert.ok(state.history.includes(version));
+    for(const version of ['7.0.0','7.0.0-167','7.0.0-166','7.0.0-165','6.0.0','6.0.0-beta.13','6.0.0-beta.1','5.2.7','5.2.3','5.1.1','4.0'])assert.ok(state.history.includes(version));
     assert.equal(new Set(state.history).size,state.history.length);
     const archive=state.history.filter(v=>/^7\.0\.0-\d+$/.test(v));
-    assert.deepEqual(archive.slice(-2),['7.0.0-166','7.0.0-165']);
+    assert.deepEqual(archive.slice(-3),['7.0.0-167','7.0.0-166','7.0.0-165']);
     assert.ok(state.history.indexOf('7.0.0')<state.history.indexOf(archive[0]));
     for(const id of archive){
       const summary=await evaluate(`document.querySelector('[data-version="${id}"] summary').textContent`);
@@ -41,6 +41,8 @@ test('release notes show current and historical versions in a responsive accessi
     assert.equal(await evaluate(`document.querySelector('#release-notes').open`),false);
     await evaluate(`document.querySelector('[data-channel="beta"] [data-release-open]').click()`);
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('#release-notes details[open]')].map(e=>e.dataset.version)`),[beta.version]);
+    const headings=await evaluate(`[...document.querySelectorAll('#release-notes details')].find(item=>item.querySelector('summary').textContent==='SPino 7.0.0 · Android 168')?.querySelectorAll('p > strong').length`);
+    assert.equal(headings,4);
     await evaluate(`document.querySelector('[data-release-close]').click()`);
   }
   assert.deepEqual(errors,[]);

@@ -4,7 +4,12 @@ import {readFile,readdir} from 'node:fs/promises';
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const section=(text,title)=>text.split(title)[1]?.split(/\n## /)[0]?.trim();
 const inline=text=>esc(text.replace(/\[([^\]]+)\]\([^)]+\)/g,'$1')).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/`([^`]+)`/g,'<code>$1</code>');
-const markup=text=>text.split(/\n\s*\n/).filter(Boolean).map(p=>p.startsWith('- ')?`<ul>${p.split('\n').filter(l=>l.startsWith('- ')).map(l=>`<li>${inline(l.slice(2))}</li>`).join('')}</ul>`:`<p>${inline(p.replace(/\n/g,' '))}</p>`).join('');
+const markup=text=>text.split(/\n\s*\n/).filter(Boolean).map(p=>{
+  const feature=p.match(/^• ([^\n]+)\n([^•\n]+)$/);
+  if(feature)return `<p><strong>${inline(feature[1])}</strong><br>${inline(feature[2])}</p>`;
+  if(p.startsWith('- '))return `<ul>${p.split('\n').filter(l=>l.startsWith('- ')).map(l=>`<li>${inline(l.slice(2))}</li>`).join('')}</ul>`;
+  return `<p>${inline(p.replace(/\n/g,' '))}</p>`;
+}).join('');
 const modern=await Promise.all((await readdir(new URL('../../docs/releases/',import.meta.url))).filter(n=>/^\d+\.\d+\.\d+(?:-(?:beta\.)?\d+)?\.md$/.test(n)).map(async name=>{
   const text=await readFile(new URL('../../docs/releases/'+name,import.meta.url),'utf8');
   const body=text.replace(/^# .+\n+/,'');
@@ -369,7 +374,7 @@ if(scoreGestureBeta){
  for(const [lang,tag] of [['en','en-US'],['es','es-ES'],['ca','ca'],['de','de-DE'],['hu','hu-HU']])scoreGestureBeta.notes[lang]=text.split('<'+tag+'>')[1].split('</'+tag+'>')[0].trim();
 }
 
-for(const version of ['6.2.4-beta.11','6.2.4-beta.12','6.2.4-beta.13','6.2.4-beta.14','6.2.5','6.2.6','6.2.6-beta.1','6.2.6-beta.2','6.2.6-beta.3','6.3.0-beta.1','6.3.0-beta.2','6.3.0-beta.3','6.3.0-beta.4','6.3.0-beta.5','6.3.0','6.3.1-beta.1','6.3.1-beta.2','6.3.1-beta.3','7.0.0-beta.1','7.0.0-beta.5','7.0.0-beta.6','7.0.0-165','7.0.0-166','7.0.0']){
+for(const version of ['6.2.4-beta.11','6.2.4-beta.12','6.2.4-beta.13','6.2.4-beta.14','6.2.5','6.2.6','6.2.6-beta.1','6.2.6-beta.2','6.2.6-beta.3','6.3.0-beta.1','6.3.0-beta.2','6.3.0-beta.3','6.3.0-beta.4','6.3.0-beta.5','6.3.0','6.3.1-beta.1','6.3.1-beta.2','6.3.1-beta.3','7.0.0-beta.1','7.0.0-beta.5','7.0.0-beta.6','7.0.0-165','7.0.0-166','7.0.0-167','7.0.0']){
  const release=releases.find(item=>item.version===version);
  if(!release)continue;
  const text=await readFile(new URL('../../docs/releases/'+version+'-release-notes.txt',import.meta.url),'utf8');

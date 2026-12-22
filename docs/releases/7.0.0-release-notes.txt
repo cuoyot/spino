@@ -1,15 +1,65 @@
 <es-ES>
-Los ajustes de lectura ocupan menos espacio. Elige la pieza o el ejercicio en Niveles. Tres notas y dos compases te muestran el tamaño y el espaciado disponibles. Activa el metrónomo junto al tempo. Toca siempre en el piano. Si lo conectas por MIDI, SPino lo detecta automáticamente.
+• Tu cuaderno de piano
+Planifica tus sesiones y sigue tu progreso. Practica la lectura de partituras con 28 niveles de dificultad.
+
+• Resultados con MIDI
+Revisa notas y ritmo por separado. Repite los compases difíciles.
+
+• Estudio en tus PDF
+Marca pasajes y añade notas mientras practicas.
+
+• Diario del desarrollador
+Lee la historia de SPino sin conexión desde Perfil.
 </es-ES>
 <en-US>
-Reading settings take up less space. Choose a piece or exercise in Levels. Three notes and two bars show the available sizes and spacing. Switch the metronome on or off next to the tempo. Play on your piano and SPino will detect it automatically if you connect it via MIDI.
+• Your piano practice notebook
+Plan your practice and track your progress. Choose from 28 difficulty levels for sight-reading.
+
+• MIDI feedback
+Check notes and timing separately. Replay tricky bars.
+
+• Studio in your PDFs
+Mark passages and add notes as you practise.
+
+• Developer journal
+Read the story behind SPino offline in Profile.
 </en-US>
 <ca>
-Els ajustos de lectura ocupen menys espai. Tria la peça o l’exercici a Nivells. Tres notes i dos compassos et mostren les mides i l’espaiat disponibles. Activa el metrònom al costat del tempo. Toca al piano i, si el connectes per MIDI, SPino el detectarà automàticament.
+• El teu quadern de piano
+Planifica les sessions i segueix el teu progrés. Practica la lectura de partitures amb 28 nivells de dificultat.
+
+• Resultats amb MIDI
+Revisa notes i ritme per separat. Repeteix els compassos difícils.
+
+• Estudi als teus PDF
+Marca passatges i afegeix notes mentre practiques.
+
+• Diari del desenvolupador
+Llegeix la història de SPino sense connexió des del Perfil.
 </ca>
 <de-DE>
-Die Leseeinstellungen brauchen weniger Platz. Wähle Stück oder Übung unter „Stufen“. Drei Noten und zwei Takte zeigen die verfügbaren Größen und Abstände. Das Metronom lässt sich direkt neben dem Tempo ein- und ausschalten. Spiel auf deinem Klavier. SPino erkennt es automatisch, wenn du es über MIDI anschließt.
+• Dein Klaviertagebuch
+Plane deine Übezeit und verfolge deine Fortschritte. Übe das Blattspiel in 28 Schwierigkeitsstufen.
+
+• MIDI-Feedback
+Prüfe Töne und Rhythmus getrennt. Wiederhole schwierige Takte.
+
+• Studio im PDF
+Markiere Passagen und mach dir beim Üben Notizen.
+
+• Entwicklertagebuch
+Lies im Profil auch offline, wie SPino entstanden ist.
 </de-DE>
 <hu-HU>
-Az olvasási beállítások kevesebb helyet foglalnak. A darabot vagy a gyakorlatot a Szintek panelen választhatod ki. Három hangjegy és két ütem mutatja a választható méreteket és térközöket. A metronómot a tempó mellett kapcsolhatod be. Ha MIDI-n keresztül csatlakoztatod a zongorádat, a SPino automatikusan felismeri.
+• A zongoranaplód
+Tervezd meg a gyakorlást, és kövesd a fejlődésed. A lapról olvasáshoz 28 nehézségi szint közül választhatsz.
+
+• MIDI-visszajelzés
+Ellenőrizd külön a hangokat és a ritmust. Ismételd a nehéz ütemeket.
+
+• Stúdió a PDF-ben
+Jelölj ki részleteket és jegyzetelj gyakorlás közben.
+
+• Fejlesztői napló
+A Profilban offline is olvashatsz a SPino történetéről.
 </hu-HU>

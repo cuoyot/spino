@@ -1,0 +1,11 @@
+{
+  "commit": "973d6ad42594fbc057fda9ba493f67a364125588",
+  "exitCode": 0,
+  "versionId": "7b1d6729-536b-4c87-98d0-2395493af28b",
+  "log": "docs/releases/7.0.0-167-wrangler-deploy.log",
+  "logSHA256": "1cbc886f9cd74aecda2ed8a0d906ea5e5236194d575a6471052cbb684d35966c",
+  "detailsURL": "https://dash.cloudflare.com/546011d1072de05b93dda100285c2f9a/workers/services/view/spino/production/deployments",
+  "wrangler": "4.151.3",
+  "cloudflareDeployment": "3617186b-2476-474d-9dc8-cb0f968021fa",
+  "created": "2026-12-21T19:11:27.141123Z"
+}
