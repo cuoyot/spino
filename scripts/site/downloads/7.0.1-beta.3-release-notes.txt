@@ -1,0 +1,35 @@
+<es-ES>
+• Técnica
+Antes de tocar, consulta la escala en el pentagrama y el teclado 3D. Practica terceras, arpegios y otras variaciones. Tras cuatro repeticiones, pasas a la siguiente. Práctica rápida ahora usa un sonido de piano de cola.
+
+• Tu práctica de un vistazo
+Consulta la duración exacta y el reparto del tiempo por actividad. Comparte la práctica con fotos y vídeos desde la cabecera o abre el menú ⋯ para editarla o borrarla. Al final puedes preparar otra sesión.
+</es-ES>
+<en-US>
+• Technique
+Preview a scale on the staff and 3D keyboard before you play. Practice thirds, arpeggios and other patterns. After four repetitions, the next pattern starts automatically. Quick practice now uses a grand piano sound.
+
+• Your session at a glance
+See the exact duration and a bar showing time spent on each activity. At the top, share the session with photos and videos or open the ⋯ menu to edit or delete the session. Prepare another session at the bottom.
+</en-US>
+<ca>
+• Tècnica
+Abans de tocar, mira l’escala al pentagrama i al teclat 3D. Practica terceres, arpegis i altres variacions. Després de quatre repeticions, passes a la següent. La pràctica ràpida ara sona com un piano de cua.
+
+• La pràctica d’un cop d’ull
+Consulta la durada exacta i el repartiment del temps per activitat. A dalt pots compartir la pràctica amb fotos i vídeos o obrir el menú ⋯ per editar-la o esborrar-la. A baix pots preparar una altra sessió.
+</ca>
+<de-DE>
+• Technik
+Sieh dir die Tonleiter vor dem Spielen im Notenbild und auf der 3D-Klaviatur an. Übe Terzen, Arpeggien und weitere Varianten. Nach vier Durchgängen beginnt die nächste Variante. In der Schnellübung hörst du jetzt einen Flügel.
+
+• Deine Übung auf einen Blick
+Du siehst die genaue Dauer und die Zeit pro Aktivität. Oben kannst du die Übung mit Fotos und Videos teilen oder über das Menü ⋯ bearbeiten oder löschen. Unten bereitest du die nächste Übung vor.
+</de-DE>
+<hu-HU>
+• Technika
+Nézd meg a skálát a kottában és a 3D-s billentyűzeten. Gyakorolj terceket, arpeggiókat és más variációkat. Négy ismétlés után a következő variáció indul. A gyors gyakorlásban mostantól hangversenyzongora szól.
+
+• A gyakorlásod
+Látod a pontos időtartamot és a feladatonkénti időt. Felül fotókkal és videókkal is megoszthatod a gyakorlást, a ⋯ menüben pedig szerkesztheted vagy törölheted. Alul előkészítheted a következő gyakorlást.
+</hu-HU>

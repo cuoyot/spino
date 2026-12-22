@@ -55,11 +55,11 @@ function downloads(t){
  }[t.lang];
  copy.stableSummary=releaseCopy[0];
  copy.betaSummary={
-  es:"Comparte una práctica o tu progreso. En el móvil o la tableta, desliza el dedo para recorrer las 20 portadas y toca la que quieras usar.",
-  en:"Share a practice session or your progress. On your phone or tablet, swipe through 20 covers and tap the one you want.",
-  ca:"Comparteix una pràctica o el teu progrés. Al mòbil o a la tauleta, llisca el dit per veure les 20 portades i toca la que vulguis fer servir.",
-  de:"Teile eine Übung oder deinen Fortschritt. Wische auf dem Smartphone oder Tablet durch die 20 Titelbilder und tippe auf dein Lieblingsmotiv.",
-  hu:"Oszd meg a gyakorlásodat vagy a haladásodat. Telefonon vagy táblagépen húzd oldalra a 20 borítót tartalmazó sort, majd koppints a kedvencedre.",
+  es:"Previsualiza la escala en el pentagrama y el teclado 3D. Consulta el tiempo por actividad y comparte tu práctica o tu progreso con fotos y vídeos.",
+  en:"Preview a scale on the staff and 3D keyboard. See time spent on each activity and share a session or your progress with photos and videos.",
+  ca:"Mira l’escala al pentagrama i al teclat 3D. Consulta el temps de cada activitat i comparteix una pràctica o el teu progrés amb fotos i vídeos.",
+  de:"Sieh dir die Tonleiter im Notenbild und auf der 3D-Klaviatur an. Prüfe die Übungszeit pro Aktivität und teile deine Übung oder deinen Fortschritt mit Fotos und Videos.",
+  hu:"Nézd meg a skálát a kottában és a 3D-s billentyűzeten. Ellenőrizd az egyes feladatokra fordított időt, és oszd meg a gyakorlásodat vagy a haladásodat fotókkal és videókkal.",
  }[t.lang];
  const card=(channel,title,version,code,summary,apk)=>`<article class="feature" data-channel="${channel}"><h3>${title} · ${version} (${code})</h3><p>${summary}</p><div class="download-actions"><a class="cta" href="${channel==='stable'?escapeHtml(playStore):`${t.root}downloads/spino-${version}-${code}-beta-android.apk`}" ${channel==='beta'?'download':''}>${apk}</a>${channel==='stable'?`<a class="cta" href="${escapeHtml(appStore)}">${({en:"Download on the App Store",es:"Descargar en App Store",ca:"Descarrega a l’App Store",de:"Im App Store laden",hu:"Letöltés az App Store-ból"})[t.lang]}</a>`:''}<button type="button" class="release-open" data-release-open="${version}">${copy.notes}</button></div><div class="download-links">${channel==='beta'?`<a href="${t.root}downloads/spino-${version}-checksums.json">SHA-256</a>`:`<a href="${t.root}downloads/spino-${version}-${code}-android.apk" download>${releaseCopy[1]}</a><a href="${t.root}downloads/spino-${version}-checksums.json">SHA-256</a><span>${releaseCopy[2]}</span>`}${channel==='stable'?`<a href="https://github.com/cuoyot/spino/tree/v${version}">${copy.source}</a>`:''}</div></article>`;
  return `<div id="downloads"><h2>${({en:"Download SPino",es:"Descarga SPino",ca:"Descarrega SPino",de:"SPino herunterladen",hu:"SPino letöltése"})[t.lang]}</h2><p class="download-note">${t.ctaNote}</p>${card('stable',copy.stable,STABLE_RELEASE.version,STABLE_RELEASE.code,copy.stableSummary,copy.apk)}${card('beta','Beta',releasePlan.beta.version,releasePlan.beta.build,copy.betaSummary,copy.betaApk)}</div>`;
