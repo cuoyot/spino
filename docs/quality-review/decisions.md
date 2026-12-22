@@ -1,3 +1,7 @@
+## 2026-12-22 — UPDATE-01 · Four update highlights
+
+[Sharing in the SPino 7 introduction](captures/profile/2026-12-22-update-7-social-play173-01/README.md). The revised page reaches earlier 7.0 testers once. The additional installation preference is independent of the practice notebook. A user with the four-feature page already acknowledged on the same installation skips it.
+
 ## 2026-12-22 — UPDATE-01 · Practice notebook artwork
 
 Miguel supplied the new “Tu cuaderno de piano” message. The review keeps the wording of the practice notebook revision and uses the annotated Menuet in G from the Play graphic. The proposed tablet layout retains direct score entry, the always-visible Skip action and both feedback links. Local browser verification is [recorded separately](captures/profile/2026-12-22-update-7-03/README.md) from visual acceptance.

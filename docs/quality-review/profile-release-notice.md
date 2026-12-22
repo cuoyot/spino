@@ -1,5 +1,9 @@
 # Update highlights and optional rating
 
+## SPino 7 · Sharing and upgrade paths · 22 December 2026
+
+[Sharing in the SPino 7 introduction](captures/profile/2026-12-22-update-7-social-play173-01/README.md). The screen appears once on a known 6.3 upgrade or an earlier 7.0 beta without the sharing highlight. The action buttons remain visible across 40 responsive browser views. The screen waits for pending practice and leaves a new installation alone.
+
 ## SPino 7 · Annotated score · 22 December 2026
 
 [Latest evidence](captures/profile/2026-12-22-update-7-03/README.md) and [gallery](captures/profile/2026-12-22-update-7-03/index.html). The new cover pairs the practice notebook message with a tablet showing the annotated score. The four messages match the supplied graphic. Skip and direct score access remain available.

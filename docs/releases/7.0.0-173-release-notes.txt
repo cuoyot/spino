@@ -1,0 +1,65 @@
+<es-ES>
+• Tu cuaderno de piano
+Planifica prácticas y revisa el tiempo dedicado a cada obra. Sigue tu avance en Lectura, Técnica y Práctica rápida.
+
+• Lectura y técnica
+Lee partituras en 28 niveles y revisa notas y ritmo con MIDI. Practica escalas con guías de teclado.
+
+• Estudio en tus PDF
+Marca pasajes y añade notas mientras practicas.
+
+• Comparte tu progreso
+Elige entre 20 diseños o añade fotos y vídeos. Los datos aparecen solo en la portada.
+</es-ES>
+<en-US>
+• Your piano practice notebook
+Plan sessions and see how much time you spend on each piece. Track sight-reading, technique and quick practice separately.
+
+• Reading and technique
+Explore 28 sight-reading levels and review notes and timing with MIDI. Practise scales with keyboard guides.
+
+• Studio in your PDFs
+Mark passages and add notes as you practise.
+
+• Share your progress
+Choose from 20 designs or add photos and videos. Your stats appear only on the cover.
+</en-US>
+<ca>
+• El teu quadern de piano
+Planifica les pràctiques i revisa el temps dedicat a cada obra. Segueix el progrés en lectura, tècnica i pràctica ràpida.
+
+• Lectura i tècnica
+Llegeix partitures en 28 nivells i revisa les notes i el ritme amb MIDI. Practica escales amb guies de teclat.
+
+• Estudi als teus PDF
+Marca passatges i afegeix notes mentre practiques.
+
+• Comparteix el teu progrés
+Tria entre 20 dissenys o afegeix fotos i vídeos. Les dades només apareixen a la portada.
+</ca>
+<de-DE>
+• Dein Klaviertagebuch
+Plane Übungen und sieh dir die Übezeit pro Stück an. Verfolge deine Fortschritte beim Blattspiel, bei der Technik und beim kurzen Üben.
+
+• Blattspiel und Technik
+Übe das Blattspiel in 28 Stufen. Prüfe Töne und Rhythmus mit MIDI. Lerne Tonleitern mit Tastaturbildern.
+
+• Studio im PDF
+Markiere Passagen und mach dir beim Üben Notizen.
+
+• Fortschritte teilen
+Wähle aus 20 Vorlagen oder füge Fotos und Videos hinzu. Deine Werte stehen nur auf dem Titelbild.
+</de-DE>
+<hu-HU>
+• A zongoranaplód
+Tervezd meg a gyakorlást, és nézd meg, mennyi időt szántál az egyes darabokra. Kövesd külön a lapról olvasást, a technikát és a gyors gyakorlást.
+
+• Lapról olvasás és technika
+Gyakorolj 28 szinten. Ellenőrizd a hangokat és a ritmust MIDI-vel. Tanulj skálákat billentyűábrákkal.
+
+• Stúdió a PDF-ben
+Jelölj ki részleteket, és jegyzetelj gyakorlás közben.
+
+• Oszd meg a fejlődésed
+Válassz 20 sablon közül, vagy adj hozzá fotókat és videókat. Az adatok csak a borítón látszanak.
+</hu-HU>

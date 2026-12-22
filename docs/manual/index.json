@@ -228,8 +228,8 @@
       "reviewIds": [
         "UPDATE-01"
       ],
-      "coverage": "Local SPino 7 browser review of the full-screen practice notebook introduction, Skip, direct score access, optional store and feature actions, deferral and installation-local acknowledgement. Native acceptance pending.",
-      "verifiedAgainst": "profile/2026-12-22-update-7-03",
+      "coverage": "The Android 173 browser review verified the four highlights, Skip, direct score access, optional store and feature actions, deferral and single display for 6.3 and earlier 7.0 upgrades. Native acceptance remains separate.",
+      "verifiedAgainst": "profile/2026-12-22-update-7-social-play173-01",
       "decisions": []
     }
   ],

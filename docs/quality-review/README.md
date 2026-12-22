@@ -1,3 +1,5 @@
+2026-12-22 · UPDATE-01 — [Sharing in the SPino 7 introduction](captures/profile/2026-12-22-update-7-social-play173-01/README.md). The compiled Android 173 browser checks cover both upgrade paths and 40 first views across five languages. Check a device upgrade separately.
+
 2026-12-22 · UPDATE-01 — [SPino 7 with the annotated score](captures/profile/2026-12-22-update-7-03/README.md). The [gallery](captures/profile/2026-12-22-update-7-03/index.html) and [Spanish 1024 × 500 view](captures/profile/2026-12-22-update-7-03/es-1024x500.png) use the new practice notebook message. Review the tablet illustration and in-app controls with Miguel. Local responsive browser evidence only.
 
 2026-12-22 · UPDATE-01 / PROFILE-01 — [SPino 7 practice notebook](captures/profile/2026-12-22-update-7-02/README.md). Review the updated [five-language gallery](captures/profile/2026-12-22-update-7-02/index.html) with Miguel. The opening now covers planning, tracking practice and reading scores. This local browser revision supersedes the first layout below. Native acceptance remains open.

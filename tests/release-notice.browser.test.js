@@ -4,7 +4,7 @@ import {openBrowser} from './browser.js';
 import {readFile} from 'node:fs/promises';
 const version = JSON.parse(await readFile('package.json','utf8')).version;
 const stableUpdate = version === '6.2.4';
-const simulateUpgrade = `localStorage.setItem('spino.release-notice.v1','${version.startsWith('7.0.') ? '6.3' : '5.9.9'}'); ${stableUpdate ? "localStorage.removeItem('spino.release-6.2.4')" : ''}`;
+const simulateUpgrade = `localStorage.removeItem('spino.release-notice.7-social'); localStorage.setItem('spino.release-notice.v1','${version.startsWith('7.0.') ? '6.3' : '5.9.9'}'); ${stableUpdate ? "localStorage.removeItem('spino.release-6.2.4')" : ''}`;
 test('update notice is once per installation, defers active practice and opens the existing store listing', {timeout:60000}, async t=>{
  const {send,evaluate,url,errors}=await openBrowser(t,{companion:true,releaseNotice:true});
  const wait=exp=>evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{if(${exp}){clearInterval(timer);resolve();}else if(++n>1000){clearInterval(timer);reject(Error('Release notice timeout'));}},20)})`);
@@ -12,6 +12,9 @@ test('update notice is once per installation, defers active practice and opens t
  await send('Page.navigate',{url});await wait(`document.querySelector('.cp-today')`);
  assert.equal(await evaluate(`!!document.querySelector('[data-release-notice]')`),false);
  const before=await data();
+ if (version.startsWith('7.0.')) {
+  assert.equal(await evaluate("localStorage.getItem('spino.release-notice.7-social')"),'seen');
+ }
  await evaluate(simulateUpgrade);
  await send('Page.reload');await wait(`document.querySelector('[data-release-notice]')`);
  assert.match(await evaluate(`document.querySelector('[data-release-notice]').textContent`),stableUpdate ? /independiente|independently/ : version.startsWith('7.0.') ? /28[\s\S]*MIDI/ : /Studio|MusicXML/);
@@ -22,13 +25,25 @@ test('update notice is once per installation, defers active practice and opens t
  await send('Page.reload');await wait(`document.querySelector('.cp-today')`);
  assert.equal(await evaluate(`!!document.querySelector('[data-release-notice]')`),false);
  if (version.startsWith('7.0.')) {
+  assert.deepEqual(await evaluate("[localStorage.getItem('spino.release-notice.v1'),localStorage.getItem('spino.release-notice.7-social')]"),['7.0','seen']);
+  // Earlier 7.0 builds had the original screen and no sharing marker.
+  await evaluate("localStorage.removeItem('spino.release-notice.7-social')");
+  await send('Page.reload');
+  await wait("document.querySelector('#cp-dialog[open] .cp-seven')");
+  assert.deepEqual(await evaluate("[...document.querySelectorAll('.cp-seven li img')].map(img=>img.getAttribute('src').split('/').pop())"),
+    ['update-social.svg','update-midi.svg','update-studio.svg','update-journal.svg']);
+  await evaluate("document.querySelector('#cp-dialog [data-action=close-dialog]').click()");
+  await send('Page.reload');
+  await wait("document.querySelector('.cp-today')");
+  assert.equal(await evaluate("!!document.querySelector('[data-release-notice]')"),false);
+  assert.deepEqual(await data(),before);
   const reopen = async () => {
     await evaluate(simulateUpgrade);
     await send('Page.reload');
     await wait("document.querySelector('#cp-dialog[open] .cp-seven')");
   };
   await reopen();
-  for (const [width,height] of [[320,568],[320,640],[390,844],[844,390],[768,1024],[1024,768]]) {
+  for (const [width,height] of [[320,568],[320,640],[390,844],[568,320],[844,390],[768,1024],[768,600],[1024,500],[1024,768]]) {
     await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
     const result = await evaluate(`(async () => {
       const dialog=document.querySelector('#cp-dialog'), body=dialog.querySelector('.cp-dialog-body');

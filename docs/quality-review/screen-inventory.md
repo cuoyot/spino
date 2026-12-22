@@ -1,3 +1,5 @@
+2026-12-22 · UPDATE-01 — [Sharing in the SPino 7 introduction](captures/profile/2026-12-22-update-7-social-play173-01/README.md). Responsive browser review of synchronized Android 173 assets covered phone and tablet in portrait and landscape, five languages and both themes.
+
 2026-12-22 · UPDATE-01 — [Revised first view](captures/profile/2026-12-22-update-7-03/index.html). The annotated score is a local illustration. The update page retains the previous installation and practice safeguards. The change is confined to the introduction. Browser checks cover five languages and two themes. Native review remains open.
 
 2026-12-22 · UPDATE-01 / PROFILE-01 / PRACTICE-02 — [Practice notebook introduction](captures/profile/2026-12-22-update-7-02/README.md). The full-screen update and the reading choice under Profile → Welcome use practice-oriented wording. Evidence covers 40 responsive update views and six Spanish Welcome views. The shared reading labels were also checked in Progress. Native and owner review remain open.
