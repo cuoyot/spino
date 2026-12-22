@@ -105,14 +105,15 @@ main:where(:not(.journal))>*{padding-block:clamp(30px,5vw,70px)}
 .selector button{font-size:14px;border-radius:24px;padding:7px 17px;min-height:36px;font-weight:550;color:var(--muted)}
 .selector button:hover{color:var(--text)}
 .selector button[aria-pressed=true]{color:var(--bg);background:var(--text)}
-#downloads{border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px}
+/* Stable and beta have different content. Let each card stack its own rows. */
+#downloads{border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px 22px}
 #downloads>h2,.download-note{grid-column:1/-1}
 .download-note{margin-bottom:15px}
 #downloads article{padding:clamp(20px,2.9vw,36px);background:var(--panel);border-radius:26px;display:flex;flex-direction:column;align-items:flex-start;gap:18px}
 #downloads [data-channel=beta]{background:linear-gradient(130deg,color-mix(in srgb,var(--accent) 12%,var(--panel)),var(--panel))}
 #downloads article p{line-height:1.52;font-size:16px;max-width:56ch}
 .download-links,.download-actions{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap}
-.download-links{font-size:14px;color:var(--muted);margin-top:auto}
+.download-links{font-size:14px;color:var(--muted)}
 #downloads article strong{color:var(--text)}
 #downloads [data-platform] small{display:inline-block;margin-top:5px;font-weight:550}
 .download-actions{gap:10px}
@@ -226,13 +227,6 @@ figcaption,.catalogue-credit,.catalogue-albeniz{font-size:15px}
   @keyframes appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 }
 @media(forced-colors:active){.tone{-webkit-text-fill-color:currentColor}}
-/* Pair the release headings, actions and file links without imposing a fixed card height. */
-@supports (grid-template-rows:subgrid){
-  @media(min-width:701px){
-    #downloads article{display:grid;grid-row:span 4;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);align-items:start}
-    #downloads .download-links{margin-top:0}
-  }
-}
 #beta .cta{gap:9px}
 .masthead .nav-download{min-height:40px}
 @media(min-width:841px) and (max-width:980px){
