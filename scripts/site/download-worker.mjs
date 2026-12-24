@@ -75,8 +75,8 @@ export async function downloadResponse(request, assets, manifest = servedAssets)
 }
 
 export default {
-  fetch(request,env) {
-    if (new URL(request.url).pathname.startsWith('/api/journal/')) return journalApi(request,env);
+  fetch(request,env,ctx) {
+    if (new URL(request.url).pathname.startsWith('/api/journal/')) return journalApi(request,env,ctx);
     return downloadResponse(request,env.ASSETS);
   }
 };

@@ -78,9 +78,33 @@ async function list(db,url,status,entry,siteKey) {
   return json({items,before:results.length>pageSize ? items.at(-1).id : null,siteKey});
 }
 
+// Only allowlisted metadata leaves the moderation queue. Never use the request host for links.
+async function notifyModerator(mail,entry,language) {
+  const notice = {
+    from:'diario@spinoapp.com',
+    to:'support@spinoapp.com',
+    subject:'SPino · Nuevo comentario pendiente de moderación',
+    text:`Tienes un comentario pendiente en el diario de SPino.\n\nEntrada: ${entry}\nIdioma: ${language.toUpperCase()}\n\nRevisar comentarios pendientes\nhttps://spinoapp.com/journal-admin/`,
+  };
+  for (let attempt=0;attempt<2;attempt++) {
+    try {
+      await mail.send(notice);
+      return;
+    } catch (error) {
+      const code = error?.code;
+      if (attempt===0 && ['E_RATE_LIMIT_EXCEEDED','E_INTERNAL_SERVER_ERROR'].includes(code)) {
+        await new Promise(resolve=>setTimeout(resolve,2000));
+        continue;
+      }
+      console.error('Journal moderation email failed',/^E_[A-Z_]{1,60}$/.test(code) ? code : 'UNKNOWN');
+      return;
+    }
+  }
+}
+
 export function createJournalApi(entries, {verifyToken=verify, equal=(a,b)=>crypto.subtle.timingSafeEqual(a,b)}={}) {
   const known = new Set(entries);
-  return async function journalApi(request,env) {
+  return async function journalApi(request,env,ctx) {
     const url = new URL(request.url);
     const match = /^\/api\/journal\/comments\/([a-z0-9-]+)$/.exec(url.pathname);
     const entry = match?.[1];
@@ -102,6 +126,16 @@ export function createJournalApi(entries, {verifyToken=verify, equal=(a,b)=>cryp
       if (!await verifyToken(token,env.TURNSTILE_SECRET_KEY,url.hostname)) return failure(403);
       await env.JOURNAL_DB.prepare('INSERT INTO journal_comments(entry,language,alias,message,submitted_at) VALUES (?,?,?,?,?)')
         .bind(entry,language,alias.trim(),message.trim(),Date.now()).run();
+      if (env.JOURNAL_MAIL) {
+        const notification = notifyModerator(env.JOURNAL_MAIL,entry,language);
+        try {
+          if (ctx) ctx.waitUntil(notification);
+          else await notification;
+        } catch {
+          // A committed comment must never prompt a duplicate submission.
+          console.error('Could not schedule journal moderation email');
+        }
+      }
       return json({status:'pending'},202);
     } catch { return failure(503); }
   };

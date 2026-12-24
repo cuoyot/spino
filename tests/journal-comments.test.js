@@ -123,3 +123,71 @@ test('Worker routes fail closed until configured, without affecting static conte
   assert.equal((await call(article,input)).status,503);
   assert.equal((await page()).siteKey,null);
 });
+
+test('Worker schedules one private alert per accepted comment without waiting for mail',async t=>{
+  const {env,queue,review}=fixture(t);
+  const notices=[], tasks=[];
+  const ctx={waitUntil(task){tasks.push(task);}};
+  const delivery=Promise.withResolvers();
+  env.JOURNAL_MAIL={send:notice=>{notices.push(notice);return delivery.promise;}};
+  t.mock.method(globalThis,'fetch',async()=>Response.json({
+    success:true,hostname:'spinoapp.com',action:'journal_comment',
+  }));
+  const submit=language=>worker.fetch(new Request(origin+article,{
+    method:'POST',headers:{origin,'Content-Type':'application/json'},
+    body:JSON.stringify({...input,language,alias:'Secret author',to:'other@example.org'}),
+  }),env,ctx);
+  for(const language of ['ca','de','en','es','hu']){
+    const response=await submit(language);
+    assert.equal(response.status,202);
+    assert.deepEqual(await response.json(),{status:'pending'});
+    assert.deepEqual(notices.at(-1),{
+      from:'diario@spinoapp.com',to:'support@spinoapp.com',
+      subject:'SPino · Nuevo comentario pendiente de moderación',
+      text:`Tienes un comentario pendiente en el diario de SPino.\n\nEntrada: feedback\nIdioma: ${language.toUpperCase()}\n\nRevisar comentarios pendientes\nhttps://spinoapp.com/journal-admin/`,
+    });
+  }
+  assert.equal((await queue()).length,5);
+  assert.equal(tasks.length,5);
+  delivery.resolve();
+  await Promise.all(tasks);
+  await review({action:'publish',id:1,revision:0,reply:'Thanks!'});
+  await review({action:'hide',id:2,revision:0});
+  assert.equal(notices.length,5);
+});
+
+test('no alert for invalid, unverified or unsaved comments',async t=>{
+  const {env,call,page}=fixture(t);
+  const sent=t.mock.fn();
+  env.JOURNAL_MAIL={send:sent};
+  await page();
+  assert.equal((await call(article,{...input,token:'bad'})).status,403);
+  assert.equal((await call(article,{...input,language:'zz'})).status,400);
+  const db=env.JOURNAL_DB;
+  t.mock.method(db,'prepare',()=>{throw Error('offline');});
+  assert.equal((await call(article,input)).status,503);
+  assert.equal(sent.mock.callCount(),0);
+});
+
+test('mail errors leave the message pending and logs omit private information',async t=>{
+  const {env,call,queue}=fixture(t);
+  const log=t.mock.method(console,'error',()=>{});
+  const send=t.mock.fn(async()=>{throw Object.assign(Error('private'),{code:'E_SENDER_NOT_VERIFIED'});});
+  env.JOURNAL_MAIL={send};
+  assert.equal((await call(article,input)).status,202);
+  assert.equal((await queue()).length,1);
+  assert.equal(send.mock.callCount(),1);
+  assert.deepEqual(log.mock.calls[0].arguments,['Journal moderation email failed','E_SENDER_NOT_VERIFIED']);
+});
+
+test('a temporary mail failure retries the alert without inserting a second comment',async t=>{
+  const {env,call,queue}=fixture(t);
+  t.mock.method(globalThis,'setTimeout',callback=>callback());
+  let attempts=0;
+  env.JOURNAL_MAIL={async send(){
+    if(++attempts===1)throw Object.assign(Error(),{code:'E_RATE_LIMIT_EXCEEDED'});
+  }};
+  assert.equal((await call(article,input)).status,202);
+  assert.equal(attempts,2);
+  assert.equal((await queue()).length,1);
+});

@@ -48,3 +48,13 @@ Open `/journal-admin/` directly on the HTTPS site. Enter the moderator key. The 
 - **Refresh** reloads the queue. Concurrent changes require a refresh before retrying.
 
 Public readers need no account. A submission stores its entry ID, page language, optional alias, text and submission time with moderation status and revision. The application does not store IP addresses, emails, device identifiers or challenge tokens in D1. Cloudflare handles the web request and verification. Turnstile loads only when submitting. All user content renders as plain text. The offline app opens a web page only when the reader chooses an external link.
+
+## Moderator email
+
+The Worker sends a Spanish alert from `diario@spinoapp.com` to `support@spinoapp.com` after each verified comment is saved. The alert contains only the entry ID, language and [moderation link](https://spinoapp.com/journal-admin/). Pending text, aliases, tokens and credentials stay out of email. The link still requires the moderator key.
+
+Before activation, check [Cloudflare Email Service](https://developers.cloudflare.com/email-service/configuration/send-bindings/) for the existing account. Confirm that the sender domain is enabled for sending and that the support mailbox is a verified destination. Preserve existing inbound delivery and MX records. Check that the deployment includes the `JOURNAL_MAIL` send binding restricted to the support address, alongside `JOURNAL_DB` and `ASSETS`. No new database migration or API token is needed.
+
+Run `node --test tests/journal-comments.test.js` with simulated mail before deployment. After deployment, verify a single pending submission against both the queue and the support inbox. Never publish test messages. The local review server omits the mail binding and sends no email.
+
+Sending runs in the background. Temporary service or rate-limit errors get one retry after two seconds. Check Worker logs for `Journal moderation email failed` if delivery stops. The queue remains authoritative. Missed notices are not replayed.
