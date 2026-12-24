@@ -1,6 +1,7 @@
 import { updateClockDisplay } from './clock-display.js';
 import { midiIndicatorMarkup } from '../midi-indicator.js';
 import { MARK_COLORS } from './pdf-annotations.js';
+import { NOTE_DURATIONS, noteIcon } from './pdf-note.js';
 import { ui } from './locale.js';
 
 const paths = {
@@ -17,6 +18,9 @@ const paths = {
   rectangle: '<rect x="3" y="5" width="18" height="14" rx="1"/>',
   erase: '<path d="m4 16 10-12 8 7-10 12H9zM8 11l9 7M12 23h10"/>',
   select: '<path d="m5 3 14 11-7 1-3 7z"/>',
+  fingering: '<path d="M2 12l2-2v9M9 7a2.5 2.5 0 0 1 5 0c0 2-5 5-5 7h5M18 10h2a2.25 2.25 0 0 1 0 4.5h-1 1a2.25 2.25 0 0 1 0 4.5h-2"/>',
+  note: '<path d="M9 18V5l12-3v13"/><path d="M9 9l12-3V2L9 5z" fill="currentColor"/><g fill="currentColor" stroke="none"><ellipse cx="5.6" cy="18.5" rx="4.3" ry="3.1" transform="rotate(-20 5.6 18.5)"/><ellipse cx="17.6" cy="15.5" rx="4.3" ry="3.1" transform="rotate(-20 17.6 15.5)"/></g>',
+  view: '<path d="M6 2v16h16M2 6h16v16"/>',
   pause: '<path d="M8 5v14M16 5v14" stroke-width="4"/>',
   finish: '<rect x="5" y="5" width="14" height="14" rx="1" fill="currentColor"/>',
   record: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4" fill="currentColor"/>',
@@ -108,26 +112,60 @@ export function enableScoreWidgetMinimize(widget, handle, onResize = () => {}) {
   label();
 }
 
-export function scoreControlsMarkup(session) {
-  const tools = [['read', ui('Pan', 'Mover')], ['select', ui('Select', 'Seleccionar')], ['pen', ui('Pen', 'Boli')], ['highlight', ui('Highlight', 'Resaltar')], ['underline', ui('Underline', 'Subrayar')], ['text', ui('Text', 'Texto')], ['erase', ui('Erase', 'Borrar')], ['line', ui('Line', 'Línea')], ['arrow', ui('Arrow', 'Flecha')], ['ellipse', ui('Circle', 'Círculo')], ['rectangle', ui('Frame', 'Marco')]];
+function annotationTools() {
+  const tools = [
+    ['read', ui('Pan', 'Mover')], ['select', ui('Select', 'Seleccionar')],
+    ['pen', ui('Pen', 'Boli')], ['highlight', ui('Highlight', 'Resaltar')], ['erase', ui('Erase', 'Borrar')],
+    ['fingering', ui('Fingers', 'Dedos')], ['note', ui('Musical notes', 'Notas')],
+    ['text', ui('Text', 'Texto')], ['underline', ui('Underline', 'Subrayar')],
+    ['line', ui('Line', 'Línea')], ['arrow', ui('Arrow', 'Flecha')], ['ellipse', ui('Circle', 'Círculo')], ['rectangle', ui('Frame', 'Marco')],
+  ];
+  const durations = {
+    whole: ui('Whole note', 'Redonda'), half: ui('Half note', 'Blanca'), quarter: ui('Quarter note', 'Negra'),
+    eighth: ui('Eighth note', 'Corchea'), sixteenth: ui('Sixteenth note', 'Semicorchea'),
+    thirtySecond: ui('Thirty-second note', 'Fusa'), sixtyFourth: ui('Sixty-fourth note', 'Semifusa'),
+  };
   const colors = [ui('Red', 'Rojo'), ui('Blue', 'Azul'), ui('Ochre', 'Ocre'), ui('Green', 'Verde'), ui('Ink', 'Tinta')];
-  return `<aside class="pdf-widget" aria-label="${ui('Score controls', 'Controles de la partitura')}">
-    <div class="pdf-panel" id="pdf-panel" hidden>
-      <div class="pdf-panel-heading"><button type="button" data-action="midi-settings" aria-label="${ui('MIDI instrument','Instrumento MIDI')}">${midiIndicatorMarkup()}</button><span class="pdf-title"></span><span class="pdf-paused">${session ? ui('Paused', 'En pausa') : ui('Study', 'Estudio')}</span></div>
-      <div class="pdf-tabs" role="group" aria-label="${ui('Options', 'Opciones')}">${scoreButton('annotations', ui('Annotate', 'Anotar'), ui('Annotate', 'Anotar'), 'aria-pressed="true"')}${scoreButton('view', ui('Framing', 'Encuadre'), ui('Framing', 'Encuadre'), 'aria-pressed="false"')}</div>
-      <div class="pdf-annotation-panel">
-        <div class="pdf-fingers" role="group" aria-label="${ui('Fingering', 'Digitación')}"><span>${ui('Fingers', 'Dedos')}</span>${[1, 2, 3, 4, 5].map(n => `<button type="button" data-finger="${n}" aria-label="${ui(`Finger ${n}`, `Dedo ${n}`)}" aria-pressed="false">${n}</button>`).join('')}</div>
-        <div class="pdf-tools" role="group" aria-label="${ui('Annotation tools', 'Herramientas de anotación')}">${tools.map(([id,label]) => toolButton(id,label)).join('')}</div>
-        <div class="pdf-palette" role="group" aria-label="${ui('Color', 'Color')}">${MARK_COLORS.map((color, i) => `<button type="button" data-color="${color}" style="--swatch:${color}" aria-label="${colors[i]}" aria-pressed="false"><span></span></button>`).join('')}${scoreButton('undo',ui('Undo', 'Deshacer'))}${scoreButton('redo',ui('Redo', 'Rehacer'))}</div>
-        <div class="pdf-mark-settings"><label>${ui('Number / text size','Tamaño de número / texto')}<input data-mark-setting="fontSize" type="range" min="1" max="10" step="0.5" value="2.5"><output data-mark-output="fontSize">2.5%</output></label><label>${ui('Line thickness','Grosor de línea')}<input data-mark-setting="width" type="range" min="0.02" max="2" step="0.02" value="0.35"><output data-mark-output="width">0.35%</output></label></div>
-        <p class="pdf-hint">${ui('Choose a finger, then tap the note. Use two fingers to zoom or pan.', 'Toca un dedo y después la nota. Dos dedos para ampliar o desplazar.')}</p>
+  const sizeControl = (key, label, min = 1, max = 10, step = .5) => `<label hidden>
+    <span>${key === 'fontSize' ? ui('Size', 'Tamaño') : label}</span><output data-mark-output="${key}"></output>
+    <input data-mark-setting="${key}" type="range" min="${min}" max="${max}" step="${step}" aria-label="${label}">
+  </label>`;
+  return `<div class="pdf-annotation-panel">
+    <div class="pdf-tools" role="group" aria-label="${ui('Annotation tools', 'Herramientas de anotación')}">${tools.map(([id,label]) => toolButton(id,label)).join('')}</div>
+    <div class="pdf-tool-options">
+      <div class="pdf-palette" role="group" aria-label="${ui('Color', 'Color')}">${MARK_COLORS.map((color, i) => `<button type="button" data-color="${color}" style="--swatch:${color}" aria-label="${colors[i]}" title="${colors[i]}" aria-pressed="false"><span></span></button>`).join('')}</div>
+      <div class="pdf-options-content" hidden>
+        <div class="pdf-fingers" role="group" aria-label="${ui('Fingering', 'Digitación')}" hidden>${[1, 2, 3, 4, 5].map(n => `<button type="button" data-finger="${n}" aria-label="${ui(`Finger ${n}`, `Dedo ${n}`)}" aria-pressed="false">${n}</button>`).join('')}</div>
+        <div class="pdf-durations" role="group" aria-label="${ui('Musical notes', 'Notas')}" hidden>${NOTE_DURATIONS.map(key => `<button type="button" data-duration="${key}" title="${durations[key]}" aria-label="${durations[key]}" aria-pressed="false">${noteIcon(key)}</button>`).join('')}</div>
       </div>
+      <span class="pdf-tool-hint" hidden></span>
+      <div class="pdf-mark-settings">
+        <button type="button" class="pdf-font-sample" data-pdf="font" aria-haspopup="dialog" aria-label="${ui('Text font', 'Tipo de letra')}" title="${ui('Text font', 'Tipo de letra')}" hidden>Aa</button>
+        <span class="pdf-note-preview" aria-hidden="true" hidden></span>
+        ${sizeControl('noteSize', ui('Note size', 'Tamaño de nota'))}
+        ${sizeControl('fontSize', ui('Number / text size', 'Tamaño de número / texto'))}
+        ${sizeControl('width', ui('Line thickness', 'Grosor de línea'), .02, 2, .02)}
+      </div>
+    </div>
+  </div>`;
+}
+
+export function scoreControlsMarkup(session) {
+  const tab = (key, label, icon) => scoreButton(key, label, `${scoreIcon(icon)}<span>${label}</span>`);
+  return `<aside class="pdf-widget pdf-editor" aria-label="${ui('Score controls', 'Controles de la partitura')}">
+    <div class="pdf-panel" id="pdf-panel" hidden>
+      <div class="pdf-panel-heading">
+        <div class="pdf-tabs" role="group" aria-label="${ui('Options', 'Opciones')}">${tab('annotations', ui('Annotate', 'Anotar'), 'pen')}${tab('view', ui('Framing', 'Encuadre'), 'view')}</div>
+        <span class="pdf-title"></span>
+        <button type="button" data-action="midi-settings" aria-label="${ui('MIDI instrument','Instrumento MIDI')}">${midiIndicatorMarkup()}</button>
+        ${scoreButton('print', ui('Print score','Imprimir partitura'))}
+        ${scoreButton('undo', ui('Undo', 'Deshacer'))}${scoreButton('redo', ui('Redo', 'Rehacer'))}
+      </div>
+      ${annotationTools()}
       <div class="pdf-view-panel" hidden><div class="pdf-zoom">${scoreButton('out',ui('Zoom out', 'Reducir zoom'),'−')}<output class="pdf-zoom-value">100 %</output>${scoreButton('in',ui('Zoom in', 'Ampliar zoom'),'+')}${scoreButton('fit',ui('Fit whole page', 'Ver página completa'))}</div><p>${ui('Zoom and pan, then save this orientation.', 'Amplía y desplaza; guarda esta orientación.')}</p><div class="pdf-view-actions">${scoreButton('save-view',ui('Save frame', 'Guardar encuadre'),ui('Save frame', 'Guardar encuadre'))}</div><details class="pdf-framing-extra"><summary>${ui('Additional options','Opciones adicionales')}</summary><div class="pdf-view-actions">${scoreButton('reset-view',ui('Reset frame', 'Restablecer encuadre'),ui('Reset', 'Restablecer'))}${scoreButton('fullscreen',ui('Full screen', 'Pantalla completa'),ui('Full screen', 'Pantalla completa'))}</div><div class="pdf-split">${scoreButton('split',ui('Split page', 'Dividir página'),ui('Split page', 'Dividir página'),'aria-pressed="false"')}${scoreButton('split-clear',ui('Remove the parts of this page', 'Quitar las partes de esta página'),ui('Clear page', 'Vaciar página'),'hidden')}</div><p class="pdf-split-hint"></p></details><p class="pdf-view-status" role="status"></p></div>
       <div class="pdf-state-row"><p class="pdf-save-state" role="status">${ui('Opening score…', 'Abriendo partitura…')}</p>${scoreButton('retry',ui('Retry saving', 'Reintentar guardado'),ui('Save', 'Guardar'))}</div>
-      ${scoreButton('print',ui('Print score','Imprimir partitura'),scoreIcon('print'),'class="score-print-icon"')}
       ${session ? scoreButton('close',ui('Return to session','Volver a la sesión'),ui('Return to session','Volver a la sesión')) : ''}
     </div>
     <div class="pdf-widget-bar">${scoreButton('drag',ui('Move controls', 'Mover controles'))}${session ? scoreButton('timer',ui('Resume practice', 'Continuar práctica'),`${scoreIcon('play')}<span class="pdf-time">0:00</span>`) : '<span class="pdf-time"></span>'}${session?.record ? scoreButton('record',ui('Record practice','Grabar práctica'),scoreIcon('record')) : ''}${session?.finish ? scoreButton('finish',ui('Finish practice', 'Terminar práctica'),scoreIcon('finish'),'class="pdf-finish"') : ''}${scoreButton('tools',ui('Edit score', 'Editar partitura'),scoreIcon('tools'),'aria-controls="pdf-panel" aria-expanded="false"')}${scoreButton('split-done',ui('Done editing', 'Salir de edición'),ui('Done editing', 'Salir de edición'),'class="pdf-split-done" hidden')}<span class="pdf-pagination">${scoreButton('prev',ui('Previous page', 'Página anterior'))}<span class="pdf-page-count" aria-live="polite">— / —</span>${scoreButton('next',ui('Next page', 'Página siguiente'))}</span>${!session ? scoreButton('close',ui('Close score','Cerrar partitura'),ui('Close','Cerrar')) : ''}</div>
-    <button type="button" data-pdf="active-tool" class="pdf-active-tool" hidden></button>
   </aside>`;
 }

@@ -18,7 +18,7 @@ test('PDF repertoire import, safe page gestures, annotation tools, persistence a
     return evaluate(`document.querySelector('[data-pdf="${name}"]').click()`);
   };
   const ready = () => wait(`document.querySelector('.pdf-paper')?.getAttribute('aria-busy')==='false'`);
-  const tool = name => evaluate(`(()=>{if(document.querySelector('.pdf-panel').hidden)document.querySelector('[data-pdf=tools]').click();document.querySelector('[data-pdf=annotations]').click();document.querySelector('[data-tool="${name}"]').click();if(!document.querySelector('.pdf-panel').hidden)document.querySelector('[data-pdf=tools]').click();})()`);
+  const tool = name => evaluate(`(()=>{if(document.querySelector('.pdf-panel').hidden)document.querySelector('[data-pdf=tools]').click();document.querySelector('[data-pdf=annotations]').click();document.querySelector('button[data-tool="${name}"]').click();})()`);
   const rect = () => evaluate(`(()=>{const r=document.querySelector('.pdf-paper').getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};})()`);
   const tap = async (x, y, hold = 0) => {
     await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] });
@@ -31,7 +31,7 @@ test('PDF repertoire import, safe page gestures, annotation tools, persistence a
     for (let i = 1; i <= 5; i++) await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: r.x + r.width * (x1 + (x2 - x1) * i / 5), y: r.y + r.height * (y1 + (y2 - y1) * i / 5), button: 'left', buttons: 1 });
     await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: r.x + r.width * x2, y: r.y + r.height * y2, button: 'left', clickCount: 1 });
   };
-  const readStore = (store, key) => evaluate(`new Promise((resolve,reject)=>{const r=indexedDB.open('cuaderno-piano',1);r.onsuccess=()=>{const db=r.result;const q=db.transaction('${store}').objectStore('${store}').get(${JSON.stringify(key)});q.onsuccess=()=>{resolve(q.result);db.close();};q.onerror=reject;};})`);
+  const readStore = (store, key) => evaluate(`new Promise((resolve,reject)=>{const r=indexedDB.open(localStorage.getItem('spino.recovered-notebook') || 'cuaderno-piano',1);r.onsuccess=()=>{const db=r.result;const q=db.transaction('${store}').objectStore('${store}').get(${JSON.stringify(key)});q.onsuccess=()=>{resolve(q.result);db.close();};q.onerror=reject;};})`);
   const saved = () => wait(`document.querySelector('.pdf-save-state')?.textContent==='Anotaciones guardadas en el dispositivo.'`);
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await send('Page.navigate', { url }); await wait(`document.querySelector('#app-shell h1')`);
@@ -64,12 +64,12 @@ test('PDF repertoire import, safe page gestures, annotation tools, persistence a
   });
   await t.test('draws every annotation tool, escapes text and supports undo, redo and erasing', async () => {
     for (const [index, name] of ['pen', 'line', 'arrow', 'ellipse', 'rectangle', 'underline', 'highlight'].entries()) {
-      await tool(name); await stroke(.2, .15 + index * .09, .75, .19 + index * .09); await saved();
+      await tool(name); await stroke(.2, .15 + index * .07, .75, .19 + index * .07); await saved();
     }
     await tool('text'); const r = await rect(); await tap(r.x + r.width * .15, r.y + r.height * .08);
-    await wait(`document.querySelector('.pdf-text-dialog[open]')`);
-    assert.equal(await evaluate(`(()=>{const d=document.querySelector('.pdf-text-dialog'),form=d.querySelector('form');form.scrollTop=form.scrollHeight;const b=d.querySelector('.dialog-head button'),r=b.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b;})()`),true,'Annotation Close remains visible above the scrolling form');
-    await evaluate(`document.querySelector('.pdf-text-dialog textarea').value=${JSON.stringify('<img onerror=alert(1)>\nRepetir lento')};document.querySelector('.pdf-text-dialog form').requestSubmit()`); await saved();
+    await wait(`document.activeElement.matches('textarea.pdf-inline-text')`);
+    await send('Input.insertText', { text: '<img onerror=alert(1)>\nRepetir lento' });
+    await tap(r.x + r.width * .8, r.y + r.height * .32); await saved();
     assert.equal(await evaluate(`document.querySelectorAll('.pdf-marks [data-mark-id]').length`), 8);
     assert.equal(await evaluate(`document.querySelectorAll('.pdf-marks img').length`), 0);
     await control('undo'); await saved(); assert.equal(await evaluate(`document.querySelectorAll('.pdf-marks [data-mark-id]').length`), 7);
@@ -99,6 +99,12 @@ test('PDF repertoire import, safe page gestures, annotation tools, persistence a
     assert.equal(await evaluate(`document.querySelectorAll('.pdf-marks [data-mark-id]').length`), 8);
     await tool('read');
   });
+  await tool('note');
+  await evaluate(`document.querySelector('[data-duration=eighth]').click()`);
+  const notePage = await rect();
+  await tap(notePage.x + notePage.width * .7, notePage.y + notePage.height * .1);
+  await wait(`document.querySelectorAll('.pdf-marks [data-mark-id]').length === 9`);
+  await saved();
   const data = await readStore('state', 'current'), assetId = data.works[0].assetId;
   const snapshot = await readStore('assets', assetId);
   await t.test('rotation preserves annotation coordinates and keeps controls within phone/tablet viewports', async () => {
@@ -118,10 +124,43 @@ test('PDF repertoire import, safe page gestures, annotation tools, persistence a
     await control('close'); await wait(`!document.querySelector('.pdf-viewer')`);
     await send('Page.reload'); await wait(`document.querySelector('#app-shell h1')`);
     await action('piano'); await action('repertoire'); await action('work-detail'); await action('open-pdf'); await ready();
-    assert.equal(await evaluate(`document.querySelectorAll('.pdf-marks [data-mark-id]').length`), 8);
+    assert.equal(await evaluate(`document.querySelectorAll('.pdf-marks [data-mark-id]').length`), 9);
+    assert.equal(snapshot.annotations.marks.at(-1).duration, 'eighth');
     assert.deepEqual((await readStore('assets', assetId)).annotations, snapshot.annotations);
     await control('close'); await wait(`!document.querySelector('.pdf-viewer')`); await action('settings'); await action('profile-backup');
     await evaluate(`window.nativeObjectURL=URL.createObjectURL;URL.createObjectURL=blob=>{window.exportedBlob=blob;return nativeObjectURL(blob);};HTMLAnchorElement.prototype.click=function(){};`);
+    if (await evaluate(`!!document.querySelector('[data-action=storage-export]')`)) {
+      // The current backup screen exports the complete notebook as a ZIP.
+      await action('storage-export');
+      await evaluate(`document.querySelector('#cp-dialog form').requestSubmit()`);
+      await wait(`window.exportedBlob?.type === 'application/zip'`);
+      const bytes = await evaluate(`exportedBlob.arrayBuffer().then(buffer => Array.from(new Uint8Array(buffer)))`);
+      const { unzipSync, strFromU8 } = await import('fflate');
+      const { inspectBackup } = await import('../src/companion/backup-format.js');
+      const { backup } = inspectBackup(strFromU8(unzipSync(Uint8Array.from(bytes))['notebook.json']));
+      assert.deepEqual(backup.assets[0].annotations, snapshot.annotations);
+      assert.equal(backup.assets[0].base64, scorePDF());
+      await evaluate(`HTMLInputElement.prototype.click = function() {
+        if (this.type !== 'file') return;
+        const data = new DataTransfer();
+        data.items.add(new File([exportedBlob], 'score.zip', { type: 'application/zip' }));
+        this.files = data.files; this.dispatchEvent(new Event('change'));
+      }`);
+      await action('storage-import');
+      await wait(`document.querySelector('#cp-dialog[open] form')`);
+      await evaluate(`document.querySelector('#cp-dialog form').requestSubmit()`);
+      // Restoring opens a separate notebook and reloads the document.
+      for (let retry = 0; retry < 100; retry++) {
+        const ready = await evaluate(`!!(document.querySelector('.cp-today') && localStorage.getItem('spino.recovered-notebook'))`).catch(() => false);
+        if (ready) break;
+        await new Promise(resolve => setTimeout(resolve, 50));
+      }
+      assert.ok(await evaluate(`localStorage.getItem('spino.recovered-notebook')`));
+      const recovered = await readStore('assets', assetId);
+      assert.deepEqual(recovered.annotations, snapshot.annotations);
+      assert.equal(recovered.base64, scorePDF());
+      return;
+    }
     await action('export-backup'); await evaluate(`document.querySelector('#cp-dialog form').requestSubmit()`); await wait(`window.exportedBlob`);
     const backup = await evaluate(`exportedBlob.text().then(text=>JSON.parse(text))`);
     assert.deepEqual(backup.assets[0].annotations, snapshot.annotations); assert.equal(backup.assets[0].base64, scorePDF());

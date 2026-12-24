@@ -1,11 +1,46 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateAnnotations, pagePoint, marginTurn, moveMark } from '../src/companion/pdf-annotations.js';
+import { NOTE_DURATIONS, noteIcon, notePath } from '../src/companion/pdf-note.js';
 import { emptyData, validateBackup } from '../src/companion/model.js';
 import { scorePDF } from './pdf-fixture.js';
 import { validateScoreView } from '../src/companion/score-view.js';
 
 const mark = { id: 'a', page: 1, type: 'pen', color: '#d64545', width: .0035, points: [{ x: .2, y: .4 }] };
+
+test('text fonts round-trip in backups and legacy text retains its original shape', () => {
+  const label = { ...mark, type: 'text', text: 'Més suau' };
+  const fonts = ['serif', 'garamond', 'caveat', 'pirata', 'bold'];
+  const marks = [label, ...fonts.map(font => ({ ...label, id: font, font }))];
+  const asset = { id: 'pdf', name: 'Score.pdf', type: 'application/pdf', base64: scorePDF(), annotations: { version: 1, marks } };
+  const backup = { format: 'cuaderno-piano', version: 1, data: emptyData(), assets: [asset] };
+  assert.deepEqual(validateBackup(JSON.stringify(backup)).assets[0].annotations, asset.annotations);
+  assert.deepEqual(validateAnnotations({ version: 1, marks: [{ ...label, font: 'system' }] }).marks, [label]);
+  for (const invalid of [{ ...label, font: 'unknown' }, { ...mark, font: 'garamond' }]) {
+    assert.throws(() => validateAnnotations({ version: 1, marks: [invalid] }), /anotaciones/);
+  }
+});
+
+test('note annotations preserve duration, scale, identity and head position in notebook backups', () => {
+  const notes = NOTE_DURATIONS.map(duration => ({ ...mark, id: duration, type: 'note', duration, fontSize: .045 }));
+  const asset = { id: 'pdf', name: 'Score.pdf', type: 'application/pdf', base64: scorePDF(), annotations: { version: 1, marks: [mark, ...notes] } };
+  const backup = { format: 'cuaderno-piano', version: 1, data: emptyData(), assets: [asset] };
+  const restored = validateBackup(JSON.stringify(backup)).assets[0];
+  assert.deepEqual(restored.annotations, asset.annotations);
+  assert.deepEqual(moveMark(notes[0], -.2, -.4), { ...notes[0], points: [{ x: 0, y: 0 }] });
+  for (const invalid of [{ duration: 'invalid' }, { duration: undefined }, { points: [...mark.points, ...mark.points] }, { fontSize: .009 }, { fontSize: .11 }]) {
+    assert.throws(() => validateAnnotations({ version: 1, marks: [{ ...notes[0], ...invalid }] }), /anotaciones/);
+  }
+});
+
+test('note previews use the same seven distinct vector shapes as PDF marks', () => {
+  assert.equal(new Set(NOTE_DURATIONS.map(notePath)).size, 7);
+  for (const duration of NOTE_DURATIONS) {
+    const icon = noteIcon(duration);
+    assert.ok(icon.includes(`d="${notePath(duration)}"`));
+    assert.match(icon, /fill="currentColor"/);
+  }
+});
 
 test('optional text size preserves old annotations and bounds whole-mark movement',()=>{
   const sized={...mark,type:'fingering',text:'3',fontSize:.05};

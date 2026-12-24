@@ -24,7 +24,7 @@ export function standardizePracticeWidget(widget, { drag, timer, finish, options
   if(panel){
     const alignPanel=()=>{
       if(panel.hidden||!widget.isConnected)return;
-      const rect=widget.getBoundingClientRect(),width=Math.min(420,innerWidth-16);
+      const rect=widget.getBoundingClientRect(),width=panel.offsetWidth;
       const above=rect.top-16-parseFloat(getComputedStyle(panel).marginBottom);
       const below=innerHeight-rect.bottom-16;
       const placeBelow=above<200&&below>above;

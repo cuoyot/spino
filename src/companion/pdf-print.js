@@ -1,6 +1,8 @@
 import { loadPDF } from './pdf-document.js';
 import { validateAnnotations } from './pdf-annotations.js';
+import { DEFAULT_NOTE_SIZE, NOTE_HEIGHT, notePath } from './pdf-note.js';
 import { drawSVG } from './score-print.js';
+import { applyTextFont, fontCSS } from './pdf-fonts.js';
 const NS='http://www.w3.org/2000/svg';
 const element=(name,attributes={})=>{const node=document.createElementNS(NS,name);for(const [key,value] of Object.entries(attributes))node.setAttribute(key,value);return node;};
 export function markNode(mark, dimensions) {
@@ -13,8 +15,14 @@ export function markNode(mark, dimensions) {
     if (mark.type === 'text' || mark.type === 'fingering') {
       const text = element('text', { x: a.x, y: a.y, fill: mark.color, 'font-size': pageWidth * (mark.fontSize ?? .025), 'dominant-baseline': mark.type === 'fingering' ? 'central' : 'hanging',
         ...(mark.type === 'fingering' ? { 'text-anchor': 'middle', 'font-weight': '650', stroke: '#fff', 'stroke-width': pageWidth * .0025, 'paint-order': 'stroke fill' } : {}) });
+      if (mark.type === 'text') applyTextFont(text, mark.font);
       mark.text.split('\n').forEach((line, i) => { const span = element('tspan', { x: a.x, dy: i ? '1.2em' : '0' }); span.textContent = line; text.append(span); });
       group.append(text);
+    } else if (mark.type === 'note') {
+      const scale = pageWidth * (mark.fontSize ?? DEFAULT_NOTE_SIZE) / NOTE_HEIGHT;
+      group.append(element('path', {
+        d: notePath(mark.duration), fill: mark.color, transform: `translate(${a.x} ${a.y}) scale(${scale})`
+      }));
     } else if (mark.type === 'pen') {
       const d = `M${a.x} ${a.y} ` + (points.length === 1 ? `l.01 .01` : points.slice(1).map(p => `L${p.x} ${p.y}`).join(' '));
       group.append(element('path', { ...style, d }));
@@ -43,7 +51,14 @@ export async function pdfPrintPages(asset) {
       const buffer=document.createElement('canvas');buffer.width=Math.ceil(render.width);buffer.height=Math.ceil(render.height);
       await source.render({canvasContext:buffer.getContext('2d'),viewport:render}).promise;
       const overlay=element('svg',{width:view.width,height:view.height,viewBox:`0 0 ${view.width} ${view.height}`});overlay.style.fontFamily='system-ui';
-      overlay.append(...snapshot.filter(m=>m.page===index).sort((a,b)=>Number(b.type==='highlight')-Number(a.type==='highlight')).map(m=>markNode(m,{width:view.width,height:view.height})));
+      const marks = snapshot.filter(m => m.page === index);
+      const css = fontCSS(marks.map(m => m.font).filter(Boolean));
+      if (css) {
+        const style = element('style');
+        style.textContent = css;
+        overlay.append(style);
+      }
+      overlay.append(...marks.sort((a,b)=>Number(b.type==='highlight')-Number(a.type==='highlight')).map(m=>markNode(m,{width:view.width,height:view.height})));
       await drawSVG(buffer,overlay);pages.push({width:view.width,height:view.height,image:buffer.toDataURL('image/png')});buffer.width=buffer.height=0;
     }
     return pages;

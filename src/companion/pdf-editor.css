@@ -1,0 +1,232 @@
+/* The PDF paper stays white in both themes. Give just its controls a dark palette. */
+.pdf-viewer .pdf-widget.pdf-editor {
+  --editor-width: min(940px, calc(100vw - 16px));
+  --editor-surface: rgb(13 25 44 / 83%);
+  --theme-bg: #090f1d; --theme-panel: #152239; --theme-raised: #21334e;
+  --theme-control: #1c2d48; --theme-floating: #14223a;
+  --theme-text: #f5f8ff; --theme-muted: #cad7ec; --theme-hint: #d7e3f7;
+  --theme-line: #ffffff36; --theme-border: #8da3c3;
+  --theme-accent: #87b9ff; --theme-on-accent: #091525; --theme-link: #b6d6ff;
+  --theme-danger: #ffb6bc; --theme-selected: #234875;
+  color-scheme: dark; color: var(--theme-text);
+  background: var(--editor-surface);
+  border-color: var(--theme-line);
+  box-shadow: 0 4px 18px #0f172a24;
+}
+.pdf-viewer .pdf-widget.pdf-editor [data-midi-indicator] { color: var(--theme-muted); }
+.pdf-viewer .pdf-widget.pdf-editor [data-midi-indicator][data-connected=true] { color: #8cdeb8; }
+#app-shell ~ .pdf-viewer .pdf-editor :is(.pdf-split-done, [data-pdf=split][aria-pressed=true]) {
+  color: var(--theme-on-accent);
+}
+.pdf-editor:not(.practice-widget):has(.pdf-panel:not([hidden])) { width: var(--editor-width); }
+.pdf-viewer .pdf-editor .pdf-panel:not([hidden]) {
+  padding: 2px 4px 4px; margin: 0; border: 0;
+  max-height: calc(100dvh - 74px);
+}
+.pdf-viewer .pdf-widget.pdf-editor.practice-widget .pdf-panel:not([hidden]) {
+  width: var(--editor-width); padding: 7px 9px;
+  margin-bottom: 20px; border: 1px solid var(--theme-line); border-radius: 18px;
+  background: var(--editor-surface);
+}
+.pdf-viewer .pdf-editor.practice-widget:has(.pdf-panel:not([hidden])) .practice-widget-secondary .pdf-pagination {
+  top: max(8px,env(safe-area-inset-top)); right: max(8px,env(safe-area-inset-right));
+  left: auto; bottom: auto; pointer-events: none;
+}
+.pdf-editor .pdf-panel-heading { padding: 0; gap: 2px; }
+.pdf-editor .pdf-title {
+  flex: 1; text-align: center; padding-inline: 8px; font-size: 13px;
+}
+.pdf-viewer .pdf-editor .pdf-panel-heading button,
+.pdf-viewer .pdf-editor .pdf-annotation-panel button {
+  display: grid; place-items: center; padding: 0; min-width: 0;
+  border: 1px solid transparent; border-radius: 11px; background: transparent;
+  touch-action: manipulation;
+}
+.pdf-viewer .pdf-editor .pdf-panel-heading > button { width: 44px; }
+.pdf-viewer .pdf-editor .pdf-panel-heading button:disabled {
+  opacity: 1; color: color-mix(in srgb, var(--theme-muted) 65%, var(--theme-panel));
+}
+.pdf-editor .pdf-tabs {
+  display: flex; padding: 2px; gap: 2px; margin: 0;
+  background: var(--theme-control); border-radius: 13px;
+}
+.pdf-viewer .pdf-editor .pdf-tabs button {
+  min-height: 40px; min-width: 40px; font-size: 13px; font-weight: 600; padding-inline: 12px;
+}
+.pdf-viewer .pdf-editor .pdf-tabs button[aria-pressed=true] {
+  background: var(--theme-panel); color: var(--theme-link);
+  border-color: var(--theme-line); box-shadow: 0 1px 3px #0001;
+}
+.pdf-viewer .pdf-editor .pdf-tabs svg { display: none; }
+.pdf-editor .pdf-tools {
+  display: grid; grid-template-columns: repeat(13,minmax(0,1fr));
+  padding-block: 4px; gap: 2px; margin-top: 4px;
+  border-block: 1px solid var(--theme-line);
+}
+.pdf-viewer .pdf-editor .pdf-tools button { align-content: center; }
+.pdf-editor .pdf-tools button span { display: none; }
+.pdf-editor .pdf-annotation-panel button:active { background: var(--theme-control); }
+.pdf-viewer .pdf-editor .pdf-annotation-panel button[aria-pressed=true]:not([data-color]) {
+  background: var(--theme-accent); color: var(--theme-on-accent, #fff);
+}
+.pdf-editor .pdf-tool-options {
+  display: grid; grid-template-columns: min(30%,220px) minmax(0,1fr) min(30%,240px);
+  align-items: center; gap: 8px; padding-top: 4px;
+}
+.pdf-editor .pdf-options-content {
+  height: 46px; display: grid; place-items: center;
+  border-inline: 1px solid var(--theme-line);
+}
+.pdf-editor .pdf-tool-hint {
+  display: grid; align-items: center; height: 46px; color: var(--theme-hint);
+  font-size: 12px; text-align: center;
+}
+.pdf-editor .pdf-options-content[hidden] ~ :is(.pdf-mark-settings, .pdf-tool-hint) {
+  grid-column: 2 / -1; border-left: 1px solid var(--theme-line); padding-left: 12px;
+}
+.pdf-editor :is(.pdf-fingers, .pdf-durations, .pdf-palette) {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr);
+  width: 100%; gap: 0; margin: 0;
+}
+.pdf-viewer .pdf-editor .pdf-fingers button { font-size: 20px; font-weight: 600; }
+.pdf-viewer .pdf-editor button[data-duration] svg { width: 24px; height: 29px; }
+.pdf-viewer .pdf-editor [data-color] span {
+  width: 24px; height: 24px; background: var(--swatch); border: 1px solid #fff9;
+}
+.pdf-viewer .pdf-editor [data-color][aria-pressed=true] { outline: none; }
+.pdf-editor [data-color][aria-pressed=true] span {
+  box-shadow: 0 0 0 2px var(--theme-panel), 0 0 0 4px var(--theme-text);
+}
+.pdf-viewer .pdf-editor [data-color]:focus-visible { outline: 2px solid var(--theme-link); }
+.pdf-editor .pdf-mark-settings {
+  display: flex; align-items: center; min-width: 0; gap: 7px; margin: 0;
+}
+.pdf-editor .pdf-mark-settings label {
+  flex: 1; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 0 3px;
+  height: 46px; align-items: center; font-size: 12px; font-weight: 550; color: var(--theme-text);
+}
+.pdf-editor .pdf-mark-settings label span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pdf-editor .pdf-mark-settings output { font-variant-numeric: tabular-nums; color: var(--theme-link); }
+.pdf-editor .pdf-mark-settings input {
+  grid-column: 1 / -1; padding: 0; margin: 0; min-width: 0;
+  min-height: 28px; height: 28px; width: 100%; accent-color: var(--theme-accent);
+}
+.pdf-editor .pdf-note-preview {
+  display: grid; place-items: center; flex: none; height: 46px; width: 44px;
+  border: 1px solid var(--theme-line); border-radius: 10px; background: white;
+}
+.pdf-editor .pdf-note-preview svg { height: var(--note-height); width: auto; }
+.pdf-editor .pdf-state-row:not(:has(.error)) {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+}
+.pdf-editor .pdf-state-row:has(.error) {
+  position: sticky; bottom: 0; background: var(--theme-panel); padding: 4px;
+}
+.pdf-paper[data-tool=note] { cursor: crosshair; }
+.pdf-paper[data-tool=text] { cursor: text; }
+.pdf-viewer:has(.pdf-inline-text) :is(.pdf-widget, .pdf-turn-zone) {
+  visibility: hidden; pointer-events: none;
+}
+.pdf-viewer .pdf-paper textarea.pdf-inline-text {
+  position: absolute; transform-origin: top left; margin: 0; padding: 0;
+  border: 0; border-radius: 0; outline: 0; background: transparent;
+  box-shadow: 0 1px 0 currentColor; caret-color: currentColor;
+  font: 400 16px/1.2 system-ui, sans-serif; white-space: pre;
+  user-select: text; -webkit-user-select: text; touch-action: manipulation;
+  resize: none; overflow: auto; scrollbar-width: none; appearance: none;
+}
+.pdf-inline-text::-webkit-scrollbar { display: none; }
+@media (min-width: 880px) and (min-height: 501px) {
+  .pdf-editor .pdf-tools button span {
+    display: block; max-width: 100%; font-size: 11px; margin-top: 3px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .pdf-editor .pdf-tools button { min-height: 54px; }
+}
+@media (min-width: 640px), (min-width: 520px) and (max-height: 500px) {
+  /* Standalone navigation and editing share one top row on wider screens. */
+  .pdf-editor:not(.practice-widget):has(.pdf-panel:not([hidden])) {
+    --bar-space: 300px; padding-inline: 6px;
+  }
+  .pdf-editor:not(.practice-widget):has(.pdf-panel:not([hidden])) .pdf-widget-bar {
+    position: absolute; right: 8px; top: 7px;
+  }
+  .pdf-editor:not(.practice-widget) .pdf-panel-heading { margin-right: var(--bar-space); }
+  .pdf-editor:not(.practice-widget):has(.pdf-pagination[hidden]) { --bar-space: 168px; }
+}
+@media (max-width: 719px) {
+  .pdf-editor .pdf-tool-options { grid-template-columns: minmax(0,1fr) minmax(0,1.12fr) minmax(0,1fr); gap: 4px; }
+  .pdf-viewer .pdf-editor .pdf-tabs button { padding-inline: 6px; font-size: 12px; }
+  .pdf-editor .pdf-panel-heading { gap: 0; }
+  .pdf-editor .pdf-title { padding: 0; }
+}
+@media (max-width: 519px), (max-width: 639px) and (min-height: 501px) {
+  /* Extra choices grow upwards, keeping tools under the same fingertips. */
+  .pdf-editor .pdf-annotation-panel { display: flex; flex-direction: column; }
+  .pdf-editor .pdf-tools { grid-template-columns: repeat(14,minmax(0,1fr)); }
+  .pdf-editor .pdf-tools button { grid-column: span 2; }
+  .pdf-editor .pdf-tools button:nth-child(8) { grid-column: 2 / span 2; }
+  .pdf-editor .pdf-tool-options {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    order: -1; gap: 3px 6px; border-top: 1px solid var(--theme-line); margin-top: 4px;
+  }
+  .pdf-editor .pdf-tool-options .pdf-options-content {
+    grid-row: 1; grid-column: 1 / -1; border-inline: none;
+  }
+  .pdf-editor .pdf-tools { border-bottom: 0; padding-bottom: 0; }
+  .pdf-editor .pdf-mark-settings { gap: 3px; }
+  .pdf-editor .pdf-options-content[hidden] ~ :is(.pdf-mark-settings, .pdf-tool-hint) { padding-left: 6px; }
+  .pdf-editor .pdf-title { font-size: 0; }
+  .pdf-editor .pdf-note-preview { width: 36px; }
+  .pdf-editor .pdf-mark-settings label { font-size: 11px; }
+  .pdf-viewer .pdf-editor [data-color] span { width: 21px; height: 21px; }
+}
+@media (min-width: 520px) and (max-width: 639px) and (max-height: 500px) {
+  .pdf-editor:not(.practice-widget):has(.pdf-panel:not([hidden])) { --bar-space: 246px; }
+  .pdf-viewer .pdf-editor .pdf-panel-heading > button,
+  .pdf-viewer .pdf-editor:not(.practice-widget) .pdf-widget-bar button:not([data-pdf=close]) { width: 36px; min-width: 36px; padding: 0; }
+  .pdf-viewer .pdf-editor:not(.practice-widget) .pdf-widget-bar { gap: 0; }
+  .pdf-editor .pdf-page-count { min-width: 28px; }
+  .pdf-editor .pdf-tool-options { grid-template-columns: 28% minmax(0,1fr) 32%; }
+  .pdf-editor .pdf-note-preview { width: 36px; }
+  .pdf-viewer .pdf-editor [data-color] span { width: 19px; height: 19px; }
+}
+@media (max-width: 379px), (min-width: 640px) and (max-width: 709px),
+       (min-width: 520px) and (max-width: 639px) and (max-height: 500px) {
+  .pdf-viewer .pdf-editor .pdf-tabs button span { display: none; }
+  .pdf-viewer .pdf-editor .pdf-tabs button svg { display: block; }
+}
+
+.pdf-viewer .pdf-editor .pdf-mark-settings .pdf-font-sample {
+  flex: 0 0 44px; height: 44px; font-size: 21px; line-height: 1;
+  background: var(--theme-panel); color: var(--theme-text); border-color: var(--theme-line);
+}
+.pdf-viewer dialog.pdf-font-picker {
+  position: fixed; inset: auto; margin: 0; padding: 6px; width: min(292px, calc(100vw - 16px));
+  max-width: none; max-height: calc(100dvh - 16px); overflow: auto;
+  border: 1px solid #53627a; border-radius: 17px; color-scheme: dark;
+  background: #152239; color: #f5f8ff; box-shadow: 0 5px 24px #040b1e47;
+}
+.pdf-font-picker::backdrop { background: #0c193010; }
+.pdf-viewer .pdf-font-picker[open] { display: grid; gap: 2px; }
+.pdf-viewer .pdf-font-picker button[data-font] {
+  display: grid; grid-template-columns: 17px 1fr auto; align-items: center; gap: 8px;
+  min-width: 0; padding: 4px 11px; text-align: left; touch-action: manipulation;
+  color: #f5f8ff; background: transparent; border: 0; border-radius: 11px; font-size: 13px;
+}
+.pdf-font-picker button[data-font]::before { content: ''; }
+.pdf-viewer .pdf-font-picker button[data-font]:hover { background: #263d60; }
+.pdf-viewer .pdf-font-picker button[data-font][aria-pressed=true] {
+  background: #87b9ff; color: #091525;
+}
+.pdf-font-picker button[data-font][aria-pressed=true]::before {
+  width: 11px; height: 6px; border-left: 2px solid; border-bottom: 2px solid;
+  transform: translateY(-2px) rotate(-45deg);
+}
+.pdf-font-picker button[data-font] span:last-child { font-size: 21px; line-height: 1.3; }
+.pdf-font-picker button[data-font=caveat] span:last-child { font-size: 25px; }
+@media (max-height: 500px) and (min-width: 520px) {
+  .pdf-viewer dialog.pdf-font-picker[open] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(580px, calc(100vw - 16px));
+  }
+}

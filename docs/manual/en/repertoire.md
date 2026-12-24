@@ -27,6 +27,18 @@ References without score files, internal analysis reports and editorial research
 
 2026-11-06 beta115 release: owner accepts the reviewed event/work detail cleanup. Event and work titles stay inside their overview cards, Close is inside the overview, events show a calendar date tile and weeks/days remaining. Work overview includes thumbnail-to-score opening, added date (explicitly unknown for legacy records) and saved attributed practice totals shared with event/repertoire rows. All five work overview actions are in one Actions menu. Shared saved-session design and existing notebook/assets are retained. Source/browser acceptance is recorded in the new dated event and repertoire evidence; native/release verification is recorded separately in docs/releases/6.2.1-beta.3-validation.json.
 
+### Add musical notes to a PDF
+
+In the December 2026 browser review, open a PDF and choose **Edit score → Annotate**. During practice, pause first. The floating toolbar stays dark over the white PDF, even in light mode. The selected tool stays highlighted. Choose **Pen** to adjust the color and line thickness in one row.
+
+Choose **Text** and tap the page to write directly on the score. The toolbar hides while you type. Tap another text annotation to save the current one and edit the next. Tap outside or press Enter to finish. On a hardware keyboard, Shift+Enter adds a line and Escape cancels the edit. To remove an annotation, use **Erase**.
+
+Double-tap **Text** or tap **Aa** beside the size slider to preview six styles. Choose **Vintage score** for italic lettering or **Handwritten** for a pencil-like note. To restyle an existing annotation, choose **Select**, tap the text and then tap **Aa**. You can undo the font change.
+
+Select **Musical notes** and choose a value from a whole note to a sixty-fourth note. Pick a color and adjust the size slider to preview the figure. Size is relative to the page width.
+
+Tap where the notehead belongs, or hold and drag it into position before lifting your finger. Use **Select** to change an existing note's value, size or color. **Undo** and **Redo** also work on notes. The marks print with the score and leave the original PDF intact. Use a version that supports musical notes when restoring a backup that contains them.
+
 ### Close a score opened for annotation
 
 In the current web review after beta115, **Close** stays visible in the PDF’s floating bar, including while annotating or adjusting framing. It returns to the work after pending annotations/framing have saved. If saving fails, the PDF remains open with its marks and the error; retry Close after resolving the storage issue. This is browser-verified with synthetic data on 6 November 2026, and is not yet included in a newer APK or published download.

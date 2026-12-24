@@ -137,6 +137,7 @@ test('immersive PDF practice, pause-only tools, fingering and saved framing', { 
   await t.test('paused tools offer direct fingering stamps, a visual palette and undo/redo', async () => {
     await control('tools');
     assert.equal(await evaluate(`document.querySelectorAll('.pdf-widget select').length`), 0);
+    await evaluate(`document.querySelector('button[data-tool=fingering]').click()`);
     const r = await paper();
     for (let n = 1; n <= 5; n++) {
       await evaluate(`document.querySelector('[data-finger="${n}"]').click();document.querySelector('[data-color="#2878c8"]').click()`);
@@ -220,13 +221,23 @@ test('immersive PDF practice, pause-only tools, fingering and saved framing', { 
   });
   await t.test('pause and explicit editing keep one row across phone and tablet layouts', async () => {
     const evidence=process.env.SPINO_PDF_RECORD_EVIDENCE;
-    for(const theme of ['light','dark'])for(const [name,width,height] of [['narrow-phone',320,568],['phone-portrait',390,844],['phone-landscape',844,390],['tablet-portrait',768,1024],['tablet-landscape',1024,768]]){
+    for(const theme of ['light','dark'])for(const [name,width,height] of [['narrow-phone',320,568],['narrow-landscape',568,320],['phone-portrait',390,844],['phone-landscape',844,390],['tablet-portrait',768,1024],['tablet-landscape',1024,768]]){
       await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
       await evaluate(`document.documentElement.dataset.theme=${JSON.stringify(theme)}`);await new Promise(resolve=>setTimeout(resolve,220));await ready();
       const positions=()=>evaluate(`Object.fromEntries([...document.querySelectorAll('.pdf-widget-bar button')].filter(b=>b.getBoundingClientRect().width).map(b=>{const r=b.getBoundingClientRect();return[['tools','split-done'].includes(b.dataset.pdf)?'edit':b.dataset.pdf,{x:r.x,y:r.y,w:r.width,h:r.height}]}))`);
       const pausedPositions=await positions();
       for(const state of ['paused','editing']){
-        if(state==='editing')await control('tools');
+        if(state==='editing') {
+          await control('tools');
+          await control('annotations');
+          await evaluate(`document.querySelector('button[data-tool=note]').click()`);
+          await wait(`document.querySelector('.pdf-durations').offsetWidth > 0`);
+          const fits = await evaluate(`[...document.querySelectorAll('button[data-tool], [data-duration], [data-color], [data-mark-setting=noteSize]')].every(button => {
+            const r = button.getBoundingClientRect();
+            return r.width > 0 && button.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+          })`);
+          assert.ok(fits, `${theme} ${width}x${height} clipped editing control`);
+        }
         assert.equal(await evaluate(`document.querySelector('.pdf-panel').hidden`),state==='paused');
         assert.equal(await evaluate(`document.querySelector('[data-pdf=tools]').hidden`),state==='editing');
         assert.equal(await evaluate(`document.querySelector('[data-pdf=split-done]').hidden`),state==='paused');

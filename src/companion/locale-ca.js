@@ -1954,6 +1954,26 @@ Finger|Dit
 Color|Color
 Colour|Color
 Number / text size|Mida dels números i del text
+Classic|Clàssica
+Vintage score|Partitura antiga
+Handwritten|Manuscrita
+Gothic|Gòtica
+Bold|Negreta
+Text font|Tipus de lletra
+Size|Mida
+Double-tap to choose a font|Toca dues vegades per triar el tipus de lletra
+Musical notes|Notes
+Whole note|Rodona
+Half note|Blanca
+Quarter note|Negra
+Eighth note|Corxera
+Sixteenth note|Semicorxera
+Thirty-second note|Fusa
+Sixty-fourth note|Semifusa
+Note size|Mida de la nota
+Tap a mark to edit it.|Toca una anotació per editar-la.
+Tap a mark to erase it.|Toca una anotació per esborrar-la.
+Use two fingers to zoom or pan.|Fes servir dos dits per ampliar o desplaçar.
 Line thickness|Gruix de la línia
 Pen|Llapis
 Highlight|Ressaltat

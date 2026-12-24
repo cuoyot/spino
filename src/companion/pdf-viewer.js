@@ -1,6 +1,9 @@
 import { loadPDF, readableError } from './pdf-document.js';
 export { inspectPDF } from './pdf-document.js';
 import { validateAnnotations, MARK_COLORS, pagePoint, moveMark } from './pdf-annotations.js';
+import { inlineTextEditor } from './pdf-inline-text.js';
+import { applyTextFont, fontCSS, fontPicker } from './pdf-fonts.js';
+import { DEFAULT_NOTE_SIZE, noteIcon } from './pdf-note.js';
 import { marginTurn, turnEdge, swipeTurn, canPan, TAP_SLOP } from './score-gestures.js';
 import { onPedalTurn } from './pedals.js';
 import { validateScoreView, fittedFrame, sortSections, sectionLayout, snapSectionPoint } from './score-view.js';
@@ -10,6 +13,7 @@ import { ui, localizeMessage } from './locale.js';
 import { watchPracticeClock, practiceTotalMarkup, updatePracticeTotal } from './practice-clock.js';
 import { standardizePracticeWidget, practiceWidgetLeft } from './practice-widget.js';
 import './pdf-viewer.css';
+import './pdf-editor.css';
 import { printScore } from './score-print.js';
 import { pdfPrintPages, markNode as printableMarkNode } from './pdf-print.js';
 
@@ -23,11 +27,13 @@ export async function openScore({ asset, title, loadStudy, save, saveView = asyn
   let annotations = validateAnnotations(asset.annotations);
   let views = validateScoreView(asset.scoreView), viewSaving = null;
   let pdf, page = 1, pageWidth = 595, pageHeight = 842, fit = 1, zoom = 1, tool = 'read', color = MARK_COLORS[0];
-  let rendering = null, renderVersion = 0, ready = false, closed = false, closing = false, resizeTimer, textDialog;
+  let rendering = null, renderVersion = 0, ready = false, closed = false, closing = false, resizeTimer, textEdit;
   let draft = null, gesture = null, pinch = null, dirty = false, saving = null, editVersion = 0;
   let undo = [], redo = [];
   let finger = '1', expanded = false, panel = 'annotations', wasRunning = null, orientation, dock = null, widgetDrag = null;
+  let duration = 'quarter', noteSize = DEFAULT_NOTE_SIZE;
   let fontSize = .025, strokeWidth = .0035, selectedId = null;
+  let textFont = 'system', lastTextTap = null, picker = null;
   const pointers = new Map();
   // Page sections: free crops of a page that landscape reading shows one at a time, padded with white.
   let sections = views.sections || [], sectionIndex = 0, splitting = false, splitDraft = null;
@@ -39,11 +45,14 @@ export async function openScore({ asset, title, loadStudy, save, saveView = asyn
   const $ = selector => modal.querySelector(selector);
   const viewport = $('.pdf-viewport'), stage = $('.pdf-stage'), paper = $('.pdf-paper'), canvas = $('canvas'), svg = $('.pdf-marks'), widget = $('.pdf-widget'), sectionLayer = $('.pdf-sections');
   if (session) standardizePracticeWidget(widget,{drag:$('[data-pdf=drag]'),timer:$('[data-pdf=timer]'),finish:$('[data-pdf=finish]'),options:$('[data-pdf=tools]'),alternateOptions:[$('[data-pdf=split-done]')].filter(Boolean)});
-  const quickPalette = document.createElement('div');
-  quickPalette.className = 'pdf-quick-palette'; quickPalette.hidden = true;
-  widget.append(quickPalette);
-  const fingers = $('.pdf-fingers'), palette = $('.pdf-palette'), markSettings = $('.pdf-mark-settings');
-  $('.pdf-hint').remove();
+  const notePreview = $('.pdf-note-preview');
+  const fontSample = $('.pdf-font-sample'), textTool = $('button[data-tool=text]');
+  const fontStyle = document.createElement('style');
+  fontStyle.textContent = fontCSS();
+  modal.append(fontStyle);
+  textTool.setAttribute('aria-haspopup', 'dialog');
+  textTool.title += ' · ' + ui('Double-tap to choose a font', 'Toca dos veces para elegir el tipo de letra');
+  const settings = [...widget.querySelectorAll('[data-mark-setting]')];
   $('.pdf-title').textContent = title || asset.name;
   document.body.append(modal); modal.showModal();
   const task = loadPDF(asset.base64);
@@ -51,6 +60,7 @@ export async function openScore({ asset, title, loadStudy, save, saveView = asyn
   const running = () => !!session?.read().running;
   const editing = () => !running() && (editingRequested || splitting || tool !== 'read');
   async function leaveEditing({ resume = true } = {}) {
+    if (!finishText()) return;
     if (dirty && !await persistMarks()) return;
     if (viewSaving && !await viewSaving) return;
     await setSplitting(false);
@@ -112,33 +122,80 @@ export async function openScore({ asset, title, loadStudy, save, saveView = asyn
     $('[data-pdf=tools]').setAttribute('aria-expanded', String(expanded && !running()));
     $('.pdf-annotation-panel').hidden = panel !== 'annotations'; $('.pdf-view-panel').hidden = panel !== 'view';
     for (const name of ['annotations', 'view']) $(`[data-pdf=${name}]`).setAttribute('aria-pressed', String(panel === name));
-    for (const button of modal.querySelectorAll('[data-tool]')) button.setAttribute('aria-pressed', String(button.dataset.tool === tool));
-    for (const button of modal.querySelectorAll('[data-finger]')) button.setAttribute('aria-pressed', String(tool === 'fingering' && button.dataset.finger === finger));
-    for (const button of modal.querySelectorAll('[data-color]')) button.setAttribute('aria-pressed', String(button.dataset.color === color));
     $('.pdf-zoom-value').textContent = `${Math.round(zoom * 100)} %`;
     paper.dataset.tool = tool;
-    const active = $('[data-pdf=active-tool]'), selected = annotations.marks.find(m => m.id === selectedId);
-    const markType = selected?.type || tool;
-    const textMark = ['text', 'fingering'].includes(markType);
-    const strokeMark = ['pen', 'highlight', 'underline', 'line', 'arrow', 'ellipse', 'rectangle'].includes(markType);
-    const quick = !running() && !expanded && !splitting && (textMark || strokeMark);
-    quickPalette.hidden = !quick;
-    const target = quick ? quickPalette : $('.pdf-annotation-panel');
-    for (const node of [fingers, palette, markSettings]) if (node.parentElement !== target) target.append(node);
-    fingers.hidden = quick && tool !== 'fingering';
-    markSettings.querySelector('[data-mark-setting=fontSize]').closest('label').hidden = !textMark;
-    markSettings.querySelector('[data-mark-setting=width]').closest('label').hidden = !strokeMark;
-    markSettings.hidden = !textMark && !strokeMark;
-    active.hidden = running() || expanded || tool === 'read';
-    const name = tool === 'fingering' ? ui(`Finger ${finger}`, `Dedo ${finger}`) : $(`button[data-tool="${tool}"]`)?.title || tool;
-    active.textContent = `${name}${selected ? ' · '+ui('Selected','Seleccionado') : ''} · ${ui('Options','Opciones')}`;
-    active.style.borderColor = color;
-    for (const key of ['fontSize','width']) {
-      const value = (key === 'fontSize' ? fontSize : strokeWidth) * 100;
-      $(`[data-mark-setting="${key}"]`).value = value;
-      $(`[data-mark-output="${key}"]`).textContent = `${Number(value.toFixed(2))}%`;
-    }
+    updateAnnotationControls();
     clampWidget();
+  }
+
+  function showSize(input) {
+    const key = input.dataset.markSetting;
+    const label = `${input.value}%`;
+    $(`[data-mark-output="${key}"]`).textContent = label;
+    input.setAttribute('aria-valuetext', label);
+    if (key === 'noteSize') {
+      // Fixed preview scale keeps the slider and the toolbar still at any zoom.
+      notePreview.style.color = color;
+      notePreview.style.setProperty('--note-height', `${Number(input.value) * 4.2}px`);
+      if (notePreview.dataset.noteValue !== duration) {
+        notePreview.innerHTML = noteIcon(duration);
+        notePreview.dataset.noteValue = duration;
+      }
+    }
+  }
+
+  function updateAnnotationControls() {
+    const selected = selectedId && annotations.marks.find(mark => mark.id === selectedId);
+    if (selected) {
+      color = selected.color;
+      if (selected.type === 'note') {
+        duration = selected.duration;
+        noteSize = selected.fontSize ?? DEFAULT_NOTE_SIZE;
+      } else if (['text', 'fingering'].includes(selected.type)) {
+        fontSize = selected.fontSize ?? .025;
+        if (selected.type === 'fingering') finger = selected.text;
+      } else strokeWidth = selected.width;
+    } else selectedId = null;
+
+    const type = selected?.type || tool;
+    fontSample.hidden = type !== 'text';
+    if (type === 'text') applyTextFont(fontSample, selected ? selected.font : textFont);
+    const active = { tool, color, finger: type === 'fingering' ? finger : null, duration };
+    for (const [key, value] of Object.entries(active)) {
+      for (const button of widget.querySelectorAll(`button[data-${key}]`)) {
+        button.setAttribute('aria-pressed', String(button.dataset[key] === value));
+      }
+    }
+    const note = type === 'note';
+    $('.pdf-fingers').hidden = type !== 'fingering';
+    $('.pdf-durations').hidden = !note;
+    $('.pdf-options-content').hidden = !note && type !== 'fingering';
+    const hints = {
+      read: ui('Use two fingers to zoom or pan.', 'Usa dos dedos para ampliar o mover.'),
+      select: ui('Tap a mark to edit it.', 'Toca una anotación para editarla.'),
+      erase: ui('Tap a mark to erase it.', 'Toca una anotación para borrarla.'),
+    };
+    const hint = $('.pdf-tool-hint');
+    hint.hidden = !hints[type];
+    hint.textContent = hints[type] || '';
+    const key = hints[type] ? null : note ? 'noteSize' : ['text', 'fingering'].includes(type) ? 'fontSize' : 'width';
+    const values = { noteSize, fontSize, width: strokeWidth };
+    notePreview.hidden = !note;
+    $('.pdf-mark-settings').hidden = !key;
+    for (const input of settings) {
+      input.closest('label').hidden = input.dataset.markSetting !== key;
+      if (input.dataset.markSetting !== key) continue;
+      input.value = (values[key] * 100).toFixed(2);
+      if (note) input.closest('label').querySelector('span').textContent = $(`[data-duration="${duration}"]`).title;
+      showSize(input);
+    }
+  }
+
+  function editSelection(patch) {
+    const selected = selectedId && annotations.marks.find(mark => mark.id === selectedId);
+    if (selected && Object.keys(patch).some(key => selected[key] !== patch[key])) {
+      changed(annotations.marks.map(mark => mark === selected ? { ...mark, ...patch } : mark));
+    } else updateAnnotationControls();
   }
 
   async function persistMarks() {
@@ -168,7 +225,7 @@ export async function openScore({ asset, title, loadStudy, save, saveView = asyn
     const marks = annotations.marks.filter(m => m.page === page);
     // Transparent highlighting stays below handwriting and text.
     marks.sort((a, b) => Number(b.type === 'highlight') - Number(a.type === 'highlight'));
-    svg.replaceChildren(...marks.filter(m => m.id !== draft?.id).map(mark => markNode(mark)));
+    svg.replaceChildren(...marks.filter(m => m.id !== draft?.id && m.id !== textEdit?.mark.id).map(mark => markNode(mark)));
     if (draft) svg.append(markNode(draft));
     const selected = draft?.id === selectedId ? draft : marks.find(m => m.id === selectedId);
     if (selected && tool === 'select' && !running()) {
@@ -268,7 +325,7 @@ export async function openScore({ asset, title, loadStudy, save, saveView = asyn
       const pdfPage = await pdf.getPage(page);
       if (version !== renderVersion || closed) return;
       const base = pdfPage.getViewport({ scale: 1 }); pageWidth = base.width; pageHeight = base.height;
-      applyFrame(frame); paint(); paintSections();
+      applyFrame(frame); paint(); paintSections(); textEdit?.layout();
       const section = activeSection(), scale = measure(), area = section ? section.w * section.h : 1;
       const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(8000000 / (pageWidth * pageHeight * area * scale * scale)));
       const full = pdfPage.getViewport({ scale: scale * ratio });
@@ -303,10 +360,10 @@ export async function openScore({ asset, title, loadStudy, save, saveView = asyn
     zoneTimer = setTimeout(() => modal.querySelectorAll('.pdf-turn-zone').forEach(zone => zone.classList.remove('visible')), 2500);
   }
   function turn(delta) {
-    if (!ready || study?.open || textDialog?.open) return;
+    if (!ready || study?.open || textEdit || picker?.open) return;
     const list = frames(), at = framePosition(list), target = Math.max(0, Math.min(list.length - 1, at + delta));
     if (at < 0 || target === at) return;
-    const frame = captureFrame(); draft = null; gesture = null; splitDraft = null; [page, sectionIndex] = list[target];
+    const frame = captureFrame(); draft = null; gesture = null; splitDraft = null; selectedId = null; [page, sectionIndex] = list[target];
     void renderPage(frame).then(() => { if (!closed) showTurnZones(); });
   }
   function setZoom(value) {
@@ -351,7 +408,20 @@ export async function openScore({ asset, title, loadStudy, save, saveView = asyn
 
   function selectTool(next) {
     if (running()) return;
-    tool = next; selectedId = null; draft = null; gesture = null; expanded = false; paint(); controls();
+    tool = next; selectedId = null; draft = null; gesture = null; paint(); controls();
+  }
+
+  function chooseFont(anchor, targetId) {
+    if (picker?.open) return;
+    const target = annotations.marks.find(m => m.id === targetId && m.type === 'text');
+    const current = target ? target.font ?? 'system' : textFont;
+    picker = fontPicker(modal, anchor, current, font => {
+      if (target && font !== current) {
+        changed(annotations.marks.map(m => m.id === target.id ? { ...m, font } : m));
+      }
+      if (!target || tool === 'text') textFont = font;
+      updateAnnotationControls();
+    });
   }
 
   async function storeFrame(reset = false) {
@@ -375,30 +445,48 @@ export async function openScore({ asset, title, loadStudy, save, saveView = asyn
     return candidates.map(node => ({ node, mark: annotations.marks.find(m => m.id === node.dataset.markId) }))
       .find(({ node, mark }) => { const r = node.getBoundingClientRect(); return (!textOnly || mark.type === 'text') && x >= r.left - 7 && x <= r.right + 7 && y >= r.top - 7 && y <= r.bottom + 7; })?.mark;
   }
+  function finishText(cancel = false, next = null) {
+    if (!textEdit) return true;
+    const editor = textEdit;
+    const { mark, input } = editor;
+    const text = input.value;
+    try {
+      if (!cancel && text.trim() && text !== mark.text) {
+        const updated = { ...mark, text };
+        changed(mark.text ? annotations.marks.map(m => m.id === mark.id ? updated : m) : [...annotations.marks, updated]);
+      }
+    } catch (error) {
+      state(error.message, true);
+      input.focus({ preventScroll: true });
+      return false;
+    }
+    if (next) editor.show(next);
+    else { textEdit = null; editor.remove(); }
+    paint();
+    return true;
+  }
   function addText(point, existing) {
     if (running()) return;
-    textDialog = document.createElement('dialog'); textDialog.className = 'pdf-text-dialog';
-    textDialog.innerHTML = `<div class="dialog-head"><b>${ui('Text on the score', 'Texto en la partitura')}</b><button type="button">${ui('Close', 'Cerrar')}</button></div><form><label>${ui('Text on the score', 'Texto en la partitura')}<textarea maxlength="500" required placeholder="${ui('For example: practise slowly', 'Por ejemplo: repasar despacio')}"></textarea></label><div class="pdf-text-actions"><button type="button">${ui('Cancel', 'Cancelar')}</button><button type="submit">${ui('Save text', 'Guardar texto')}</button></div></form>`;
-    textDialog.querySelector('textarea').value = existing?.text || '';
-    textDialog.querySelectorAll('button[type="button"]').forEach(button => { button.onclick = () => textDialog.close(); });
-    textDialog.onclose = () => { textDialog.remove(); textDialog = null; };
-    textDialog.querySelector('form').onsubmit = event => {
-      event.preventDefault(); const text = textDialog.querySelector('textarea').value.trim(); if (!text) return;
-      if (running()) { textDialog.close(); return; }
-      try {
-        const mark = existing ? { ...existing, text, color, fontSize } : { id: crypto.randomUUID(), page, type: 'text', color, width: strokeWidth, fontSize, points: [point], text };
-        changed([...annotations.marks.filter(m => m.id !== mark.id), mark]); textDialog.close();
-      } catch (error) { state(error.message, true); }
-    };
-    document.body.append(textDialog); textDialog.showModal();
+    const mark = existing || { id: crypto.randomUUID(), page, type: 'text', color, width: strokeWidth, fontSize, font: textFont, points: [point], text: '' };
+    textEdit = inlineTextEditor({ paper, viewport, mark, finish: finishText });
+    paint();
+    // Focus synchronously inside the touch gesture so iPadOS opens the keyboard.
+    textEdit.input.focus({ preventScroll: true });
   }
 
+  // A compatibility mouse event after touchend must not steal focus from the caret.
+  viewport.addEventListener('mousedown', event => {
+    if (textEdit && event.target !== textEdit.input) event.preventDefault();
+  });
   viewport.addEventListener('pointerdown', event => {
-    if (!ready || event.button > 0 || textDialog?.open) return;
+    lastTextTap = null;
+    if (!ready || event.button > 0 || event.target === textEdit?.input) return;
+    if (textEdit) event.preventDefault();
     updateTimer();
     viewport.setPointerCapture(event.pointerId);
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (pointers.size > 1) {
+      finishText();
       draft = null; paint(); if (gesture) gesture.pointers = pointers.size;
       if (splitDraft) { splitDraft = null; paintSections(); }
       if (activeSection()) return;
@@ -408,19 +496,24 @@ export async function openScore({ asset, title, loadStudy, save, saveView = asyn
     }
     const rect = paper.getBoundingClientRect();
     gesture = { studyLink: event.target.closest('.pdf-study-links button'), x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, time: performance.now(),
-      scrollX: viewport.scrollLeft, scrollY: viewport.scrollTop, distance: 0, pointers: 1, inPage: paper.contains(event.target), rect };
+      scrollX: viewport.scrollLeft, scrollY: viewport.scrollTop, distance: 0, pointers: 1, inPage: paper.contains(event.target), editingText: !!textEdit, rect };
     // A tap on × removes a part; a drag that starts there still draws a new one next to it.
     if (splitting && gesture.inPage) { const p = snapSectionPoint(pagePoint(event.clientX, event.clientY, rect), pageSections(page), rect); splitDraft = { x: p.x, y: p.y, x2: p.x, y2: p.y, removal: event.target.closest?.('[data-section-delete]')?.dataset.sectionDelete }; paintSections(); return; }
     if (tool === 'select' && gesture.inPage && !running()) {
       const handle = event.target.closest?.('[data-resize]');
       const mark = handle ? annotations.marks.find(m => m.id === selectedId) : hitMark(event.clientX,event.clientY);
       selectedId = mark?.id || null;
-      if(mark){fontSize=mark.fontSize ?? .025;strokeWidth=mark.width;color=mark.color;gesture.edit={original:structuredClone(mark),point:pagePoint(event.clientX,event.clientY,rect),endpoint:handle?Number(handle.dataset.resize):null};draft=structuredClone(mark);}
+      if (mark) {
+        gesture.edit = { original: mark, point: pagePoint(event.clientX, event.clientY, rect), endpoint: handle ? Number(handle.dataset.resize) : null };
+        draft = structuredClone(mark);
+      }
       paint();controls();return;
     }
     if (!gesture.inPage || ['read', 'text', 'fingering', 'erase'].includes(tool) || running()) return;
     const point = pagePoint(event.clientX, event.clientY, rect);
-    draft = { id: crypto.randomUUID(), page, type: tool, color, width: strokeWidth, points: tool === 'pen' ? [point] : [point, point] };
+    draft = { id: crypto.randomUUID(), page, type: tool, color, width: strokeWidth, points: [point] };
+    if (tool === 'note') Object.assign(draft, { duration, fontSize: noteSize });
+    else if (tool !== 'pen') draft.points.push(point);
     paint();
   });
   viewport.addEventListener('pointermove', event => {
@@ -449,6 +542,7 @@ export async function openScore({ asset, title, loadStudy, save, saveView = asyn
     } else if (draft) {
       const point = pagePoint(event.clientX, event.clientY, paper.getBoundingClientRect());
       if (tool === 'pen') { if (draft.points.length < 4000) draft.points.push(point); }
+      else if (tool === 'note') draft.points[0] = point;
       else draft.points[1] = point;
       paintDraft();
     } else if (tool === 'read' && !activeSection()) {
@@ -475,13 +569,21 @@ export async function openScore({ asset, title, loadStudy, save, saveView = asyn
     if (cancelled) { paint(); return; }
     const readTool = running() ? 'read' : tool;
     const dx = event.clientX - g.x, dy = event.clientY - g.y, distance = Math.max(g.distance, Math.hypot(dx, dy));
+    if (g.editingText) {
+      if (distance <= 7 && g.pointers === 1) {
+        // Hit-test before dismissing the keyboard can move the page.
+        const next = g.inPage && hitMark(event.clientX, event.clientY, true);
+        finishText(false, next);
+      }
+      return;
+    }
     const swipe = swipeTurn({ dx, dy, distance, duration: performance.now() - g.time, pointers: g.pointers, tool: readTool, panning: g.panning });
     if (!mark && swipe) { turn(swipe); return; }
     try {
       if (mark) {
         if (running()) { paint(); return; }
         if (g.edit) {if(g.distance>3)changed(annotations.marks.map(m=>m.id===mark.id?mark:m));else paint();}
-        else if (mark.type === 'pen' || g.distance > 3) changed([...annotations.marks, mark]); else paint();
+        else if (mark.type === 'pen' || mark.type === 'note' || g.distance > 3) changed([...annotations.marks, mark]); else paint();
       } else if ((g.inPage || activeSection() || readTool === 'read') && g.pointers === 1 && distance <= (readTool === 'read' ? TAP_SLOP : 7)) {
         if (g.studyLink?.isConnected && readTool === 'read') { g.studyLink.click(); return; }
         const point = pagePoint(event.clientX, event.clientY, g.rect);
@@ -510,10 +612,11 @@ export async function openScore({ asset, title, loadStudy, save, saveView = asyn
   async function close() {
     if (closed || closing) return;
     if (study?.close()) return;
+    if (picker?.open) { picker.close(); return; }
     // Back during practice pauses first; leaving the score is a separate paused action.
     if (running()) { await session.toggle(); updateTimer(); if (!session.returnOnStop) return; }
     closing = true;
-    if (textDialog?.open) { textDialog.close(); closing = false; return; }
+    if (!finishText()) { closing = false; return; }
     if (dirty && !await persistMarks()) { closing = false; return; }
     if (viewSaving && !await viewSaving) { closing = false; return; }
     closed = true; renderVersion++; clearTimeout(resizeTimer); clearTimeout(zoneTimer); stopPedals(); stopClock(); observer.disconnect(); widgetResize.disconnect(); rendering?.cancel();
@@ -522,14 +625,46 @@ export async function openScore({ asset, title, loadStudy, save, saveView = asyn
     modal.close(); modal.remove(); previousFocus?.focus(); onClose();
     return true;
   }
-  modal.addEventListener('cancel', event => { event.preventDefault(); if (!running() && (expanded || editing())) void leaveEditing(); else void close(); });
+  modal.addEventListener('cancel', event => {
+    event.preventDefault();
+    if (textEdit) finishText();
+    else if (!running() && (expanded || editing())) void leaveEditing();
+    else void close();
+  });
   modal.addEventListener('click', async event => {
-    const toolButton = event.target.closest('[data-tool]'), digitButton = event.target.closest('[data-finger]'), colorButton = event.target.closest('[data-color]');
-    if (toolButton && !running()) selectTool(toolButton.dataset.tool);
-    if (digitButton && !running()) { finger = digitButton.dataset.finger; selectTool('fingering'); }
-    if (colorButton && !running()) { color = colorButton.dataset.color;const selected=annotations.marks.find(m=>m.id===selectedId);if(selected)changed(annotations.marks.map(m=>m.id===selectedId?{...m,color}:m));expanded=false;controls(); }
+    const toolButton = event.target.closest('button[data-tool]'), digitButton = event.target.closest('[data-finger]'), colorButton = event.target.closest('[data-color]');
+    const durationButton = event.target.closest('button[data-duration]');
     const action = event.target.closest('[data-pdf]')?.dataset.pdf;
+    if (widget.contains(event.target) && !finishText()) return;
     try {
+      if (!running()) {
+        if (toolButton === textTool) {
+          const now = performance.now();
+          if (lastTextTap && now - lastTextTap.time <= 450) {
+            chooseFont(textTool, lastTextTap.id);
+            lastTextTap = null;
+          } else {
+            lastTextTap = { time: now, id: selectedId };
+            selectTool('text');
+          }
+          return;
+        }
+        lastTextTap = null;
+        if (action === 'font') { chooseFont(fontSample, selectedId); return; }
+        if (toolButton) { selectTool(toolButton.dataset.tool); return; }
+        if (digitButton) {
+          finger = digitButton.dataset.finger;
+          if (selectedId) editSelection({ text: finger });
+          else selectTool('fingering');
+          return;
+        }
+        if (durationButton) {
+          duration = durationButton.dataset.duration;
+          editSelection({ duration });
+          return;
+        }
+        if (colorButton) { color = colorButton.dataset.color; editSelection({ color }); return; }
+      }
       if (session && editing() && action === 'close') return;
       if (editing() && action === 'timer') { await leaveEditing({ resume: false }); return; }
       if (action === 'record') { session?.record?.(); return; }
@@ -546,7 +681,6 @@ export async function openScore({ asset, title, loadStudy, save, saveView = asyn
         await session.toggle(); updateTimer(); if(session.returnOnStop && !running()) await close(); return;
       }
       if (action === 'tools') {
-        if (!session && expanded) { expanded=false; editingRequested=false; controls(); return; }
         if (running()) { await session.toggle(); updateTimer(); }
         expanded = true; editingRequested = true; controls(); return;
       }
@@ -557,7 +691,6 @@ export async function openScore({ asset, title, loadStudy, save, saveView = asyn
           await printScore(await pdfPrintPages({...asset,annotations:structuredClone(annotations)}),title);
         } finally { button.disabled=false;button.innerHTML=scoreIcon('print');button.removeAttribute('aria-busy'); }
       }
-      if (action === 'active-tool') {panel='annotations';expanded=true;editingRequested=true;controls();}
       if (action === 'annotations' || action === 'view') { panel = action; editingRequested=true; if(action==='view')selectTool('read'); expanded=true;if (action === 'annotations') await setSplitting(false); controls(); }
       if (action === 'split') await setSplitting(!splitting);
       if (action === 'split-done') await leaveEditing();
@@ -575,19 +708,25 @@ export async function openScore({ asset, title, loadStudy, save, saveView = asyn
     } catch (error) { state(error.message, true); }
   });
   modal.addEventListener('keydown', event => {
-    if (study?.open || event.target.closest('select, input, textarea') || textDialog?.open) return;
+    if (study?.open || event.target.closest('select, input, textarea') || textEdit) return;
     if(tool==='select' && selectedId && !running() && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)){
       event.preventDefault();const dx=event.key==='ArrowLeft'?-.005:event.key==='ArrowRight'?.005:0,dy=event.key==='ArrowUp'?-.005:event.key==='ArrowDown'?.005:0,endpoint=event.target.dataset.resize;
       changed(annotations.marks.map(m=>{if(m.id!==selectedId)return m;if(endpoint!=null)return{...m,points:m.points.map((p,i)=>i===Number(endpoint)?{x:Math.max(0,Math.min(1,p.x+dx)),y:Math.max(0,Math.min(1,p.y+dy))}:p)};return moveMark(m,dx,dy);}));return;
     }
     if (['ArrowRight', 'PageDown', 'ArrowLeft', 'PageUp'].includes(event.key)) { event.preventDefault(); turn(['ArrowRight', 'PageDown'].includes(event.key) ? 1 : -1); }
   });
-  modal.addEventListener('change',event=>{
-    const key=event.target.dataset.markSetting;if(!key || running())return;
-    const value=Number(event.target.value)/100;if(!Number.isFinite(value))return;
-    if(key==='fontSize'){if(value<.01||value>.1)return;fontSize=value;}else{if(value<.0002||value>.02)return;strokeWidth=value;}
-    if(selectedId)changed(annotations.marks.map(m=>m.id===selectedId?{...m,...(key==='fontSize' ? (['text','fingering'].includes(m.type)?{fontSize}:{}):{width:strokeWidth})}:m));
-    controls();
+  modal.addEventListener('input', ({ target }) => {
+    if (target.dataset.markSetting && !running()) showSize(target);
+  });
+  modal.addEventListener('change', ({ target }) => {
+    const key = target.dataset.markSetting;
+    if (!key || running() || !target.validity.valid) return;
+    const value = Number(target.value) / 100;
+    if (key === 'noteSize') noteSize = value;
+    else if (key === 'fontSize') fontSize = value;
+    else if (key === 'width') strokeWidth = value;
+    else return;
+    editSelection(key === 'width' ? { width: value } : { fontSize: value });
   });
   function updateTimer() {
     if (closed) return;
@@ -597,7 +736,7 @@ export async function openScore({ asset, title, loadStudy, save, saveView = asyn
       updateScoreTimer($('[data-pdf=timer]'), { ...info, editing: editing() });
     }
     if (wasRunning !== !!info.running) {
-      if (info.running) { editingRequested=false; tool = 'read'; draft = null; gesture = null; paint(); expanded = false; textDialog?.close(); if (splitting) void setSplitting(false); }
+      if (info.running) { finishText(); editingRequested=false; tool = 'read'; selectedId = null; draft = null; gesture = null; paint(); expanded = false; if (splitting) void setSplitting(false); }
       wasRunning = !!info.running; controls();
     }
   }
@@ -605,6 +744,8 @@ export async function openScore({ asset, title, loadStudy, save, saveView = asyn
   const stopClock = watchPracticeClock(() => session?.read(), updateTimer);
   const observer = new ResizeObserver(() => {
     if (pointers.size || !pdf || closed) return;
+    // A soft keyboard can shorten the viewport without rotating the score.
+    if (textEdit && viewport.clientWidth === textEdit.initialWidth) { textEdit.layout(); return; }
     const nextOrientation = currentOrientation();
     const frame = nextOrientation !== orientation ? views[nextOrientation] || fittedFrame() : captureFrame();
     if (nextOrientation !== orientation) sectionIndex = 0;

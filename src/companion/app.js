@@ -1444,7 +1444,7 @@ export async function bootCompanion(reader) {
     const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);return {downloaded:true};
   }
   async function exportCompleteZip(){
-    completeZipExportUI ||= createCompleteBackupExport({showDialog,dialog,formEnd,prepare:completeZip,save:saveZip,notebookName:()=>cloud?.state.name||'SPino',setBusy:value=>{completeBackupBusy=value;},changed:()=>{if(view==='profile-backup')render();},notify:toast,progress:()=>storageManager?.state.progress||cloudTransport?.drive?.info.progress});
+    completeZipExportUI ||= createCompleteBackupExport({showDialog,dialog,formEnd,prepare:completeZip,save:saveZip,notebookName:()=>cloud?.state.name||'SPino',setBusy:value=>{completeBackupBusy=value;},changed:()=>{if(view==='profile-backup')render();},notify:toast,progress:()=>storageManager?.state.progress||cloudTransport?.drive?.info?.progress});
     completeZipExportUI.open();
   }
   async function importCompleteZip(){
@@ -1566,7 +1566,7 @@ export async function bootCompanion(reader) {
   async function transferFeedback(title,operation){
     showDialog(title,driveConnectionProgressMarkup({phase:'list'}));
     const node=dialog.querySelector('[data-drive-progress]'),started=Date.now();
-    const update=()=>{if(!dialog.open||!dialog.contains(node))return;const progress=cloudTransport?.drive.info.progress;node.innerHTML=`<div class="cp-drive-loading"><span class="cp-drive-spinner" aria-hidden="true"></span><p role="status">${esc(title)}${progress?.total?` · ${progress.completed}/${progress.total}`:''}</p></div><p>${Math.floor((Date.now()-started)/1000)} s${progress?.receivedBytes?` · ${Math.ceil(progress.receivedBytes/1024)} KB`:''}</p><p>${ui('You can close this window. The transfer continues while Spino is open.','Puedes cerrar esta ventana. La transferencia sigue con Spino abierto.')}</p>`;};
+    const update=()=>{if(!dialog.open||!dialog.contains(node))return;const progress=cloudTransport?.drive?.info?.progress;node.innerHTML=`<div class="cp-drive-loading"><span class="cp-drive-spinner" aria-hidden="true"></span><p role="status">${esc(title)}${progress?.total?` · ${progress.completed}/${progress.total}`:''}</p></div><p>${Math.floor((Date.now()-started)/1000)} s${progress?.receivedBytes?` · ${Math.ceil(progress.receivedBytes/1024)} KB`:''}</p><p>${ui('You can close this window. The transfer continues while Spino is open.','Puedes cerrar esta ventana. La transferencia sigue con Spino abierto.')}</p>`;};
     update();const timer=setInterval(update,1000);try{return await operation();}finally{clearInterval(timer);if(dialog.contains(node))dialog.close();}
   }
   async function ensureScoreAsset(id,{consent=true}={}) {
