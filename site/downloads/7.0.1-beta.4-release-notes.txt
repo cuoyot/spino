@@ -1,0 +1,15 @@
+<es-ES>
+Anota tus partituras PDF con una barra más amplia, oscura y translúcida. Añade notas musicales y ajusta su tamaño con una vista previa. Escribe directamente sobre la partitura y toca dos veces la T para elegir entre seis estilos de letra.
+</es-ES>
+<en-US>
+Mark up PDF scores with a wider, dark translucent toolbar. Add musical notes and preview their size. Type directly on the score and double-tap T to choose from six lettering styles.
+</en-US>
+<ca>
+Anota les partitures PDF amb una barra més ampla, fosca i translúcida. Afegeix notes musicals i previsualitza’n la mida. Escriu directament sobre la partitura i toca dues vegades la T per triar entre sis estils de lletra.
+</ca>
+<de-DE>
+Mit der breiteren, dunklen und durchscheinenden Werkzeugleiste kannst du PDF-Partituren bearbeiten. Füge Noten hinzu und prüfe ihre Größe in der Vorschau. Schreibe direkt auf das Blatt und tippe zweimal auf das T, um aus sechs Schriftstilen zu wählen.
+</de-DE>
+<hu-HU>
+A szélesebb, sötét, áttetsző eszköztárral jegyzetelhetsz a PDF-kottákra. Adj hozzá hangjegyeket, és nézd meg a méretüket az előnézetben. Írj közvetlenül a kottára, és koppints kétszer a T betűre a hat betűstílus megjelenítéséhez.
+</hu-HU>

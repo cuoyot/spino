@@ -1,0 +1,37 @@
+{
+  "version": "7.0.1-beta.4",
+  "build": 174,
+  "date": "2026-12-24",
+  "base": "d54a83525a90436106a726b8b79e04603bc666fa",
+  "appCommit": "54b3f787524b1a6cd93e36f8ab335dd08c62e7d1",
+  "distribution": "website-beta",
+  "nativeEvidence": {
+    "package": "com.miguecoll.spino.beta",
+    "versionCode": 174,
+    "physicalDeviceAcceptance": false,
+    "replacementInstall": "Not verified at packaging time. The local emulator exited during startup.",
+    "certificateMatchesWebsite172": true,
+    "uploadCertificateMatches173": true,
+    "bundletoolValidation": true,
+    "targetSdk": 36
+  },
+  "tests": {
+    "androidUnit": {
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "packagedFilesVerified": 890,
+    "locales": {
+      "es-ES": 238,
+      "en-US": 181,
+      "ca": 221,
+      "de-DE": 251,
+      "hu-HU": 229
+    },
+    "compiled": 80,
+    "upgrade": 22,
+    "site": 28
+  }
+}
