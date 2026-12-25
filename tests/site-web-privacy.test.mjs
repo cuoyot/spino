@@ -25,7 +25,8 @@ test('both policy anchors are available and the consent link is discoverable',()
 
 test('only approved social campaign fields reach the GA4 configuration after consent', async()=>{
   const {runInNewContext}=await import('node:vm');
-  const code=read('site/web-privacy.js').replace(/const id = '[^']*';/, "const id = 'G-TEST123456';");
+  const code=read('site/web-privacy.js');
+  assert.match(code, /const id = 'G-44BVEM8BB7';/);
   const config=(search,allowed)=>{
     const node={style:{},setAttribute(){},addEventListener(){},append(){},querySelector(){return node;},attachShadow(){return node;}};
     const window={addEventListener(){}};

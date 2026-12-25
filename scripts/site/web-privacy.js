@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const id = ''; // Set to the SPino web stream measurement ID after account setup.
+  const id = 'G-44BVEM8BB7';
   if (!/^G-[A-Z0-9]+$/.test(id)) return;
   const preference = 'spino.web.statistics.v1';
   const lifetime = 180 * 86400;
