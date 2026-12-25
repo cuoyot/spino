@@ -44,6 +44,20 @@
     const arcade=u.searchParams.get('id')==='com.miguecoll.spino.sightreadergame' || location.pathname.startsWith('/arcade/');
     tag('event','store_click',{send_to:id,store,app:arcade?'spino_arcade':'spino',page_path:location.pathname});
   }
+  // Keep the landing URL clean. Forward only known SPino campaign values after opt-in.
+  function socialCampaign(search){
+    const params=new URLSearchParams(search);
+    const source=params.get('utm_source');
+    if(!['instagram','youtube'].includes(source) || params.get('utm_medium')!=='social' ||
+        params.get('utm_campaign')!=='spino_social') return {};
+    const placements=source==='instagram'
+      ? ['bio','reel_6_consejos','reel_que_es_spino']
+      : ['channel','video_7_consejos','short_6_consejos','short_que_es_spino'];
+    const content=params.get('utm_content');
+    const campaign={campaign_source:source,campaign_medium:'social',campaign_name:'spino_social'};
+    if(placements.includes(content)) campaign.campaign_content=content;
+    return campaign;
+  }
   function start(){
     if(active || allowed!==true || location.origin!=='https://spinoapp.com') return;
     active=true;
@@ -54,6 +68,7 @@
     tag('js',new Date());
     const referrer=/^https?:/.test(document.referrer) ? new URL(document.referrer).origin : '';
     tag('config',id,{
+      ...socialCampaign(location.search),
       allow_google_signals:false,allow_ad_personalization_signals:false,
       cookie_expires:lifetime,cookie_update:false,cookie_domain:'spinoapp.com',cookie_flags:'SameSite=Lax;Secure',
       page_location:location.origin+location.pathname,page_referrer:referrer,
