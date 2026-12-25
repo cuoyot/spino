@@ -1,3 +1,4 @@
+import {addWebPrivacy} from "./web-privacy.mjs";
 import {buildPractice} from './practice.mjs';
 import {practiceLinks, storeButtons} from './practice-links.mjs';
 import {hanon} from './hanon.mjs';
@@ -130,6 +131,7 @@ async function buildJournalPages(){
   await mkdir(OUT,{recursive:true});
   await buildJournal(OUT,languagePicker);
   await writeFile(join(OUT,'sitemap.xml'),sitemap(journalBases));
+  await addWebPrivacy(OUT,{journalOnly:process.argv.includes("--journal-only")});
 }
 const buildingSite=process.argv[1]===fileURLToPath(import.meta.url);
 if(buildingSite && process.argv.includes('--journal-only')){
