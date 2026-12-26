@@ -8,6 +8,17 @@ import { boundaryContext, generateSegments } from '../src/companion/musicxml-seg
 import { processScore } from '../src/companion/library-pipeline.js';
 import { digest } from '../src/companion/library.js';
 
+test('Audiveris MusicXML patch identifiers work in XML and compressed scores without resolving DTDs', () => {
+  const identifier = '<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0.3 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">';
+  const xml = musicXMLFixture().replace('<score-partwise version="4.0">',identifier+'<score-partwise version="4.0.3">');
+  for (const [bytes, format] of [[strToU8(xml),'musicxml'],[mxlFixture(xml),'mxl']]) {
+    const parsed = readMusicXML(bytes,format);
+    assert.doesNotMatch(parsed.xml,/DOCTYPE/);
+    assert.equal(parseScore(parsed.xml).parts[0].measures.length,8);
+  }
+  assert.throws(()=>readMusicXML(strToU8(xml.replace('www.musicxml.org','untrusted.invalid')),'musicxml'),/declarations/);
+  assert.throws(()=>readMusicXML(strToU8(xml.replace('partwise.dtd">','partwise.dtd" [ ]>')),'musicxml'),/declarations/);
+});
 test('MXL resolves container.xml instead of the first XML entry', () => {
   const parsed = readMusicXML(mxlFixture(), 'mxl'); assert.equal(parsed.rootfile, 'scores/piano.musicxml'); assert.match(parsed.xml, /score-partwise/);
   assert.equal(readMusicXML(strToU8(musicXMLFixture()), 'musicxml').rootfile, null);

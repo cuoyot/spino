@@ -138,7 +138,7 @@ In Android beta 6.2.4-beta.13 (141), the start and end handles share a timeline.
 
 **Share** also saves any selected cut before it opens the options for that version. If saving the trim fails, the editor keeps the selection and the original.
 
-## Analyze a saved take in the Android website beta (179)
+## Analyze a saved take in the Android website beta (180)
 
 In **Library → Multimedia**, choose **Analyze** beside a saved audio or MIDI recording, or open its player and choose **Analyze** there. Download a Drive-only recording first. Analysis runs locally on demand. Closing the report stops playback and discards unsaved results. The original take, title and annotations stay unchanged.
 
@@ -149,7 +149,7 @@ In **Library → Multimedia**, choose **Analyze** beside a saved audio or MIDI r
 
 ### Compare with score
 
-1. Select **Compare with score**. Choose a saved local edition or open a MusicXML or MXL file. For a PDF, use the source MusicXML or check a scanner's export first. Opening an external file here leaves the library unchanged.
+1. Select **Compare with score**. Choose a saved local edition or open a MusicXML or MXL file. For a PDF, use the source MusicXML or check a scanner's export first. Audiveris MXL exports with the MusicXML 4.0.3 identifier are supported. Opening an external file here leaves the library unchanged.
 2. Select the parts you played. Count written bars from 1, including any pickup, and enter the first and last positions. Select the entire repeat with its numbered endings. Leave repeats enabled for a normal performance. Switching them off reads every written bar once, including all endings. Check the expanded order in the report. D.C., D.S. and other complex jumps are unsupported.
 3. Enter quarter notes per minute if you practiced with a metronome. Leave the field blank for an estimated local pulse. SPino estimates the start of the beat in either mode.
 4. Choose **Compare**. The report opens on a bar to check. Select a bar and pass, or jump between issues. Tap the mark or the note below the staff to see the expected note, the detected pitch and the timing difference in milliseconds. Use **Listen** to hear the passage. When engraving fails, the note list remains available.

@@ -10,7 +10,8 @@ export function xmlDocument(xml) {
   if (typeof xml !== 'string' || !xml.trim() || xml.length > SCORE_LIMITS.maxInflated) throw new Error('Empty or oversized XML score.');
   if (/<!ENTITY|<!\[|<\?xml-stylesheet|<\s*(?:\w+:)?(?:include|script|link|(?:credit-)?image)\b|\b(?:href|src)\s*=/i.test(xml)) throw new Error('External references, entities and active XML content are not supported.');
   // Standard MusicXML public DTD declarations are identifiers only: remove, never resolve them.
-  xml = xml.replace(/<!DOCTYPE\s+score-partwise\s+PUBLIC\s+["']-\/\/Recordare\/\/DTD MusicXML [1-4]\.\d Partwise\/\/EN["']\s+["']https?:\/\/(?:www\.)?musicxml\.org\/dtds\/partwise\.dtd["']\s*>/g, '');
+  // ProxyMusic (including Audiveris) emits patch versions such as 4.0.3.
+  xml = xml.replace(/<!DOCTYPE\s+score-partwise\s+PUBLIC\s+["']-\/\/Recordare\/\/DTD MusicXML [1-4]\.\d(?:\.\d{1,3})? Partwise\/\/EN["']\s+["']https?:\/\/(?:www\.)?musicxml\.org\/dtds\/partwise\.dtd["']\s*>/g, '');
   if (/<!DOCTYPE/i.test(xml)) throw new Error('Custom or external XML declarations are not supported.');
   const document = new DOMParser({ onError: (level, message) => { throw new Error(`Invalid XML: ${message}`); } }).parseFromString(xml, 'application/xml');
   if (!document.documentElement) throw new Error('The XML document has no root element.');
