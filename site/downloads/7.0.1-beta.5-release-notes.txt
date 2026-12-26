@@ -1,0 +1,15 @@
+<es-ES>
+En Encuadre puedes crear un PDF con el tamaño y los ajustes de visualización de tu partitura MusicXML. Conservas el original y puedes anotar el PDF, alternar entre las dos versiones y marcar con una estrella la que se abrirá por defecto. El panel ocupa menos espacio y deja a la vista los controles de página.
+</es-ES>
+<en-US>
+In Framing, create a PDF using your MusicXML score’s current size and display settings. Keep the original, annotate the PDF, switch between versions and star the one you want to open by default. The smaller panel keeps page controls in view.
+</en-US>
+<ca>
+A Enquadrament pots crear un PDF amb la mida i els ajustos de visualització de la partitura MusicXML. Conserves l’original i pots anotar el PDF, alternar entre les dues versions i marcar amb una estrella la que s’obrirà per defecte. El panell ocupa menys espai i manté visibles els controls de pàgina.
+</ca>
+<de-DE>
+Erstelle aus deiner MusicXML-Partitur ein PDF mit der aktuellen Größe und den gewählten Anzeigeeinstellungen. Das Original bleibt erhalten. Du kannst das PDF mit Anmerkungen versehen, zwischen den Versionen wechseln und die Standardversion mit einem Stern markieren. Die Seitenwerkzeuge bleiben im kompakteren Menü sichtbar.
+</de-DE>
+<hu-HU>
+A MusicXML-kottából a jelenlegi mérettel és megjelenítési beállításokkal készíthetsz PDF-et. Az eredeti kotta megmarad. A PDF-re jegyzetelhetsz, válthatsz a két változat között, és csillaggal jelölheted az alapértelmezettet. A kisebb panelen az oldalbeállítások is láthatók maradnak.
+</hu-HU>

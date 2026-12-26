@@ -1,0 +1,37 @@
+{
+  "version": "7.0.1-beta.5",
+  "build": 175,
+  "date": "2026-12-26",
+  "base": "54b3f787524b1a6cd93e36f8ab335dd08c62e7d1",
+  "appCommit": "84796366ee96034a1bf80903e1b40b2aa14a9dcb",
+  "distribution": "website-beta",
+  "nativeEvidence": {
+    "package": "com.miguecoll.spino.beta",
+    "versionCode": 175,
+    "physicalDeviceAcceptance": false,
+    "replacementInstall": "Both packages upgraded from 174 to 175 with the same app IDs, data directories and first installation timestamps. Installed APK hashes matched. Both activities reached the foreground.",
+    "certificateMatchesWebsite174": true,
+    "uploadCertificateMatches174": true,
+    "bundletoolValidation": true,
+    "targetSdk": 36
+  },
+  "tests": {
+    "androidUnit": {
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "packagedFilesVerified": 893,
+    "locales": {
+      "es-ES": 309,
+      "en-US": 241,
+      "ca": 301,
+      "de-DE": 324,
+      "hu-HU": 283
+    },
+    "compiled": 92,
+    "site": 25,
+    "websiteBrowser": 8
+  }
+}

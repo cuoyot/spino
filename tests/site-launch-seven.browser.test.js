@@ -23,6 +23,8 @@ test('SPino 7 launch covers switch with touch and keyboard in every language', {
         if(document.documentElement.lang==='${lang}' && document.querySelector('.phone')?.naturalWidth && document.querySelector('.seven-stack')){clearInterval(timer);resolve()}
         else if(++n>250){clearInterval(timer);reject(Error('Missing launch section'))}
       },20)})`);
+      // Dismiss the first-visit overlay before measuring or tapping the content.
+      await evaluate(`document.querySelector('#spino-privacy')?.shadowRoot.querySelector('aside:not([hidden]) #decline')?.click()`);
       if (lang==='es') await capture('home-'+width);
       await evaluate(`document.querySelector('.pitch .text-action').click()`);
       await evaluate(`Promise.all([...document.querySelectorAll('.seven-stack img')].map(img=>{img.loading='eager';return img.decode()}))`);

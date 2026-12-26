@@ -8,10 +8,13 @@ test('stable and beta downloads stay readable and separate in all languages',asy
  const {send,evaluate,url,errors}=await openBrowser(t,{companion:true,rootDirectory:'site'});
  const plan=JSON.parse(await readFile('scripts/store/release-plan.json','utf8'));
  const folder=process.env.SPINO_BETA_SITE_EVIDENCE;
+ await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
  const sizes=[[320,680],[390,844],[700,900],[701,900],[844,390],[768,1024],[1024,768],[1280,900]];
  for(const lang of ['es','en','ca','de','hu'])for(const [width,height] of sizes){
   await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<1100});
   await send('Page.navigate',{url:url+(lang==='es'?'':lang+'/')});
+  // Dismiss the first-visit overlay before measuring or tapping the content.
+  await evaluate(`document.querySelector('#spino-privacy')?.shadowRoot.querySelector('aside:not([hidden]) #decline')?.click()`);
   assert.equal(await evaluate('document.documentElement.lang'),lang);
   assert.equal(await evaluate(`document.querySelector('[data-channel=stable] a.cta').href`),playStore);
   assert.equal(await evaluate(`document.querySelector('[data-channel=beta] a.cta').getAttribute('href').split('/').at(-1)`),`spino-${plan.beta.version}-${plan.beta.build}-beta-android.apk`);
