@@ -38,5 +38,5 @@ export function mountMidiPlayer(host,blob,durationMs=0) {
   seek.oninput=()=>{const next=Number(seek.value);pause();position=next;update();};
   const hidden=()=>{if(document.hidden)pause();};document.addEventListener('visibilitychange',hidden);
   update();
-  return {dispose(){disposed=true;pause();document.removeEventListener('visibilitychange',hidden);buffers.clear();rendered=null;void context?.close().catch(()=>{});}};
+  return {pause,dispose(){disposed=true;pause();document.removeEventListener('visibilitychange',hidden);buffers.clear();rendered=null;void context?.close().catch(()=>{});}};
 }

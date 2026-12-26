@@ -137,3 +137,12 @@ After **Stop recording**, drag **Start** and **End** to choose a cut while the o
 In Android beta 6.2.4-beta.13 (141), the start and end handles share a timeline. Drag either handle to change its cut point. Tap the timeline to seek without moving the handles. Use **Set start at playhead** (|–) or **Set end at playhead** (–|) to mark the current playback position. The highlighted portion is what the video’s Play button previews. **Done** applies the cut or keeps the full original if the range is unchanged.
 
 **Share** also saves any selected cut before it opens the options for that version. If saving the trim fails, the editor keeps the selection and the original.
+
+## Analyze a saved take in the Android website beta (176)
+
+In **Library → Multimedia**, choose **Analyze** beside a saved audio or MIDI recording, or open its player and choose **Analyze** there. Download a Drive-only recording first. Analysis runs locally on demand. Closing the report stops playback and discards the analysis. It leaves the original take, title, progress and annotations unchanged.
+
+* **Estimated tempo** is a plausible pulse in beats per minute. A question mark indicates weak evidence. Fast notes can suggest half or double the intended tempo. Use **Pulse reference** to try 30–240 BPM, then choose **Automatic** to reset it. The original clicks are unknown. Each continuous passage uses an inferred starting point. Timing shows milliseconds before or after a nearby beat or subdivision. A dash means timing could not be established.
+* **Tempo by passage** appears for longer takes with enough evidence. Drag the slider or tap the graph to choose a passage. Use **Slowest** or **Fastest** to compare contrasting sections when available. Choose **Listen** to replay the selection or tap an attack to hear it in context. A change of pace can be deliberate.
+* **Attacks** group several keys played together. Audio pitch and timing are estimates, especially with pedal, chords and background noise. A question mark after a pitch flags uncertainty. The audio level is measured in dB relative to the median attack in this take. MIDI shows the highest velocity in each 35 ms group. The dynamic range spans the middle 80% of these values. The two scales describe different quantities.
+* The report does not compare the take to a score, infer physical finger pressure or grade a performance. Video and unsaved drafts are excluded.
