@@ -1,0 +1,15 @@
+<es-ES>
+En los PDF, el metrónomo mantiene el pulso con más estabilidad y muestra la figura según el compás. Toca ▶ para contar cuatro pulsos antes de empezar. Mantén pulsado ▶ para volver al principio. También puedes comparar grabaciones con partituras MusicXML y MXL.
+</es-ES>
+<en-US>
+In PDFs, the metronome keeps a steadier beat and shows the note value for the meter. Tap Play for a four-beat count-in. Hold Play to start from the beginning. You can also compare recordings with MusicXML and MXL scores.
+</en-US>
+<ca>
+Als PDF, el metrònom manté un pols més estable i mostra la figura segons el compàs. Toca ▶ per comptar quatre pulsacions abans de començar. Mantén premut ▶ per tornar al principi. També pots comparar gravacions amb partitures MusicXML i MXL.
+</ca>
+<de-DE>
+In PDFs läuft das Metronom gleichmäßiger und zeigt den Notenwert passend zur Taktart. Tippe auf ▶ für vier Schläge zum Einzählen. Halte ▶ gedrückt, um von vorne zu beginnen. Du kannst Aufnahmen auch mit MusicXML- und MXL-Partituren vergleichen.
+</de-DE>
+<hu-HU>
+A PDF-kottákban a metronóm egyenletesebben jár, és az ütemmutatóhoz illő hangértéket mutatja. Koppints a ▶ gombra a négyütéses beszámoláshoz. Tartsd nyomva, ha a darab elejéről szeretnél indulni. Felvételeidet MusicXML- és MXL-kottákkal is összehasonlíthatod.
+</hu-HU>

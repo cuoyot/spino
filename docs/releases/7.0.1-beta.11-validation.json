@@ -1,0 +1,44 @@
+{
+  "version": "7.0.1-beta.11",
+  "build": 181,
+  "date": "2026-12-26",
+  "base": "1296e1fab9497fca5b061fc6ff75a76758e15972",
+  "appCommit": "a7453acf56e9afbf9f163864e558e2eaacd289e3",
+  "distribution": "website-beta and Google Play open testing",
+  "nativeEvidence": {
+    "package": "com.miguecoll.spino.beta",
+    "versionCode": 181,
+    "physicalDeviceAcceptance": false,
+    "apkSHA256": "822ab7a86ac70065a7fc545e928c1751f78e01fc6f97dc4dd2b3fe0da83be3d8",
+    "certificateMatchesWebsite180": true,
+    "targetSdk": 36,
+    "playPackage": "com.miguecoll.spino",
+    "bundleSHA256": "7a7f15c39ebd227a0cb5eee725cde3ac81985584012dd2fc51ef1d3af8c84d59",
+    "uploadKeyMatches178": true,
+    "replacementInstall": "The Android emulator updated from 180 to 181 in place. All 23 IndexedDB file hashes matched before first launch. The beta opened in the foreground and its installed APK matched the signed file."
+  },
+  "tests": {
+    "packagedFilesVerified": 899,
+    "debugUnit": {
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "releaseUnit": {
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "locales": {
+      "es-ES": 260,
+      "en-US": 220,
+      "ca": 241,
+      "de-DE": 244,
+      "hu-HU": 259
+    },
+    "unit": 92,
+    "review": "The 17 metronome source and test files match the responsive review. At 138 eighth notes per minute, Chromium held all 43 measured attacks within 0.01 ms of the grid. The highlight caught up after three forced stalls per run with one and two clicks per beat. Physical tablet audio remains unverified."
+  }
+}

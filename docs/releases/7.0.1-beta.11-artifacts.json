@@ -1,0 +1,32 @@
+{
+  "version": "7.0.1-beta.11",
+  "build": 181,
+  "date": "2026-12-26",
+  "channel": "beta",
+  "distribution": "website-beta",
+  "stable": {
+    "version": "7.0.0",
+    "build": 173
+  },
+  "beta": {
+    "version": "7.0.1-beta.11",
+    "build": 181
+  },
+  "artifacts": [
+    {
+      "file": "spino-7.0.1-beta.11-181-beta-android.apk",
+      "bytes": 94881295,
+      "sha256": "822ab7a86ac70065a7fc545e928c1751f78e01fc6f97dc4dd2b3fe0da83be3d8",
+      "applicationId": "com.miguecoll.spino.beta"
+    },
+    {
+      "file": "7.0.1-beta.11-release-notes.txt",
+      "bytes": 1364,
+      "sha256": "828a8ec2474c6b615229918029fd0f1f359022a09aaa4dcfb363c426ba54e64e"
+    }
+  ],
+  "source": {
+    "tag": "v7.0.1-beta.11",
+    "url": "https://github.com/cuoyot/spino/tree/v7.0.1-beta.11"
+  }
+}
