@@ -24,11 +24,22 @@ export async function scoreFullscreen() {
   };
   // Browsers may require a fresh user gesture; the viewer provides another entry button.
   await enter().catch(() => {});
-  return { enter, exit: async () => {
+  async function exit() {
     if (!owned) return;
     if (native) await Native.scoreFullscreen({ enabled: false });
     else if (document.fullscreenElement) await document.exitFullscreen();
-  } };
+    owned = false;
+  }
+  return {
+    enter, exit,
+    get active() { return native ? owned : !!document.fullscreenElement; },
+    get supported() { return native || document.fullscreenEnabled || !!document.fullscreenElement; },
+    async toggle() {
+      if (!this.active) await enter();
+      else if (owned) await exit();
+      else await document.exitFullscreen();
+    },
+  };
 }
 export async function exportFile(name, text) {
   if (native) return Native.exportFile({ name, text });

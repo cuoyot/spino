@@ -1,0 +1,87 @@
+/* Reuse PDF editor surfaces, tabs and controls. */
+.xml-score-viewer .pdf-editor .pdf-widget-bar [data-xml=close] { order:6; margin:0; font:inherit; }
+.xml-score-viewer .pdf-editor .pdf-panel-heading { margin-bottom:5px; }
+.xml-score-viewer .pdf-editor .pdf-tabs button[data-xml-action=midi] svg { display:none; }
+.xml-score-viewer .pdf-editor .pdf-tabs button[data-xml-action=midi] span { display:block; }
+.xml-score-viewer .pdf-editor .xml-fingering-tools {
+  display:grid; grid-template-columns:94px minmax(210px,1fr) minmax(192px,1fr) minmax(120px, .85fr);
+  border-top:1px solid var(--theme-line); padding-top:5px; gap:10px; align-items:center;
+}
+.xml-score-viewer .pdf-editor .xml-fingering-tools .xml-option-row {
+  display:grid;grid-template-columns:1fr 1fr;gap:3px;
+}
+.xml-score-viewer .pdf-editor .xml-fingering-tools .pdf-fingers {
+  border-inline:1px solid var(--theme-line);padding-inline:3px;
+}
+.xml-score-viewer .pdf-editor .xml-fingering-tools .pdf-palette button { outline:none; }
+.xml-score-viewer .pdf-editor .xml-fingering-tools .pdf-mark-settings {
+  display:flex; border-left:1px solid var(--theme-line);padding-left:12px;
+}
+.xml-score-viewer .pdf-editor .xml-fingering-tools label {
+  display:grid; margin:0; gap:0 6px; grid-template-columns:1fr auto;
+}
+.xml-score-viewer .pdf-editor .xml-view-controls {
+  display:grid; grid-template-columns: minmax(190px, 27%) 1fr;
+  gap:8px 18px; align-items:start; border-top:1px solid var(--theme-line); padding-top:10px;
+}
+.xml-score-viewer .pdf-editor .xml-view-controls section {
+  gap:0; margin:0; padding:0; border:0;
+}
+.xml-score-viewer .pdf-editor .xml-view-controls section+section {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 10px;
+  padding-left:18px; border-left:1px solid var(--theme-line);
+}
+.xml-view-controls h3 {
+  grid-column:1/-1; margin:0 0 6px; border:0; padding:0; font-size:12px;
+}
+.xml-view-controls .xml-zoom-row { gap:6px; }
+.xml-view-controls .xml-zoom-row input {
+  text-align:center; font:600 16px system-ui; color:var(--theme-text); background:var(--theme-control);
+  border:1px solid var(--theme-border); border-radius:9px; padding:0; appearance:textfield;
+}
+.xml-view-controls input::-webkit-inner-spin-button { appearance:none; }
+.xml-view-controls .xml-visibility input { margin:0; accent-color:var(--theme-accent); }
+.xml-score-viewer .xml-view-controls label.xml-visibility { color:var(--theme-text); font-size:13px; }
+.xml-view-controls .score-formats { margin:0; }
+.xml-view-controls .xml-zoom-row label { flex:1; }
+.xml-view-controls .xml-zoom-row input[data-xml-zoom] { width:100%; min-width:0; }
+@media (min-width:621px) {
+  .xml-view-controls:has([data-convert-pdf]) > section:nth-child(2) { grid-row:1/3; grid-column:2; }
+  .xml-view-controls:has(.score-formats) > section:nth-child(2) {
+    align-self: stretch;
+    grid-template-rows: auto auto auto;
+  }
+  .xml-view-controls:has(.score-formats) label.xml-visibility:nth-last-child(-n+2) { margin-top: 8px; }
+  .xml-view-controls .score-formats:has([data-convert-pdf]) { grid-column:1; grid-row:2; border:0; padding:0; }
+  .xml-view-controls [data-convert-pdf] { width:100%; }
+}
+@media (max-width:620px) {
+  .xml-score-viewer .pdf-editor .xml-view-controls { grid-template-columns:1fr; gap:8px; }
+  .xml-score-viewer .pdf-editor .xml-view-controls section:first-child {
+    display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:6px;
+  }
+  .xml-score-viewer .pdf-editor .xml-view-controls section+section { padding:0; border:0; }
+  .xml-view-controls h3 { margin:0; font-size:12px; }
+  .xml-view-controls .xml-zoom-row input[data-xml-zoom] { width:68px; }
+}
+.xml-review-alert { position:sticky;bottom:0;background:var(--theme-panel);padding:4px 8px;display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--theme-danger); }
+@media (max-width:740px) {
+  .xml-score-viewer .pdf-editor .xml-fingering-tools {
+    grid-template-columns:94px minmax(0,1fr);gap:4px 8px;
+  }
+  .xml-score-viewer .pdf-editor .xml-fingering-tools .pdf-fingers { border-right:0; }
+  .xml-score-viewer .pdf-editor .xml-fingering-tools .pdf-palette { grid-row:2; grid-column:1/-1; width:52%; }
+  .xml-score-viewer .pdf-editor .xml-fingering-tools .pdf-mark-settings { grid-row:2;grid-column:1/-1;margin-left:53%; }
+  .xml-score-viewer .pdf-editor .xml-fingering-tools .pdf-palette span { width:20px; height:20px; }
+}
+@media (max-width:370px) {
+  .xml-score-viewer .pdf-editor .xml-fingering-tools { grid-template-columns:80px minmax(0,1fr); }
+  .xml-score-viewer .pdf-editor .xml-fingering-tools .pdf-palette span { width:17px; height:17px; }
+  .xml-score-viewer .pdf-editor .pdf-panel-heading>button { width:38px; }
+  .xml-score-viewer .pdf-editor .pdf-tabs button { padding-inline:4px; }
+}
+
+.xml-score-viewer .xml-view-controls label.xml-visibility {
+  display:flex; flex-direction:row; min-height:44px; margin:0; justify-content:flex-start;
+}
+.xml-score-viewer .xml-view-controls .xml-visibility input { width:20px; height:20px; min-height:20px; flex:none; }

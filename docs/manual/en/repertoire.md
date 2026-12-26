@@ -27,6 +27,23 @@ References without score files, internal analysis reports and editorial research
 
 2026-11-06 beta115 release: owner accepts the reviewed event/work detail cleanup. Event and work titles stay inside their overview cards, Close is inside the overview, events show a calendar date tile and weeks/days remaining. Work overview includes thumbnail-to-score opening, added date (explicitly unknown for legacy records) and saved attributed practice totals shared with event/repertoire rows. All five work overview actions are in one Actions menu. Shared saved-session design and existing notebook/assets are retained. Source/browser acceptance is recorded in the new dated event and repertoire evidence; native/release verification is recorded separately in docs/releases/6.2.1-beta.3-validation.json.
 
+### Keep both MusicXML and PDF
+
+In the December 2026 browser review, open a complete MusicXML score and choose **Edit score → Framing**. Pause first during practice. Set the zoom, turn the screen to the orientation you want and choose which labels and fingerings to show. Use **Annotate** to add a finger number to an individual note, including a note in a chord.
+
+Select **Convert to PDF**. Check the zoom, orientation and screen dimensions in the warning. **Cancel** leaves the score unchanged. **Create PDF** saves the full score with the selected parts and visible markings fixed on the pages. The PDF opens as the default for this edition. The original and its MIDI following remain available.
+
+In either version, open **Framing**. Under **View now**, tap the name of the version you want to open. Under **Default**, tap the star beside the version you want next time. The filled star can be on a different row from the selected circle. Changing the star keeps the current score open. Each version retains its own edits. SPino keeps one linked PDF per edition. Excerpts remain in MusicXML.
+
+### Frame a PDF
+
+In the December 2026 browser review, open **Edit score → Framing**. Use **−** and **+** to adjust the zoom and drag to position the page. Select **Save frame** to remember the view for the current orientation.
+
+- The page inside four corners fits the whole sheet temporarily.
+- The diagonal arrows toggle full screen where available.
+- The circular arrow resets the saved frame for this orientation.
+- **Split page** lets you mark sections by dragging on the score. Finish editing to read the sections one at a time in landscape.
+
 ### Add musical notes to a PDF
 
 In the December 2026 browser review, open a PDF and choose **Edit score → Annotate**. During practice, pause first. The floating toolbar stays dark over the white PDF, even in light mode. The selected tool stays highlighted. Choose **Pen** to adjust the color and line thickness in one row.

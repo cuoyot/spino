@@ -32,7 +32,12 @@ const paths = {
   tools: '<path d="m4 20 1-6L16 3l5 5L10 19zM13 6l5 5"/>',
   undo: '<path d="M8 4 3 9l5 5M3 9h11a6 6 0 0 1 0 12"/>',
   redo: '<path d="m16 4 5 5-5 5M21 9H10a6 6 0 0 0 0 12"/>',
-  fit: '<path d="M9 3H3v6M15 3h6v6M3 15v6h6M15 21h6v-6"/>',
+  fullscreen: '<path d="M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6M4 4l6 6m4 4 6 6m0-16-6 6m-4 4-6 6"/>',
+  'exit-fullscreen': '<path d="M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6M3 3l6 6m6 6 6 6m0-18-6 6M9 15l-6 6"/>',
+  'reset-view': '<path d="M3 5v6h6M3.3 11a9 9 0 1 1 2.4 7"/>',
+  'save-view': '<path d="M4 4h13l3 3v13H4zM8 4v6h8V4M8 20v-6h8v6"/>',
+  split: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M2 12h20" stroke-dasharray="3 3"/>',
+  fit: '<rect x="8" y="6" width="8" height="12" rx="1"/><path d="M7 3H3v4M17 3h4v4M3 17v4h4M17 21h4v-4"/>',
 };
 export const scoreIcon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ''}</svg>`;
 export const printActionButton = (action,id,escape,title = '') => {
@@ -150,6 +155,32 @@ function annotationTools() {
   </div>`;
 }
 
+function framingTools() {
+  const save = ui('Save frame', 'Guardar encuadre');
+  const split = ui('Split page', 'Dividir página');
+  return `<div class="pdf-view-panel" hidden>
+    <div class="pdf-framing-controls">
+      <div class="pdf-zoom" role="group" aria-label="${ui('Zoom', 'Zoom')}">
+        ${scoreButton('out', ui('Zoom out', 'Reducir zoom'), '−')}
+        <output class="pdf-zoom-value">100 %</output>
+        ${scoreButton('in', ui('Zoom in', 'Ampliar zoom'), '+')}
+      </div>
+      <div class="pdf-page-tools" role="group" aria-label="${ui('Page', 'Página')}">
+        ${scoreButton('fit', ui('Fit whole page', 'Ver página completa'))}
+        ${scoreButton('fullscreen', ui('Full screen', 'Pantalla completa'))}
+        ${scoreButton('reset-view', ui('Reset frame', 'Restablecer encuadre'))}
+      </div>
+      <div class="pdf-view-actions">
+        ${scoreButton('save-view', save, scoreIcon('save-view') + save)}
+        ${scoreButton('split', split, scoreIcon('split') + '<span>' + split + '</span>', 'aria-pressed="false"')}
+        ${scoreButton('split-clear', ui('Remove the parts of this page', 'Quitar las partes de esta página'), ui('Clear page', 'Vaciar página'), 'hidden')}
+      </div>
+    </div>
+    <p class="pdf-view-status" role="status"></p>
+    <p class="pdf-split-hint"></p>
+  </div>`;
+}
+
 export function scoreControlsMarkup(session) {
   const tab = (key, label, icon) => scoreButton(key, label, `${scoreIcon(icon)}<span>${label}</span>`);
   return `<aside class="pdf-widget pdf-editor" aria-label="${ui('Score controls', 'Controles de la partitura')}">
@@ -162,7 +193,7 @@ export function scoreControlsMarkup(session) {
         ${scoreButton('undo', ui('Undo', 'Deshacer'))}${scoreButton('redo', ui('Redo', 'Rehacer'))}
       </div>
       ${annotationTools()}
-      <div class="pdf-view-panel" hidden><div class="pdf-zoom">${scoreButton('out',ui('Zoom out', 'Reducir zoom'),'−')}<output class="pdf-zoom-value">100 %</output>${scoreButton('in',ui('Zoom in', 'Ampliar zoom'),'+')}${scoreButton('fit',ui('Fit whole page', 'Ver página completa'))}</div><p>${ui('Zoom and pan, then save this orientation.', 'Amplía y desplaza; guarda esta orientación.')}</p><div class="pdf-view-actions">${scoreButton('save-view',ui('Save frame', 'Guardar encuadre'),ui('Save frame', 'Guardar encuadre'))}</div><details class="pdf-framing-extra"><summary>${ui('Additional options','Opciones adicionales')}</summary><div class="pdf-view-actions">${scoreButton('reset-view',ui('Reset frame', 'Restablecer encuadre'),ui('Reset', 'Restablecer'))}${scoreButton('fullscreen',ui('Full screen', 'Pantalla completa'),ui('Full screen', 'Pantalla completa'))}</div><div class="pdf-split">${scoreButton('split',ui('Split page', 'Dividir página'),ui('Split page', 'Dividir página'),'aria-pressed="false"')}${scoreButton('split-clear',ui('Remove the parts of this page', 'Quitar las partes de esta página'),ui('Clear page', 'Vaciar página'),'hidden')}</div><p class="pdf-split-hint"></p></details><p class="pdf-view-status" role="status"></p></div>
+      ${framingTools()}
       <div class="pdf-state-row"><p class="pdf-save-state" role="status">${ui('Opening score…', 'Abriendo partitura…')}</p>${scoreButton('retry',ui('Retry saving', 'Reintentar guardado'),ui('Save', 'Guardar'))}</div>
       ${session ? scoreButton('close',ui('Return to session','Volver a la sesión'),ui('Return to session','Volver a la sesión')) : ''}
     </div>

@@ -8,12 +8,13 @@ import { marginTurn, turnEdge, swipeTurn, canPan, TAP_SLOP } from './score-gestu
 import { onPedalTurn } from './pedals.js';
 import { validateScoreView, fittedFrame, sortSections, sectionLayout, snapSectionPoint } from './score-view.js';
 import { scoreControlsMarkup, scoreIcon, updateScoreTimer, enableScoreWidgetMinimize } from './score-controls.js';
-import { scoreFullscreen, native } from './platform.js';
+import { scoreFullscreen } from './platform.js';
 import { ui, localizeMessage } from './locale.js';
 import { watchPracticeClock, practiceTotalMarkup, updatePracticeTotal } from './practice-clock.js';
 import { standardizePracticeWidget, practiceWidgetLeft } from './practice-widget.js';
 import './pdf-viewer.css';
 import './pdf-editor.css';
+import { scoreFormats } from './pdf-viewer-formats.js';
 import { printScore } from './score-print.js';
 import { pdfPrintPages, markNode as printableMarkNode } from './pdf-print.js';
 
@@ -23,7 +24,7 @@ const element = (name, attributes = {}) => {
   for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
   return node;
 };
-export async function openScore({ asset, title, loadStudy, save, saveView = async () => {}, session, onClose = () => {} }) {
+export async function openScore({ asset, title, formats, loadStudy, save, saveView = async () => {}, session, onClose = () => {} }) {
   let annotations = validateAnnotations(asset.annotations);
   let views = validateScoreView(asset.scoreView), viewSaving = null;
   let pdf, page = 1, pageWidth = 595, pageHeight = 842, fit = 1, zoom = 1, tool = 'read', color = MARK_COLORS[0];
@@ -54,6 +55,19 @@ export async function openScore({ asset, title, loadStudy, save, saveView = asyn
   textTool.title += ' · ' + ui('Double-tap to choose a font', 'Toca dos veces para elegir el tipo de letra');
   const settings = [...widget.querySelectorAll('[data-mark-setting]')];
   $('.pdf-title').textContent = title || asset.name;
+  if (formats) {
+    $('.pdf-title').title = title || asset.name;
+    $('.pdf-title').textContent = 'PDF';
+    $('.pdf-view-panel').append(scoreFormats({ ...formats, current: 'pdf' }));
+  }
+  const fullScreenTool = $('[data-pdf=fullscreen]');
+  function syncFullscreen() {
+    fullScreenTool.disabled = !fullscreen.supported;
+    fullScreenTool.setAttribute('aria-pressed', String(fullscreen.active));
+    fullScreenTool.innerHTML = scoreIcon(fullscreen.active ? 'exit-fullscreen' : 'fullscreen');
+  }
+  document.addEventListener('fullscreenchange', syncFullscreen);
+  syncFullscreen();
   document.body.append(modal); modal.showModal();
   const task = loadPDF(asset.base64);
   let editingRequested=false;
@@ -104,17 +118,23 @@ export async function openScore({ asset, title, loadStudy, save, saveView = asyn
     $('[data-pdf=timer]')?.toggleAttribute('disabled', !ready && !running());
     if (session) updateScoreTimer($('[data-pdf=timer]'), { ...session.read(), editing: editing() });
     $('[data-pdf=save-view]').disabled = !ready || !!viewSaving || !!section;
-    $('[data-pdf=split]').textContent = splitting ? ui('Done', 'Hecho') : ui('Split page', 'Dividir página');
-    $('[data-pdf=split]').setAttribute('aria-pressed', String(splitting));
-    $('[data-pdf=split]').disabled = !ready;
+    const split = $('[data-pdf=split]');
+    const label = splitting ? ui('Done', 'Hecho') : ui('Split page', 'Dividir página');
+    split.querySelector('span').textContent = label;
+    split.title = label;
+    split.setAttribute('aria-label', label);
+    split.setAttribute('aria-pressed', String(splitting));
+    split.disabled = !ready;
     $('[data-pdf=split-done]').hidden = !editing();
     $('[data-pdf=split-done]').innerHTML = scoreIcon('done');
     $('[data-pdf=split-done]').setAttribute('aria-label', ui('Done editing', 'Salir de edición'));
     $('[data-pdf=timer]')?.toggleAttribute('hidden', !session);
     $('[data-pdf=split-clear]').hidden = !splitting; $('[data-pdf=split-clear]').disabled = !pageSections(page).length;
-    $('.pdf-split-hint').textContent = splitting ? ui('Drag over the score to mark each part, such as one or two bars. Tap × to remove a part.', 'Arrastra sobre la partitura para marcar cada parte, por ejemplo uno o dos compases. Toca × para quitar una parte.') : ui('In landscape, split pages are shown part by part, filled with white to fit the screen.', 'En apaisado, las páginas divididas se muestran parte a parte, rellenando con blanco hasta ajustar la pantalla.');
+    $('.pdf-split-hint').textContent = splitting
+      ? ui('Drag over the score to mark each part, such as one or two bars. Tap × to remove a part.', 'Arrastra sobre la partitura para marcar cada parte, por ejemplo uno o dos compases. Toca × para quitar una parte.')
+      : orientation === 'portrait' && pageSections(page).length
+        ? ui('Turn your device sideways to read one section at a time.', 'Gira el dispositivo para leer por tramos en horizontal.') : '';
     $('[data-pdf=reset-view]').disabled = !ready || !!viewSaving;
-    $('[data-pdf=fullscreen]').hidden = native || !!document.fullscreenElement || !document.fullscreenEnabled;
     modal.dataset.running = String(running());
     $('[data-pdf=close]').hidden = !!session && (running() || editing()); $('[data-pdf=tools]').hidden = editing();
     $('[data-pdf=finish]')?.toggleAttribute('hidden', false);
@@ -621,6 +641,7 @@ export async function openScore({ asset, title, loadStudy, save, saveView = asyn
     if (viewSaving && !await viewSaving) { closing = false; return; }
     closed = true; renderVersion++; clearTimeout(resizeTimer); clearTimeout(zoneTimer); stopPedals(); stopClock(); observer.disconnect(); widgetResize.disconnect(); rendering?.cancel();
     await task.destroy().catch(() => {});
+    document.removeEventListener('fullscreenchange', syncFullscreen);
     await fullscreen.exit().catch(() => {});
     modal.close(); modal.remove(); previousFocus?.focus(); onClose();
     return true;
@@ -701,7 +722,15 @@ export async function openScore({ asset, title, loadStudy, save, saveView = asyn
         await renderPage(action === 'fit' ? fittedFrame() : frame);
       }
       if (action === 'save-view' || action === 'reset-view') await storeFrame(action === 'reset-view');
-      if (action === 'fullscreen') { await fullscreen.enter(); modal.close(); modal.showModal(); controls(); }
+      if (action === 'fullscreen') {
+        fullScreenTool.disabled = true;
+        try {
+          await fullscreen.toggle();
+          $('.pdf-view-status').textContent = '';
+        } catch {
+          $('.pdf-view-status').textContent = ui('Full screen is unavailable.', 'La pantalla completa no está disponible.');
+        } finally { syncFullscreen(); }
+      }
       if (action === 'undo' && undo.length) { const previous = undo.pop(); redo.push(annotations); changed(previous.marks, false); }
       if (action === 'redo' && redo.length) { const next = redo.pop(); undo.push(annotations); changed(next.marks, false); }
       if (action === 'retry') await persistMarks();

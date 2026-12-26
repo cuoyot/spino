@@ -14,10 +14,14 @@ import { onPedalTurn } from './pedals.js';
 import * as midi from '../midi.js';
 import { createFollower, readFollowPreference, saveFollowPreference } from './musicxml-follow.js';
 import './pdf-viewer.css';
+import './pdf-editor.css';
+import './musicxml-editor.css';
+import { scoreFormats } from './pdf-viewer-formats.js';
+import { fitMusicXMLLabels, musicXMLPages } from './musicxml-pdf.js';
 import { musicXMLPrintPages } from './musicxml-print.js';
 import { printScore } from './score-print.js';
 
-export async function openMusicScore({ asset, selection, start = 0, end, session = null, saveMarks = async () => {}, onRendered = async () => {}, onClose = () => {} }) {
+export async function openMusicScore({ asset, formats, selection, start = 0, end, session = null, saveMarks = async () => {}, onRendered = async () => {}, onClose = () => {} }) {
   const bytes = bytesFromBase64(asset.base64);
   if (await digest(bytes) !== asset.sha256) throw new Error(ui('The local score hash has changed. Revalidate it before viewing.', 'El archivo local de la partitura ha cambiado. Valídalo de nuevo antes de abrirlo.'));
   const validated = readMusicXML(bytes, asset.format);
@@ -76,9 +80,90 @@ export async function openMusicScore({ asset, selection, start = 0, end, session
   const marksGroup=document.createElement('section');marksGroup.className='xml-options-section';
   marksGroup.innerHTML=`<h3>${ui('Fingering','Digitación')}</h3><div class="pdf-fingers" role="group" aria-label="${ui('Finger','Dedo')}">${[1,2,3,4,5].map(n=>`<button data-xml-digit="${n}" aria-label="${ui('Finger','Dedo')} ${n}" aria-pressed="false">${n}</button>`).join('')}</div><div class="pdf-palette" role="group" aria-label="${ui('Color','Color')}">${MARK_COLORS.map((color,i)=>`<button data-xml-color="${color}" style="--swatch:${color}" aria-label="${[ui('Red','Rojo'),ui('Blue','Azul'),ui('Ochre','Ocre'),ui('Green','Verde'),ui('Ink','Tinta')][i]}" aria-pressed="false"><span></span></button>`).join('')}</div><div class="xml-option-row"><button data-xml-mark="read">${ui('Read','Leer')}</button><button data-xml-mark="erase">${ui('Remove fingering','Borrar digitación')}</button></div>`;
   marksGroup.insertAdjacentHTML('beforeend',`<div class="pdf-mark-settings"><label>${ui('Number / text size','Tamaño de número / texto')}<input data-xml-size type="range" min="1" max="10" step="0.5" value="2.5"><output>2.5%</output></label></div>`);
-  const compact=document.createElement('div');compact.className='pdf-quick-palette';compact.hidden=true;widget.append(compact);
-  const activeTool=document.createElement('button');activeTool.className='pdf-active-tool';activeTool.hidden=true;widget.append(activeTool);
-  activeTool.onclick=()=>{expanded=true;controls();};
+  // Keep the PDF editor action positions when the score reflows.
+  widget.classList.add('pdf-editor');
+  widget.setAttribute('aria-label',ui('Score controls','Controles de la partitura'));
+  const heading=document.createElement('div');
+  heading.className='pdf-panel-heading';
+  const tabs=document.createElement('div');
+  tabs.className='pdf-tabs';
+  const title=document.createElement('strong');
+  title.className='pdf-title';
+  title.textContent='MusicXML';
+  title.title=validated.title || asset.name;
+  heading.append(tabs,title,printButton);
+  let tab='annotations';
+  const buttons={};
+  function button(parent,key,label,icon,listener,showLabel=false) {
+    const node=document.createElement('button');
+    node.type='button';
+    node.dataset.xmlAction=key;
+    node.title=label;
+    node.setAttribute('aria-label',label);
+    node.innerHTML=scoreIcon(icon);
+    if(showLabel){
+      const text=document.createElement('span');
+      text.textContent=label;
+      node.append(text);
+    }
+    node.onclick=listener;
+    buttons[key]=node;
+    parent.append(node);
+  }
+  function showTab(next) {
+    if(next!=='annotations') annotationTool='read';
+    tab=next;
+    updateDigitControls();
+    controls();
+  }
+  button(tabs,'annotations',ui('Annotate','Anotar'),'pen',()=>showTab('annotations'),true);
+  button(tabs,'view',ui('Framing','Encuadre'),'view',()=>showTab('view'),true);
+  if(session) button(tabs,'midi','MIDI','fingering',()=>showTab('midi'),true);
+  const undo=[], redo=[];
+  button(heading,'undo',ui('Undo','Deshacer'),'undo',()=>restore(undo,redo));
+  button(heading,'redo',ui('Redo','Rehacer'),'redo',()=>restore(redo,undo));
+  const alert=document.createElement('div');
+  alert.className='xml-review-alert';
+  alert.hidden=true;
+  alert.setAttribute('role','alert');
+  alert.textContent=ui('Could not save annotations.', 'No se pudieron guardar las anotaciones.');
+  const retry=document.createElement('button');
+  retry.textContent=ui('Retry','Reintentar');
+  retry.onclick=()=>persist();
+  alert.append(retry);
+  const viewPanel=document.createElement('section');
+  viewPanel.className='xml-view-controls';
+  viewPanel.append(zoomGroup,appearanceGroup);
+  if (formats) {
+    const choices = scoreFormats({
+      ...formats, current: 'musicxml',
+      snapshot: () => ({
+        xml: validated.xml, selection: [...selection], zoom, view: { ...view },
+        width: scroll.clientWidth, height: scroll.clientHeight, marks: structuredClone(noteMarks),
+      }),
+      onConvert: async snapshot => {
+        await markSaving;
+        if (!target.querySelector('svg') || closed) throw new Error(ui('Could not display the score', 'No se ha podido mostrar la partitura'));
+        await formats.onConvert(snapshot);
+      },
+    });
+    viewPanel.append(choices);
+  }
+  options.replaceChildren(heading,marksGroup,viewPanel,midiGroup,status,alert);
+  marksGroup.className='pdf-annotation-panel xml-fingering-tools';
+  const fingers=marksGroup.querySelector('.pdf-fingers');
+  const palette=marksGroup.querySelector('.pdf-palette');
+  const actions=marksGroup.querySelector('.xml-option-row');
+  const size=marksGroup.querySelector('.pdf-mark-settings');
+  size.querySelector('label').append(size.querySelector('input'));
+  size.querySelector('label').firstChild.replaceWith(Object.assign(document.createElement('span'),{textContent:ui('Size','Tamaño')}));
+  for(const color of palette.children) color.dataset.color=color.dataset.xmlColor;
+  for(const node of actions.children) {
+    node.title=node.textContent;
+    node.setAttribute('aria-label',node.textContent);
+    node.innerHTML=scoreIcon(node.dataset.xmlMark);
+  }
+  marksGroup.replaceChildren(actions,fingers,palette,size);
   done.classList.add('pdf-split-done');done.innerHTML=scoreIcon('done');done.setAttribute('aria-label',ui('Done editing','Salir de edición'));done.title=ui('Done editing','Salir de edición');
   let annotationTool='read',annotationDigit='1',annotationColor=MARK_COLORS[0],annotationSize=.025;
   marksGroup.querySelector('[data-xml-size]').addEventListener('input',event=>{annotationSize=Number(event.target.value)/100;marksGroup.querySelector('output').textContent=`${event.target.value}%`;});
@@ -92,17 +177,39 @@ export async function openMusicScore({ asset, selection, start = 0, end, session
     if(button.dataset.xmlDigit){annotationDigit=button.dataset.xmlDigit;annotationTool='finger';view.marks=true;appearanceGroup.querySelector('[data-xml-show=marks]').checked=true;paintNoteMarks();saveView();}
     if(button.dataset.xmlColor)annotationColor=button.dataset.xmlColor;
     if(button.dataset.xmlMark)annotationTool=button.dataset.xmlMark;
-    if(annotationTool!=='read')expanded=false;
     updateDigitControls();controls();
   });updateDigitControls();
-  options.insertBefore(marksGroup,printButton);
   let noteMarks=structuredClone(asset.musicxmlMarks||[]), markSaving=Promise.resolve();
+  function persist(){
+    const snapshot=structuredClone(noteMarks);
+    retry.disabled=true;
+    const pending=markSaving.catch(()=>{}).then(()=>saveMarks(snapshot));
+    markSaving=pending;
+    pending.then(()=>{
+      if(markSaving===pending)alert.hidden=true;
+    },()=>{
+      if(markSaving!==pending)return;
+      retry.disabled=false;
+      alert.hidden=false;
+      expanded=true;
+      controls();
+      options.scrollTop=options.scrollHeight;
+    });
+  }
+  function restore(from,to){
+    if(!from.length)return;
+    to.push(noteMarks);
+    noteMarks=from.pop();
+    paintNoteMarks();
+    controls();
+    persist();
+  }
   const markLayer=document.createElement('div');markLayer.style.cssText='position:absolute;inset:0;pointer-events:none';target.style.position='relative';target.append(markLayer);
   const noteTargets=()=>{
     const notes=[];
     for(const [m,staves] of (display.GraphicSheet?.MeasureList||[]).entries())for(const [s,measure] of staves.entries())for(const [e,entry] of (measure?.staffEntries||[]).entries())for(const [v,voice] of entry.graphicalVoiceEntries.entries())for(const [n,note] of voice.notes.entries()){
       if(note.sourceNote?.isRest?.())continue;
-      const element=note.getSVGGElement?.();if(element){element.dataset.xmlNote='true';notes.push({key:`${selection.join(',')}:${m+start}:${s}:${e}:${v}:${n}`,element});}
+      const element=note.getSVGGElement?.();if(element){element.dataset.xmlNote='true';const heads=note.getNoteheadSVGs();const head=heads[note.vfnoteIndex] || element;notes.push({head,key:`${selection.join(',')}:${m+start}:${s}:${e}:${v}:${n}`,element});}
     }
     return notes;
   };
@@ -110,23 +217,48 @@ export async function openMusicScore({ asset, selection, start = 0, end, session
     if(!markLayer.isConnected)target.append(markLayer);
     markLayer.replaceChildren();const base=target.getBoundingClientRect();
     if(!view.marks)return;
-    for(const note of noteTargets())for(const mark of noteMarks.filter(m=>m.key===note.key&&m.type==='finger')){
-      const r=note.element.getBoundingClientRect(),node=document.createElement('span');
-      node.style.cssText=`position:absolute;left:${r.left-base.left-4}px;top:${r.top-base.top-8}px;width:${Math.max(18,r.width+8)}px;height:${r.height+16}px;`;
-      if(mark.type==='finger'){const size=720*(mark.fontSize??.025)*zoom;node.textContent=mark.digit;node.style.color=mark.color;node.style.font=`bold ${size}px system-ui`;node.style.top=`${r.top-base.top-size-6*zoom}px`;}
-      else{node.style.background=mark.color;node.style.opacity='.25';node.style.borderRadius='4px';}
-      markLayer.append(node);
+    const byKey=new Map(noteMarks.filter(m=>m.type==='finger').map(m=>[m.key,m]));
+    const chords=new Map();
+    for(const {key,element,head} of noteTargets()){
+      const mark=byKey.get(key);
+      if(!mark)continue;
+      if(!chords.has(element))chords.set(element,[]);
+      chords.get(element).push({mark,head});
+    }
+    for(const [element,entries] of chords){
+      const r=element.getBoundingClientRect();
+      let y=r.top-base.top-4*zoom;
+      for(const {mark,head} of entries.sort((a,b)=>b.head.getBoundingClientRect().top-a.head.getBoundingClientRect().top)){
+        const rect=head.getBoundingClientRect();
+        const size=720*(mark.fontSize??.025)*zoom;
+        y-=size;
+        const node=document.createElement('span');
+        node.textContent=mark.digit;
+        node.style.cssText=`position:absolute;left:${rect.left-base.left+rect.width/2}px;transform:translateX(-50%);top:${y}px;font:bold ${size}px/1 system-ui`;
+        node.style.color = mark.color;
+        markLayer.append(node);
+      }
     }
   }
   scroll.addEventListener('click',event=>{
     const type=annotationTool;if(running()||type==='read')return;
-    const hit=noteTargets().map(note=>{const r=note.element.getBoundingClientRect();return{...note,d:Math.hypot(event.clientX-(r.left+r.width/2),event.clientY-(r.top+r.height/2))};}).sort((a,b)=>a.d-b.d)[0];
-    if(!hit||hit.d>40)return;
+    const hit=noteTargets().map(note=>{const r=note.head.getBoundingClientRect();return{...note,d:Math.hypot(event.clientX-(r.left+r.width/2),event.clientY-(r.top+r.height/2))};}).sort((a,b)=>a.d-b.d)[0];
+    if(!hit||hit.d>Math.min(40,Math.max(14,22*zoom)))return;
+    if(type==='erase'&&!noteMarks.some(m=>m.key===hit.key&&m.type==='finger'))return;
+    undo.push(noteMarks);
+    if(undo.length>40)undo.shift();
+    redo.length=0;
     noteMarks=noteMarks.filter(m=>m.key!==hit.key||m.type!=='finger');
     if(type!=='erase')noteMarks.push({key:hit.key,type:'finger',digit:annotationDigit,color:annotationColor,fontSize:annotationSize});
-    paintNoteMarks();const snapshot=structuredClone(noteMarks);markSaving=markSaving.catch(()=>{}).then(()=>saveMarks(snapshot)).catch(error=>{status.dataset.error='true';status.textContent=ui('Could not save annotations.','No se pudieron guardar las anotaciones.');controls();throw error;});markSaving.catch(()=>{});
+    paintNoteMarks();
+    controls();
+    persist();
   });
-  widget.append(closeButton);
+  if(session) widget.append(closeButton);
+  else {
+    closeButton.textContent=ui('Close','Cerrar');
+    bar.append(closeButton);
+  }
   if (session) standardizePracticeWidget(widget,{drag:modal.querySelector('[data-xml=drag]'),timer:pauseButton,finish,options:optionToggle,alternateOptions:[done]});
   let closed = false, stopClock, zoom = Number.isFinite(savedView.zoom) && savedView.zoom >= .2 && savedView.zoom <= 3 ? savedView.zoom : 1, drag = null, expanded = false;
   const running = () => !!session?.read().running;
@@ -141,11 +273,12 @@ export async function openMusicScore({ asset, selection, start = 0, end, session
     modal.querySelector('[data-xml=finish]')?.toggleAttribute('hidden', false);
     pause.hidden=!session;pause.disabled=false;
     options.hidden = !expanded || running();optionToggle.hidden=editing;done.hidden=!editing||running();
-    const quick=!expanded&&!running()&&annotationTool!=='read';compact.hidden=!quick;activeTool.hidden=!quick;
-    const destination=quick?compact:options;if(marksGroup.parentElement!==destination)destination.append(marksGroup);
-    marksGroup.querySelector('h3').hidden=quick;
-    activeTool.textContent=annotationTool==='finger'?ui(`Finger ${annotationDigit} · Options`,`Dedo ${annotationDigit} · Opciones`):ui('Erase · Options','Borrar · Opciones');activeTool.style.borderColor=annotationColor;
-    widget.insertBefore(activeTool,compact);
+    marksGroup.hidden=tab!=='annotations';
+    viewPanel.hidden=tab!=='view';
+    midiGroup.hidden=tab!=='midi';
+    for(const node of tabs.children)node.setAttribute('aria-pressed',String(node.dataset.xmlAction===tab));
+    buttons.undo.disabled=!undo.length;
+    buttons.redo.disabled=!redo.length;
     optionToggle.setAttribute('aria-expanded',String(expanded));
     if(document.activeElement!==zoomField)zoomField.value=String(Math.round(zoom*100));
     status.hidden = !status.dataset.error;
@@ -188,7 +321,7 @@ export async function openMusicScore({ asset, selection, start = 0, end, session
     const initial = session?.measurement?.();
     follower = createFollower(display.cursor, { hands: followPreference.hands, correct: initial?.correct || 0, wrong: initial?.wrong || 0,
       onMove: () => showCursorPage(), onChange: state => { followStatus(state); session?.measure?.({ correct: state.correct, wrong: state.wrong }); } });
-    stopNotes = midi.on('note', ({ midi: key }) => follower?.press(key));
+    stopNotes = midi.on('note', ({ midi: key }) => { if (running()) follower?.press(key); });
     follower.start();
   }
   function stopFollow() { stopNotes?.(); stopNotes = null; follower = null; display.cursor?.hide(); followStatus(); }
@@ -196,25 +329,12 @@ export async function openMusicScore({ asset, selection, start = 0, end, session
 
   // Screen-sized pages: each ends after the last whole system that fits, so turning never cuts a line.
   let pages = [], pageIndex = 0, zoneTimer = 0, resizeTimer = 0;
-  function systemBoxes() {
-    const unit = 10 * display.Zoom, svg = target.querySelector('svg'), boxes = [];
-    if (!svg || !display.GraphicSheet) return boxes;
-    const offset = svg.getBoundingClientRect().top - scroll.getBoundingClientRect().top + scroll.scrollTop;
-    for (const page of display.GraphicSheet.MusicPages) for (const system of page.MusicSystems) {
-      const shape = system.PositionAndShape, y = shape.AbsolutePosition.y;
-      boxes.push({ top: offset + (y + shape.BorderTop) * unit, bottom: offset + (y + shape.BorderBottom) * unit });
-    }
-    return boxes.sort((a, b) => a.top - b.top);
-  }
   function paginate() {
-    const height = scroll.clientHeight, boxes = systemBoxes(), anchor = pages[pageIndex]?.top ?? 0;
-    pages = [];
-    for (let i = 0; i < boxes.length;) {
-      const top = pages.length ? Math.max(0, boxes[i].top - 16) : 0;
-      let j = i;
-      while (j + 1 < boxes.length && boxes[j + 1].bottom + 8 - top <= height) j++;
-      pages.push({ top, bottom: boxes[j].bottom + 8 }); i = j + 1;
-    }
+    const anchor = pages[pageIndex]?.top ?? 0;
+    const svg = target.querySelector('svg');
+    if (svg) fitMusicXMLLabels(svg, scroll.clientWidth, zoom);
+    const offset = svg ? svg.getBoundingClientRect().top - scroll.getBoundingClientRect().top + scroll.scrollTop : 0;
+    pages = musicXMLPages(display, scroll.clientHeight, offset);
     if (!pages.length) pages = [{ top: 0, bottom: scroll.scrollHeight }];
     pageIndex = Math.max(0, pages.findLastIndex(page => page.top <= anchor + 1));
     showPage();
@@ -224,6 +344,9 @@ export async function openMusicScore({ asset, selection, start = 0, end, session
     scroll.scrollTop = page.top;
     const mask = modal.querySelector('.xml-page-mask');
     mask.style.top = `${Math.min(scroll.clientHeight, page.bottom - page.top)}px`;
+    if (!session) {
+      for (const control of bar.querySelectorAll('[data-xml=prev], [data-xml=next], .xml-page-count')) control.hidden = pages.length === 1;
+    }
     modal.querySelector('.xml-page-count').textContent = `${pageIndex + 1} / ${pages.length}`;
     modal.querySelector('[data-xml=prev]').disabled = pageIndex <= 0;
     modal.querySelector('[data-xml=next]').disabled = pageIndex >= pages.length - 1;
@@ -278,11 +401,18 @@ export async function openMusicScore({ asset, selection, start = 0, end, session
   const stopPedals = onPedalTurn(turn);
   const resized = new ResizeObserver(() => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (!closed && target.querySelector('svg')) { paginate(); if (follower) { display.cursor.update(); showCursorPage(); } } }, 400); });
   resized.observe(scroll);
+  const confine=new ResizeObserver(()=>{
+    if(!widget.style.left||closed)return;
+    widget.style.left=Math.max(8,Math.min(parseFloat(widget.style.left),modal.clientWidth-widget.offsetWidth-8))+'px';
+    widget.style.top=Math.max(session?36:8,Math.min(parseFloat(widget.style.top),modal.clientHeight-widget.offsetHeight-8))+'px';
+  });
+  confine.observe(scroll);
+  confine.observe(widget);
   async function close() {
     if (closed) return;
     if (running()) { await session.toggle(); controls(); if (!session.returnOnStop) return; }
     try{await markSaving;}catch{return false;}
-    closed = true; stopFollow(); stopClock?.(); clearTimeout(zoneTimer); clearTimeout(resizeTimer); resized.disconnect(); stopPedals(); display.AutoResizeEnabled = false; display.clear(); await fullscreen.exit(); modal.close(); modal.remove(); onClose(); return true;
+    closed = true; stopFollow(); stopClock?.(); clearTimeout(zoneTimer); clearTimeout(resizeTimer); resized.disconnect();confine.disconnect(); stopPedals(); display.AutoResizeEnabled = false; display.clear(); await fullscreen.exit(); modal.close(); modal.remove(); onClose(); return true;
   }
   async function leaveEditing({ resume = true } = {}) {
     try { await markSaving; } catch { return; }
@@ -296,7 +426,7 @@ export async function openMusicScore({ asset, selection, start = 0, end, session
     if(action==='options'){
       if(!session && expanded) { expanded=false; controls(); return; }
       if(running()) await session.toggle();
-      expanded=true;controls();return;
+      tab='annotations';expanded=true;controls();return;
     }
     if(action==='done'){await leaveEditing();return;}
     if(action==='print'&&!running()){

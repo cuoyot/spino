@@ -283,6 +283,12 @@ export function validateBackup(text) {
     for (const [pieceId, execution] of Object.entries(backup.library.executions)) if (execution.assetId) {
       const asset = backup.assets.find(a => a.id === execution.assetId);
       if (!asset || asset.pieceId !== pieceId || asset.sha256 !== execution.sha256 || asset.sourceAssetId !== execution.sourceAssetId) fail();
+      if (execution.framedPDF != null) {
+        const { assetId, defaultFormat } = execution.framedPDF;
+        const pdf = backup.assets.find(a => a.id === assetId);
+        if (!['musicxml', 'pdf'].includes(defaultFormat) || pdf?.type !== 'application/pdf' ||
+            pdf.musicxmlSource?.id !== asset.id || pdf.musicxmlSource.sha256 !== asset.sha256) fail();
+      }
     }
   }
   if (backup.legacy != null && !obj(backup.legacy)) fail();

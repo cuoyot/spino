@@ -833,6 +833,7 @@ Reconnect when opening SPino|Reconnectar en obrir SPino
 Could not search for instruments. Try again.|No s’han pogut cercar instruments. Torna-ho a provar.
 No MIDI input was opened.|No s’ha obert cap entrada MIDI.
 Page-turn pedals|Pedals per passar pàgina
+Turn your device sideways to read one section at a time.|Gira el dispositiu per llegir per trams en horitzontal.
 Turn score pages with your piano pedals.|Passa les pàgines de la partitura amb els pedals del piano.
 Wrong|Errors
 Streak|Ratxa
@@ -1483,6 +1484,7 @@ Additional options|Opcions addicionals
 Reset frame|Restablir l’enquadrament
 Reset|Restablir
 Full screen|Pantalla completa
+Full screen is unavailable.|La pantalla completa no està disponible.
 Remove the parts of this page|Eliminar les parts d’aquesta pàgina
 Clear page|Esborrar la pàgina
 Opening score…|Obrint la partitura…

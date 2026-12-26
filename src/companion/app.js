@@ -430,7 +430,11 @@ export async function bootCompanion(reader) {
   const workName = id => data.works.find(w => w.id === id)?.title || ui("Work", "Obra");
   const downloaded = () => [...data.downloads.map(d=>({...d,id:d.catalogId})),...data.works.filter(w=>w.assetId&&!data.downloads.some(d=>d.assetId===w.assetId))];
   const resource = id => data.works.find(w=>w.id===id) || data.downloads.find(d=>d.catalogId===id);
-  const sessionOptions = () => ({ assetFor: work => work.assetId || (work.libraryId && executionFor(library, work.libraryId).assetId) });
+  function scoreAsset(id) {
+    const { assetId, framedPDF } = executionFor(library, id);
+    return framedPDF?.defaultFormat === 'pdf' ? framedPDF.assetId : assetId;
+  }
+  const sessionOptions = () => ({ assetFor: work => (work.libraryId && scoreAsset(work.libraryId)) || work.assetId });
   const sessionCards = (sessions, workId = null) => savedSessionsMarkup(sessions, data.works, { ...sessionOptions(), workId });
   function home() {
     const today = localDate();
@@ -514,7 +518,7 @@ export async function bootCompanion(reader) {
   function workDetail() {
     const w = data.works.find(w=>w.id===detailId); if(!w) return repertoire();
     const sessions = data.sessions.filter(s => s.workIds?.includes(w.id) || (s.results || []).some(r => r.block.workId === w.id) || s.blocks?.some(b => b.workId === w.id));
-    return workDetailMarkup(w, { studio:studio?.entryCopy(), hasScore: workHasScore(w), recordingCount: mediaRecords.filter(r => r.workId === w.id).length, history: sessionCards(sessions, w.id), totalMs: workPracticeTotals(data.sessions).get(w.id)||0, thumbnailAssetId: sessionOptions().assetFor(w) });
+    return workDetailMarkup(w, { studio:studio?.entryCopy(), pdfDefault: w.libraryId && executionFor(library, w.libraryId).framedPDF?.defaultFormat === 'pdf', hasScore: workHasScore(w), recordingCount: mediaRecords.filter(r => r.workId === w.id).length, history: sessionCards(sessions, w.id), totalMs: workPracticeTotals(data.sessions).get(w.id)||0, thumbnailAssetId: sessionOptions().assetFor(w) });
   }
 
   function routines() {
@@ -1317,8 +1321,8 @@ export async function bootCompanion(reader) {
     try {
       await pauseTransfers();pauseSession();
       const work=fromLibrary?null:resource(id),libraryId=fromLibrary?id:work?.libraryId;
-      const assetId=libraryId?executionFor(library,libraryId).assetId:work?.assetId;
-      const asset=assetId&&await store.asset(assetId);
+      const assetId=libraryId?scoreAsset(libraryId):work?.assetId;
+      const asset=assetId&&await ensureScoreAsset(assetId);
       if(!asset)throw new Error(ui('Add or download the score again.','Vuelve a añadir o descargar la partitura.'));
       const {printScoreAsset}=await import('./asset-print.js');
       const title=work?.title||catalogueRecords(library).find(record=>record.piece_id===libraryId)?.display_title||asset.name||'Score';
@@ -1361,10 +1365,14 @@ export async function bootCompanion(reader) {
       const e = executionFor(library, id), asset = await ensureScoreAsset(e.assetId), segment = e.segments?.find(s => s.segment_id === segmentId);
       if (!asset || !e.selection?.length || segmentId && !segment) throw new Error(ui("Validate a score and select its piano parts before previewing.", "Valida la partitura y selecciona sus partes de piano antes de abrirla."));
       if (!session) pauseSession();
-      const { openMusicScore } = await import('./musicxml-viewer.js');
+      const { openEditionScore } = await import('./edition-viewer.js');
       let alreadyClosed = false;
-      const controller = await openMusicScore({ asset, selection: e.selection, start: segment?.start_measure_index || 0, end: segment?.end_measure_index_exclusive ?? e.analysis.metrics.measure_count ?? e.parts.find(p => p.id === e.selection[0]).measures, session,
-        saveMarks: async musicxmlMarks => { const current=await store.asset(e.assetId);if(!current)throw new Error('Score unavailable');await store.putAsset({...current,musicxmlMarks}); },
+      const controller = await openEditionScore({
+        id, source: asset, segment, session, store, resolveAsset: ensureScoreAsset,
+        getLibrary: () => library, setLibrary: next => { library = next; },
+        recording: () => mediaCapture?.busy,
+        title: data.works.find(work => work.libraryId === id)?.title ||
+          catalogueRecords(library).find(record => record.piece_id === id)?.display_title,
         onRendered: async () => { const stamp = { sha256: e.sha256, configHash: e.configHash, version: RENDERER_VERSION }; await libraryDownloads.update(id, segmentId ? { segmentRenders: { ...e.segmentRenders, [segmentId]: stamp } } : { render: stamp }); },
         onClose: () => { alreadyClosed = true; scoreViewer = null; if(data.active?.lessonPracticeEventId) void returnToLesson().catch(error=>toast(error.message)); else {render(); updateClock();} },
       });

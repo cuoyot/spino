@@ -11,12 +11,12 @@ import { scoreIcon, printActionButton } from './score-controls.js';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const button = (action, label, id, css = '', attributes = '') => `<button type="button" data-action="${action}" data-id="${esc(id)}" class="${css}" ${attributes}>${label}</button>`;
 
-export function workDetailMarkup(work, { studio, hasScore = false, recordingCount = 0, history = '', totalMs = 0, thumbnailAssetId = work.assetId } = {}) {
+export function workDetailMarkup(work, { studio, hasScore = false, pdfDefault = false, recordingCount = 0, history = '', totalMs = 0, thumbnailAssetId = work.assetId } = {}) {
   const heading = `<h1 class="cp-detail-title" data-detail-title>${esc(work.title)}</h1>${work.composer ? `<p class="muted">${esc(work.composer)}</p>` : ''}`;
   if (work.trashedAt) return `<div class="cp-work-page"><section class="cp-card">${heading}<p>${ui('This work is in trash. Its score, annotations, history and existing plans are preserved.', 'Esta obra está en la papelera. Conserva su partitura, anotaciones, historial y planes.')}</p>${button('restore-work', ui('Restore work', 'Restaurar obra'), work.id, 'primary')}</section>${history}</div>`;
   const scoreAction = hasScore ? 'open-pdf' : work.libraryId ? 'library-detail' : 'attach-pdf';
-  const scoreLabel = hasScore ? work.libraryId ? ui('Open MusicXML score', 'Abrir partitura MusicXML') : ui('Open and annotate PDF', 'Abrir y anotar PDF') : work.libraryId ? ui('View in the library', 'Ver en la biblioteca') : ui('Add PDF', 'Añadir PDF');
-  const scoreHint = work.libraryId ? ui('MusicXML · manual tracking, or follow along with a MIDI keyboard.', 'MusicXML · registro manual o seguimiento con teclado MIDI.') : work.assetId ? ui('Offline PDF and annotations · manual tracking.', 'PDF y anotaciones sin conexión · seguimiento manual.') : '';
+  const scoreLabel = hasScore ? work.libraryId && !pdfDefault ? ui('Open MusicXML score', 'Abrir partitura MusicXML') : ui('Open and annotate PDF', 'Abrir y anotar PDF') : work.libraryId ? ui('View in the library', 'Ver en la biblioteca') : ui('Add PDF', 'Añadir PDF');
+  const scoreHint = work.libraryId && !pdfDefault ? ui('MusicXML · manual tracking, or follow along with a MIDI keyboard.', 'MusicXML · registro manual o seguimiento con teclado MIDI.') : work.assetId || pdfDefault ? ui('Offline PDF and annotations · manual tracking.', 'PDF y anotaciones sin conexión · seguimiento manual.') : '';
   const addedDate=work.addedAt&&Number.isFinite(Date.parse(work.addedAt))?new Date(work.addedAt):null;
   return `<div class="cp-work-page">
     <section class="cp-work-overview">

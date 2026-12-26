@@ -84,6 +84,7 @@ export function createLibraryUI({ getLibrary, setLibrary, store, resolveAsset = 
         } else {
           const processed = previous.sha256 === sha256 && previous.sourceAssetId === sourceAssetId && currentAnalysis(previous) ? previous : await processScoreInBackground(asset, record(id));
           next.executions[id] = { ...previous, ...processed, editions, assetId: asset.id, sourceAssetId, sha256 };
+          if (previous.assetId !== asset.id) delete next.executions[id].framedPDF;
         }
         const existing = await store.asset(asset.id);
         await store.commitLibraryAsset({ ...existing, ...asset }, next); setLibrary(next); dialog.close(); go('library-detail', id);
