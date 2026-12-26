@@ -1,0 +1,50 @@
+{
+  "version": "7.0.1-beta.6",
+  "build": 176,
+  "date": "2026-12-26",
+  "base": "84796366ee96034a1bf80903e1b40b2aa14a9dcb",
+  "appCommit": "7fcde1711dad008d66fcd1a772b3050b95970935",
+  "distribution": "website-beta",
+  "nativeEvidence": {
+    "package": "com.miguecoll.spino.beta",
+    "versionCode": 176,
+    "physicalDeviceAcceptance": false,
+    "replacementInstall": "Android emulator upgraded in place from 175. IndexedDB file checksums before launch, data directory and first installation timestamp matched. The first launch exceeded the am start wait window. The activity finished drawing and was confirmed visible and resumed in the foreground on a follow-up check.",
+    "sameSigningUpgrade": true,
+    "installedSha256": "4f685fc029fbc1f3cdf743c5dcdb691e7a2aa7445e47577841c454922e2fb600",
+    "foreground": true,
+    "bundletoolValidation": true,
+    "targetSdk": 36
+  },
+  "tests": {
+    "packagedFilesVerified": 894,
+    "locales": {
+      "es-ES": 301,
+      "en-US": 284,
+      "ca": 279,
+      "de-DE": 322,
+      "hu-HU": 362
+    },
+    "androidUnit": {
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "debugUnit": {
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "analysisUnit": 21,
+    "compiled": 16,
+    "site": 31,
+    "websiteBrowser": 5
+  },
+  "analysis": {
+    "renderedMelody": "51/51 attacks matched with the expected pitches in the clean monophonic WAV and WebM/Opus render. Estimated 96.1 BPM for audio and 96 BPM for MIDI.",
+    "sampledHanon": "Playback material, no ground truth for accuracy.",
+    "limits": "The pulse is inferred. No score grading. No physical microphone or private notebook recordings used in evaluation."
+  }
+}
