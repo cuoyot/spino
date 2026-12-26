@@ -1,0 +1,38 @@
+{
+  "version": "7.0.1-beta.8",
+  "build": 178,
+  "date": "2026-12-26",
+  "base": "ae61efe15cca2745828bb71d34c12a7ca883f341",
+  "appCommit": "266b7a3d64d3868b4cb0a32c340354ca8e08d220",
+  "distribution": "website-beta and Google Play open testing",
+  "nativeEvidence": {
+    "package": "com.miguecoll.spino.beta",
+    "versionCode": 178,
+    "physicalDeviceAcceptance": false,
+    "replacementInstall": "Updated 177 to 178 on the Android emulator. All 23 IndexedDB files were unchanged before launch. The beta resumed in the foreground.",
+    "apkSHA256": "2027995d0367059b365b5ae5aa8486404f261d5e9fd2f685686fb048f8a77e1e",
+    "certificateMatchesWebsite177": true,
+    "targetSdk": 36,
+    "playPackage": "com.miguecoll.spino",
+    "bundleSHA256": "438dbc8aa62c374a94010407bf555a4d51644a1db703019c0157099a0064bd3d",
+    "uploadKeyMatches177": true
+  },
+  "tests": {
+    "androidUnit": {
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "compiled": 127,
+    "packagedFilesVerified": 896,
+    "locales": {
+      "es-ES": 206,
+      "en-US": 202,
+      "ca": 212,
+      "de-DE": 221,
+      "hu-HU": 209
+    },
+    "toolbar": "Responsive tests covered reading and timed practice, button gaps of at least 4 CSS pixels, leading edge curvature, drag, minimize, playback, per-bar correction and reopening."
+  }
+}

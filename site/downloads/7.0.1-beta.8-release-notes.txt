@@ -1,0 +1,15 @@
+<es-ES>
+Desde la barra flotante del PDF, inicia o pausa el metrónomo y ajusta el tempo. Corrige los pulsos de un compás o repítelo con hasta 8 clics por pulso. Analiza grabaciones de audio y MIDI en tu dispositivo.
+</es-ES>
+<en-US>
+Start, pause and set the tempo of the metronome from the floating PDF toolbar. Adjust beat positions in any bar or loop it with up to 8 clicks per beat. Analyze audio and MIDI recordings on your device.
+</en-US>
+<ca>
+Des de la barra flotant del PDF, engega o pausa el metrònom i ajusta el tempo. Corregeix les pulsacions d’un compàs o repeteix-lo amb fins a 8 clics per pulsació. Analitza gravacions d’àudio i MIDI al dispositiu.
+</ca>
+<de-DE>
+Starte und pausiere das Metronom direkt in der beweglichen PDF-Leiste. Ändere das Tempo, verschiebe Schläge oder wiederhole einen Takt mit bis zu 8 Klicks pro Schlag. Analysiere Audio- und MIDI-Aufnahmen auf deinem Gerät.
+</de-DE>
+<hu-HU>
+A PDF mozgatható eszköztárán vezérelheted a metronómot. Állítsd be a tempót, igazítsd az ütések helyét, vagy ismételj egy ütemet ütésenként akár 8 kattintással. Hang- és MIDI-felvételeidet helyben elemezheted.
+</hu-HU>
