@@ -7,7 +7,8 @@ import { COPY, page } from '../scripts/site/build-site.mjs';
 
 for (const copy of Object.values(COPY)) {
   test('Product navigation, illustrated tour, theme and reading examples · ' + copy.lang, () => {
-    const html = page(copy);
+    // The final site build adds the local consent controller to all sitemap pages.
+    const html = page(copy).replace('</head>', '<script defer src="/web-privacy.js"></script>\n</head>');
     const dir = copy.lang === 'es' ? 'site' : 'site/' + copy.lang;
     assert.equal(html, readFileSync(dir+'/index.html','utf8'));
     const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -21,6 +22,20 @@ for (const copy of Object.values(COPY)) {
       assert.ok(links.includes('#'+name), name);
     }
     assert.ok(links.includes('journal/'));
+    const app = JSON.parse(elements('script').find(el => el.getAttribute('type') === 'application/ld+json').textContent)
+      ['@graph'].find(item => item['@type'] === 'SoftwareApplication');
+    for (const [name, url] of [['YouTube','https://www.youtube.com/@spinoapp'], ['Instagram','https://www.instagram.com/spinoapp/']]) {
+      assert.ok(app.sameAs.includes(url));
+      for (const area of [elements('header')[0], elements('footer')[0]]) {
+        const matches = elements('a',area).filter(a => a.getAttribute('href') === url);
+        assert.equal(matches.length, 1, name);
+        const [link] = matches;
+        assert.equal(link.textContent, name);
+        assert.ok(link.getAttribute('aria-label').includes(name));
+        assert.equal(link.getAttribute('target'), '_blank');
+        assert.equal(link.getAttribute('rel'), 'noopener noreferrer');
+      }
+    }
     const tour = find('features');
     assert.equal(find('gallery').parentNode, tour, 'Old links lead to the tour');
     assert.ok(!links.includes('#gallery'));

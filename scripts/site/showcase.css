@@ -43,6 +43,11 @@ summary::-webkit-details-marker{display:none}
 .masthead .language-options{left:auto;right:0;min-width:164px}
 .masthead .language-options a,.flyout a{padding:8px 12px;border-radius:10px;display:flex;gap:10px}
 .flyout a:hover,.masthead .language-options a:hover{background:var(--bg)}
+.social-links{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.social-links a{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-weight:550;white-space:nowrap}
+.social-links a:hover,.social-links a:focus-visible{color:var(--accent)}
+.flyout .social-links{grid-column:1/-1;border-top:1px solid var(--line);margin-top:5px;padding-top:5px;gap:0;justify-content:space-between;font-size:14px}
+.explore .flyout{min-width:min(268px,90vw)}
 main{min-height:calc(100svh - 163px);overflow-wrap:anywhere}
 main:where(:not(.journal))>*{padding-block:clamp(30px,5vw,70px)}
 @supports selector(main:has(:target)){
@@ -89,6 +94,18 @@ footer.shell{border-top:1px solid var(--line);gap:10px 20px;padding:20px 0 26px;
 footer,footer nav{flex-wrap:wrap}
 footer nav{gap:0 20px}
 footer a{color:inherit;padding-block:10px}
+footer.product-footer{display:grid;grid-template-columns:auto auto auto;gap:6px 20px}
+.product-footer .social-links{color:var(--text)}
+.product-footer nav a{display:flex;align-items:center;min-height:44px}
+@media(max-width:1199px){
+  footer.product-footer{grid-template-columns:1fr auto}
+  .product-footer nav{grid-column:1/-1;grid-row:2}
+}
+@media(max-width:610px){
+  footer.product-footer{grid-template-columns:1fr}
+  .product-footer .social-links{grid-row:1}
+  .product-footer>span{grid-row:3}
+}
 
 /* Detail views */
 .catalogue-section .features,.catalogue-shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:30px}
@@ -178,6 +195,7 @@ figcaption,.catalogue-credit,.catalogue-albeniz{font-size:15px}
 @media(max-height:510px) and (orientation:landscape){
   .masthead nav{height:52px}
   .flyout{width:min(520px,88vw);display:grid;grid-template-columns:1fr 1fr}
+  .flyout .social-links{display:grid;grid-template-columns:1fr 1fr}
   .hero{padding-block:12px;min-height:calc(100svh - 53px)}
   .pitch h1,:lang(hu) .pitch h1{font-size:clamp(36px,5.1vw,48px)}
   .pitch p{font-size:16px;margin:12px 0 14px}

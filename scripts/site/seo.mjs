@@ -2,6 +2,10 @@ import { listing, appleListing, arcadeListing } from './store-links.mjs';
 
 // Shared public URLs keep HTML metadata, language alternates and the sitemap aligned.
 export const ORIGIN = 'https://spinoapp.com';
+export const SOCIAL_PROFILES = {
+  YouTube: 'https://www.youtube.com/@spinoapp',
+  Instagram: 'https://www.instagram.com/spinoapp/',
+};
 export const LANGUAGES = ['es', 'en', 'ca', 'de', 'hu'];
 export const ARCADE_LANGUAGES = ['es','en','ca'];
 // The Apple listing and the Android download may change on different dates.
@@ -66,7 +70,7 @@ export function structuredData(t) {
         image: `${ORIGIN}/img/icon.png`, screenshot: `${ORIGIN}/img/${t.lang}/01-today.png`,
         downloadUrl: `${ORIGIN}/downloads/spino-${STABLE_RELEASE.version}-${STABLE_RELEASE.code}-android.apk`,
         license: 'https://www.gnu.org/licenses/gpl-3.0.html',
-        sameAs: [appleListing, 'https://github.com/cuoyot/spino', listing],
+        sameAs: [appleListing, 'https://github.com/cuoyot/spino', listing, ...Object.values(SOCIAL_PROFILES)],
         featureList: t.features.map(([, title, description]) => `${title}: ${description}`),
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR', url: `${url}#downloads` } },
       { '@type': 'FAQPage', '@id': `${url}#faq`, url: `${url}#faq`, name: t.faqTitle, inLanguage: t.lang,
