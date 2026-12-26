@@ -374,7 +374,7 @@ if(scoreGestureBeta){
  for(const [lang,tag] of [['en','en-US'],['es','es-ES'],['ca','ca'],['de','de-DE'],['hu','hu-HU']])scoreGestureBeta.notes[lang]=text.split('<'+tag+'>')[1].split('</'+tag+'>')[0].trim();
 }
 
-for(const version of ['6.2.4-beta.11','6.2.4-beta.12','6.2.4-beta.13','6.2.4-beta.14','6.2.5','6.2.6','6.2.6-beta.1','6.2.6-beta.2','6.2.6-beta.3','6.3.0-beta.1','6.3.0-beta.2','6.3.0-beta.3','6.3.0-beta.4','6.3.0-beta.5','6.3.0','6.3.1-beta.1','6.3.1-beta.2','6.3.1-beta.3','7.0.0-beta.1','7.0.0-beta.5','7.0.0-beta.6','7.0.0-165','7.0.0-166','7.0.0-167','7.0.0-168','7.0.0-169','7.0.0','7.0.1-beta.1','7.0.1-beta.2','7.0.1-beta.3','7.0.1-beta.4','7.0.1-beta.5','7.0.1-beta.6','7.0.1-beta.7']){
+for(const version of ['6.2.4-beta.11','6.2.4-beta.12','6.2.4-beta.13','6.2.4-beta.14','6.2.5','6.2.6','6.2.6-beta.1','6.2.6-beta.2','6.2.6-beta.3','6.3.0-beta.1','6.3.0-beta.2','6.3.0-beta.3','6.3.0-beta.4','6.3.0-beta.5','6.3.0','6.3.1-beta.1','6.3.1-beta.2','6.3.1-beta.3','7.0.0-beta.1','7.0.0-beta.5','7.0.0-beta.6','7.0.0-165','7.0.0-166','7.0.0-167','7.0.0-168','7.0.0-169','7.0.0','7.0.1-beta.1','7.0.1-beta.2','7.0.1-beta.3','7.0.1-beta.4','7.0.1-beta.5','7.0.1-beta.7']){
  const release=releases.find(item=>item.version===version);
  if(!release)continue;
  const text=await readFile(new URL('../../docs/releases/'+version+'-release-notes.txt',import.meta.url),'utf8');

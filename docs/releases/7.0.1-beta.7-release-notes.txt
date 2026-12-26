@@ -1,15 +1,15 @@
 <es-ES>
-Abre el metrónomo en una partitura PDF. Cada pulso se ilumina bajo el pentagrama o entre los dos del piano. Toca un pulso para empezar ahí, repite un compás y elige hasta 8 clics por pulso. Si la detección falla en un compás, puedes corregir su métrica y la posición de cada pulso. Los cambios se guardan en la vista de la partitura sin modificar el PDF.
+En tus PDF, el metrónomo ilumina cada pulso. Toca uno para empezar ahí, repite el compás o elige hasta 8 clics por pulso. Puedes corregir la métrica y mover pulsos sin modificar el PDF. En Multimedia, abre una grabación de audio o MIDI y pulsa Analizar para revisar tempo, entradas e intensidad y escuchar fragmentos. El análisis es local y conserva el original. En audio, las notas son aproximadas.
 </es-ES>
 <en-US>
-Open the metronome in a PDF score to see each beat light up below the staff or between the two piano staves. Tap a beat to start there, loop a bar and choose up to 8 clicks per beat. If detection is off, adjust the time signature or beat positions for that bar. The score view saves your changes and keeps the original PDF intact.
+In PDF scores the metronome lights up each beat. Tap to start there, loop a bar or choose up to 8 clicks per beat. Correct a bar’s meter or move beats without changing the PDF. In Multimedia, open an audio or MIDI recording and tap Analyze to review tempo, timing and dynamics, then replay a passage. Analysis runs locally and keeps the original. Pitch estimates from audio are approximate.
 </en-US>
 <ca>
-Obre el metrònom en una partitura PDF. Cada pulsació s’il·lumina sota el pentagrama o entre els dos del piano. Toca una pulsació per començar-hi, repeteix un compàs i tria fins a 8 clics per pulsació. Si la detecció falla en un compàs, pots corregir-ne la mètrica i la posició de cada pulsació. Els canvis es desen a la vista de la partitura sense modificar el PDF.
+Als PDF, el metrònom il·lumina cada pulsació. Toca’n una per començar, repeteix el compàs o tria fins a 8 clics per pulsació. Pots corregir el compàs i moure les pulsacions sense modificar el PDF. A Multimèdia, obre una gravació d’àudio o MIDI i toca Analitza per revisar el tempo, les entrades i la intensitat i escoltar fragments. L’anàlisi és local i conserva l’original. En àudio, les notes són aproximades.
 </ca>
 <de-DE>
-Öffne das Metronom in einer PDF-Partitur. Jeder Schlag leuchtet unter dem Notensystem oder beim Klavier zwischen den beiden Systemen auf. Tippe auf einen Schlag, um dort zu beginnen. Wiederhole einen Takt und wähle bis zu 8 Klicks pro Schlag. Bei Erkennungsfehlern kannst du Taktart und Schlagpositionen für einzelne Takte korrigieren. Die Notenansicht speichert deine Änderungen. Die PDF-Datei bleibt unverändert.
+In PDF-Noten leuchtet jeder Schlag des Metronoms auf. Tippe auf einen Schlag, wiederhole einen Takt oder wähle bis zu 8 Klicks pro Schlag. Korrigiere Taktart und Positionen, ohne das PDF zu ändern. Öffne in Multimedia eine Audio- oder MIDI-Aufnahme und tippe auf Analysieren. Prüfe Tempo, Einsätze und Dynamik und höre einzelne Passagen erneut. Die lokale Analyse erhält das Original. Tonhöhen aus Audio sind Schätzungen.
 </de-DE>
 <hu-HU>
-Nyisd meg a metronómot egy PDF-kottában. Az ütések a kottasor alatt, zongorakottában a két sor között villannak fel. Koppints arra az ütésre, ahonnan indulni szeretnél. Ismételj egy ütemet, és állíts be ütésenként akár 8 kattintást. Ha a felismerés pontatlan, ütemenként javíthatod az ütemmutatót és az ütések helyét. A módosításokat a kottanézet menti, az eredeti PDF változatlan marad.
+A PDF-kottában a metronóm minden ütést kiemel. Koppints a kezdő ütésre, ismételj egy ütemet, vagy állíts be ütésenként akár 8 kattintást. Az ütemmutató és az ütések helye a PDF módosítása nélkül javítható. A Multimédia részben nyiss meg egy hang- vagy MIDI-felvételt. Az elemzéssel áttekintheted a tempót, a belépéseket és a dinamikát, és újrahallgathatsz részleteket. Az elemzés helyben fut, az eredeti megmarad. A hangmagasság becslés.
 </hu-HU>
