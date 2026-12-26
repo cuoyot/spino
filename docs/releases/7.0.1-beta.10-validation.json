@@ -1,0 +1,45 @@
+{
+  "version": "7.0.1-beta.10",
+  "build": 180,
+  "date": "2026-12-26",
+  "base": "a88f8fcb2b39fcdd0b3263ff2c33546cfbfcb5f7",
+  "appCommit": "1296e1fab9497fca5b061fc6ff75a76758e15972",
+  "distribution": "website-beta",
+  "nativeEvidence": {
+    "package": "com.miguecoll.spino.beta",
+    "versionCode": 180,
+    "physicalDeviceAcceptance": false,
+    "apkSHA256": "d2533976b3511b8a338b88010c5fee1e6d18e6a3637095a8adcf5932bdac3b6e",
+    "certificateMatchesWebsite178": true,
+    "targetSdk": 36,
+    "bundleSHA256": "a3e8fabd08cae353ea117e610a51a4217f61a5349c52e1d1ac5b28c43837ee00",
+    "uploadKeyMatches178": true,
+    "replacementInstall": "Android emulator updated in place from 178 through local build 179 to 180. IndexedDB file checksums matched before launch. The installation date and data directory were unchanged. The installed APK hash matched the release file and the beta activity resumed in the foreground."
+  },
+  "tests": {
+    "androidUnit": {
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "debugUnit": {
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "unit": 112,
+    "compiledBrowser": 16,
+    "packagedFilesVerified": 901,
+    "locales": {
+      "es-ES": 279,
+      "en-US": 240,
+      "ca": 265,
+      "de-DE": 291,
+      "hu-HU": 303
+    },
+    "performance": "Synthetic exercise, two numbered endings, playback order 1 2 1 3. MIDI and WAV with one changed note, one early and one late attack on visit 2 gave 92/100. Clean MIDI gave 100/100. Saved weekly summaries survived a reload. Five responsive browser sizes. No acoustic piano acceptance. Additional browser test used the actual Audiveris MXL with the synthesized WAV.",
+    "omr": "Audiveris 5.11.0 recovered pitch, onset, duration, staff and playback path in three clean synthetic PDF exercises (74 written notes). The dense example lost all four fingerings. This is a compatibility check only."
+  }
+}
