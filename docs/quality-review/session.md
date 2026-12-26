@@ -1,3 +1,9 @@
+2026-12-26 · SCORE-01 / PRACTICE-05 · [PDF toolbar spacing and curve](captures/session/2026-12-26-pdf-pulses-03/README.md). The responsive browser check covers phone and tablet rotation. Check touch and audio timing on a physical device next.
+
+## 2026-12-26 — PDF metronome toolbar
+
+The [follow-up browser review](captures/session/2026-12-26-pdf-pulses-02/README.md) covers dragging the menu, closing it with Escape, minimizing the practice toolbar during playback and correcting a bar. Check the gaps between Metronome, Play and Record with Miguel on narrow phones. Physical touch and timing checks remain open.
+
 ## 2026-12-26 — PDF beat tracking
 
 The [PDF metronome](captures/session/2026-12-26-pdf-pulses-01/README.md) review covers automatic placement, a selected beat, playback and correction. The browser evidence uses disposable fixtures. Check speaker latency and touch targets on a physical device before native acceptance.

@@ -35,15 +35,24 @@ export function pdfPulses({ modal, paper, getPDF, current, frames, navigate, sta
   layer.setAttribute('preserveAspectRatio', 'none');
   layer.setAttribute('aria-hidden', 'true');
   paper.querySelector('canvas').after(layer);
+  const widget = modal.querySelector('.pdf-widget');
+  const secondary = widget.querySelector('.practice-widget-secondary');
+  const buttons = document.createElement('div');
+  buttons.className = 'pulse-bar';
+  buttons.setAttribute('role', 'group');
+  buttons.setAttribute('aria-label', name);
+  buttons.innerHTML = `
+    <button type="button" data-pulse="toggle" aria-expanded="false" aria-controls="pdf-pulse-panel" aria-label="${name}" title="${name}">${icon}<span></span></button>
+    <button type="button" data-pulse="play" hidden></button>`;
+  // Practice has a fixed four-slot clock row. Its score actions share the same floating surface.
+  if (secondary) secondary.prepend(buttons);
+  else widget.querySelector('[data-pdf=tools]').after(buttons);
+  const [toggle, play] = buttons.children;
   const controls = document.createElement('aside');
   controls.className = 'pdf-metronome';
   controls.setAttribute('aria-label', name);
   controls.innerHTML = `
-    <div class="pulse-bar">
-      <button type="button" data-pulse="toggle" aria-expanded="false" aria-label="${name}" title="${name}">${icon}<span></span></button>
-      <button type="button" data-pulse="play" hidden></button>
-    </div>
-    <div class="pulse-panel" hidden>
+    <div class="pulse-panel" id="pdf-pulse-panel" hidden>
       <div class="pulse-summary"><strong>${name}</strong><output></output></div>
       <div class="pulse-tempo">
         <button type="button" data-pulse="slower" aria-label="${ui('Slower','Más lento')}">−</button>
@@ -72,30 +81,72 @@ export function pdfPulses({ modal, paper, getPDF, current, frames, navigate, sta
     </div>`;
   modal.append(controls);
   const find = key => controls.querySelector('[data-pulse="' + key + '"]');
-  const toggle = find('toggle'), play = find('play'), panel = controls.querySelector('.pulse-panel');
+  const panel = controls.querySelector('.pulse-panel');
   const bpm = controls.querySelector('input[type=number]'), status = controls.querySelector('p');
   const scans = [], pages = [];
   const editor = controls.querySelector('details');
-  function dockEditor() {
-    if (!editor.open || editor.hidden || panel.hidden || !activeRect) return;
-    panel.classList.toggle('pulse-dock-bottom', activeRect.getBoundingClientRect().top < innerHeight / 2);
-  }
-  editor.ontoggle = dockEditor;
-  const resize = new ResizeObserver(dockEditor);
-  resize.observe(paper);
   controls.addEventListener('keydown', event => event.stopPropagation());
   let saving = false;
   let enabled = false, cancel, error = '', track, visible = [], selected, activeRect, tempo = 60;
 
+  function dismiss() {
+    if (panel.hidden) return false;
+    panel.hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
+    if (controls.contains(document.activeElement)) toggle.focus({ preventScroll: true });
+    return true;
+  }
+  function positionPanel() {
+    if (panel.hidden) return;
+    if (widget.classList.contains('score-widget-minimized')) { dismiss(); return; }
+    const bounds = controls.getBoundingClientRect(), box = widget.getBoundingClientRect();
+    const dial = widget.querySelector('.score-timer')?.getBoundingClientRect();
+    const top = Math.min(box.top, dial?.top ?? box.top) - bounds.top;
+    const bottom = box.bottom - bounds.top;
+    const gap = 8, width = panel.offsetWidth;
+    const above = top - gap, below = bounds.height - bottom - gap;
+    const left = box.left - bounds.left - gap - width, right = box.right - bounds.left + gap;
+    const clamp = (n, limit) => Math.max(0, Math.min(n, limit));
+    // Align the outer edges so a toolbar at the side of the score opens into the margin.
+    const edge = box.left + box.right > bounds.left + bounds.right ? box.right - width : box.left;
+    let x = clamp(edge - bounds.left, bounds.width - width);
+    // On short screens, use the space alongside the controls before resorting to scrolling.
+    const beside = Math.max(above, below) < panel.scrollHeight && (left >= 0 || right + width <= bounds.width);
+    if (beside) x = left >= 0 ? left : right;
+    let start = beside || above >= below ? 0 : bottom + gap;
+    let end = beside || below > above ? bounds.height : above;
+    if (editor.open && !editor.hidden && activeRect) {
+      const beat = activeRect.getBoundingClientRect();
+      if (beat.left < bounds.left + x + width && beat.right > bounds.left + x) {
+        // Keep both the beat and the toolbar reachable throughout a correction.
+        const before = beat.top - bounds.top - gap, after = beat.bottom - bounds.top + gap;
+        if (before - start > end - after) end = Math.min(end, before);
+        else start = Math.max(start, after);
+      }
+    }
+    panel.style.maxHeight = Math.max(0, end - start) + 'px';
+    const ideal = beside ? bottom - panel.offsetHeight : above >= below ? end - panel.offsetHeight : start;
+    panel.style.left = x + 'px';
+    panel.style.top = Math.max(start, Math.min(ideal, end - panel.offsetHeight)) + 'px';
+  }
+  const resize = new ResizeObserver(positionPanel);
+  for (const target of [controls, widget, panel, paper]) resize.observe(target);
+  const movement = new MutationObserver(positionPanel);
+  movement.observe(widget, { attributes: true, attributeFilter: ['class', 'style'] });
+  editor.ontoggle = positionPanel;
+  const viewport = modal.querySelector('.pdf-viewport');
+  viewport.addEventListener('scroll', positionPanel);
+
   function update() {
     const start = ui('Start metronome', 'Iniciar metrónomo'), pause = ui('Stop metronome', 'Detener metrónomo');
     toggle.setAttribute('aria-expanded', String(!panel.hidden));
-    toggle.querySelector('span').textContent = enabled ? tempo + ' BPM' : '';
+    toggle.querySelector('span').textContent = enabled ? tempo : '';
+    toggle.title = toggle.ariaLabel = enabled ? name + ' · ' + tempo + ' BPM' : name;
     play.hidden = !enabled;
     play.disabled = !selected || saving;
     play.title = play.ariaLabel = track ? pause : start;
     play.innerHTML = scoreIcon(track ? 'pause' : 'play');
-    controls.dataset.playing = String(!!track);
+    buttons.dataset.playing = String(!!track);
     if (!enabled) return;
     status.textContent = error || (!pages[current().page - 1] ? scanning + ' ' + pages.length + ' / ' + getPDF().numPages : selected ? hint : empty);
     identify();
@@ -115,7 +166,7 @@ export function pdfPulses({ modal, paper, getPDF, current, frames, navigate, sta
     find('reset').disabled = !local || saving;
     find('left').disabled = saving || !moved(-1);
     find('right').disabled = saving || !moved(1);
-    dockEditor();
+    if (editor.open) positionPanel();
   }
   function mapped(i) {
     return mapPulsePage(scans[i], pages[i - 1], find('meter').value, edits.filter(e => e.page === i + 1));
@@ -242,25 +293,27 @@ export function pdfPulses({ modal, paper, getPDF, current, frames, navigate, sta
   }
   function off() {
     enabled = false;
-    panel.hidden = true;
+    dismiss();
     cancel?.();
     cancel = null;
     pause();
     draw();
   }
   toggle.onclick = () => {
-    panel.hidden = !panel.hidden;
+    if (dismiss()) return;
+    panel.hidden = false;
     if (!enabled) {
       enabled = true;
       error = '';
       draw();
       scan();
     } else update();
+    positionPanel();
   };
   find('off').onclick = off;
   play.onclick = () => {
     if (track) pause();
-    else { panel.hidden = true; start(); }
+    else { dismiss(); start(); }
   };
   find('slower').onclick = () => adjust(tempo - 1);
   find('faster').onclick = () => adjust(tempo + 1);
@@ -282,12 +335,13 @@ export function pdfPulses({ modal, paper, getPDF, current, frames, navigate, sta
   document.addEventListener('visibilitychange', suspend);
 
   return {
+    dismiss,
     sync(ready, editing, pending) {
       saving = pending;
       play.disabled = !selected || saving;
       if (enabled) identify();
-      controls.hidden = editing;
-      toggle.disabled = !ready && !enabled;
+      buttons.hidden = editing && !secondary;
+      toggle.disabled = editing || (!ready && !enabled);
       if (editing && enabled) off();
     },
     changeFrame() {
@@ -303,14 +357,16 @@ export function pdfPulses({ modal, paper, getPDF, current, frames, navigate, sta
         if (dx > 6 || dy > Math.max(8, p.h * rect.height * 1.5)) continue;
         if (dx + dy < best) { best = dx + dy; target = p; }
       }
-      if (!target) { panel.hidden = true; update(); return false; }
+      if (!target) { dismiss(); return false; }
       select(target);
       if (track) start();
       return true;
     },
     pause,
     destroy() {
+      movement.disconnect();
       resize.disconnect();
+      viewport.removeEventListener('scroll', positionPanel);
       document.removeEventListener('visibilitychange', suspend);
       cancel?.();
       track?.clock.stop();

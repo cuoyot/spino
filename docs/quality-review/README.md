@@ -1,3 +1,7 @@
+2026-12-26 · SCORE-01 / PRACTICE-05 · [PDF toolbar spacing and curve](captures/session/2026-12-26-pdf-pulses-03/README.md). Review the updated leading corners with Miguel.
+
+2026-12-26 · SCORE-01 / PRACTICE-05 · [PDF metronome in the floating toolbar](captures/session/2026-12-26-pdf-pulses-02/README.md). Responsive browser checks cover the menu, tempo, playback and spacing beside Record. Next, review narrow-phone spacing with Miguel and verify touch targets and latency on physical devices.
+
 2026-12-26 · SCORE-01 / PRACTICE-05 · [PDF metronome](captures/session/2026-12-26-pdf-pulses-01/README.md). Review the spacing and manual beat controls on a phone and tablet. Browser checks cover solo and piano scores, changing meters, practice pause and per-bar recovery. Owner acceptance and physical-device latency remain open.
 
 2026-12-22 · UPDATE-01 — [Sharing in the SPino 7 introduction](captures/profile/2026-12-22-update-7-social-play173-01/README.md). The compiled Android 173 browser checks cover both upgrade paths and 40 first views across five languages. Check a device upgrade separately.

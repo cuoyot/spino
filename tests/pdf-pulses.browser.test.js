@@ -72,16 +72,54 @@ test('PDF pulses scan locally, follow the audio clock, loop a tapped bar and sto
   await evaluate(`(async()=>{
     const {openScore} = await import('/assets/${entry}');
     window.running = false; window.writes = 0;
-    window.reopen = async () => window.viewer = await openScore({asset:{base64:'${source.toString('base64')}',name:'Pulse study',scoreView:window.saved},
+    window.reopen = async (mode = 'practice') => window.viewer = await openScore({asset:{base64:'${source.toString('base64')}',name:'Pulse study',scoreView:window.saved},
       save:async()=>window.writes++, saveView:async view=>{
         if (window.noSpace) throw Error('Storage full');
         window.saved=structuredClone(view);
       },
-      session:{read:()=>({running:window.running, time:'0:00'}), toggle:()=>{window.running=!window.running}, finish:()=>{}}});
+      session:mode === 'reader' ? null : {read:()=>({running:window.running, time:'0:00'}),
+        toggle:()=>{window.running=!window.running}, finish:()=>{}, record:mode === 'record' ? ()=>{} : null}});
     await window.reopen();
   })()`);
   const ready = 'document.querySelector(".pdf-paper").getAttribute("aria-busy")==="false"';
   const active = 'document.querySelector(".pdf-pulses rect.is-current")';
+  const checkToolbar = async () => {
+    const issues = await evaluate(`(() => {
+      const widget = document.querySelector('.pdf-widget'), box = widget.getBoundingClientRect();
+      const panel = document.querySelector('.pulse-panel'), r = panel.getBoundingClientRect();
+      const errors = [];
+      const overlaps = (a,b) => a.right > b.left && a.left < b.right && a.top < b.bottom && a.bottom > b.top;
+      if (!r.height || r.top < 0 || r.left < 0 || r.right > innerWidth || r.bottom > innerHeight ||
+          panel.scrollWidth > panel.clientWidth || overlaps(r,box)) errors.push(['panel', r, box]);
+      for (const id of ['toggle','play']) {
+        const el = widget.querySelector('[data-pulse='+id+']'), b = el?.getBoundingClientRect();
+        if (!b || b.width < 36 || b.height < 44 || b.left < box.left || b.right > box.right ||
+            b.top < box.top || b.bottom > box.bottom) errors.push([id,b,box]);
+      }
+      const actions = [...widget.querySelectorAll('[data-pulse=toggle],[data-pulse=play],[data-pdf=record]')]
+        .map(el => el.getBoundingClientRect());
+      if (widget.classList.contains('practice-widget')) {
+        const style = getComputedStyle(widget.querySelector('[data-pulse=toggle]'));
+        const outer = parseFloat(getComputedStyle(widget).borderTopLeftRadius);
+        const inset = actions[0].left - box.left;
+        if (inset < 5 || [style.borderTopLeftRadius,style.borderBottomLeftRadius].some(r => parseFloat(r) < outer - inset))
+          errors.push(['outer curve',innerWidth,outer,inset,style.borderTopLeftRadius,style.borderBottomLeftRadius]);
+      }
+      for (let i=1; i<actions.length; i++) {
+        const gap = actions[i].left - actions[i-1].right;
+        if (gap < 4) errors.push(['gap',innerWidth,gap]);
+      }
+      const row = [...widget.querySelectorAll('button')].filter(e => e.offsetWidth);
+      for (const el of row) {
+        const b = el.getBoundingClientRect();
+        if (overlaps(r,b) || !el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)))
+          errors.push([el.dataset.pdf || el.dataset.pulse,b]);
+      }
+      if (box.height > 75 || widget.scrollWidth > widget.clientWidth+1) errors.push(['overflow',box]);
+      return JSON.parse(JSON.stringify(errors));
+    })()`);
+    assert.deepEqual(issues,[]);
+  };
   assert.equal(await evaluate('document.querySelectorAll(".pdf-pulses rect").length'),0);
   await tap('[data-pulse=toggle]');
   await wait(active);
@@ -91,8 +129,7 @@ test('PDF pulses scan locally, follow the audio clock, loop a tapped bar and sto
   assert.ok(first > (780-612+32)/780 && first < (780-612+86)/780);
   for (const [w,h] of [[320,568],[390,844],[844,390],[768,1024],[1024,768]]) {
     await resize(w,h); await delay(250); await wait(ready);
-    assert.ok(await evaluate(`(() => {const p=document.querySelector('.pulse-panel'), r=p.getBoundingClientRect();
-      return r.left>=0 && r.right<=innerWidth && r.bottom<=innerHeight && p.scrollWidth<=p.clientWidth})()`));
+    await checkToolbar();
     await screenshot('controls-'+w+'x'+h);
   }
   await evaluate(`for (const [s,v] of [['.pulse-tempo input','240'],['[data-pulse=subdivision]','8']]) {
@@ -170,6 +207,47 @@ test('PDF pulses scan locally, follow the audio clock, loop a tapped bar and sto
   assert.equal(await evaluate('!!saved.pulseEdits'),false);
   assert.equal(await evaluate('window.writes'),0);
   await evaluate('viewer.close()');
+
+  for (const mode of ['reader', 'record']) {
+    await evaluate(`(async()=>{await reopen('${mode}')})()`);
+    await wait(ready);
+    await tap('.pdf-widget [data-pulse=toggle]');
+    await wait(active);
+    for (const [w,h] of [[320,568],[350,680],[360,740],[375,812],[390,844],[402,874],[568,320],[844,390],[768,1024],[1024,768]]) {
+      await resize(w,h); await delay(240); await wait(ready);
+      await checkToolbar();
+      await screenshot(mode+'-'+w+'x'+h);
+    }
+    const grip = await evaluate(`(() => { const r=document.querySelector('[data-pdf=drag]').getBoundingClientRect();
+      return {x:r.x+r.width/2,y:r.y+r.height/2,id:1}; })()`);
+    await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[grip]});
+    await send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:160,y:100,id:1}]});
+    await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await wait('document.querySelector(".pulse-panel").getBoundingClientRect().top > document.querySelector(".pdf-widget").getBoundingClientRect().bottom');
+    await checkToolbar();
+    await screenshot(mode+'-dragged');
+    const panelClosed = 'document.querySelector(".pulse-panel").hidden && document.querySelector("[data-pulse=toggle]").ariaExpanded==="false"';
+    await evaluate('document.querySelector(".pdf-viewer").dispatchEvent(new Event("cancel",{cancelable:true}))');
+    await wait(panelClosed);
+    assert.ok(await evaluate(active+' && document.querySelector(".pdf-viewer").open'));
+    if (mode === 'record') {
+      await tap('[data-pulse=play]');
+      await wait('window.running && document.querySelector(".pdf-pulses.is-playing")');
+      await tap('[data-pulse=toggle]');
+      await wait('!document.querySelector(".pulse-panel").hidden');
+      await click('[data-pdf=drag]');
+      await wait(panelClosed+' && !document.querySelector("[data-pulse=toggle]").offsetWidth');
+      await click('[data-pdf=drag]');
+      await wait('document.querySelector("[data-pulse=play]").offsetWidth && document.querySelector(".pdf-pulses.is-playing")');
+      await tap('[data-pdf=timer]');
+      await wait('!window.running');
+    }
+    await tap('[data-pulse=toggle]');
+    await tap('[data-pdf=tools]');
+    await wait(panelClosed+' && !document.querySelector(".pdf-panel").hidden');
+    assert.equal(await evaluate(count),0);
+    await evaluate('viewer.close()');
+  }
   assert.deepEqual(errors,[]);
 });
 
@@ -199,7 +277,7 @@ test('a PDF imported in Repertoire reopens with its own beat edits after a reloa
   };
   const count = 'document.querySelectorAll(".pdf-pulses rect").length';
   await go();
-  await click('[data-action=add-work]');
+  await click('[data-action=add-work], [data-action=new-work]');
   const pdf = (await rhythmPDF()).toString('base64');
   await evaluate(`(() => {
     const input = document.querySelector('#cp-dialog [name=score]');

@@ -113,7 +113,9 @@ Title, Composer and Stage keep their quiet appearance with larger touch areas. S
 
 ## Follow the beat in a PDF
 
-Open a PDF in reading mode and tap the **Metronome** icon. SPino scans the pages on your device. Each rectangle represents a main beat. Look below a single staff or between the two staves of a piano score. The darker rectangles mark the start of each bar.
+Open a PDF in reading mode and tap **Metronome** on the floating toolbar. SPino scans the pages on your device. Each rectangle represents a main beat. Look below a single staff or between the two staves of a piano score. The darker rectangles mark the start of each bar.
+
+The metronome button shows the tempo. Tap it again or press **Escape** to close the menu and keep the beats visible. Drag the dotted handle to move the toolbar and its menu together. During practice, double-tap the handle to minimize or restore the toolbar while the metronome keeps playing.
 
 Tap a rectangle, choose a tempo and press **Start metronome**. The orange highlight moves with the main beat. For a run of eight 32nd notes in one quarter-note beat, choose **8** under **Clicks per beat**. You still see one rectangle for that beat. Turn on **Repeat bar** to practice the selected measure, or turn off **Sound** to use the lights alone. Pausing practice stops the metronome.
 

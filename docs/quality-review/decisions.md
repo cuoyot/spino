@@ -1,3 +1,9 @@
+2026-12-26 · SCORE-01 / PRACTICE-05 · [PDF toolbar spacing and curve](captures/session/2026-12-26-pdf-pulses-03/README.md). Miguel requested separation and a leading button shape that follows the toolbar. The revised corners await visual acceptance.
+
+## 2026-12-26 — Keep PDF metronome controls together
+
+The [browser proposal](captures/session/2026-12-26-pdf-pulses-02/README.md) puts Metronome, its tempo and Play in the floating score toolbar. The menu follows the toolbar when dragged and can close while the beat guide stays visible. Spacing beside Record and physical-device usability await review.
+
 ## 2026-12-26 — Beat guides in PDF practice
 
 Miguel requested automatic beat detection, rectangles near the staff and smaller gaps on wide measures. He asked whether manual correction would be useful. The [PDF metronome](captures/session/2026-12-26-pdf-pulses-01/README.md) uses local analysis, touch selection, optional subdivisions and saved adjustments for each measure. The proposed layout and precision on unfamiliar scans still need owner review.

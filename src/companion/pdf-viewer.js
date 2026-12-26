@@ -682,6 +682,7 @@ export async function openScore({ asset, title, formats, loadStudy, save, saveVi
   }
   modal.addEventListener('cancel', event => {
     event.preventDefault();
+    if (pulses.dismiss()) return;
     if (textEdit) finishText();
     else if (!running() && (expanded || editing())) void leaveEditing();
     else void close();
