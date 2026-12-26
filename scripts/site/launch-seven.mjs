@@ -7,7 +7,7 @@ const copy = {
     reading: 'Read at your own pace', levels: 'Explore 28 levels and check notes and rhythm separately with MIDI.',
     technique: 'See the scale before you play', scales: 'Follow the notes on the staff and the 3D keyboard, then try them in thirds.',
     detail: 'Look back at your session', time: 'See how much time you spent on each piece and exercise.',
-    beta: 'SPino Beta installs alongside the stable app and has a separate notebook. Analyze a saved audio or MIDI recording on your device. Check changes in tempo and dynamics, then listen to the passage again.'
+    beta: 'SPino Beta installs alongside the stable app and has a separate notebook. The metronome lights up each beat on your PDF score. Move a beat, correct the meter for one bar, loop that bar or choose up to 8 clicks per beat.'
   },
   es: {
     more: 'Descubre la 7', label: 'Novedades de SPino 7', title: 'Tu semana al piano, hecha póster.',
@@ -17,7 +17,7 @@ const copy = {
     reading: 'Lee a tu ritmo', levels: 'Explora 28 niveles y revisa por separado las notas y el ritmo con MIDI.',
     technique: 'Visualiza la escala antes de tocar', scales: 'Sigue las notas en el pentagrama y el teclado 3D. Después, prueba a tocar en terceras.',
     detail: 'Repasa tu sesión', time: 'Descubre cuánto tiempo has dedicado a cada obra y ejercicio.',
-    beta: 'SPino Beta se instala junto a la versión estable y tiene su propio cuaderno. Analiza una grabación de audio o MIDI en tu dispositivo. Revisa los cambios de tempo y dinámica y vuelve a escuchar el pasaje.'
+    beta: 'SPino Beta se instala junto a la versión estable y tiene su propio cuaderno. El metrónomo ilumina cada pulso en el PDF. Mueve los pulsos, corrige la métrica de un compás, repítelo en bucle o elige hasta 8 clics por pulso.'
   },
   ca: {
     more: 'Descobreix la 7', label: 'Novetats de SPino 7', title: 'La teva setmana al piano, feta pòster.',
@@ -27,7 +27,7 @@ const copy = {
     reading: 'Llegeix al teu ritme', levels: 'Explora 28 nivells i revisa per separat les notes i el ritme amb MIDI.',
     technique: 'Visualitza l’escala abans de tocar', scales: 'Segueix les notes al pentagrama i al teclat 3D. Després, prova de tocar en terceres.',
     detail: 'Repassa la sessió', time: 'Descobreix quant de temps has dedicat a cada obra i exercici.',
-    beta: 'SPino Beta s’instal·la al costat de la versió estable i té el seu propi quadern. Analitza una gravació d’àudio o MIDI al dispositiu. Revisa els canvis de tempo i dinàmica i torna a escoltar el passatge.'
+    beta: 'SPino Beta s’instal·la al costat de la versió estable i té el seu propi quadern. El metrònom il·lumina cada pulsació al PDF. Mou les pulsacions, corregeix la mètrica d’un compàs, repeteix-lo en bucle o tria fins a 8 clics per pulsació.'
   },
   de: {
     more: 'SPino 7 entdecken', label: 'Neu in SPino 7', title: 'Deine Woche am Klavier als Poster.',
@@ -37,7 +37,7 @@ const copy = {
     reading: 'Lies in deinem Tempo', levels: 'Entdecke 28 Stufen und überprüfe mit MIDI Töne und Rhythmus getrennt.',
     technique: 'Schau dir die Tonleiter vor dem Spielen an', scales: 'Folge den Noten im Notenbild und auf der 3D-Klaviatur. Probiere dann Terzen aus.',
     detail: 'Blicke auf deine Übungszeit zurück', time: 'Sieh nach, wie viel Zeit du jedem Stück und jeder Übung gewidmet hast.',
-    beta: 'SPino Beta läuft neben der stabilen Version und hat ein eigenes Übungsheft. Analysiere eine gespeicherte Audio- oder MIDI-Aufnahme auf deinem Gerät. Sieh dir Tempo und Dynamik an und hör dir die Stelle noch einmal an.'
+    beta: 'SPino Beta läuft neben der stabilen Version und hat ein eigenes Übungsheft. Das Metronom zeigt jeden Schlag im PDF an. Verschiebe Schläge, korrigiere die Taktart für einen Takt, wiederhole ihn oder wähle bis zu 8 Klicks pro Schlag.'
   },
   hu: {
     more: 'Fedezd fel a SPino 7-et', label: 'A SPino 7 újdonságai', title: 'Egy hét a zongoránál, egy plakáton.',
@@ -47,7 +47,7 @@ const copy = {
     reading: 'Olvass kottát a saját tempódban', levels: 'Fedezz fel 28 szintet, és MIDI-vel ellenőrizd külön a hangokat és a ritmust.',
     technique: 'Nézd meg a skálát játék előtt', scales: 'Kövesd a hangokat a kottában és a 3D-s billentyűzeten, majd próbálj meg tercekben játszani.',
     detail: 'Tekints vissza a gyakorlásodra', time: 'Nézd meg, mennyi időt szántál egy-egy darabra és gyakorlatra.',
-    beta: 'A SPino Beta a stabil verzió mellett fut, saját naplóval. Elemezd a mentett hang- vagy MIDI-felvételeket a készülékeden. Nézd meg, hogyan változik a tempó és a dinamika, majd hallgasd meg újra a részletet.'
+    beta: 'A SPino Beta a stabil verzió mellett fut, saját naplóval. A metronóm minden ütést jelez a PDF-kottán. Mozgasd a jelöléseket, javítsd az ütemmutatót, ismételj egy ütemet, vagy állíts be ütésenként akár 8 kattintást.'
   }
 };
 

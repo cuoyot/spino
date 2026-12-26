@@ -1,0 +1,44 @@
+{
+  "version": "7.0.1-beta.7",
+  "build": 177,
+  "date": "2026-12-26",
+  "base": "7fcde1711dad008d66fcd1a772b3050b95970935",
+  "appCommit": "ae61efe15cca2745828bb71d34c12a7ca883f341",
+  "distribution": "website-beta",
+  "nativeEvidence": {
+    "package": "com.miguecoll.spino.beta",
+    "versionCode": 177,
+    "physicalDeviceAcceptance": false,
+    "replacementInstall": "Updated 176 to 177 on the Android emulator. All original IndexedDB files matched before launch. The beta resumed in the foreground.",
+    "apkSHA256": "ffc0b003ab41ac270e4fc468041153fd311055b0369a27fbaa313d65cf9e637b",
+    "certificateMatchesWebsite175": true,
+    "targetSdk": 36
+  },
+  "tests": {
+    "androidUnit": {
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "compiled": 138,
+    "packagedFilesVerified": 896,
+    "locales": {
+      "es-ES": 354,
+      "en-US": 330,
+      "ca": 365,
+      "de-DE": 414,
+      "hu-HU": 387
+    },
+    "pdf": {
+      "editions": 15,
+      "pages": 66,
+      "systems": 422,
+      "printedIntervals": 1520,
+      "estimatedPulses": 4662,
+      "openingMetersMatched": 15,
+      "interiorBarlinesMatched": 1098,
+      "spotCheck": "28 of 28 manually marked beat starts in ten selected bars within 7 px after calibration at 1660 px page width. This is a tuning sample."
+    }
+  }
+}

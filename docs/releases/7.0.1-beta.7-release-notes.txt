@@ -1,0 +1,15 @@
+<es-ES>
+Abre el metrónomo en una partitura PDF. Cada pulso se ilumina bajo el pentagrama o entre los dos del piano. Toca un pulso para empezar ahí, repite un compás y elige hasta 8 clics por pulso. Si la detección falla en un compás, puedes corregir su métrica y la posición de cada pulso. Los cambios se guardan en la vista de la partitura sin modificar el PDF.
+</es-ES>
+<en-US>
+Open the metronome in a PDF score to see each beat light up below the staff or between the two piano staves. Tap a beat to start there, loop a bar and choose up to 8 clicks per beat. If detection is off, adjust the time signature or beat positions for that bar. The score view saves your changes and keeps the original PDF intact.
+</en-US>
+<ca>
+Obre el metrònom en una partitura PDF. Cada pulsació s’il·lumina sota el pentagrama o entre els dos del piano. Toca una pulsació per començar-hi, repeteix un compàs i tria fins a 8 clics per pulsació. Si la detecció falla en un compàs, pots corregir-ne la mètrica i la posició de cada pulsació. Els canvis es desen a la vista de la partitura sense modificar el PDF.
+</ca>
+<de-DE>
+Öffne das Metronom in einer PDF-Partitur. Jeder Schlag leuchtet unter dem Notensystem oder beim Klavier zwischen den beiden Systemen auf. Tippe auf einen Schlag, um dort zu beginnen. Wiederhole einen Takt und wähle bis zu 8 Klicks pro Schlag. Bei Erkennungsfehlern kannst du Taktart und Schlagpositionen für einzelne Takte korrigieren. Die Notenansicht speichert deine Änderungen. Die PDF-Datei bleibt unverändert.
+</de-DE>
+<hu-HU>
+Nyisd meg a metronómot egy PDF-kottában. Az ütések a kottasor alatt, zongorakottában a két sor között villannak fel. Koppints arra az ütésre, ahonnan indulni szeretnél. Ismételj egy ütemet, és állíts be ütésenként akár 8 kattintást. Ha a felismerés pontatlan, ütemenként javíthatod az ütemmutatót és az ütések helyét. A módosításokat a kottanézet menti, az eredeti PDF változatlan marad.
+</hu-HU>
