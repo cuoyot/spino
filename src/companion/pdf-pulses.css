@@ -6,14 +6,20 @@
   opacity: .68;
 }
 .pdf-pulses rect[data-beat="1"] { fill: #53b8c2; }
-.pdf-pulses rect.is-current {
+.pdf-pulses:not(.has-highlight) rect.is-current {
   opacity: 1; fill: #ffba22; stroke: #813709; stroke-width: 1px;
   transform-origin: center; transform-box: fill-box; transform: scaleY(1.35);
 }
-.pdf-pulses.is-playing rect.is-current {
+.pdf-pulses.is-playing:not(.has-highlight) rect.is-current {
   fill: #ff811a; stroke: #903304; transform: scaleY(1.55);
   filter: drop-shadow(0 0 2px #ffa318);
 }
+.pdf-pulse-highlight {
+  position: absolute; top: 0; left: 0; transform-origin: 0 0; pointer-events: none;
+  box-sizing: border-box; border-radius: 2px; background: #ff811a; mix-blend-mode: multiply;
+  box-shadow: inset 0 0 0 1px #903304, 0 0 3px #ffa318;
+}
+.pdf-paper[aria-busy=true] .pdf-pulse-highlight, .pdf-pulse-highlight[hidden] { display: none; }
 .pdf-editor:has(.pulse-bar) { --pulse-gap: 6px; }
 @media (max-width: 350px) {
   .pdf-editor:has(.pulse-bar) { --pulse-gap: 4px; }
@@ -23,10 +29,26 @@
   display: grid; place-content: center; width: 44px; height: 44px; padding: 0;
   background: transparent; border-color: transparent; border-radius: 11px;
 }
-.pdf-editor .pulse-bar span:empty { display: none; }
-.pdf-editor .pulse-bar span { font: 700 11px/1.1 system-ui; font-variant-numeric: tabular-nums; color: #a7e8ee; }
+.pdf-viewer .pulse-mark:not([hidden]) { display: inline-flex; align-items: center; justify-content: center; }
+.pdf-viewer .pulse-bar .pulse-mark {
+  font: 700 11px/1 system-ui; font-variant-numeric: tabular-nums; color: #a7e8ee;
+}
+.pdf-viewer .pdf-editor .pulse-bar .pulse-mark svg {
+  width: auto; height: 15px; margin: 0 1px 0 0; flex: none;
+}
+.pdf-viewer .pdf-editor .pulse-bar [data-pulse=toggle]:has(.pulse-mark:not([hidden])) > svg { height: 20px; }
+@media (max-width: 379px) {
+  .pdf-viewer .pulse-bar .pulse-mark { font-size: 10px; }
+}
+@media (max-width: 359px) {
+  .pdf-viewer .pulse-bar .pulse-mark { letter-spacing: -.3px; }
+  .pdf-viewer .pdf-editor .pulse-bar .pulse-mark svg { height: 14px; margin: 0; }
+}
 .pdf-viewer .pdf-editor .pulse-bar [aria-expanded=true] { color: #a7e8ee; background: #21475b; }
-.pdf-viewer .pdf-editor .pulse-bar [data-pulse=play] { background: #087c75; color: white; }
+.pdf-viewer .pdf-editor .pulse-bar [data-pulse=play] {
+  background: #087c75; color: white; font: 800 24px/1 system-ui; font-variant-numeric: tabular-nums;
+  touch-action: none; -webkit-touch-callout: none; user-select: none;
+}
 .pdf-viewer .pdf-editor .pulse-bar[data-playing=true] [data-pulse=play] { background: #a34916; }
 .pdf-editor .practice-widget-secondary .pulse-bar { order: 0; }
 /* Follow the outer curve of the practice toolbar on its leading button. */
@@ -101,10 +123,12 @@
 .pulse-summary output { color: #b4eeee; text-align: right; font-size: 12px; }
 .pulse-tempo { margin: 10px 0; padding: 3px; background: #081426; border-radius: 12px; }
 .pdf-metronome .pulse-tempo button { border-color: transparent; font-size: 22px; padding: 0; }
-.pdf-metronome .pulse-tempo label { display: flex; flex-direction: row; align-items: baseline; color: #bfcee0; gap: 4px; font-size: 12px; }
+.pdf-metronome .pulse-tempo label { display: flex; flex-direction: row; align-items: center; gap: 5px; }
+.pdf-metronome .pulse-tempo .pulse-mark { gap: 6px; color: #deeafc; font: 600 21px/1 system-ui; }
+.pdf-metronome .pulse-tempo .pulse-mark svg { height: 28px; width: auto; }
 .pdf-metronome .pulse-tempo input {
   font: 700 25px/1.1 system-ui; width: 3ch; height: 44px; margin: 0; padding: 0; border: 0;
-  background: transparent; color: white; text-align: right; appearance: textfield;
+  background: transparent; color: white; text-align: center; appearance: textfield;
 }
 .pulse-tempo input::-webkit-inner-spin-button { appearance: none; }
 .pulse-settings { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
@@ -117,7 +141,7 @@
 .pdf-metronome input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color: #7ae9d5; }
 .pdf-metronome p { line-height: 1.35; margin: 0 0 8px; color: #c5d9f6; font-size: 12px; }
 .pdf-metronome [data-pulse=off] { width: 100%; min-height: 44px; border-color: #536781; }
-@media print { .pdf-metronome, .pdf-pulses, .pdf-editor .pulse-bar { display: none; } }
+@media print { .pdf-metronome, .pdf-pulses, .pdf-pulse-highlight, .pdf-editor .pulse-bar { display: none; } }
 .pdf-metronome .pulse-edit { margin-bottom: 8px; border-block: 1px solid #536781; }
 .pdf-metronome .pulse-edit summary { line-height: 44px; cursor: pointer; color: #a7e8ee; }
 .pdf-metronome .pulse-nudge { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }

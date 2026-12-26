@@ -15,14 +15,14 @@ const glyphs = {
   '♪': '.........# .........# .........# .........# .........# .........# ....###### ..######## .######### #########. .#######.. ..####....',
 };
 
-function example(bars, paired = false) {
+function example(bars, paired = false, font = glyphs) {
   const width = bars.at(-1) + 10, height = 220, space = 12;
   const ink = new Uint8Array(width * height);
   const staves = (paired ? [10, 138] : [10]).map(top => ({
     top, bottom: top + 4 * space, space, left: bars[0], right: bars.at(-1),
   }));
   function stamp(word, center, top) {
-    const rows = [...word].map(digit => glyphs[digit].split(' '));
+    const rows = [...word].map(digit => font[digit].split(' '));
     for (let y = 0; y < 24; y++) {
       const row = rows.map(mask => mask[y >> 1]).join('.');
       const offset = (top + y) * width + center - row.length;
@@ -86,6 +86,17 @@ test('compound and irregular signatures can use a wide, centered numerator', () 
   score.add(240, '12/8');
   score.add(450, '11/8');
   assert.deepEqual(score.read().map(({ numerator, denominator }) => [numerator, denominator]), [[6, 8], [12, 8], [11, 8]]);
+});
+
+test('narrow engraved eights with two upright loops are recognized across meter changes', () => {
+  const score = example([10, 200, 400], true, {
+    ...glyphs,
+    3: '..####.. .######. ###..### .##..### .##..### ...####. .....### .##..### ###..### ###..### .######. ..####..',
+    8: '..####.. .######. ###..### ###..### .##..##. .######. .######. ###..### ###..### ###..### .######. ..####..',
+  });
+  score.add(80, '3/8');
+  score.add(240, '6/8');
+  assert.deepEqual(score.read().map(({ numerator, denominator }) => [numerator, denominator]), [[3, 8], [6, 8]]);
 });
 
 test('bars, accidentals, noteheads and isolated digits do not signal a meter change', () => {

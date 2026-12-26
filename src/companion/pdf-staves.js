@@ -56,7 +56,14 @@ function horizontalLines({ width, height, ink }) {
     let start = y, end = y;
     while (counts[start - 1] >= .85 * counts[y]) start--;
     while (counts[end + 1] >= .85 * counts[y]) end++;
-    if (end - start < width / 180 + 1) lines.push({ y: (start + end) / 2, strength: counts[y] });
+    if (end - start < width / 180 + 1) {
+      // A smudged line can have two peaks closer than the minimum staff
+      // spacing. Keep the stronger one so the other hand is not lost.
+      const row = { y: (start + end) / 2, strength: counts[y] };
+      const previous = lines.at(-1);
+      if (!previous || row.y - previous.y >= Math.max(4, width / 400)) lines.push(row);
+      else if (row.strength > previous.strength) lines[lines.length - 1] = row;
+    }
     y = end;
   }
   return lines;
@@ -78,7 +85,9 @@ function staffBounds({ width, ink }, top, bottom) {
     if (lines >= 3) {
       count++;
       if (++run >= Math.max(3, space * .7)) {
-        left ??= x - run + 1;
+        // A heavy piano brace can cross three sampled rows on only one
+        // staff. Require a longer run at the start to skip that isolated ink.
+        if (run >= 1.25 * space) left ??= x - run + 1;
         right = x;
       }
     } else run = 0;
@@ -145,9 +154,26 @@ function connectors(image, upper, lower) {
   const { space, left, right } = upper;
   if (Math.abs(lower.left - left) > space || Math.abs(lower.right - right) > space ||
     Math.abs(lower.space - space) > .2 * space || lower.top - upper.bottom > 26 * space) return [];
-  return strokes(image, { top: upper.bottom, bottom: lower.top, left, right })
+  // A small gap after the opening stroke can make the staff lines start
+  // slightly to its right on an old print.
+  const start = Math.max(0, Math.min(left, lower.left) - Math.floor(space * .5));
+  const links = strokes(image, { top: upper.bottom, bottom: lower.top, left: start, right })
     .filter(({ x }) => x <= left + .65 * space || [upper, lower].every(staff =>
       staff.lines.some(line => Math.abs(x - line.x) < .3 * space)));
+  if (links.length) return links;
+  // A warped page can shift the opening stroke sideways by a few pixels.
+  // Only allow this tolerance at the margin, never on interior stems.
+  const radius = Math.max(1, Math.round(space * .12));
+  const first = Math.ceil(upper.bottom), last = Math.floor(lower.top);
+  for (let x = Math.max(radius, start); x <= left + .65 * space; x++) {
+    let hits = 0;
+    for (let y = first; y <= last; y++) {
+      const i = y * image.width + x;
+      for (let j = i - radius; j <= i + radius; j++) if (image.ink[j]) { hits++; break; }
+    }
+    if (hits >= (last - first + 1) * .95) return [{ x }];
+  }
+  return [];
 }
 
 function barlines(image, upper, lower, links) {

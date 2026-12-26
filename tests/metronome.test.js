@@ -80,3 +80,92 @@ test('PDF bar loop retains accents and phase during tempo and subdivision change
   assert.deepEqual(beats.map(b => b.beat), [1,0,1,0]);
   assert.deepEqual(beats.map(b => b.index), [0,1,2,3]);
 });
+
+function render({node, scope}, frames) {
+  const audio = new Float32Array(frames);
+  for (let offset = 0; offset < frames; offset += 128) {
+    const out = audio.subarray(offset, offset + 128);
+    node.process([], [[out]]);
+    scope.currentFrame += out.length;
+  }
+  return audio;
+}
+
+test('PDF count-in plays four whole clicks once before subdivided loops, or stays silent at zero volume', () => {
+  for (const volume of [0, 1]) {
+    const player = processor(48000), {node, scope, beats} = player;
+    node.port.onmessage({data: {startNow: true, countIn: 4, bpm: 120, pattern: [1,0], subdivision: 8, loop: true, volume}});
+    scope.currentFrame = 8832;
+    const audio = render(player, 8 * 24000);
+    assert.deepEqual(beats.slice(0, 4).map(b => b.countIn), [4,3,2,1]);
+    assert.deepEqual(beats.slice(4).map(b => b.index), [0,1,2,3]);
+    assert.deepEqual(beats.slice(4).map(b => b.beat), [1,0,1,0]);
+    for (let i = 0; i < 8; i++) {
+      assert.equal(beats[i].time, (8832 + i * 24000) / 48000);
+      for (let j = 0; j < 8; j++) {
+        const start = i * 24000 + j * 3000;
+        const audible = audio.subarray(start, start + 3000).some(v => v !== 0);
+        assert.equal(audible, volume > 0 && (i >= 4 || j === 0));
+      }
+    }
+  }
+});
+
+test('PDF count-in keeps the next beat on time when adjusting tempo and appending music', () => {
+  const player = processor(48000), {node, beats} = player;
+  node.port.onmessage({data: {startNow: true, countIn: 4, bpm: 120, pattern: [0], subdivision: 8}});
+  render(player, 12000);
+  node.port.onmessage({data: {settings: {bpm: 60, subdivision: 2, volume: 1}}});
+  node.port.onmessage({data: {appendBeats: [1]}});
+  render(player, 6 * 48000);
+  assert.equal(beats.pop().ended, true);
+  assert.deepEqual(beats.map(b => b.time), [0,.5,1.5,2.5,3.5,4.5]);
+  assert.deepEqual(beats.map(b => b.countIn ?? b.index), [4,3,2,1,0,1]);
+  assert.equal(beats[4].step, 0);
+});
+
+test('choosing a new loop during the PDF count-in keeps the original four ticks', () => {
+  const player = processor(48000), {node, beats} = player;
+  node.port.onmessage({data: {startNow: true, countIn: 4, bpm: 120, pattern: [0,1]}});
+  render(player, 36000);
+  node.port.onmessage({data: {settings: {bpm: 120, subdivision: 8, volume: 1, pattern: [2,0], loop: true}}});
+  render(player, 132000);
+  assert.deepEqual(beats.map(b => b.time), [0,.5,1,1.5,2,2.5,3]);
+  assert.deepEqual(beats.slice(0,4).map(b => b.countIn), [4,3,2,1]);
+  assert.deepEqual(beats.slice(4).map(b => b.beat), [2,0,2]);
+});
+
+test('stopping a PDF count-in clears the active click and cancels playback', () => {
+  const player = processor(48000), {node, beats} = player;
+  node.port.onmessage({data: {startNow: true, countIn: 4, bpm: 120, pattern: [0]}});
+  assert.ok(render(player, 128).some(v => v !== 0));
+  node.port.onmessage({data: null});
+  assert.ok(render(player, 3 * 48000).every(v => v === 0));
+  assert.deepEqual(beats.map(b => b.countIn), [4]);
+});
+
+test('PDF 3/8 at 136 BPM keeps three beats per bar with one or two clicks per beat', () => {
+  const rate = 48000, framesPerBeat = rate * 60 / 136;
+  for (const subdivision of [1, 2]) {
+    const player = processor(rate), {node, beats} = player;
+    node.port.onmessage({data: {startNow: true, countIn: 4, bpm: 136, pattern: [0,1,2], subdivision, loop: true}});
+    const audio = render(player, Math.round(7 * framesPerBeat) + 128);
+    assert.deepEqual(beats.slice(0, 4).map(b => b.countIn), [4,3,2,1]);
+    assert.deepEqual(beats.slice(4).map(b => b.beat), [0,1,2,0]);
+    assert.ok(Math.abs(beats[7].time - beats[4].time - 180 / 136) <= 1 / rate);
+
+    // Detect separate click attacks in the samples, including unreported subdivisions.
+    const attacks = [];
+    let lastLoud = -rate;
+    for (let frame = 0; frame < audio.length; frame++) {
+      if (Math.abs(audio[frame]) < .01) continue;
+      if (frame - lastLoud > rate * .005) attacks.push(frame);
+      lastLoud = frame;
+    }
+    assert.equal(attacks.length, 4 + 3 * subdivision + 1);
+    attacks.forEach((frame, i) => {
+      const beat = i < 4 ? i : 4 + (i - 4) / subdivision;
+      assert.ok(Math.abs(frame - Math.round(beat * framesPerBeat)) <= 1, `Unexpected click time at beat ${beat}`);
+    });
+  }
+});

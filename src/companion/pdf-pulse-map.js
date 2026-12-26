@@ -1,7 +1,15 @@
-// BPM counts the main beats. Three eighths form a beat in compound time.
+// The tempo mark and the beat guide use the same grouping in compound time.
+const compound = (n, d) => d >= 8 && n >= 6 && n % 3 === 0;
+
+export function beatUnit(meter) {
+  const [n, d] = meter.split('/').map(Number);
+  if (compound(n, d)) return 'dotted-quarter';
+  return d === 2 ? 'half' : d === 8 ? 'eighth' : 'quarter';
+}
+
 export function beatCount(meter) {
   const [n, d] = meter.split('/').map(Number);
-  return d >= 8 && n >= 6 && n % 3 === 0 ? n / 3 : n;
+  return compound(n, d) ? n / 3 : n;
 }
 
 function guidePositions({ first, right, events, hands, space, groups }, signature) {

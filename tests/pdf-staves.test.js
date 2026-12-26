@@ -66,6 +66,45 @@ test('staves linked only at the left share their matching barlines', () => {
   assert.deepEqual(detectSystems(score).map(s => s.bars), [[20, 270, 580]]);
 });
 
+test('heavy brace ink on either or both piano staves does not shift the opening bar', () => {
+  for (const smudges of [[50], [145], [50, 145]]) {
+    const score = page();
+    for (const y of [50, 145]) {
+      score.staff(y, 50);
+      for (const x of [180, 418]) score.mark(x, y, 1, 41);
+    }
+    // The outer arch touches three lines but never reaches the staff.
+    for (const y of smudges) score.mark(32, y + 10, 10, 21);
+    score.mark(50, 50, 1, 136);
+    const systems = detectSystems(score);
+    assert.deepEqual(systems.map(s => s.bars), [[50, 180, 418, 580]]);
+    assert.deepEqual(systems[0].staves.map(s => s.left), [50, 50]);
+  }
+});
+
+test('a narrow loss of ink after the piano connector is tolerated without joining unconnected lines', () => {
+  const score = page();
+  for (const y of [50, 145, 240]) {
+    score.staff(y, 53);
+    score.mark(200, y, 1, 41);
+  }
+  score.mark(50, 50, 1, 136);
+  assert.deepEqual(detectSystems(score).map(s => s.staves.length), [2, 1]);
+});
+
+test('a doubled staff line and a slightly sloping opening stroke preserve both hands', () => {
+  const score = page();
+  for (const y of [50, 145]) {
+    score.staff(y);
+    score.mark(310, y, 1, 41);
+  }
+  score.mark(20, 167, 450, 1);
+  score.mark(20, 50, 1, 60);
+  score.mark(21, 110, 1, 20);
+  score.mark(22, 130, 1, 56);
+  assert.deepEqual(detectSystems(score).map(s => s.bars), [[20, 310, 580]]);
+});
+
 test('skew is a signed pixel slope and horizontal or empty pages stay level', () => {
   const score = page();
   assert.equal(estimateSkew(score), 0);

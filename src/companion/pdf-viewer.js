@@ -116,8 +116,16 @@ export async function openScore({ asset, title, formats, loadStudy, save, saveVi
     current: () => ({ page, section: activeSection() }),
     frames: () => frames().map(([p, i]) => ({ page: p, index: i,
       section: orientation === 'landscape' ? pageSections(p)[i] : null })),
-    navigate(target) {
-      const frame = captureFrame();
+    navigate(target, focus) {
+      const frame = { ...captureFrame() };
+      if (focus) {
+        frame.centerX = focus.x;
+        frame.centerY = focus.y;
+        if (page === target.page && sectionIndex === target.index) {
+          applyFrame(frame);
+          return;
+        }
+      }
       page = target.page; sectionIndex = target.index;
       void renderPage(frame);
     },
@@ -725,6 +733,7 @@ export async function openScore({ asset, title, formats, loadStudy, save, saveVi
       if (editing() && action === 'timer') { await leaveEditing({ resume: false }); return; }
       if (action === 'record') { session?.record?.(); return; }
       if (action === 'finish' && session?.finish) {
+        pulses.pause();
         if (running()) { await session.toggle(); updateTimer(); }
         if (await session.beforeFinish?.() === false) return;
         if (await close()) await session.finish();

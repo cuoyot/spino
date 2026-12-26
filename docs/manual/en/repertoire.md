@@ -115,10 +115,16 @@ Title, Composer and Stage keep their quiet appearance with larger touch areas. S
 
 Open a PDF in reading mode and tap **Metronome** on the floating toolbar. SPino scans the pages on your device. Each rectangle represents a main beat. Look below a single staff or between the two staves of a piano score. The darker rectangles mark the start of each bar.
 
-The metronome button shows the tempo. Tap it again or press **Escape** to close the menu and keep the beats visible. Drag the dotted handle to move the toolbar and its menu together. During practice, double-tap the handle to minimize or restore the toolbar while the metronome keeps playing.
+The menu and toolbar show a note followed by **=** and the tempo. In the menu, type a number or tap **+** or **−**. Tap **Metronome** again or press **Escape** to close the menu and keep the beats visible. Drag the dotted handle to move the toolbar and its menu together. During practice, double-tap the handle to minimize or restore the toolbar while the metronome keeps playing.
 
-Tap a rectangle, choose a tempo and press **Start metronome**. The orange highlight moves with the main beat. For a run of eight 32nd notes in one quarter-note beat, choose **8** under **Clicks per beat**. You still see one rectangle for that beat. Turn on **Repeat bar** to practice the selected measure, or turn off **Sound** to use the lights alone. Pausing practice stops the metronome.
+The note shows what counts as one beat. In 3/8, a tempo of 138 means 138 eighth notes per minute. Changing the meter updates the note and keeps the number.
 
-Keep **All bars** on **Auto** for time changes. In compound time, 6/8 has two main beats, 9/8 has three and 12/8 has four. If the opening meter is unreadable, the guide starts with an estimated 4/4. The guide can misread pickups, dense music, missing barlines and uneven scans.
+Tap a rectangle and tap **Play** to start there. To start from the first playable beat of the PDF, hold **Play** for just over half a second. You can release it when the countdown appears.
+
+The button counts **4, 3, 2, 1** at your chosen tempo. Tap it again to cancel. A paused practice timer starts when the count ends. A running timer keeps going. Turn off **Sound** for a silent countdown and visual beats.
+
+The orange highlight moves with each main beat. **Clicks per beat** subdivides the beat without changing the tempo. Extra clicks begin after the count. For a run of eight 32nd notes in one quarter-note beat, choose **8** under **Clicks per beat**. You still see one rectangle for that beat. **Repeat bar** loops the selected measure without counting in again. Pausing practice stops the metronome.
+
+Keep **All bars** on **Auto** for time changes. The beat is a quarter note in 2/4, 3/4 and 4/4, an eighth note in 2/8, 3/8 and 4/8, and a half note in 2/2 and 3/2. Count dotted quarter notes in 6/8 (two beats), 9/8 (three) and 12/8 (four). If the opening meter is unreadable, the guide starts with an estimated 4/4. The guide can misread pickups, dense music, missing barlines and uneven scans.
 
 To correct one measure, stop the metronome, tap its rectangle and open **Adjust bar**. Set the meter first, then select a beat and use the arrows to move its start. The correction stays with that PDF in your notebook. **Reset bar** removes the local correction. Neither action changes the original PDF or your annotations. **Hide beats** removes the overlay from the screen.

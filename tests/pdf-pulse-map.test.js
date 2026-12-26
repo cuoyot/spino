@@ -1,11 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mapPulsePage, frameBeats, beatCount, moveBeat } from '../src/companion/pdf-pulse-map.js';
-import { validateScoreView } from '../src/companion/score-view.js';
+import { mapPulsePage, frameBeats, beatCount, beatUnit, moveBeat } from '../src/companion/pdf-pulse-map.js';
+import { pulseMeters, validateScoreView } from '../src/companion/score-view.js';
 import { scanPulsePage } from '../src/companion/pdf-pulse-scan.js';
 
 const measure = { left: 20, first: 80, right: 480, space: 10, y: 120, events: [], hands: [], groups: [] };
 const page = (...items) => ({ width: 1000, height: 1250, skew: 0, measures: items.map(item => ({ ...measure, ...item })) });
+
+test('tempo marks use the same pulse unit as the guide in every supported meter', () => {
+  const meters = {
+    quarter: ['1/4','2/4','3/4','4/4','5/4','6/4'],
+    eighth: ['1/8','2/8','3/8','4/8','5/8','7/8'],
+    'dotted-quarter': ['6/8','9/8','12/8'],
+    half: ['2/2','3/2'],
+  };
+  assert.deepEqual(Object.values(meters).flat().sort(), [...pulseMeters].sort());
+  for (const [unit, signatures] of Object.entries(meters)) {
+    for (const signature of signatures) {
+      assert.equal(beatUnit(signature), unit);
+      assert.equal(beatCount(signature), parseInt(signature, 10) / (unit === 'dotted-quarter' ? 3 : 1));
+    }
+  }
+});
 
 test('bar widths, silent spans and first events determine positions independently', () => {
   const { beats } = mapPulsePage(page({ meter: '4/4' }, { left: 480, first: 500, right: 700 }, { left: 700, first: 750, right: 950, meter: '2/4' }));

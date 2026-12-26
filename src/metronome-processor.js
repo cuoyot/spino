@@ -12,6 +12,10 @@ class MetronomeProcessor extends AudioWorkletProcessor {
       }
       if (data?.settings) {
         if (!this.config?.pattern) return;
+        if (data.settings.pattern) {
+          this.config.pattern = data.settings.pattern;
+          this.config.loop = data.settings.loop;
+        }
         this.config.volume = data.settings.volume;
         this.settings = data.settings;
         return;
@@ -30,8 +34,11 @@ class MetronomeProcessor extends AudioWorkletProcessor {
     const out = outputs[0][0], c = this.config;
     if (!c) return true;
     if (this.pending) {
-      if (c.startNow) { c.origin = currentFrame / sampleRate; this.step = 0; }
-      else this.step = Math.max(c.firstStep || 0, Math.ceil((currentFrame - c.origin * sampleRate) / this.period));
+      if (c.startNow) {
+        // Reserve negative steps for the PDF lead-in so loops start at step 0.
+        this.step = c.pattern && c.countIn ? -c.countIn * (c.subdivision || 1) : 0;
+        c.origin = (currentFrame - this.step * this.period) / sampleRate;
+      } else this.step = Math.max(c.firstStep || 0, Math.ceil((currentFrame - c.origin * sampleRate) / this.period));
       this.pending = false;
     }
     // A resumed audio device may advance its frame clock between render calls.
@@ -47,11 +54,15 @@ class MetronomeProcessor extends AudioWorkletProcessor {
           this.port.postMessage({ ended: true });
           break;
         }
-        const beat = c.pattern ? c.pattern[index % c.pattern.length] : ((index % c.beats) + c.beats) % c.beats;
         const main = step % subdivision === 0;
-        const accent = beat === 0 && main;
-        if (c.enabled !== false || step < 0) this.voice = {frame, frequency: accent ? 1600 : 1000, gain: c.pattern && !main ? .4 : 1};
-        if (!c.pattern || main) this.port.postMessage({step, beat, index, accent, time: frame / sampleRate});
+        const counting = c.pattern && step < 0;
+        if (!counting || main) {
+          const beat = counting ? c.countIn + index : c.pattern ? c.pattern[index % c.pattern.length] : ((index % c.beats) + c.beats) % c.beats;
+          const accent = beat === 0 && main;
+          if (c.enabled !== false || step < 0) this.voice = {frame, frequency: accent ? 1600 : 1000, gain: c.pattern && !main ? .4 : 1};
+          if (counting) this.port.postMessage({countIn: -index, time: frame / sampleRate});
+          else if (!c.pattern || main) this.port.postMessage({step, beat, index, accent, time: frame / sampleRate});
+        }
         if (main && this.settings) {
           // Change tempo on this boundary, preserving the beat and page index.
           const next = this.settings;

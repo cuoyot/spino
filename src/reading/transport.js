@@ -1,6 +1,6 @@
 // The same attack and sustained body on every beat. Only the tail changes
 // pitch on a downbeat, at a shared zero crossing, without a volume boost.
-function pulse(rate, accent) {
+export function pulse(rate, accent) {
   const pcm = new Float32Array(Math.round(rate * .080));
   for (let i = 0; i < pcm.length; i++) {
     const t = i / rate;

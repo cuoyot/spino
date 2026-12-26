@@ -54,9 +54,10 @@ test('PDF pulses scan locally, follow the audio clock, loop a tapped bar and sto
   }
   const resize = (width, height) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
   const click = selector => evaluate(`document.querySelector('${selector}').click()`);
-  async function tap(selector) {
+  async function tap(selector, holdMs = 0) {
     const {x, y} = await evaluate(`(() => {const r=document.querySelector('${selector}').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
     await send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[{x,y,id:1}] });
+    if (holdMs) await delay(holdMs);
     await send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] });
   }
   const screenshot = async label => {
@@ -78,16 +79,46 @@ test('PDF pulses scan locally, follow the audio clock, loop a tapped bar and sto
         window.saved=structuredClone(view);
       },
       session:mode === 'reader' ? null : {read:()=>({running:window.running, time:'0:00'}),
-        toggle:()=>{window.running=!window.running}, finish:()=>{}, record:mode === 'record' ? ()=>{} : null}});
+        toggle:()=>{window.running=!window.running}, beforeFinish:()=>!window.reviewTake,
+        finish:()=>{}, record:mode === 'record' ? ()=>{} : null}});
     await window.reopen();
   })()`);
   const ready = 'document.querySelector(".pdf-paper").getAttribute("aria-busy")==="false"';
   const active = 'document.querySelector(".pdf-pulses rect.is-current")';
+  const play = 'document.querySelector("[data-pulse=play]")';
+  const playing = 'document.querySelector(".pdf-pulses.is-playing")';
+  const setPulse = (selector, value) => evaluate(`(() => {
+    const el = document.querySelector('${selector}');
+    el.value = '${value}';
+    el.dispatchEvent(new Event('change'));
+  })()`);
+  const checkTempo = async (unit, tempo) => {
+    const result = await evaluate(`(() => {
+      const toggle = document.querySelector('[data-pulse=toggle]');
+      const field = document.querySelector('.pulse-tempo input');
+      const info = el => {
+        const note = el.querySelector('.pulse-mark svg');
+        return [note.dataset.unit, !!note.querySelector('circle')];
+      };
+      return [info(toggle),info(field.parentElement),toggle.textContent.trim(),field.value,
+        toggle.ariaLabel.includes('BPM') || field.parentElement.textContent.includes('BPM')];
+    })()`);
+    const mark = [unit, unit === 'dotted-quarter'];
+    assert.deepEqual(result, [mark,mark,'='+tempo,String(tempo),false]);
+  };
   const checkToolbar = async () => {
     const issues = await evaluate(`(() => {
       const widget = document.querySelector('.pdf-widget'), box = widget.getBoundingClientRect();
       const panel = document.querySelector('.pulse-panel'), r = panel.getBoundingClientRect();
       const errors = [];
+      for (const selector of ['[data-pulse=toggle]', '.pulse-tempo label']) {
+        const parent = document.querySelector(selector);
+        const mark = parent.querySelector('.pulse-mark'), note = mark.querySelector('svg');
+        const b = parent.getBoundingClientRect(), m = mark.getBoundingClientRect(), n = note.getBoundingClientRect();
+        if (m.left < b.left || m.right > b.right || m.top < b.top || m.bottom > b.bottom ||
+            n.width < 5 || n.height < 13 || n.left < b.left || n.right > b.right)
+          errors.push(['tempo',selector,innerWidth,b,m,n]);
+      }
       const overlaps = (a,b) => a.right > b.left && a.left < b.right && a.top < b.bottom && a.bottom > b.top;
       if (!r.height || r.top < 0 || r.left < 0 || r.right > innerWidth || r.bottom > innerHeight ||
           panel.scrollWidth > panel.clientWidth || overlaps(r,box)) errors.push(['panel', r, box]);
@@ -125,6 +156,7 @@ test('PDF pulses scan locally, follow the audio clock, loop a tapped bar and sto
   await wait(active);
   assert.equal(await evaluate('document.querySelectorAll(".pdf-pulses rect").length'),32);
   assert.equal(await evaluate(active+'.getAttribute("data-beat")'),'1');
+  await checkTempo('quarter',60);
   const first = await evaluate(active+'.y.baseVal.value / 10000');
   assert.ok(first > (780-612+32)/780 && first < (780-612+86)/780);
   for (const [w,h] of [[320,568],[390,844],[844,390],[768,1024],[1024,768]]) {
@@ -132,14 +164,29 @@ test('PDF pulses scan locally, follow the audio clock, loop a tapped bar and sto
     await checkToolbar();
     await screenshot('controls-'+w+'x'+h);
   }
-  await evaluate(`for (const [s,v] of [['.pulse-tempo input','240'],['[data-pulse=subdivision]','8']]) {
-    const e=document.querySelector(s); e.value=v; e.dispatchEvent(new Event('change'));
-  }`);
+  await setPulse('.pulse-tempo input',136);
+  await setPulse('[data-pulse=meter]','3/8');
+  await checkTempo('eighth',136);
+  assert.equal(await evaluate('document.querySelectorAll(\'.pdf-pulses rect[data-bar="1"]\').length'),3);
+  await click('[data-pulse=faster]');
+  await checkTempo('eighth',137);
+  await click('[data-pulse=slower]');
+  await setPulse('[data-pulse=subdivision]',2);
+  await checkTempo('eighth',136);
+  await setPulse('[data-pulse=meter]','');
+  await checkTempo('quarter',136);
+  await setPulse('.pulse-tempo input',240);
+  await setPulse('[data-pulse=subdivision]',8);
   await click('[data-pulse=loop]');
   await click('[data-pulse=toggle]');
   await tap('rect[data-bar="5"][data-beat="3"]');
   await wait(active+'.dataset.bar==="5" && '+active+'.dataset.beat==="3"');
   await tap('[data-pulse=play]');
+  for (const n of [4,3,2,1]) {
+    await wait(play+'.textContent==="'+n+'" && !window.running && !'+playing);
+    assert.equal(await evaluate(active+'.dataset.bar+"."+ '+active+'.dataset.beat'),'5.3');
+  }
+  await wait('window.running && '+playing+' && '+active+'.dataset.beat==="3"');
   await wait('window.running && document.querySelector(".pdf-pulses.is-playing") && '+active+'.dataset.beat==="4"');
   await wait(active+'.dataset.beat==="1"');
   assert.equal(await evaluate(active+'.dataset.bar'),'5');
@@ -163,9 +210,43 @@ test('PDF pulses scan locally, follow the audio clock, loop a tapped bar and sto
   assert.equal(await evaluate('document.querySelectorAll(".pdf-pulses rect").length'),0);
   await click('[data-pdf=prev]');
   await wait(ready+' && '+active);
+  // A held Play returns to the first page. Its release must not stop the count-in.
+  await click('[data-pdf=timer]');
+  await wait('!window.running');
+  await click('[data-pulse=sound]');
+  await tap('[data-pulse=play]',630);
+  await wait(ready+' && '+active+'?.dataset.bar==="1" && '+active+'.dataset.beat==="1" && '+play+'.textContent==="3"');
+  await wait('window.running && '+playing+' && '+active+'.dataset.beat==="1"');
+  // Keep the hold alive if the score finishes while the finger is still down.
+  await tap('[data-pulse=play]');
+  await click('[data-pdf=next]');
+  await wait(ready+' && '+active+'?.dataset.bar==="9"');
+  await tap('rect[data-bar="16"][data-beat="4"]');
+  await wait(active+'.dataset.bar==="16" && '+active+'.dataset.beat==="4"');
+  await tap('[data-pulse=play]');
+  await wait(playing);
+  await tap('[data-pulse=play]',630);
+  await wait(ready+' && '+active+'?.dataset.bar==="1" && '+play+'.textContent==="3"');
+  await click('[data-pdf=timer]');
+  await wait('!window.running && !'+playing);
+  // A second tap cancels a fresh lead-in, including a pending practice start.
+  await tap('[data-pulse=play]');
+  await wait(play+'.textContent==="4"');
+  await tap('[data-pulse=play]');
+  await wait(play+'.querySelector("svg") && !'+playing);
+  await delay(1100);
+  assert.ok(await evaluate('!window.running && !'+playing));
+  // Reviewing a take can keep the PDF open when finishing practice.
+  await evaluate('window.reviewTake=true');
+  await tap('[data-pulse=play]');
+  await wait(play+'.textContent==="4"');
+  await click('[data-pdf=finish]');
+  await wait(play+'.querySelector("svg") && !'+playing);
+  await delay(1100);
+  assert.ok(await evaluate('!window.running && !'+playing));
+  await evaluate('window.reviewTake=false');
   await click('[data-pulse=off]');
   assert.equal(await evaluate('document.querySelectorAll(".pdf-pulses rect").length'),0);
-  await click('[data-pdf=timer]');
   await evaluate('viewer.close()');
   assert.equal(await evaluate('window.writes'),0);
   assert.equal(await evaluate('!!window.saved'),false);
@@ -177,10 +258,10 @@ test('PDF pulses scan locally, follow the audio clock, loop a tapped bar and sto
   };
   await reopen();
   await click('.pulse-edit summary');
-  await evaluate(`const control=document.querySelector('[data-pulse=local-meter]');
-    control.value='3/4'; control.dispatchEvent(new Event('change'))`);
+  await setPulse('[data-pulse=local-meter]','3/8');
   const count = 'document.querySelectorAll(".pdf-pulses rect").length';
   await wait(count+'===31');
+  await checkTempo('eighth',60);
   const before = await evaluate(active+'.x.baseVal.value');
   await click('[data-pulse=right]');
   await wait(active+'.x.baseVal.value > '+before);
@@ -195,6 +276,17 @@ test('PDF pulses scan locally, follow the audio clock, loop a tapped bar and sto
   await evaluate('viewer.close()');
   await reopen();
   assert.equal(await evaluate(count),31);
+  await checkTempo('eighth',60);
+  await setPulse('.pulse-tempo input',240);
+  await click('[data-pulse=toggle]');
+  await tap('rect[data-bar="1"][data-beat="3"]');
+  await tap('[data-pulse=play]');
+  await wait(playing+' && '+active+'.dataset.bar==="2"');
+  await checkTempo('quarter',240);
+  await click('[data-pdf=timer]');
+  await tap('rect[data-bar="1"][data-beat="1"]');
+  await checkTempo('eighth',240);
+  await click('[data-pulse=toggle]');
   assert.equal(await evaluate(active+'.x.baseVal.value'),moved);
   await click('.pulse-edit summary');
   await evaluate('window.noSpace=true');
@@ -203,6 +295,7 @@ test('PDF pulses scan locally, follow the audio clock, loop a tapped bar and sto
   await evaluate('window.noSpace=false');
   await click('[data-pulse=reset]');
   await wait(count+'===32');
+  await checkTempo('quarter',240);
   assert.equal(await evaluate(active+'.x.baseVal.value'),before);
   assert.equal(await evaluate('!!saved.pulseEdits'),false);
   assert.equal(await evaluate('window.writes'),0);
@@ -213,10 +306,27 @@ test('PDF pulses scan locally, follow the audio clock, loop a tapped bar and sto
     await wait(ready);
     await tap('.pdf-widget [data-pulse=toggle]');
     await wait(active);
+    await setPulse('.pulse-tempo input',136);
     for (const [w,h] of [[320,568],[350,680],[360,740],[375,812],[390,844],[402,874],[568,320],[844,390],[768,1024],[1024,768]]) {
       await resize(w,h); await delay(240); await wait(ready);
+      if (mode === 'record' && [320,360,844,768,1024].includes(w)) {
+        for (const [signature,unit] of [['4/4','quarter'],['2/2','half'],['6/8','dotted-quarter'],['3/8','eighth']]) {
+          await setPulse('[data-pulse=meter]',signature);
+          await checkTempo(unit,136);
+          await checkToolbar();
+          await screenshot('tempo-'+unit+'-'+w+'x'+h);
+        }
+      }
       await checkToolbar();
       await screenshot(mode+'-'+w+'x'+h);
+      if (mode === 'record' && [320,360,844,768,1024].includes(w)) {
+        await tap('[data-pulse=play]');
+        await wait(play+'.textContent==="4"');
+        await screenshot('count-in-'+w+'x'+h);
+        await tap('[data-pulse=play]');
+        await tap('[data-pulse=toggle]');
+        await wait('!document.querySelector(".pulse-panel").hidden');
+      }
     }
     const grip = await evaluate(`(() => { const r=document.querySelector('[data-pdf=drag]').getBoundingClientRect();
       return {x:r.x+r.width/2,y:r.y+r.height/2,id:1}; })()`);

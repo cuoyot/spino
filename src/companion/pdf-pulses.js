@@ -1,8 +1,10 @@
-import { createMetronome } from '../metronome.js';
+import { ac } from '../audio.js';
+import { createPdfPulseClock } from './pdf-pulse-clock.js';
+import { createPulseHighlight } from './pdf-pulse-highlight.js';
 import { getAppLanguage, ui } from './locale.js';
 import { scoreIcon } from './score-controls.js';
 import { readPulsePages } from './pdf-pulse-reader.js';
-import { mapPulsePage, frameBeats, moveBeat } from './pdf-pulse-map.js';
+import { beatUnit, mapPulsePage, frameBeats, moveBeat } from './pdf-pulse-map.js';
 import { pulseMeters } from './score-view.js';
 import './pdf-pulses.css';
 
@@ -23,18 +25,49 @@ const correctionLabels = {
 const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21 8.5 3h6L20 21ZM5 16h13M10 16 21 4M16 6l3 3"/></svg>';
 const svgNS = 'http://www.w3.org/2000/svg';
 const sameFrame = (a, b) => a.page === b.page && a.section?.id === b.section?.id;
+const countInBeats = 4;
+const dottedQuarter = {
+  en: 'Dotted quarter note', es: 'Negra con puntillo', ca: 'Negra amb puntet',
+  de: 'Punktierte Viertelnote', hu: 'Pontozott negyedhang',
+};
+
+// Keep the stem, open head and augmentation dot legible in the small toolbar.
+function tempoNote(unit) {
+  const eighth = unit === 'eighth', dotted = unit === 'dotted-quarter';
+  const flag = 'M9 1C9 6 18 7 13 16L12 15.5C14.6 9 10 8.5 8 7Z';
+  const opening = 'M-3.4 0a3.4 1.25 0 1 0 6.8 0a3.4 1.25 0 1 0-6.8 0Z';
+  return `<svg aria-hidden="true" data-unit="${unit}" viewBox="0 0 ${eighth || dotted ? 16 : 10} 24" fill="currentColor">
+    <path d="M7.4 1H9V19H7.4Z${eighth ? flag : ''}"/>
+    <path transform="translate(5 19.5) rotate(-27)" fill-rule="evenodd"
+      d="M-4.3 0a4.3 3 0 1 0 8.6 0a4.3 3 0 1 0-8.6 0Z${unit === 'half' ? opening : ''}"/>
+    ${dotted ? '<circle cx="13" cy="19" r="1.8"/>' : ''}
+  </svg>`;
+}
+
+const restartHint = {
+  en: 'Hold Play to start from the beginning.',
+  es: 'Mantén pulsado ▶ para empezar desde el principio.',
+  ca: 'Mantén premut ▶ per començar des del principi.',
+  de: 'Halte ▶ gedrückt, um von vorne zu beginnen.',
+  hu: 'Tartsd nyomva a ▶ gombot az elejétől való indításhoz.',
+};
 
 export function pdfPulses({ modal, paper, getPDF, current, frames, navigate, startTiming, edits = [], saveEdits }) {
   const [scanning, empty, failed, hint, repeat, meter, sound, clicks, hide, bar, assumed, unavailable] = labels[getAppLanguage()];
   const [all, edit, beatLabel, leftLabel, rightLabel, resetLabel, saveFailed] = correctionLabels[getAppLanguage()];
   const options = '<option value="">Auto</option>' + pulseMeters.map(m => '<option>' + m + '</option>').join('');
   const name = ui('Metronome', 'Metrónomo');
+  const noteNames = {
+    half: ui('Half note', 'Blanca'), quarter: ui('Quarter note', 'Negra'),
+    eighth: ui('Eighth note', 'Corchea'), 'dotted-quarter': dottedQuarter[getAppLanguage()],
+  };
   const layer = document.createElementNS(svgNS, 'svg');
   layer.classList.add('pdf-pulses');
   layer.setAttribute('viewBox', '0 0 10000 10000');
   layer.setAttribute('preserveAspectRatio', 'none');
   layer.setAttribute('aria-hidden', 'true');
   paper.querySelector('canvas').after(layer);
+  const highlight = createPulseHighlight(paper);
   const widget = modal.querySelector('.pdf-widget');
   const secondary = widget.querySelector('.practice-widget-secondary');
   const buttons = document.createElement('div');
@@ -42,12 +75,15 @@ export function pdfPulses({ modal, paper, getPDF, current, frames, navigate, sta
   buttons.setAttribute('role', 'group');
   buttons.setAttribute('aria-label', name);
   buttons.innerHTML = `
-    <button type="button" data-pulse="toggle" aria-expanded="false" aria-controls="pdf-pulse-panel" aria-label="${name}" title="${name}">${icon}<span></span></button>
+    <button type="button" data-pulse="toggle" aria-expanded="false" aria-controls="pdf-pulse-panel" aria-label="${name}" title="${name}">${icon}<span class="pulse-mark" aria-hidden="true" hidden></span></button>
     <button type="button" data-pulse="play" hidden></button>`;
   // Practice has a fixed four-slot clock row. Its score actions share the same floating surface.
   if (secondary) secondary.prepend(buttons);
   else widget.querySelector('[data-pdf=tools]').after(buttons);
   const [toggle, play] = buttons.children;
+  const holdHint = restartHint[getAppLanguage()];
+  play.setAttribute('aria-description', holdHint);
+  play.setAttribute('aria-keyshortcuts', 'Shift+Enter');
   const controls = document.createElement('aside');
   controls.className = 'pdf-metronome';
   controls.setAttribute('aria-label', name);
@@ -56,7 +92,7 @@ export function pdfPulses({ modal, paper, getPDF, current, frames, navigate, sta
       <div class="pulse-summary"><strong>${name}</strong><output></output></div>
       <div class="pulse-tempo">
         <button type="button" data-pulse="slower" aria-label="${ui('Slower','Más lento')}">−</button>
-        <label><input type="number" inputmode="numeric" min="30" max="240" value="60" aria-label="BPM"> BPM</label>
+        <label><span class="pulse-mark" aria-hidden="true"></span><input type="number" inputmode="numeric" min="30" max="240" value="60"></label>
         <button type="button" data-pulse="faster" aria-label="${ui('Faster','Más rápido')}">+</button>
       </div>
       <div class="pulse-settings">
@@ -83,6 +119,7 @@ export function pdfPulses({ modal, paper, getPDF, current, frames, navigate, sta
   const find = key => controls.querySelector('[data-pulse="' + key + '"]');
   const panel = controls.querySelector('.pulse-panel');
   const bpm = controls.querySelector('input[type=number]'), status = controls.querySelector('p');
+  const compactMark = toggle.querySelector('.pulse-mark'), panelMark = panel.querySelector('.pulse-mark');
   const scans = [], pages = [];
   const editor = controls.querySelector('details');
   controls.addEventListener('keydown', event => event.stopPropagation());
@@ -137,18 +174,37 @@ export function pdfPulses({ modal, paper, getPDF, current, frames, navigate, sta
   const viewport = modal.querySelector('.pdf-viewport');
   viewport.addEventListener('scroll', positionPanel);
 
+  function updatePlay() {
+    const remaining = track?.countIn;
+    const action = track ? ui('Stop metronome', 'Detener metrónomo') : ui('Start metronome', 'Iniciar metrónomo');
+    play.ariaLabel = remaining ? action + ' · ' + remaining : action;
+    play.title = action + ' · ' + holdHint;
+    if (remaining) play.textContent = remaining;
+    else play.innerHTML = scoreIcon(track ? 'pause' : 'play');
+    buttons.dataset.playing = String(!!track);
+  }
+  function updateTempoMark() {
+    const unit = beatUnit(selected?.signature || find('meter').value || '4/4');
+    const label = noteNames[unit];
+    if (bpm.dataset.unit !== unit) {
+      bpm.dataset.unit = unit;
+      bpm.ariaLabel = ui('Tempo', 'Tempo') + ' · ' + label;
+      panelMark.innerHTML = tempoNote(unit) + '=';
+    }
+    const title = enabled ? name + ' · ' + label + ' = ' + tempo : name;
+    if (toggle.title === title) return;
+    toggle.title = toggle.ariaLabel = title;
+    compactMark.hidden = !enabled;
+    compactMark.innerHTML = enabled ? tempoNote(unit) + '=' + tempo : '';
+  }
   function update() {
-    const start = ui('Start metronome', 'Iniciar metrónomo'), pause = ui('Stop metronome', 'Detener metrónomo');
     toggle.setAttribute('aria-expanded', String(!panel.hidden));
-    toggle.querySelector('span').textContent = enabled ? tempo : '';
-    toggle.title = toggle.ariaLabel = enabled ? name + ' · ' + tempo + ' BPM' : name;
+    updateTempoMark();
     play.hidden = !enabled;
     play.disabled = !selected || saving;
-    play.title = play.ariaLabel = track ? pause : start;
-    play.innerHTML = scoreIcon(track ? 'pause' : 'play');
-    buttons.dataset.playing = String(!!track);
+    updatePlay();
     if (!enabled) return;
-    status.textContent = error || (!pages[current().page - 1] ? scanning + ' ' + pages.length + ' / ' + getPDF().numPages : selected ? hint : empty);
+    status.textContent = error || (!pages[current().page - 1] ? scanning + ' ' + pages.length + ' / ' + getPDF().numPages : selected ? hint + ' ' + holdHint : empty);
     identify();
   }
   function identify() {
@@ -192,6 +248,7 @@ export function pdfPulses({ modal, paper, getPDF, current, frames, navigate, sta
   }
   function select(point) {
     selected = point;
+    updateTempoMark();
     activeRect?.classList.remove('is-current');
     activeRect = layer.children[visible.indexOf(point)];
     activeRect?.classList.add('is-current');
@@ -215,9 +272,14 @@ export function pdfPulses({ modal, paper, getPDF, current, frames, navigate, sta
     update();
   }
   function pause() {
+    cancelPress();
+    stopPlayback();
+  }
+  function stopPlayback() {
     track?.clock.stop();
+    highlight.stop();
     track = null;
-    layer.classList.remove('is-playing');
+    layer.classList.remove('is-playing', 'has-highlight');
     update();
   }
 
@@ -253,10 +315,33 @@ export function pdfPulses({ modal, paper, getPDF, current, frames, navigate, sta
   }
   const settings = () => ({ bpm: tempo, subdivision: Number(find('subdivision').value),
     volume: find('sound').checked ? 1 : 0 });
-  function start() {
+  function onTick({ index, ended, countIn }) {
+    if (countIn) {
+      track.countIn = countIn;
+      updatePlay();
+      return;
+    }
+    if (ended) { stopPlayback(); select(visible[0]); return; }
+    if (track.countIn) {
+      track.countIn = 0;
+      updatePlay();
+      layer.classList.add('is-playing');
+      startTiming();
+    }
+    const entry = track.queue[index % track.queue.length];
+    if (!sameFrame(current(), entry.frame)) {
+      navigate(entry.frame);
+      draw();
+    }
+    select(entry.point);
+  }
+  function onFrame(index, periodMs, elapsedMs, loop) {
+    const active = highlight.sync({ queue: track.queue, index, periodMs, elapsedMs, loop });
+    layer.classList.toggle('has-highlight', active);
+  }
+  function start(countIn = 0) {
     if (!selected) return;
     editor.open = false;
-    pause();
     const loop = find('loop').checked;
     const frame = current();
     const position = visible.indexOf(selected);
@@ -266,21 +351,21 @@ export function pdfPulses({ modal, paper, getPDF, current, frames, navigate, sta
     const list = loop ? [] : frames();
     const following = list.slice(list.findIndex(f => sameFrame(f, frame)) + 1).reverse();
     extendQueue(queue, following);
+    const pattern = queue.map(entry => entry.point.beat);
+    // Change the target on the next beat without disrupting the audio grid.
+    if (!countIn && track) {
+      track.queue = queue;
+      track.frames = following;
+      track.clock.adjust({ ...settings(), pattern, loop });
+      return;
+    }
+    pause();
     error = '';
     try {
-      const clock = createMetronome(({ index, ended }) => {
-        if (ended) { pause(); select(visible[0]); return; }
-        const entry = queue[index % queue.length];
-        if (!sameFrame(current(), entry.frame)) {
-          navigate(entry.frame);
-          draw();
-        }
-        select(entry.point);
-      }, soundError);
-      track = { clock, queue, frames: following };
-      clock.configure({ pattern: queue.map(entry => entry.point.beat), loop, ...settings(), startNow: true, origin: 0 });
-      startTiming();
-      layer.classList.add('is-playing');
+      const clock = createPdfPulseClock(ac(), onTick, onFrame);
+      track = { clock, queue, frames: following, countIn };
+      clock.configure({ pattern, loop, countIn, ...settings() });
+      if (!countIn) layer.classList.add('is-playing');
       update();
     } catch { soundError(); }
   }
@@ -311,9 +396,59 @@ export function pdfPulses({ modal, paper, getPDF, current, frames, navigate, sta
     positionPanel();
   };
   find('off').onclick = off;
-  play.onclick = () => {
+  function fromBeginning() {
+    // Follow reading order, skipping covers and empty landscape sections.
+    for (const frame of frames()) {
+      const page = pages[frame.page - 1];
+      if (!page) break;
+      const first = frameBeats(page.beats, frame.section)[0];
+      if (!first) continue;
+      dismiss();
+      navigate(frame, first);
+      selected = first;
+      draw();
+      start(countInBeats);
+      break;
+    }
+  }
+  let press, suppressClick = false;
+  function cancelPress() {
+    clearTimeout(press?.timer);
+    press = null;
+  }
+  play.onpointerdown = event => {
+    if (!event.isPrimary || event.button !== 0 || play.disabled) return;
+    cancelPress();
+    suppressClick = false;
+    play.setPointerCapture(event.pointerId);
+    press = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    press.timer = setTimeout(() => {
+      suppressClick = true;
+      cancelPress();
+      if (!play.disabled) fromBeginning();
+    }, 550);
+  };
+  play.onpointermove = event => {
+    if (press?.id !== event.pointerId || Math.hypot(event.clientX - press.x, event.clientY - press.y) <= 10) return;
+    suppressClick = true;
+    cancelPress();
+  };
+  play.onpointerup = event => {
+    if (press?.id === event.pointerId) cancelPress();
+    // Touch browsers can require the release gesture to resume audio after a hold.
+    if (suppressClick && track?.countIn) ac();
+  };
+  play.onpointercancel = play.onlostpointercapture = cancelPress;
+  play.oncontextmenu = event => event.preventDefault();
+  play.onkeydown = event => {
+    if (event.key !== 'Enter' || !event.shiftKey) return;
+    event.preventDefault();
+    if (!event.repeat) fromBeginning();
+  };
+  play.onclick = event => {
+    if (suppressClick && event.detail !== 0) return;
     if (track) pause();
-    else { dismiss(); start(); }
+    else { dismiss(); start(countInBeats); }
   };
   find('slower').onclick = () => adjust(tempo - 1);
   find('faster').onclick = () => adjust(tempo + 1);
@@ -331,7 +466,7 @@ export function pdfPulses({ modal, paper, getPDF, current, frames, navigate, sta
     draw();
     select(visible.find(p => p.number === number) ?? visible[0]);
   };
-  const suspend = () => { if (document.hidden && track) pause(); };
+  const suspend = () => { if (document.hidden) pause(); };
   document.addEventListener('visibilitychange', suspend);
 
   return {
@@ -364,6 +499,8 @@ export function pdfPulses({ modal, paper, getPDF, current, frames, navigate, sta
     },
     pause,
     destroy() {
+      cancelPress();
+      highlight.destroy();
       movement.disconnect();
       resize.disconnect();
       viewport.removeEventListener('scroll', positionPanel);

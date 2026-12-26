@@ -21,6 +21,12 @@ const variants = {
   4: occupancy('....+##. ...++##. ..+-+##. .+-.+##. #######+ ++++##++ ....###. ....---.'),
   10: occupancy('.##+-.++ +##--+## ###--+#+ ###--..- ###--... +##--..+ -##--.-+ .-++-++.'),
 };
+// In narrow engravings an eight with upright loops can resemble a three
+// where the middle stroke meets a staff line. Only the denominator rules out 3.
+const denominatorVariants = {
+  ...variants,
+  8: occupancy('.-+##+-. .##++##. +##..##+ -##++##- -##++##- ###..### +##..##+ .+####+.'),
+};
 
 function readStaff({ width, ink }, { left, right, top, space }, bars) {
   const start = Math.max(0, Math.round(left)), end = Math.min(width, Math.round(right));
@@ -74,8 +80,9 @@ function readStaff({ width, ink }, { left, right, top, space }, bars) {
       return sum / used;
     }
     let best = { error: 1 };
+    const alternatives = line === 2 ? denominatorVariants : variants;
     for (const digit of allowed) {
-      const difference = Math.min(distance(shapes[digit]), variants[digit] ? distance(variants[digit]) : 1);
+      const difference = Math.min(distance(shapes[digit]), alternatives[digit] ? distance(alternatives[digit]) : 1);
       const error = difference + .07 * (size - (digit === 1 ? 1.15 : 1.6)) ** 2;
       if (error < best.error) best = { error, digit, x: (a + b) / 2 };
     }
