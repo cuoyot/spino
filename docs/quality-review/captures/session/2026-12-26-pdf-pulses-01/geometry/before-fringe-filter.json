@@ -1,0 +1,191 @@
+{
+  "results": {
+    "10-02-i": {
+      "pages": 5,
+      "systems": 24,
+      "interiors": 25,
+      "intervals": 49,
+      "opening": "4/4"
+    },
+    "BWV-117a": {
+      "pages": 1,
+      "systems": 4,
+      "interiors": 12,
+      "intervals": 16,
+      "opening": "3/4"
+    },
+    "BWV-510": {
+      "pages": 1,
+      "systems": 3,
+      "interiors": 21,
+      "intervals": 24,
+      "opening": "2/2"
+    },
+    "BWV-512": {
+      "pages": 1,
+      "systems": 2,
+      "interiors": 10,
+      "intervals": 12,
+      "opening": "4/4"
+    },
+    "KV309_1": {
+      "pages": 10,
+      "systems": 48,
+      "interiors": 107,
+      "intervals": 155,
+      "opening": "4/4"
+    },
+    "TroisNouvellesEtudes_Chopin_n1": {
+      "pages": 3,
+      "systems": 13,
+      "interiors": 54,
+      "intervals": 67,
+      "opening": "2/2"
+    },
+    "bwv1010": {
+      "pages": 8,
+      "systems": 91,
+      "interiors": 249,
+      "intervals": 340,
+      "opening": "2/2"
+    },
+    "bwv_269": {
+      "pages": 1,
+      "systems": 3,
+      "interiors": 20,
+      "intervals": 23,
+      "opening": "3/4"
+    },
+    "cellosuite3": {
+      "pages": 7,
+      "systems": 85,
+      "interiors": 311,
+      "intervals": 396,
+      "opening": "3/4"
+    },
+    "chopin-op-10-09-wfi": {
+      "pages": 4,
+      "systems": 22,
+      "interiors": 45,
+      "intervals": 67,
+      "opening": "6/8"
+    },
+    "chp-10-01": {
+      "pages": 7,
+      "systems": 34,
+      "interiors": 47,
+      "intervals": 81,
+      "opening": "4/4"
+    },
+    "chp-10-05": {
+      "pages": 6,
+      "systems": 28,
+      "interiors": 57,
+      "intervals": 85,
+      "opening": "2/4"
+    },
+    "k153": {
+      "pages": 4,
+      "systems": 22,
+      "interiors": 45,
+      "intervals": 67,
+      "opening": "4/4"
+    },
+    "k154": {
+      "pages": 2,
+      "systems": 11,
+      "interiors": 43,
+      "intervals": 54,
+      "opening": "4/4"
+    },
+    "op-10-12-wfi": {
+      "pages": 6,
+      "systems": 32,
+      "interiors": 52,
+      "intervals": 84,
+      "opening": "4/4"
+    }
+  },
+  "skew": [
+    {
+      "score": "BWV-117a",
+      "angle": 0.5,
+      "systems": 4,
+      "intervals": 16,
+      "meter": "3/4"
+    },
+    {
+      "score": "BWV-117a",
+      "angle": 1.3,
+      "systems": 4,
+      "intervals": 16,
+      "meter": "3/4"
+    },
+    {
+      "score": "KV309_1",
+      "angle": 0.5,
+      "systems": 4,
+      "intervals": 16,
+      "meter": "4/4"
+    },
+    {
+      "score": "KV309_1",
+      "angle": 1.3,
+      "systems": 4,
+      "intervals": 16,
+      "meter": "4/4"
+    },
+    {
+      "score": "bwv1010",
+      "angle": 0.5,
+      "systems": 11,
+      "intervals": 50,
+      "meter": null
+    },
+    {
+      "score": "bwv1010",
+      "angle": 1.3,
+      "systems": 11,
+      "intervals": 50,
+      "meter": "2/2"
+    },
+    {
+      "score": "cellosuite3",
+      "angle": 0.5,
+      "systems": 14,
+      "intervals": 42,
+      "meter": "3/4"
+    },
+    {
+      "score": "cellosuite3",
+      "angle": 1.3,
+      "systems": 14,
+      "intervals": 42,
+      "meter": "3/4"
+    },
+    {
+      "score": "k154",
+      "angle": 0.5,
+      "systems": 7,
+      "intervals": 35,
+      "meter": "4/4"
+    },
+    {
+      "score": "k154",
+      "angle": 1.3,
+      "systems": 7,
+      "intervals": 35,
+      "meter": "4/4"
+    }
+  ],
+  "failures": [
+    "bwv1010 p1 rotated 0.5 degrees meter"
+  ],
+  "source": {
+    "pdf-beams.js": "01ed5804b4a1f8f61d1386a1339e89774be430a3e064cfbd812cb4a6708387c5",
+    "pdf-meter.js": "ec2e3cd1d58872f6a0ee8c6b9962852e43cb0982cae638a4777a480648d14314",
+    "pdf-onsets.js": "901d21181740210f6c205e59407a98fcc909d8c1fbd117d70d9fac660684bae1",
+    "pdf-pulse-scan.js": "c25896d447faa71b8b078bafe6fe6d019eda77a91fc068110685ffc346c62a87",
+    "pdf-staves.js": "f24ff08950dcff6423a24633a660d400cf7d11ddec70984477c427eb864d78a1"
+  }
+}

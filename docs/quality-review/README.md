@@ -1,3 +1,5 @@
+2026-12-26 · SCORE-01 / PRACTICE-05 · [PDF metronome](captures/session/2026-12-26-pdf-pulses-01/README.md). Review the spacing and manual beat controls on a phone and tablet. Browser checks cover solo and piano scores, changing meters, practice pause and per-bar recovery. Owner acceptance and physical-device latency remain open.
+
 2026-12-22 · UPDATE-01 — [Sharing in the SPino 7 introduction](captures/profile/2026-12-22-update-7-social-play173-01/README.md). The compiled Android 173 browser checks cover both upgrade paths and 40 first views across five languages. Check a device upgrade separately.
 
 2026-12-22 · UPDATE-01 — [SPino 7 with the annotated score](captures/profile/2026-12-22-update-7-03/README.md). The [gallery](captures/profile/2026-12-22-update-7-03/index.html) and [Spanish 1024 × 500 view](captures/profile/2026-12-22-update-7-03/es-1024x500.png) use the new practice notebook message. Review the tablet illustration and in-app controls with Miguel. Local responsive browser evidence only.

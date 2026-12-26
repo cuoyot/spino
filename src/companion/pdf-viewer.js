@@ -15,6 +15,7 @@ import { standardizePracticeWidget, practiceWidgetLeft } from './practice-widget
 import './pdf-viewer.css';
 import './pdf-editor.css';
 import { scoreFormats } from './pdf-viewer-formats.js';
+import { pdfPulses } from './pdf-pulses.js';
 import { printScore } from './score-print.js';
 import { pdfPrintPages, markNode as printableMarkNode } from './pdf-print.js';
 
@@ -96,6 +97,34 @@ export async function openScore({ asset, title, formats, loadStudy, save, saveVi
     return list;
   }
   const framePosition = list => list.findIndex(([p, i]) => p === page && i === (activeSection() ? sectionIndex : 0));
+  const pulses = pdfPulses({
+    modal, paper, getPDF: () => pdf,
+    edits: views.pulseEdits,
+    async saveEdits(pulseEdits) {
+      if (viewSaving) return false;
+      const saving = (async () => {
+        try {
+          const next = validateScoreView({ ...views, pulseEdits });
+          await saveView(next);
+          views = next;
+          return true;
+        } catch { return false; }
+      })();
+      viewSaving = saving; controls();
+      try { return await saving; } finally { viewSaving = null; controls(); }
+    },
+    current: () => ({ page, section: activeSection() }),
+    frames: () => frames().map(([p, i]) => ({ page: p, index: i,
+      section: orientation === 'landscape' ? pageSections(p)[i] : null })),
+    navigate(target) {
+      const frame = captureFrame();
+      page = target.page; sectionIndex = target.index;
+      void renderPage(frame);
+    },
+    startTiming() {
+      if (session && !running()) { session.toggle(); updateTimer(); }
+    },
+  });
 
   function state(message, error = false) {
     $('.pdf-save-state').textContent = localizeMessage(message); $('.pdf-save-state').classList.toggle('error', error);
@@ -136,6 +165,7 @@ export async function openScore({ asset, title, formats, loadStudy, save, saveVi
         ? ui('Turn your device sideways to read one section at a time.', 'Gira el dispositivo para leer por tramos en horizontal.') : '';
     $('[data-pdf=reset-view]').disabled = !ready || !!viewSaving;
     modal.dataset.running = String(running());
+    pulses.sync(ready, editing(), !!viewSaving);
     $('[data-pdf=close]').hidden = !!session && (running() || editing()); $('[data-pdf=tools]').hidden = editing();
     $('[data-pdf=finish]')?.toggleAttribute('hidden', false);
     $('.pdf-panel').hidden = running() || !expanded;
@@ -384,6 +414,7 @@ export async function openScore({ asset, title, formats, loadStudy, save, saveVi
     const list = frames(), at = framePosition(list), target = Math.max(0, Math.min(list.length - 1, at + delta));
     if (at < 0 || target === at) return;
     const frame = captureFrame(); draft = null; gesture = null; splitDraft = null; selectedId = null; [page, sectionIndex] = list[target];
+    pulses.changeFrame();
     void renderPage(frame).then(() => { if (!closed) showTurnZones(); });
   }
   function setZoom(value) {
@@ -607,6 +638,7 @@ export async function openScore({ asset, title, formats, loadStudy, save, saveVi
       } else if ((g.inPage || activeSection() || readTool === 'read') && g.pointers === 1 && distance <= (readTool === 'read' ? TAP_SLOP : 7)) {
         if (g.studyLink?.isConnected && readTool === 'read') { g.studyLink.click(); return; }
         const point = pagePoint(event.clientX, event.clientY, g.rect);
+        if (readTool === 'read' && g.inPage && pulses.seek(point, g.rect)) return;
         if (tool === 'text' && g.inPage && !running()) addText(point, hitMark(event.clientX, event.clientY, true));
         else if (tool === 'fingering' && g.inPage && !running()) {
           const hit = hitMark(event.clientX, event.clientY), existing = hit?.type === 'fingering' ? hit : null;
@@ -633,6 +665,7 @@ export async function openScore({ asset, title, formats, loadStudy, save, saveVi
     if (closed || closing) return;
     if (study?.close()) return;
     if (picker?.open) { picker.close(); return; }
+    pulses.pause();
     // Back during practice pauses first; leaving the score is a separate paused action.
     if (running()) { await session.toggle(); updateTimer(); if (!session.returnOnStop) return; }
     closing = true;
@@ -640,6 +673,7 @@ export async function openScore({ asset, title, formats, loadStudy, save, saveVi
     if (dirty && !await persistMarks()) { closing = false; return; }
     if (viewSaving && !await viewSaving) { closing = false; return; }
     closed = true; renderVersion++; clearTimeout(resizeTimer); clearTimeout(zoneTimer); stopPedals(); stopClock(); observer.disconnect(); widgetResize.disconnect(); rendering?.cancel();
+    pulses.destroy();
     await task.destroy().catch(() => {});
     document.removeEventListener('fullscreenchange', syncFullscreen);
     await fullscreen.exit().catch(() => {});
@@ -765,6 +799,7 @@ export async function openScore({ asset, title, formats, loadStudy, save, saveVi
       updateScoreTimer($('[data-pdf=timer]'), { ...info, editing: editing() });
     }
     if (wasRunning !== !!info.running) {
+      if (wasRunning && !info.running) pulses.pause();
       if (info.running) { finishText(); editingRequested=false; tool = 'read'; selectedId = null; draft = null; gesture = null; paint(); expanded = false; if (splitting) void setSplitting(false); }
       wasRunning = !!info.running; controls();
     }
@@ -777,8 +812,10 @@ export async function openScore({ asset, title, formats, loadStudy, save, saveVi
     if (textEdit && viewport.clientWidth === textEdit.initialWidth) { textEdit.layout(); return; }
     const nextOrientation = currentOrientation();
     const frame = nextOrientation !== orientation ? views[nextOrientation] || fittedFrame() : captureFrame();
-    if (nextOrientation !== orientation) sectionIndex = 0;
+    const switched = nextOrientation !== orientation;
+    if (switched) sectionIndex = 0;
     orientation = nextOrientation;
+    if (switched && sections.length) pulses.changeFrame();
     clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { clampWidget(); void renderPage(frame); }, 100);
   });
   observer.observe(viewport); controls(); updateTimer();

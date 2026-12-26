@@ -1,5 +1,6 @@
 const MAX_SECTIONS = 500, MIN_SECTION = .02;
 const unit = value => Number.isFinite(value) && value >= 0 && value <= 1;
+export const pulseMeters = ['1/4','2/4','3/4','4/4','5/4','6/4','2/2','3/2','1/8','2/8','3/8','4/8','5/8','6/8','7/8','9/8','12/8'];
 
 export function validateScoreView(value) {
   if (value == null) return { version: 1 };
@@ -18,6 +19,18 @@ export function validateScoreView(value) {
       && Number.isInteger(s.page) && s.page >= 1 && [s.x, s.y, s.w, s.h].every(unit) && s.w >= MIN_SECTION && s.h >= MIN_SECTION && s.x + s.w <= 1.0001 && s.y + s.h <= 1.0001);
     if (!ok || new Set(value.sections.map(s => s.id)).size !== value.sections.length) throw new Error('El encuadre de la partitura no es válido.');
     if (value.sections.length) result.sections = value.sections.map(({ id, page, x, y, w, h }) => ({ id, page, x, y, w, h }));
+  }
+  // Corrections belong to the PDF view, independently of zoom and page crops.
+  if (value.pulseEdits != null) {
+    const edits = value.pulseEdits;
+    const valid = Array.isArray(edits) && edits.length <= 5000 && edits.every(e =>
+      Number.isSafeInteger(e?.page) && e.page >= 1 && Number.isSafeInteger(e.bar) && e.bar >= 0 &&
+      (e.meter === '' || pulseMeters.includes(e.meter)) &&
+      (e.positions == null ? e.meter : Array.isArray(e.positions) && e.positions.length > 0 &&
+        e.positions.length <= 32 && e.positions.every((x,i,a) => unit(x) && (!i || x > a[i - 1]))));
+    if (!valid || new Set(edits.map(e => e.page + '/' + e.bar)).size !== edits.length) throw new Error('Invalid PDF beat corrections.');
+    if (edits.length) result.pulseEdits = edits.map(({ page, bar, meter, positions }) =>
+      ({ page, bar, meter, ...(positions && { positions: [...positions] }) }));
   }
   return result;
 }

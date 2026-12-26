@@ -1,0 +1,73 @@
+.pdf-pulses { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; mix-blend-mode: multiply; }
+.pdf-paper[aria-busy=true] .pdf-pulses, .pdf-pulses:empty,
+.pdf-metronome[hidden], .pdf-metronome [hidden] { display: none; }
+.pdf-pulses rect {
+  fill: #a6e2e4; stroke: #387787; stroke-width: .65px; vector-effect: non-scaling-stroke;
+  opacity: .68;
+}
+.pdf-pulses rect[data-beat="1"] { fill: #53b8c2; }
+.pdf-pulses rect.is-current {
+  opacity: 1; fill: #ffba22; stroke: #813709; stroke-width: 1px;
+  transform-origin: center; transform-box: fill-box; transform: scaleY(1.35);
+}
+.pdf-pulses.is-playing rect.is-current {
+  fill: #ff811a; stroke: #903304; transform: scaleY(1.55);
+  filter: drop-shadow(0 0 2px #ffa318);
+}
+.pdf-metronome {
+  --theme-control: #203651; --theme-text: #f5f8ff; --theme-border: #8da3c3;
+  position: absolute; z-index: 9; top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right));
+  color: var(--theme-text); font-size: 13px; font-variant-numeric: tabular-nums; color-scheme: dark;
+}
+.pdf-metronome .pulse-bar, .pdf-metronome .pulse-panel {
+  background: #102037f2; border-radius: 15px; box-shadow: 0 3px 14px #0f172a24;
+}
+.pdf-metronome .pulse-bar { display: flex; align-items: center; gap: 3px; width: max-content; margin-left: auto; }
+.pdf-metronome .pulse-bar button {
+  display: flex; align-items: center; gap: 7px; background: transparent; border-color: transparent; border-radius: 14px;
+}
+.pdf-metronome [data-pulse=toggle] span:empty { display: none; }
+.pdf-metronome [data-pulse=toggle] span { font-weight: 650; }
+.pdf-metronome [data-pulse=toggle][aria-expanded=true] { color: #a7e8ee; }
+.pdf-metronome .pulse-bar [data-pulse=play] { background: #087c75; color: white; }
+.pdf-metronome[data-playing=true] .pulse-bar [data-pulse=play] { background: #a34916; }
+.pdf-metronome .pulse-panel {
+  margin-top: 6px; padding: 12px 14px; width: min(295px, calc(100vw - 16px)); max-height: calc(100dvh - 76px);
+  overflow: auto; overscroll-behavior: contain;
+}
+.pulse-summary, .pulse-tempo { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.pulse-summary { font-size: 14px; }
+.pulse-summary output { color: #b4eeee; text-align: right; font-size: 12px; }
+.pulse-tempo { margin: 10px 0; padding: 3px; background: #081426; border-radius: 12px; }
+.pdf-metronome .pulse-tempo button { border-color: transparent; font-size: 22px; padding: 0; }
+.pdf-metronome .pulse-tempo label { display: flex; flex-direction: row; align-items: baseline; color: #bfcee0; gap: 4px; font-size: 12px; }
+.pdf-metronome .pulse-tempo input {
+  font: 700 25px/1.1 system-ui; width: 3ch; height: 44px; margin: 0; padding: 0; border: 0;
+  background: transparent; color: white; text-align: right; appearance: textfield;
+}
+.pulse-tempo input::-webkit-inner-spin-button { appearance: none; }
+.pulse-settings { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.pulse-settings label { display: flex; flex-direction: row; align-items: center; gap: 6px; min-height: 44px; color: #deeafc; }
+.pulse-settings label:has(select) { display: grid; grid-template-rows: 1fr 44px; gap: 4px; font-size: 12px; }
+.pdf-metronome .pulse-settings select {
+  font: 600 15px system-ui; padding: 4px 8px; height: 44px; border-radius: 9px;
+  background: #203651; color: white; border: 1px solid #536781; width: 100%;
+}
+.pdf-metronome input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color: #7ae9d5; }
+.pdf-metronome p { line-height: 1.35; margin: 0 0 8px; color: #c5d9f6; font-size: 12px; }
+.pdf-metronome [data-pulse=off] { width: 100%; min-height: 44px; border-color: #536781; }
+@media print { .pdf-metronome, .pdf-pulses { display: none; } }
+.pdf-viewer:has(.pdf-study-tools:not([hidden])) .pdf-metronome { top: calc(max(8px, env(safe-area-inset-top)) + 50px); }
+.pdf-viewer:has(.pdf-study-tools:not([hidden])) .pulse-panel { max-height: calc(100dvh - 126px); }
+.pdf-metronome .pulse-edit { margin-bottom: 8px; border-block: 1px solid #536781; }
+.pdf-metronome .pulse-edit summary { line-height: 44px; cursor: pointer; color: #a7e8ee; }
+.pdf-metronome .pulse-nudge { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.pdf-metronome .pulse-nudge span { grid-column: span 2; font-size: 12px; }
+.pdf-metronome .pulse-nudge button { font-size: 20px; min-height: 44px; }
+.pdf-metronome [data-pulse=reset] { margin: 8px 0; width: 100%; font-size: 13px; }
+/* Keep the selected beat visible while correcting it on a phone. */
+.pulse-panel:has(.pulse-edit[open]:not([hidden])) > :is(.pulse-tempo,.pulse-settings,[data-pulse=off]) { display: none; }
+.pulse-panel:has(.pulse-edit[open]:not([hidden])) .pulse-summary { margin-bottom: 6px; }
+.pdf-metronome .pulse-panel.pulse-dock-bottom:has(.pulse-edit[open]:not([hidden])) {
+  position: fixed; right: max(8px,env(safe-area-inset-right)); bottom: max(8px,env(safe-area-inset-bottom));
+}

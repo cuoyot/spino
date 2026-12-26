@@ -1,3 +1,7 @@
+## 2026-12-26 — PDF beat tracking
+
+The [PDF metronome](captures/session/2026-12-26-pdf-pulses-01/README.md) review covers automatic placement, a selected beat, playback and correction. The browser evidence uses disposable fixtures. Check speaker latency and touch targets on a physical device before native acceptance.
+
 ## 2026-12-01 — Score page gestures
 
 PRACTICE-05 / SCORE-01 / SCORE-02 and shared C-SCORE are reopened for the owner's report of accidental panning while turning pages. The accepted objective is wider edge targets, less sensitive panning and quick swipe page turns. Local implementation and [eight synthetic responsive browser frames](captures/session/2026-12-01-score-page-gestures-01/README.md) verify both directions, drift tolerance, cancelled/multiple-pointer rejection and deliberate PDF repositioning. Existing annotation persistence, saved framing and shared PDF/MusicXML clock checks pass. Earlier single-row controls and minimized grip/clock behavior are retained. The preview is responsive browser evidence; exact gesture feel awaits owner feedback and physical-device acceptance. No APK or publication.

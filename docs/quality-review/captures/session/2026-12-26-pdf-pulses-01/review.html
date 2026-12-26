@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>SPino · PDF metronome</title>
+  <style>
+    main {display:grid;place-content:center;justify-items:center;gap:18px;min-height:100dvh;font:16px system-ui;color:var(--theme-text);background:var(--theme-bg)}
+    main h1 {font-size:22px;margin:0}
+    main label,main button {display:block;border:0;border-radius:12px;padding:14px 20px;cursor:pointer;background:#143450;color:white}
+    main label:focus-within {outline:3px solid #569deb}
+    main input {position:absolute;width:1px;height:1px;opacity:0}
+    main p {max-width:35ch;text-align:center;margin:0 12px}
+  </style>
+</head>
+<body>
+  <main id="app-shell">
+    <h1>SPino</h1><p role="status"></p>
+    <label><span></span><input type="file" accept="application/pdf,.pdf"></label>
+    <button type="button"></button>
+  </main>
+  <script type="module" src="./review.js"></script>
+</body>
+</html>

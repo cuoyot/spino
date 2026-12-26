@@ -5,6 +5,18 @@ class MetronomeProcessor extends AudioWorkletProcessor {
     this.config = null;
     this.voice = null;
     this.port.onmessage = ({data}) => {
+      if (data?.appendBeats) {
+        // Later PDF pages can arrive while a performance is already running.
+        if (this.config?.pattern) for (const beat of data.appendBeats) this.config.pattern.push(beat);
+        return;
+      }
+      if (data?.settings) {
+        if (!this.config?.pattern) return;
+        this.config.volume = data.settings.volume;
+        this.settings = data.settings;
+        return;
+      }
+      this.settings = null;
       this.config = data;
       this.voice = null;
       this.pending = !!data;
@@ -29,13 +41,30 @@ class MetronomeProcessor extends AudioWorkletProcessor {
       const frame = currentFrame + i;
       if (frame >= Math.round(c.origin * sampleRate + this.step * this.period)) {
         const step = this.step++, subdivision = c.subdivision || 1;
-        const beat = Math.floor(step / subdivision), accent = ((beat % c.beats) + c.beats) % c.beats === 0 && step % subdivision === 0;
-        if (c.enabled !== false || step < 0) this.voice = {frame, frequency: accent ? 1600 : 1000};
-        this.port.postMessage({step, beat: ((beat % c.beats) + c.beats) % c.beats, accent, time: frame / sampleRate});
+        const index = Math.floor(step / subdivision);
+        if (c.pattern && !c.loop && index >= c.pattern.length) {
+          this.config = this.voice = null;
+          this.port.postMessage({ ended: true });
+          break;
+        }
+        const beat = c.pattern ? c.pattern[index % c.pattern.length] : ((index % c.beats) + c.beats) % c.beats;
+        const main = step % subdivision === 0;
+        const accent = beat === 0 && main;
+        if (c.enabled !== false || step < 0) this.voice = {frame, frequency: accent ? 1600 : 1000, gain: c.pattern && !main ? .4 : 1};
+        if (!c.pattern || main) this.port.postMessage({step, beat, index, accent, time: frame / sampleRate});
+        if (main && this.settings) {
+          // Change tempo on this boundary, preserving the beat and page index.
+          const next = this.settings;
+          this.settings = null;
+          c.subdivision = next.subdivision;
+          this.period = sampleRate * 60 / next.bpm / c.subdivision;
+          this.step = index * c.subdivision + 1;
+          c.origin = (frame - (this.step - 1) * this.period) / sampleRate;
+        }
       }
       if (this.voice) {
         const age = (frame - this.voice.frame) / sampleRate;
-        if (age < 0.05) out[i] = Math.sin(2 * Math.PI * this.voice.frequency * age) * 0.3 * (c.volume ?? 1) * Math.exp(-160 * age);
+        if (age < 0.05) out[i] = Math.sin(2 * Math.PI * this.voice.frequency * age) * 0.3 * this.voice.gain * (c.volume ?? 1) * Math.exp(-160 * age);
         else this.voice = null;
       }
     }

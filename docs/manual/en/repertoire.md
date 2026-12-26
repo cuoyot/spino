@@ -110,3 +110,13 @@ Release follow-up: the verified source refinements above are packaged in Android
 ## Current source review: compact sorting targets
 
 Title, Composer and Stage keep their quiet appearance with larger touch areas. Sorting remains available on the stand and collection. Verified in synthetic responsive browsers, including narrow translated layouts, on 27 November 2026. Local source only; physical acceptance and new packaging remain open.
+
+## Follow the beat in a PDF
+
+Open a PDF in reading mode and tap the **Metronome** icon. SPino scans the pages on your device. Each rectangle represents a main beat. Look below a single staff or between the two staves of a piano score. The darker rectangles mark the start of each bar.
+
+Tap a rectangle, choose a tempo and press **Start metronome**. The orange highlight moves with the main beat. For a run of eight 32nd notes in one quarter-note beat, choose **8** under **Clicks per beat**. You still see one rectangle for that beat. Turn on **Repeat bar** to practice the selected measure, or turn off **Sound** to use the lights alone. Pausing practice stops the metronome.
+
+Keep **All bars** on **Auto** for time changes. In compound time, 6/8 has two main beats, 9/8 has three and 12/8 has four. If the opening meter is unreadable, the guide starts with an estimated 4/4. The guide can misread pickups, dense music, missing barlines and uneven scans.
+
+To correct one measure, stop the metronome, tap its rectangle and open **Adjust bar**. Set the meter first, then select a beat and use the arrows to move its start. The correction stays with that PDF in your notebook. **Reset bar** removes the local correction. Neither action changes the original PDF or your annotations. **Hide beats** removes the overlay from the screen.

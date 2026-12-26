@@ -1,3 +1,5 @@
+2026-12-26 · SCORE-01 / PRACTICE-05 · [PDF metronome](captures/session/2026-12-26-pdf-pulses-01/README.md) reopens the shared PDF reader in standalone and timed practice. SCORE-03 and SCORE-04 keep annotation and framing controls. The beat overlay is excluded from print.
+
 2026-12-22 · UPDATE-01 — [Sharing in the SPino 7 introduction](captures/profile/2026-12-22-update-7-social-play173-01/README.md). Responsive browser review of synchronized Android 173 assets covered phone and tablet in portrait and landscape, five languages and both themes.
 
 2026-12-22 · UPDATE-01 — [Revised first view](captures/profile/2026-12-22-update-7-03/index.html). The annotated score is a local illustration. The update page retains the previous installation and practice safeguards. The change is confined to the introduction. Browser checks cover five languages and two themes. Native review remains open.

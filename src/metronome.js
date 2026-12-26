@@ -22,6 +22,14 @@ export function createMetronome(onBeat = () => {}, onError = error => console.er
   return {
     ready,
     configure(value) { config = value; node?.port.postMessage(value); },
+    appendBeats(beats) {
+      if (node) node.port.postMessage({ appendBeats: beats });
+      else if (config?.pattern) config.pattern.push(...beats);
+    },
+    adjust(settings) {
+      if (node) node.port.postMessage({ settings });
+      else if (config?.pattern) Object.assign(config, settings);
+    },
     stop() { stopped = true; config = null; if (node) { node.port.postMessage(null); node.port.close(); node.disconnect(); } },
   };
 }

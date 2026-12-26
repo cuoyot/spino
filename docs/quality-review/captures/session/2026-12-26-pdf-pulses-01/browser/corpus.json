@@ -1,0 +1,539 @@
+[
+  {
+    "id": "10-02-i",
+    "pages": [
+      {
+        "meter": "Compás 1 · 4/4",
+        "measures": 8,
+        "beats": 32,
+        "rows": 4,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 9 · 4/4",
+        "measures": 10,
+        "beats": 40,
+        "rows": 5,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 19 · 4/4",
+        "measures": 10,
+        "beats": 40,
+        "rows": 5,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 29 · 4/4",
+        "measures": 10,
+        "beats": 40,
+        "rows": 5,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 39 · 4/4",
+        "measures": 11,
+        "beats": 44,
+        "rows": 5,
+        "invalid": 0
+      }
+    ]
+  },
+  {
+    "id": "BWV-117a",
+    "pages": [
+      {
+        "meter": "Compás 1 · 3/4",
+        "measures": 16,
+        "beats": 48,
+        "rows": 4,
+        "invalid": 0
+      }
+    ]
+  },
+  {
+    "id": "BWV-510",
+    "pages": [
+      {
+        "meter": "Compás 1 · 2/2",
+        "measures": 24,
+        "beats": 48,
+        "rows": 3,
+        "invalid": 0
+      }
+    ]
+  },
+  {
+    "id": "BWV-512",
+    "pages": [
+      {
+        "meter": "Compás 1 · 4/4",
+        "measures": 12,
+        "beats": 48,
+        "rows": 2,
+        "invalid": 0
+      }
+    ]
+  },
+  {
+    "id": "KV309_1",
+    "pages": [
+      {
+        "meter": "Compás 1 · 4/4",
+        "measures": 16,
+        "beats": 64,
+        "rows": 4,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 17 · 4/4",
+        "measures": 15,
+        "beats": 60,
+        "rows": 5,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 32 · 4/4",
+        "measures": 15,
+        "beats": 60,
+        "rows": 5,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 47 · 4/4",
+        "measures": 17,
+        "beats": 68,
+        "rows": 5,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 64 · 4/4",
+        "measures": 15,
+        "beats": 60,
+        "rows": 5,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 79 · 4/4",
+        "measures": 19,
+        "beats": 76,
+        "rows": 5,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 98 · 4/4",
+        "measures": 16,
+        "beats": 64,
+        "rows": 5,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 114 · 4/4",
+        "measures": 18,
+        "beats": 72,
+        "rows": 6,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 132 · 4/4",
+        "measures": 15,
+        "beats": 60,
+        "rows": 5,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 147 · 4/4",
+        "measures": 9,
+        "beats": 36,
+        "rows": 3,
+        "invalid": 0
+      }
+    ]
+  },
+  {
+    "id": "TroisNouvellesEtudes_Chopin_n1",
+    "pages": [
+      {
+        "meter": "Compás 1 · 2/2",
+        "measures": 25,
+        "beats": 50,
+        "rows": 5,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 26 · 2/2",
+        "measures": 25,
+        "beats": 50,
+        "rows": 5,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 51 · 2/2",
+        "measures": 17,
+        "beats": 34,
+        "rows": 3,
+        "invalid": 0
+      }
+    ]
+  },
+  {
+    "id": "bwv1010",
+    "pages": [
+      {
+        "meter": "Compás 1 · 2/2",
+        "measures": 50,
+        "beats": 100,
+        "rows": 11,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 51 · 2/2",
+        "measures": 41,
+        "beats": 82,
+        "rows": 11,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 92 · 2/2",
+        "measures": 23,
+        "beats": 46,
+        "rows": 9,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 115 · 2/2",
+        "measures": 20,
+        "beats": 40,
+        "rows": 9,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 135 · 3/4",
+        "measures": 66,
+        "beats": 198,
+        "rows": 12,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 201 · 3/4",
+        "measures": 49,
+        "beats": 130,
+        "rows": 12,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 250 · 2/2",
+        "measures": 47,
+        "beats": 122,
+        "rows": 13,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 297 · 12/8",
+        "measures": 44,
+        "beats": 176,
+        "rows": 14,
+        "invalid": 0
+      }
+    ]
+  },
+  {
+    "id": "bwv_269",
+    "pages": [
+      {
+        "meter": "Compás 1 · 3/4",
+        "measures": 23,
+        "beats": 69,
+        "rows": 3,
+        "invalid": 0
+      }
+    ]
+  },
+  {
+    "id": "cellosuite3",
+    "pages": [
+      {
+        "meter": "Compás 1 · 3/4",
+        "measures": 42,
+        "beats": 126,
+        "rows": 14,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 43 · 3/4",
+        "measures": 46,
+        "beats": 138,
+        "rows": 14,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 89 · 4/4",
+        "measures": 27,
+        "beats": 108,
+        "rows": 12,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 116 · 3/4",
+        "measures": 87,
+        "beats": 261,
+        "rows": 12,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 203 · 3/4",
+        "measures": 56,
+        "beats": 137,
+        "rows": 12,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 259 · 2/2",
+        "measures": 61,
+        "beats": 156,
+        "rows": 10,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 320 · 3/8",
+        "measures": 77,
+        "beats": 231,
+        "rows": 11,
+        "invalid": 0
+      }
+    ]
+  },
+  {
+    "id": "chopin-op-10-09-wfi",
+    "pages": [
+      {
+        "meter": "Compás 1 · 6/8",
+        "measures": 18,
+        "beats": 36,
+        "rows": 6,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 19 · 6/8",
+        "measures": 18,
+        "beats": 36,
+        "rows": 6,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 37 · 6/8",
+        "measures": 18,
+        "beats": 36,
+        "rows": 6,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 55 · 6/8",
+        "measures": 13,
+        "beats": 26,
+        "rows": 4,
+        "invalid": 0
+      }
+    ]
+  },
+  {
+    "id": "chp-10-01",
+    "pages": [
+      {
+        "meter": "Compás 1 · 4/4",
+        "measures": 11,
+        "beats": 44,
+        "rows": 4,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 12 · 4/4",
+        "measures": 14,
+        "beats": 56,
+        "rows": 5,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 26 · 4/4",
+        "measures": 10,
+        "beats": 40,
+        "rows": 5,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 36 · 4/4",
+        "measures": 13,
+        "beats": 52,
+        "rows": 5,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 49 · 4/4",
+        "measures": 12,
+        "beats": 48,
+        "rows": 5,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 61 · 4/4",
+        "measures": 10,
+        "beats": 40,
+        "rows": 5,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 71 · 4/4",
+        "measures": 11,
+        "beats": 44,
+        "rows": 5,
+        "invalid": 0
+      }
+    ]
+  },
+  {
+    "id": "chp-10-05",
+    "pages": [
+      {
+        "meter": "Compás 1 · 2/4",
+        "measures": 12,
+        "beats": 24,
+        "rows": 4,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 13 · 2/4",
+        "measures": 15,
+        "beats": 30,
+        "rows": 5,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 28 · 2/4",
+        "measures": 15,
+        "beats": 30,
+        "rows": 5,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 43 · 2/4",
+        "measures": 15,
+        "beats": 30,
+        "rows": 5,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 58 · 2/4",
+        "measures": 15,
+        "beats": 30,
+        "rows": 5,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 73 · 2/4",
+        "measures": 13,
+        "beats": 26,
+        "rows": 4,
+        "invalid": 0
+      }
+    ]
+  },
+  {
+    "id": "k153",
+    "pages": [
+      {
+        "meter": "Compás 1 · 4/4",
+        "measures": 19,
+        "beats": 76,
+        "rows": 6,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 20 · 4/4",
+        "measures": 18,
+        "beats": 72,
+        "rows": 6,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 38 · 4/4",
+        "measures": 18,
+        "beats": 72,
+        "rows": 6,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 56 · 4/4",
+        "measures": 12,
+        "beats": 48,
+        "rows": 4,
+        "invalid": 0
+      }
+    ]
+  },
+  {
+    "id": "k154",
+    "pages": [
+      {
+        "meter": "Compás 1 · 4/4",
+        "measures": 35,
+        "beats": 140,
+        "rows": 7,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 36 · 4/4",
+        "measures": 19,
+        "beats": 76,
+        "rows": 4,
+        "invalid": 0
+      }
+    ]
+  },
+  {
+    "id": "op-10-12-wfi",
+    "pages": [
+      {
+        "meter": "Compás 1 · 4/4",
+        "measures": 14,
+        "beats": 56,
+        "rows": 5,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 15 · 4/4",
+        "measures": 15,
+        "beats": 60,
+        "rows": 6,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 30 · 4/4",
+        "measures": 11,
+        "beats": 44,
+        "rows": 5,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 41 · 4/4",
+        "measures": 15,
+        "beats": 60,
+        "rows": 5,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 56 · 4/4",
+        "measures": 16,
+        "beats": 64,
+        "rows": 6,
+        "invalid": 0
+      },
+      {
+        "meter": "Compás 72 · 4/4",
+        "measures": 13,
+        "beats": 52,
+        "rows": 5,
+        "invalid": 0
+      }
+    ]
+  }
+]

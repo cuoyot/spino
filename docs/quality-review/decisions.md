@@ -1,3 +1,7 @@
+## 2026-12-26 — Beat guides in PDF practice
+
+Miguel requested automatic beat detection, rectangles near the staff and smaller gaps on wide measures. He asked whether manual correction would be useful. The [PDF metronome](captures/session/2026-12-26-pdf-pulses-01/README.md) uses local analysis, touch selection, optional subdivisions and saved adjustments for each measure. The proposed layout and precision on unfamiliar scans still need owner review.
+
 ## 2026-12-22 — UPDATE-01 · Four update highlights
 
 [Sharing in the SPino 7 introduction](captures/profile/2026-12-22-update-7-social-play173-01/README.md). The revised page reaches earlier 7.0 testers once. The additional installation preference is independent of the practice notebook. A user with the four-feature page already acknowledged on the same installation skips it.
