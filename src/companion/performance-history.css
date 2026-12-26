@@ -1,0 +1,47 @@
+/* Independent weekly medians use a fixed 0–100 scale. Missing weeks have no bar. */
+.ph-history {
+  min-width:0; padding:14px 16px 6px; border:1px solid var(--review-edge);
+  border-radius:16px; background:var(--review-panel); color:var(--theme-text);
+  font-size:14px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; line-height:1.4;
+}
+#app-shell .cp-progress-page .ph-history h2 { font-size:18px; margin:0; }
+#app-shell .ph-history > p { font-size:13px; color:var(--theme-muted); margin:4px 0 12px; }
+.ph-history summary {
+  position:relative; cursor:pointer; padding:11px 22px 11px 0;
+  min-height:44px; list-style:none; border-top:1px solid var(--theme-line);
+}
+.ph-history summary::-webkit-details-marker { display:none; }
+.ph-history summary::after {
+  content:""; position:absolute; top:17px; right:5px; width:7px; height:7px;
+  transform:rotate(-45deg); border:solid var(--theme-link); border-width:0 2px 2px 0;
+}
+.ph-history details[open] > summary::after { transform:rotate(45deg); }
+.ph-history summary:focus-visible { outline:2px solid var(--theme-link); outline-offset:-2px; }
+.ph-series > summary > strong { color:var(--theme-link); font-size:16px; }
+.ph-detail,.ph-play small { display:block; font-size:13px; color:var(--theme-muted); margin-top:3px; }
+.ph-review { display:flex; flex-wrap:wrap; gap:5px; align-items:center; margin-bottom:10px; font-size:13px; }
+.ph-review > span + span {
+  color:var(--review-blue); background:var(--review-blue-tint);
+  border-radius:6px; padding:3px 8px; white-space:nowrap;
+}
+.ph-stats,.ph-meter { display:flex; align-items:center; justify-content:space-between; gap:4px 12px; }
+.ph-stats { flex-wrap:wrap; font-weight:600; }
+.ph-count { color:var(--theme-muted); font-weight:500; font-size:13px; }
+.ph-meter { margin-top:4px; }
+.ph-meter > span { flex:1; height:8px; overflow:hidden; background:var(--theme-line); border-radius:10px; }
+.ph-meter i { display:block; height:100%; background:var(--palette-teal); border-radius:inherit; }
+.ph-history [data-performance-score] { color:var(--theme-text); white-space:nowrap; font-size:17px; }
+.ph-history [data-performance-score] small { display:inline; color:var(--theme-muted); font-size:12px; }
+.ph-detail b { color:var(--theme-text); }
+#app-shell .ph-history .ph-play {
+  display:flex; width:100%; gap:10px; min-height:44px; padding:9px 12px; margin:0 0 6px;
+  text-align:start; white-space:normal; overflow-wrap:anywhere; align-items:center; justify-content:space-between;
+  background:var(--theme-control); color:var(--theme-link); border:1px solid var(--theme-line);
+  border-radius:10px; font-size:14px; font-weight:500; box-shadow:none;
+}
+.ph-play > span { min-width:0; }
+@container (max-width:366px) {
+  .ph-history { padding-inline:11px; }
+  .ph-history summary { padding-right:19px; }
+  .ph-stats,.ph-meter { gap:3px 6px; }
+}

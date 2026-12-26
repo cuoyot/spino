@@ -1,0 +1,52 @@
+import {getAppLanguage} from './locale.js';
+
+const labels={
+  back:['← Recording','← Grabación','← Gravació','← Aufnahme','← Felvétel'],
+  title:['Compare with score','Comparar con la partitura','Compara amb la partitura','Mit Noten vergleichen','Összevetés a kottával'],
+  choose:['Choose a saved score','Elige una partitura guardada','Tria una partitura desada','Gespeicherte Noten auswählen','Válassz mentett kottát'],
+  file:['Open MusicXML or MXL file','Abrir archivo MusicXML o MXL','Obre un fitxer MusicXML o MXL','MusicXML- oder MXL-Datei öffnen','MusicXML- vagy MXL-fájl megnyitása'],
+  local:['Choose a local MusicXML score. For a PDF, use its original MusicXML or a reviewed scan.','Elige una partitura MusicXML local. Para un PDF usa el MusicXML original o una conversión revisada.','Tria una partitura MusicXML local. Per a un PDF fes servir el MusicXML original o una conversió revisada.','Wähle lokale MusicXML-Noten. Für ein PDF nutze die ursprüngliche MusicXML-Datei oder einen geprüften Scan.','Válassz helyi MusicXML-kottát. PDF esetén használd az eredeti MusicXML-t vagy egy ellenőrzött átiratot.'],
+  load:['Reading the score…','Leyendo la partitura…','Llegint la partitura…','Noten werden gelesen…','Kotta beolvasása…'],
+  parts:['Parts','Partes','Parts','Stimmen','Szólamok'],
+  first:['First bar','Compás inicial','Compàs inicial','Erster Takt','Első ütem'],
+  last:['Last bar','Compás final','Compàs final','Letzter Takt','Utolsó ütem'],
+  positions:['Count from 1, including the pickup.','Cuenta desde 1, incluida la anacrusa.','Compta des d’1, inclosa l’anacrusa.','Ab 1 zählen, einschließlich Auftakt.','Számozás 1-től, a felütést is beleértve.'],
+  route:['Follow repeats and numbered endings','Seguir repeticiones y casillas de volta','Segueix les repeticions i les caselles de volta','Wiederholungen und Volten beachten','Ismétlések és számozott záróütemek követése'],
+  linear:['Each written bar once, including all endings.','Una vez cada compás escrito, incluidas todas las casillas.','Cada compàs escrit una vegada, incloses totes les caselles.','Jeden notierten Takt einmal, auch alle Volten.','Minden leírt ütem egyszer, minden befejezéssel együtt.'],
+  tempo:['Quarter notes per minute','Negras por minuto','Negres per minut','Viertel pro Minute','Negyed percenként'],
+  auto:['Follow the performance','Seguir la interpretación','Segueix la interpretació','Dem Spiel folgen','A játék követése'],
+  pulse:['Enter a fixed tempo only for metronome practice. The first beat is estimated.','Indica un tempo fijo solo si has practicado con metrónomo. Se estima el primer pulso.','Indica un tempo fix només si has practicat amb metrònom. S’estima el primer pols.','Festes Tempo nur beim Üben mit Metronom eingeben. Der erste Schlag wird geschätzt.','Csak metronómos gyakorlásnál adj meg fix tempót. Az első ütés becslés.'],
+  run:['Compare','Comparar','Compara','Vergleichen','Összevetés'],
+  wait:['Matching notes…','Comparando notas…','Comparant notes…','Noten werden verglichen…','Hangok összevetése…'],
+  edit:['Settings','Ajustes','Ajustos','Einstellungen','Beállítások'],
+  save:['Save to Progress','Guardar en Progreso','Desa a Progrés','Im Fortschritt speichern','Mentés a Haladásba'],
+  saved:['Saved on this device · Progress → Repertoire','Guardado en este dispositivo · Progreso → Repertorio','Desat en aquest dispositiu · Progrés → Repertori','Lokal gespeichert · Fortschritt → Repertoire','Az eszközre mentve · Haladás → Repertoár'],
+  saving:['Saving…','Guardando…','Desant…','Speichern…','Mentés…'],
+  saveError:['Could not save this take. Reopen the recording and try again.','No se ha podido guardar. Vuelve a abrir la grabación.','No s’ha pogut desar. Torna a obrir la gravació.','Speichern nicht möglich. Öffne die Aufnahme erneut.','Sikertelen mentés. Nyisd meg újra a felvételt.'],
+  precision:['Technical accuracy','Precisión técnica','Precisió tècnica','Technische Genauigkeit','Technikai pontosság'],
+  notes:['Correct notes','Notas correctas','Notes correctes','Richtige Töne','Helyes hangok'],
+  onTime:['On time','A tiempo','A temps','Im Takt','Időben'],
+  wrong:['Different','Cambiadas','Canviades','Falsch','Eltérő'],
+  missing:['Missing','Omitidas','Omeses','Fehlend','Kihagyott'],
+  extra:['Extra','Añadidas','Afegides','Zusätzlich','Többlet'],
+  uncertain:['Uncertain','Dudosas','Dubtoses','Unsicher','Bizonytalan'],
+  early:['Early','Antes','Abans','Zu früh','Korai'],
+  late:['Late','Después','Després','Zu spät','Késői'],
+  path:['Played bar order','Recorrido de compases','Recorregut de compassos','Taktfolge','Ütemek sorrendje'],
+  method:['How scoring works','Cómo se puntúa','Com es puntua','Bewertung','Pontozás'],
+  rule:['70% notes and 30% timing. Extra notes lower accuracy. Chords count once for timing. Expressive timing may be intentional.','70 % notas y 30 % entradas. Las notas extra reducen la precisión. Cada acorde cuenta como una entrada. El rubato puede ser intencionado.','70 % notes i 30 % entrades. Les notes extra redueixen la precisió. Cada acord compta com una entrada. El rubato pot ser intencionat.','70 % Noten und 30 % Timing. Zusätzliche Töne mindern die Genauigkeit. Akkorde zählen als ein Einsatz. Rubato kann beabsichtigt sein.','70% hangok, 30% időzítés. A többlethangok csökkentik a pontszámot. Az akkord egy belépés. A rubato lehet szándékos.'],
+  audio:['Audio estimate. Check chords and pedal by ear.','Estimación de audio. Revisa de oído los acordes y el pedal.','Estimació d’àudio. Revisa d’oïda els acords i el pedal.','Audioschätzung. Akkorde und Pedal nach Gehör prüfen.','Hangfelvételből becsülve. Ellenőrizd az akkordokat és a pedált hallás után.'],
+  reference:['Cannot read this score. Use a valid local MusicXML or MXL up to 25 MB.','No se puede leer. Usa un MusicXML o MXL local válido de hasta 25 MB.','No es pot llegir. Fes servir un MusicXML o MXL local vàlid de fins a 25 MB.','Ungültige Noten. Verwende MusicXML oder MXL bis 25 MB.','Nem olvasható kotta. Érvényes helyi MusicXML vagy MXL kell, legfeljebb 25 MB.'],
+  range:['Check the part and bar range.','Revisa la parte y los compases elegidos.','Revisa la part i els compassos triats.','Stimme und Taktbereich prüfen.','Ellenőrizd a szólamot és az ütemeket.'],
+  repeats:['Check the repeats and include the full section with its endings.','Revisa los signos de repetición e incluye el tramo completo con sus casillas.','Revisa els signes de repetició i inclou tot el tram amb les caselles.','Wiederholungen prüfen und den vollständigen Abschnitt mit Volten wählen.','Ellenőrizd az ismétléseket, és vedd bele a teljes szakaszt a záróütemekkel.'],
+  unsupported:['This score uses navigation or notation we cannot evaluate safely.','Esta partitura contiene saltos o signos que aún no podemos evaluar con seguridad.','La partitura conté salts o signes que encara no podem avaluar amb seguretat.','Die Sprünge oder Zeichen der Noten lassen sich noch nicht sicher auswerten.','A kotta ugrásai vagy jelei még nem értékelhetők biztonságosan.'],
+  limit:['Choose a shorter passage.','Elige un fragmento más corto.','Tria un fragment més curt.','Kürzeren Abschnitt wählen.','Válassz rövidebb részletet.'],
+  empty:['No comparable notes here.','No hay notas comparables en este tramo.','No hi ha notes comparables en aquest tram.','Keine vergleichbaren Töne.','Nincs összevethető hang.'],
+  confidence:['No score. Check the passage, repeats and recording clarity.','Sin puntuación. Comprueba el pasaje, las repeticiones y la claridad de la toma.','Sense puntuació. Comprova el passatge, les repeticions i la claredat de la gravació.','Keine Wertung. Abschnitt, Wiederholungen und Aufnahmequalität prüfen.','Nincs pontszám. Ellenőrizd a részletet, az ismétléseket és a felvétel tisztaságát.'],
+  short:['Too few attacks to score.','Faltan ataques para puntuar.','Falten atacs per puntuar.','Zu wenige Anschläge für eine Wertung.','Túl kevés hangindítás a pontozáshoz.'],
+  analysis:['Comparison failed. Try another score or a shorter passage.','No se pudo comparar. Prueba otra partitura o un fragmento más corto.','No s’ha pogut comparar. Prova una altra partitura o un fragment més curt.','Vergleich fehlgeschlagen. Andere Noten oder kürzeren Abschnitt wählen.','Sikertelen összevetés. Próbálj másik kottát vagy rövidebb részletet.']
+};
+export function performanceText(key) {
+  const values=labels[key]||labels.analysis;
+  return values[['en','es','ca','de','hu'].indexOf(getAppLanguage())]||values[0];
+}

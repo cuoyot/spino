@@ -1,0 +1,204 @@
+[data-performance-sheet] {
+  --ps-color:#197359;
+  display:block;
+  min-width:0;
+  max-width:100%;
+  margin:12px 0;
+  color:var(--theme-text);
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+[data-performance-sheet] [data-status=wrong] {--ps-color:#bd2740}
+[data-performance-sheet] [data-status=early] {--ps-color:#1758b6}
+[data-performance-sheet] [data-status=late] {--ps-color:#a14d00}
+[data-performance-sheet] [data-status=missing] {--ps-color:#99358f}
+[data-performance-sheet] [data-status=extra] {--ps-color:#6b44bc}
+[data-performance-sheet] [data-status=uncertain] {--ps-color:#526175}
+
+[data-performance-sheet] .ps-nav {
+  display:grid;
+  grid-template-columns:44px minmax(0,1fr) 44px;
+  align-items:center;
+  text-align:center;
+  gap:8px;
+}
+[data-performance-sheet] .ps-nav button,
+[data-performance-sheet] [data-sheet-bar],
+[data-performance-sheet] [data-sheet-event],
+[data-performance-sheet] button[data-sheet-listen] {
+  box-sizing:border-box;
+  padding:6px 10px;
+  min-height:44px;
+  min-width:0;
+  margin:0;
+  background:var(--theme-raised);
+  color:var(--theme-link);
+  border:0;
+  border-radius:12px;
+  font:600 14px/1.2 system-ui;
+}
+[data-performance-sheet] .ps-nav button {font:500 27px/1 system-ui;padding:0}
+[data-performance-sheet] .ps-nav button:disabled {opacity:.35}
+[data-performance-sheet] [data-sheet-bar] {
+  width:100%;
+  color:var(--theme-text);
+  font-size:15px;
+  padding-inline:4px;
+  text-align:center;
+  text-overflow:ellipsis;
+}
+[data-performance-sheet] .ps-scroll,
+[data-performance-sheet] .ps-strip {
+  max-width:100%;
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+  scrollbar-width:thin;
+}
+[data-performance-sheet] .ps-scroll {
+  background:white;
+  color:#162039;
+  margin:8px 0 0;
+  border-radius:12px;
+}
+[data-performance-sheet] [data-sheet-score] {
+  position:relative;
+  min-height:72px;
+  box-sizing:border-box;
+  padding:12px 0;
+}
+[data-performance-sheet] [data-sheet-score]:empty[aria-busy=false] {display:none}
+[data-performance-sheet] .ps-engraving svg {display:block;max-width:none;cursor:default}
+[data-performance-sheet] .ps-engraving {pointer-events:none}
+[data-performance-sheet] .ps-engraving [data-status] path {fill:var(--ps-color)}
+[data-performance-sheet] [data-sheet-score][aria-busy=true]::before {
+  content:'…';
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  font-size:22px;
+}
+[data-performance-sheet] button[data-sheet-mark] {
+  box-sizing:border-box;
+  position:absolute;
+  transform:translate(-50%,-50%);
+  min-width:0;
+  min-height:0;
+  width:16px;
+  height:14px;
+  padding:0;
+  margin:0;
+  background:color-mix(in srgb,var(--ps-color) 12%,transparent);
+  color:var(--ps-color);
+  border:1.5px solid currentColor;
+  border-radius:50%;
+  box-shadow:none;
+  line-height:1;
+  cursor:pointer;
+}
+[data-performance-sheet] button[data-sheet-mark][data-status=correct][aria-pressed=false] {
+  color:transparent;
+  background:transparent;
+}
+[data-performance-sheet] button[data-sheet-mark][data-status=wrong] {border-radius:4px}
+[data-performance-sheet] button[data-sheet-mark][data-status=missing] {border-style:dashed}
+[data-performance-sheet] button[data-sheet-mark].ps-added {
+  margin-left:16px;
+  width:15px;
+  height:15px;
+  border:0;
+}
+[data-performance-sheet] button[data-sheet-mark][aria-pressed=true] {
+  z-index:1;
+  outline:2px solid currentColor;
+  outline-offset:1px;
+}
+[data-performance-sheet] button[data-symbol]::after {
+  content:attr(data-symbol);
+  position:absolute;
+  left:50%;
+  bottom:calc(100% + 4px);
+  transform:translateX(-50%);
+  width:16px;
+  height:16px;
+  border-radius:50%;
+  font:700 13px/15px system-ui;
+  text-align:center;
+  background:var(--ps-color);
+  color:white;
+}
+[data-performance-sheet] button[data-symbol].ps-below::after {bottom:auto;top:calc(100% + 4px)}
+[data-performance-sheet] button[data-symbol].ps-added::after {bottom:0}
+[data-performance-sheet] .ps-warning {color:var(--theme-muted);font-size:13px}
+[data-performance-sheet] .ps-warning:not(:empty) {margin:8px 0}
+[data-performance-sheet] .ps-legend {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px 12px;
+  font-size:12px;
+  color:var(--theme-muted);
+}
+[data-performance-sheet] .ps-legend:not(:empty) {margin:10px 0 0}
+[data-performance-sheet] .ps-legend span,
+[data-performance-sheet] .ps-result b,
+[data-performance-sheet] button[data-sheet-event] {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+[data-performance-sheet] i {
+  display:inline-grid;
+  place-items:center;
+  flex-shrink:0;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:var(--ps-color);
+  color:white;
+  font:700 14px/1 system-ui;
+}
+[data-performance-sheet] .ps-strip {
+  display:flex;
+  gap:6px;
+  padding:9px 0;
+}
+[data-performance-sheet] .ps-strip:empty {display:none}
+[data-performance-sheet] button[data-sheet-event] {
+  flex:0 0 auto;
+  width:auto;
+  white-space:nowrap;
+  color:var(--theme-text);
+  border:1px solid var(--theme-line);
+}
+[data-performance-sheet] button[data-sheet-event][aria-pressed=true] {
+  border-color:var(--theme-link);
+  outline:1px solid var(--theme-link);
+  outline-offset:-2px;
+  background:var(--theme-tint);
+}
+[data-performance-sheet] [data-sheet-detail] {
+  background:var(--theme-bg);
+  padding:10px 12px;
+  border-radius:12px;
+  margin-top:4px;
+  font-size:14px;
+}
+[data-performance-sheet] .ps-result {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+  justify-content:space-between;
+}
+[data-performance-sheet] .ps-result b {font-weight:600;flex:1 1 92px}
+[data-performance-sheet] button[data-sheet-listen] {
+  background:var(--theme-accent);
+  color:var(--theme-on-accent,#fff);
+  font-size:13px;
+  width:auto;
+}
+[data-performance-sheet] .ps-fields {display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+[data-performance-sheet] .ps-fields small {display:block;font-size:12px;color:var(--theme-muted)}
+[data-performance-sheet] .ps-fields strong {font-weight:600;font-size:16px}
+[data-performance-sheet] .ps-issues {margin-top:8px;font-size:14px}
+[data-performance-sheet] [hidden] {display:none}

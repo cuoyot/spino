@@ -80,7 +80,7 @@ function attackRow(a, i, data, midi) {
   </button>`;
 }
 
-export function openTakeAnalysis(record, audio) {
+export function openTakeAnalysis(record, audio, scores) {
   const midi = record.kind==='midi';
   const dialog = document.createElement('dialog');
   dialog.dataset.takeAnalysis='';
@@ -94,6 +94,7 @@ export function openTakeAnalysis(record, audio) {
   const get = selector => dialog.querySelector(selector);
   let worker, data, selected=0, bpm=null, playing=null, limit=48, generation=0, closed=false;
   const player = excerptPlayer(audio, stop);
+  let comparison, opening=false;
   function stop() {
     generation++;
     player.stop();
@@ -106,6 +107,7 @@ export function openTakeAnalysis(record, audio) {
   function dispose() {
     if (closed) return;
     closed=true;
+    comparison?.();
     generation++;
     worker?.terminate();
     data=null;
@@ -132,6 +134,7 @@ export function openTakeAnalysis(record, audio) {
     const stat = (name, value, unit='') => `<div><span>${t(name)}</span><strong>${value} <small>${unit}</small></strong></div>`;
     body.innerHTML = `<div data-take-results>
       <div class="ta-stats">${stat('tempo',fixed(data.estimatedBpm)+(data.estimatedBpm && data.tempoConfidence<.4?' ?':''),'BPM')}${stat('count',data.attacks.length)}${stat('range',fixed(data.dynamics.range),midi?'':'dB')}</div>
+      ${scores?'<button type="button" data-compare-score>'+t('compare')+' · MusicXML</button>':''}
       ${!midi?`<p class="ta-help">${t('audio')}</p>`:''}
       ${!data.timing.count?`<p>${t('unknown')}</p>`:''}
       <form class="ta-reference"><label for="ta-bpm">${t('pulse')} · BPM</label>
@@ -202,7 +205,40 @@ export function openTakeAnalysis(record, audio) {
     bpm=value;
     worker.postMessage({bpm});
   }
+  async function compare(button) {
+    if (opening || comparison) return;
+    stop();
+    opening=true;
+    button.disabled=true;
+    try {
+      const {mountComparison}=await import('./performance-review.js');
+      if(closed||!button.isConnected)return;
+      const original=body.querySelector('[data-take-results]');
+      const host=document.createElement('div');
+      host.className='pr-review';
+      original.hidden=true;
+      body.append(host);
+      dialog.scrollTop=0;
+      const back=()=>{
+        comparison?.();
+        comparison=null;
+        host.remove();
+        original.hidden=false;
+        button.focus({preventScroll:true});
+        dialog.scrollTop=0;
+      };
+      try {
+        comparison=mountComparison(host,{record,bpm,attacks:data.attacks,scores:scores(),back,stop,
+          listen:async time=>{
+            stop();
+            await player.play(data.attacks,Math.max(0,time-600),time+1800);
+          }});
+      } catch(error) { back(); throw error; }
+    } catch { if(!closed)get('[role=alert]').textContent=t('error'); }
+    finally {button.disabled=false;opening=false;}
+  }
   body.onsubmit = event => {
+    if (!event.target.matches('.ta-reference')) return;
     event.preventDefault();
     changeTempo(get('[data-take-bpm]').valueAsNumber || null);
   };
@@ -211,6 +247,7 @@ export function openTakeAnalysis(record, audio) {
   };
   body.onclick = event => {
     const button = event.target.closest('button');
+    if (button?.matches('[data-compare-score]')) void compare(button);
     if (button?.matches('[data-take-auto]')) changeTempo(null);
     if (button?.matches('[data-take-listen],[data-take-row]')) void listen(button);
     if (button?.matches('[data-take-more]')) { stop(); limit+=48; rows(); }

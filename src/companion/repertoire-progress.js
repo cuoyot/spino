@@ -7,6 +7,7 @@ import {practiceTime} from './progress-time.js';
 import {shareablePractice} from './social-share-model.js';
 import {escapeHTML as esc} from './views.js';
 import {workPracticeTotals} from './work-practice.js';
+import {performanceHistoryMarkup} from './performance-history-view.js';
 
 const sortOptions = () => [
   ['time', ui('Most practiced','Más trabajadas')],
@@ -74,7 +75,9 @@ const calendar = symbol('M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM3 10h1
 
 export function repertoireProgressMarkup(data, sort = 'time', now = new Date()) {
   const rows = repertoireProgress(data,sort,now);
-  if (!rows.length) return `<p>${ui('Add a piece to start following its progress.','Añade una obra para empezar a seguir su evolución.')}</p>`;
+  const performances = performanceHistoryMarkup(data);
+  if (!rows.length) return performances ? `<section class="cp-piece-progress">${performances}</section>` :
+    `<p>${ui('Add a piece to start following its progress.','Añade una obra para empezar a seguir su evolución.')}</p>`;
   const help = ui('Only time recorded for a piece counts towards its total. Each bar shows one week over the last three months. The last bar covers this week so far. Select the chart for exact times or the title for the history.',
     'Solo se suma el tiempo registrado para cada obra. Cada barra representa una semana de los últimos tres meses. La última muestra el tiempo de esta semana hasta hoy. Toca la gráfica para ver los tiempos exactos o el título para consultar el historial.');
   const dates = new Intl.DateTimeFormat(getAppLanguage(),{day:'numeric', month:'short', year:'numeric'});
@@ -90,6 +93,7 @@ export function repertoireProgressMarkup(data, sort = 'time', now = new Date()) 
     </button>`;
   };
   return `<section class="cp-piece-progress">
+    ${performances}
     <div class="cp-piece-tools">
       <strong>${rows.length} ${rows.length===1 ? ui('piece','obra') : ui('pieces','obras')}</strong>
       ${moreInfo(`<p>${help}</p>`)}

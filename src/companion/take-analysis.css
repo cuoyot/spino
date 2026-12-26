@@ -10,6 +10,8 @@ dialog[data-take-analysis] :is(button,input,summary) {font:inherit;min-height:44
 dialog[data-take-analysis] button {background:var(--theme-raised);color:var(--theme-link);padding:8px 12px;border:0;border-radius:12px}
 dialog[data-take-analysis] p {margin:6px 0;overflow-wrap:anywhere}
 dialog[data-take-analysis] progress {display:block;width:100%;margin-top:12px;accent-color:var(--theme-accent)}
+dialog[data-take-analysis] [data-compare-score]{width:100%;font-size:14px;font-weight:600;background:var(--theme-tint);color:var(--theme-link);margin:2px 0 6px}
+dialog[data-take-analysis] [data-take-results][hidden]{display:none}
 .ta-header,.ta-controls,.ta-chart-title,.ta-jumps,.ta-reference,.ta-reference>div {display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
 .ta-header {position:sticky;top:0;z-index:2;background:var(--theme-panel);border-bottom:1px solid var(--theme-line);padding:14px 18px}
 .ta-header>div {min-width:0}

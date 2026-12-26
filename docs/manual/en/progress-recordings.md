@@ -138,11 +138,26 @@ In Android beta 6.2.4-beta.13 (141), the start and end handles share a timeline.
 
 **Share** also saves any selected cut before it opens the options for that version. If saving the trim fails, the editor keeps the selection and the original.
 
-## Analyze a saved take in the Android website beta (176)
+## Analyze a saved take in the Android website beta (179)
 
-In **Library → Multimedia**, choose **Analyze** beside a saved audio or MIDI recording, or open its player and choose **Analyze** there. Download a Drive-only recording first. Analysis runs locally on demand. Closing the report stops playback and discards the analysis. It leaves the original take, title, progress and annotations unchanged.
+In **Library → Multimedia**, choose **Analyze** beside a saved audio or MIDI recording, or open its player and choose **Analyze** there. Download a Drive-only recording first. Analysis runs locally on demand. Closing the report stops playback and discards unsaved results. The original take, title and annotations stay unchanged.
 
 * **Estimated tempo** is a plausible pulse in beats per minute. A question mark indicates weak evidence. Fast notes can suggest half or double the intended tempo. Use **Pulse reference** to try 30–240 BPM, then choose **Automatic** to reset it. The original clicks are unknown. Each continuous passage uses an inferred starting point. Timing shows milliseconds before or after a nearby beat or subdivision. A dash means timing could not be established.
 * **Tempo by passage** appears for longer takes with enough evidence. Drag the slider or tap the graph to choose a passage. Use **Slowest** or **Fastest** to compare contrasting sections when available. Choose **Listen** to replay the selection or tap an attack to hear it in context. A change of pace can be deliberate.
 * **Attacks** group several keys played together. Audio pitch and timing are estimates, especially with pedal, chords and background noise. A question mark after a pitch flags uncertainty. The audio level is measured in dB relative to the median attack in this take. MIDI shows the highest velocity in each 35 ms group. The dynamic range spans the middle 80% of these values. The two scales describe different quantities.
-* The report does not compare the take to a score, infer physical finger pressure or grade a performance. Video and unsaved drafts are excluded.
+* Physical finger pressure cannot be inferred. Video and unsaved drafts are excluded.
+
+### Compare with score
+
+1. Select **Compare with score**. Choose a saved local edition or open a MusicXML or MXL file. For a PDF, use the source MusicXML or check a scanner's export first. Opening an external file here leaves the library unchanged.
+2. Select the parts you played. Count written bars from 1, including any pickup, and enter the first and last positions. Select the entire repeat with its numbered endings. Leave repeats enabled for a normal performance. Switching them off reads every written bar once, including all endings. Check the expanded order in the report. D.C., D.S. and other complex jumps are unsupported.
+3. Enter quarter notes per minute if you practiced with a metronome. Leave the field blank for an estimated local pulse. SPino estimates the start of the beat in either mode.
+4. Choose **Compare**. The report opens on a bar to check. Select a bar and pass, or jump between issues. Tap the mark or the note below the staff to see the expected note, the detected pitch and the timing difference in milliseconds. Use **Listen** to hear the passage. When engraving fails, the note list remains available.
+
+### What the score means
+
+Technical accuracy is rounded to a whole point out of 100. Up to 70 points come from correct notes divided by evaluated notes plus extras. The remaining 30 come from on-time matched attacks. A chord counts once for this timing percentage. The report shows the tolerance in milliseconds. Expressive rubato or a rolled chord may be deliberate. Dynamics, tone, pedaling and fingering are outside this score.
+
+Uncertain pitches do not count as wrong notes. Use MIDI when checking dense chords. The report can withhold the score for a short passage, weak alignment or too many uncertain detections. Check the edition, range and repeat settings before relying on any result.
+
+Choose **Save to Progress** to keep a summary locally on this device. **Progress → Repertoire** shows weekly medians by recording date, individual takes and bars with recurring issues. Compare the same work, edition, parts, bar range, repeat setting and source. Fixed tempos have separate histories. Automatic estimates are grouped in five-BPM bands. Saving the same comparison again updates it. Deleting or replacing the take removes its old result from the chart. These summaries stay on this device and are outside Drive sync and notebook exports.

@@ -1,0 +1,31 @@
+.pr-review {min-width:0;overflow-wrap:anywhere}
+.pr-review [hidden] {display:none!important}
+.pr-review .pr-top,.pr-review .pr-title,.pr-review .pr-facts {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pr-review .pr-top {border-bottom:1px solid var(--theme-line);padding-bottom:10px;margin-bottom:12px}
+.pr-review .pr-top b {font-weight:620;font-size:15px}
+.pr-review .pr-title {margin-bottom:12px}
+.pr-review .pr-title strong {flex:1;min-width:100px}
+.pr-review :is(form,[data-pr-setup],label) {display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}
+.pr-review :is(form,label,legend) {font-size:14px}
+.pr-review label {gap:4px}
+.pr-review :is(select,input:not([type=checkbox])) {max-width:100%;width:100%;min-width:0;box-sizing:border-box;font:16px/1.35 system-ui;min-height:44px;background:var(--theme-control);color:var(--theme-text);border:1px solid var(--theme-border);border-radius:11px;padding:8px}
+.pr-review fieldset {border:1px solid var(--theme-line);min-width:0;border-radius:12px;margin:0;padding:4px 12px}
+dialog[data-take-analysis] .pr-review label.pr-check {display:flex;flex-direction:row;gap:10px;align-items:center;min-height:44px}
+.pr-review label.pr-check input[type=checkbox] {width:20px;min-width:20px;min-height:20px;height:20px;accent-color:var(--theme-link);margin:0}
+.pr-review .pr-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pr-review small,.pr-review .pr-facts {color:var(--theme-muted);font-size:13px}
+.pr-review .pr-facts {justify-content:flex-start;gap:5px 16px}
+.pr-review .pr-facts b {color:var(--theme-text)}
+.pr-review .ta-stats {grid-template-columns:repeat(3,minmax(0,1fr))}
+.pr-review .ta-stats strong {font-size:clamp(16px,4.7vw,22px)}
+.pr-review [data-pr-sheet] {min-width:0}
+.pr-review .pr-order summary {display:list-item;line-height:1.35;padding:12px 0}
+.pr-review [data-pr-save] {margin-top:5px}
+dialog[data-take-analysis] .pr-review button.pr-cta {background:var(--theme-accent);color:var(--theme-on-accent,#fff);font-weight:600;width:100%}
+.pr-review :is([role=status],[role=alert],[data-pr-ungraded]):not(:empty) {padding:10px 12px;margin-top:8px;border-radius:12px;background:var(--theme-bg)}
+.pr-review button:disabled {opacity:.65}
+@media (max-width:420px) {
+  .pr-review .pr-top b {display:none}
+  .pr-review .pr-title {font-size:14px}
+  .pr-review .ta-stats {gap:6px}
+}

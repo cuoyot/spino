@@ -1,3 +1,5 @@
+@import './performance-history.css';
+
 /* The available column depends on both the sidebar and the device orientation. */
 .cp-piece-progress { container-type:inline-size; display:grid; grid-template-columns:minmax(0,1fr); gap:9px; }
 .cp-piece-tools { display:grid; grid-template-columns:auto 1fr auto; align-items:start; column-gap:12px; }

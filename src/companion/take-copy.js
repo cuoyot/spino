@@ -1,6 +1,7 @@
 import {getAppLanguage} from './locale.js';
 
 const labels = {
+  compare: ['Compare with score','Comparar con la partitura','Compara amb la partitura','Mit Noten vergleichen','Összevetés a kottával'],
   action: ['Analyze', 'Analizar', 'Analitza', 'Analysieren', 'Elemzés'],
   title: ['Performance analysis', 'Análisis de la interpretación', 'Anàlisi de la interpretació', 'Spielanalyse', 'Játékelemzés'],
   loading: ['Analyzing on this device…', 'Analizando en este dispositivo…', 'Analitzant en aquest dispositiu…', 'Analyse auf diesem Gerät…', 'Elemzés ezen az eszközön…'],

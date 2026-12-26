@@ -54,6 +54,7 @@ import { workDetailMarkup } from './work-detail.js';
 import './work-detail.css';
 import { openMediaStore } from './media-store.js';
 import { mediaMarkup, mediaPieceFilterMarkup, createMediaCapture } from './media-view.js';
+import {bindPerformanceHistory} from './performance-history.js';
 import './media.css';
 import './browse-surfaces.css';
 import { areaSessions, repertoireProgressMarkup, techniqueProgressMarkup } from './progress-learning.js';
@@ -217,10 +218,12 @@ export async function bootCompanion(reader) {
   function openStreak() { showDialog(ui('Keep your rhythm','Mantén tu ritmo'),streakDetailMarkup(data,streakMonth)); }
   try { mediaStore = await openMediaStore(recoveredNotebook?recoveredNotebook+'-media':undefined); mediaRecords = await mediaStore.index(); }
   catch (error) { console.warn('Could not open local media storage.',error); }
+  if(mediaStore) await bindPerformanceHistory(() => mediaRecords);
   function multimedia() { return mediaMarkup(mediaRecords,data.works,mediaCalendar); }
   async function refreshMedia() { mediaRecords = await mediaStore.index(); if(['multimedia','work','progress','event','session-detail','calendar'].includes(view))render(); }
   function recordWork(id) { if(!mediaCapture)throw Error(ui('Local recording storage is unavailable. Reopen the app and try again.','El almacenamiento local de grabaciones no está disponible. Abre de nuevo la app y vuelve a intentarlo.'));if(mediaCapture.recording){mediaCapture.stop();return;}mediaCapture.open(id,currentBlock()?.workId===id?data.active?.id:null); }
-  if(mediaStore)mediaCapture=createMediaCapture({store:mediaStore,changed:refreshMedia,report:message=>toast(message),getWork:id=>data.works.find(w=>w.id===id&&!w.trashedAt),getWorks:()=>data.works.filter(w=>!w.trashedAt)});
+  if(mediaStore)mediaCapture=createMediaCapture({store:mediaStore,changed:refreshMedia,report:message=>toast(message),getWork:id=>data.works.find(w=>w.id===id&&!w.trashedAt),getWorks:()=>data.works.filter(w=>!w.trashedAt),
+    scores:()=>({store,works:data.works.filter(w=>!w.trashedAt),library})});
   let library = await store.library(), libraryFilters = {}, libraryPage = 0, libraryReady = false, catalogueSearchTimer;
   for (const e of Object.values(library.executions)) {
     if (['queued', 'downloading'].includes(e.job?.status)) e.job.status = 'paused';
