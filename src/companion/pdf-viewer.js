@@ -1,3 +1,4 @@
+import { digest } from './library.js';
 import { loadPDF, readableError } from './pdf-document.js';
 export { inspectPDF } from './pdf-document.js';
 import { validateAnnotations, MARK_COLORS, pagePoint, moveMark } from './pdf-annotations.js';
@@ -100,8 +101,10 @@ export async function openScore({ asset, title, formats, loadStudy, studyBlockId
     return list;
   }
   const framePosition = list => list.findIndex(([p, i]) => p === page && i === (activeSection() ? sectionIndex : 0));
+  let scoreHash;
   const pulses = pdfPulses({
     modal, paper, getPDF: () => pdf,
+    getHash: () => scoreHash ??= digest(Uint8Array.from(atob(asset.base64), c => c.charCodeAt(0))),
     edits: views.pulseEdits,
     async saveEdits(pulseEdits) {
       if (viewSaving) return false;

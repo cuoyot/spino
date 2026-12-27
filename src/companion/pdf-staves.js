@@ -95,18 +95,35 @@ function staffBounds({ width, ink }, top, bottom) {
   if (right - left >= 10 * space && count > .55 * (right - left)) return { top, bottom, space, left, right };
 }
 
-function findStaves(image) {
-  const lines = horizontalLines(image), candidates = [], staves = [];
+function staffCandidates(image, lines) {
+  const candidates = [];
   for (let i = 0; i + 4 < lines.length; i++) {
-    const top = lines[i].y, space = lines[i + 1].y - top;
-    if (space < Math.max(4, image.width / 400) || space > image.width / 20) continue;
-    const bottom = lines[i + 4].y, group = lines.slice(i, i + 5);
-    if (group.some(({ y }, j) => Math.abs(y - top - j * (bottom - top) / 4) > .85 + .09 * space)) continue;
-    candidates.push({ top, bottom, strength: group.reduce((sum, line) => sum + line.strength, 0) });
+    // A long beam can contribute one extra peak, even in the first space.
+    // Keep all five actual lines and score only the matching ink.
+    const top = lines[i].y;
+    for (let end = i + 4; end <= i + 5 && end < lines.length; end++) {
+      const bottom = lines[end].y, space = (bottom - top) / 4;
+      const recovered = end === i + 5;
+      // Retain the original spacing tolerance for five consecutive peaks.
+      const spacing = recovered ? space : lines[i + 1].y - top;
+      if (spacing < Math.max(4, image.width / 400) || spacing > image.width / 20) continue;
+      const inner = lines.slice(i + 1, end);
+      const matches = [1, 2, 3].map(j =>
+        inner.find(({ y }) => Math.abs(y - top - j * space) <= .85 + .09 * spacing));
+      if (!matches.every(Boolean)) continue;
+      const strength = lines[i].strength + lines[end].strength + matches.reduce((sum, line) => sum + line.strength, 0);
+      candidates.push({ top, bottom, strength, recovered });
+      break;
+    }
   }
   // A run of ledger lines a space above the staff can look like a sixth
   // line. Prefer the five lines with the most horizontal support.
-  for (const { top, bottom } of candidates.sort((a, b) => b.strength - a.strength)) {
+  return candidates.sort((a, b) => b.strength - a.strength);
+}
+
+function findStaves(image, candidates) {
+  const staves = [];
+  for (const { top, bottom } of candidates) {
     if (staves.some(staff => top <= staff.bottom && bottom >= staff.top)) continue;
     const staff = staffBounds(image, top, bottom);
     if (staff) staves.push(staff);
@@ -176,6 +193,24 @@ function connectors(image, upper, lower) {
   return [];
 }
 
+// A staff may stand alone, even on a mixed page. A long opening stroke
+// continuing into several more staff lines suggests a damaged second hand.
+// Request a fresh render instead of silently shifting every later bar.
+function missingPartner(image, { left, top, bottom, space }, lines) {
+  const margin = { left: Math.max(0, left - Math.floor(space / 2)), right: left + Math.floor(space / 2) };
+  for (const direction of [-1, 1]) {
+    const edge = direction < 0 ? top : bottom;
+    const nearby = lines.filter(({ y }) => {
+      const distance = direction * (y - edge) / space;
+      return distance > 1.5 && distance < 30;
+    });
+    if (nearby.length < 3) continue;
+    const far = direction < 0 ? nearby.at(-3).y : nearby[2].y;
+    if (strokes(image, { ...margin, top: Math.min(top, far), bottom: Math.max(bottom, far) }).length) return true;
+  }
+  return false;
+}
+
 function barlines(image, upper, lower, links) {
   const { left, right, space } = upper, bars = [left];
   const connected = links.some(({ x }) => x > left + space);
@@ -199,17 +234,35 @@ function barlines(image, upper, lower, links) {
 
 // Coordinates are in the full deskewed page's pixels. Each pair of adjacent
 // bar positions encloses one measure, in reading order.
-export function detectSystems(image) {
-  const staves = findStaves(image), systems = [];
+function groupStaves(image, staves, lines) {
+  const systems = [];
   for (const staff of staves) staff.lines = strokes(image, staff);
   for (let i = 0; i < staves.length; i++) {
     const upper = staves[i], next = staves[i + 1];
     const links = next ? connectors(image, upper, next) : [];
     const lower = links.length ? staves[++i] : null;
+    if (lines && !lower && missingPartner(image, upper, lines)) return [];
     const bars = barlines(image, upper, lower, links);
     const group = lower ? [upper, lower] : [upper];
     for (const staff of group) delete staff.lines;
     systems.push({ staves: group, bars });
   }
   return systems;
+}
+
+export function detectSystemGrids(image) {
+  const lines = horizontalLines(image), candidates = staffCandidates(image, lines);
+  const staves = findStaves(image, candidates);
+  const systems = groupStaves(image, staves, lines);
+  // Only a newly recovered staff can move an existing correction. Reuse
+  // the same peaks and grouping rules to reconstruct the old page order.
+  if (!systems.length || !candidates.some(c => c.recovered && staves.some(s => s.top === c.top && s.bottom === c.bottom))) {
+    return { systems };
+  }
+  const strict = findStaves(image, candidates.filter(c => !c.recovered));
+  return { systems, previous: groupStaves(image, strict) };
+}
+
+export function detectSystems(image) {
+  return detectSystemGrids(image).systems;
 }

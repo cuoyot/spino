@@ -105,6 +105,33 @@ test('a doubled staff line and a slightly sloping opening stroke preserve both h
   assert.deepEqual(detectSystems(score).map(s => s.bars), [[20, 310, 580]]);
 });
 
+test('one extra peak in any space preserves the paired grid and the following solo staff', () => {
+  for (const y of [50, 145]) for (const offset of [5, 15, 25, 35]) {
+    const score = page();
+    for (const top of [50, 145, 280]) score.staff(top);
+    score.mark(65, y + offset, 451, 1);
+    for (const x of [20, 242, 376, 580]) score.mark(x, 50, 1, 136);
+    score.mark(310, 280, 1, 41);
+    const systems = detectSystems(score);
+    assert.deepEqual(systems.map(s => s.staves.length), [2, 1]);
+    assert.deepEqual(systems.map(s => s.bars), [[20, 242, 376, 580], [20, 310, 580]]);
+  }
+});
+
+test('a connected four-line fragment triggers a retry without rejecting an independent solo staff', () => {
+  for (const damaged of [50, 145]) {
+    const score = page();
+    score.staff(50);
+    score.staff(145);
+    score.mark(20, damaged + 20, 561, 1, 0);
+    score.mark(20, 50, 1, 41);
+    score.mark(20, 145, 1, 41);
+    assert.equal(detectSystems(score).length, 1);
+    score.mark(20, 90, 1, 56);
+    assert.deepEqual(detectSystems(score), []);
+  }
+});
+
 test('skew is a signed pixel slope and horizontal or empty pages stay level', () => {
   const score = page();
   assert.equal(estimateSkew(score), 0);

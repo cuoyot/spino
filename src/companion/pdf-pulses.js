@@ -3,7 +3,7 @@ import { createPdfPulseClock } from './pdf-pulse-clock.js';
 import { createPulseHighlight } from './pdf-pulse-highlight.js';
 import { getAppLanguage, ui } from './locale.js';
 import { scoreIcon } from './score-controls.js';
-import { readPulsePages } from './pdf-pulse-reader.js';
+import { readScorePages } from './pdf-bar-reader.js';
 import { beatUnit, mapPulsePage, frameBeats, moveBeat } from './pdf-pulse-map.js';
 import { pulseMeters } from './score-view.js';
 import './pdf-pulses.css';
@@ -52,7 +52,7 @@ const restartHint = {
   hu: 'Tartsd nyomva a ▶ gombot az elejétől való indításhoz.',
 };
 
-export function pdfPulses({ modal, paper, getPDF, current, frames, navigate, startTiming, edits = [], saveEdits }) {
+export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navigate, startTiming, edits = [], saveEdits }) {
   const [scanning, empty, failed, hint, repeat, meter, sound, clicks, hide, bar, assumed, unavailable] = labels[getAppLanguage()];
   const [all, edit, beatLabel, leftLabel, rightLabel, resetLabel, saveFailed] = correctionLabels[getAppLanguage()];
   const options = '<option value="">Auto</option>' + pulseMeters.map(m => '<option>' + m + '</option>').join('');
@@ -214,7 +214,7 @@ export function pdfPulses({ modal, paper, getPDF, current, frames, navigate, sta
     editor.hidden = !selected || !!track || !pages[current().page - 1]?.beats.includes(selected);
     if (editor.hidden) return;
     const page = current().page;
-    const local = edits.find(e => e.page === page && e.bar === selected.index);
+    const local = edits.find(e => e.page === page && e.bar === selected.editIndex);
     editor.querySelector('summary span').textContent = selected.number;
     editor.querySelector('.pulse-nudge span').textContent = beatLabel + ' ' + (selected.beat + 1);
     find('local-meter').disabled = saving;
@@ -233,7 +233,7 @@ export function pdfPulses({ modal, paper, getPDF, current, frames, navigate, sta
   }
   async function correct(meter, positions) {
     if (!selected || track || saving) return;
-    const page = current().page, bar = selected.index;
+    const page = current().page, bar = selected.editIndex;
     const next = edits.filter(e => e.page !== page || e.bar !== bar);
     if (meter || positions) next.push({ page, bar, meter, positions });
     if (!await saveEdits(next)) { error = saveFailed; update(); return; }
@@ -243,7 +243,7 @@ export function pdfPulses({ modal, paper, getPDF, current, frames, navigate, sta
     pages[i] = mapped(i);
     if (page !== current().page || !enabled) return;
     selected = pages[i].beats.find(p => p.index === selected?.index && p.beat === selected?.beat)
-      || pages[i].beats.find(p => p.index === bar);
+      || pages[i].beats.find(p => p.editIndex === bar);
     draw();
   }
   function select(point) {
@@ -292,17 +292,26 @@ export function pdfPulses({ modal, paper, getPDF, current, frames, navigate, sta
   }
   function scan() {
     if (scans.length >= getPDF().numPages || cancel) return;
-    cancel = readPulsePages(getPDF(), scans.length + 1, (page, result) => {
-      scans.push(result);
-      pages.push(mapped(page - 1));
-      if (page === current().page) draw();
-      else if (!selected) update();
-      if (track?.frames.length) {
-        const from = track.queue.length;
-        extendQueue(track.queue, track.frames);
-        track.clock.appendBeats(track.queue.slice(from).map(entry => entry.point.beat));
+    const controller = new AbortController();
+    cancel = () => controller.abort();
+    async function appendPages() {
+      const pdf = getPDF(), hash = await getHash();
+      const options = { signal: controller.signal, page: scans.length + 1, start: (pages.at(-1)?.number ?? 0) + 1 };
+      for await (const result of readScorePages(pdf, hash, options)) {
+        if (controller.signal.aborted) return;
+        scans.push(result);
+        pages.push(mapped(result.page - 1));
+        if (result.page === current().page) draw();
+        else if (!selected) update();
+        if (track?.frames.length) {
+          const from = track.queue.length;
+          extendQueue(track.queue, track.frames);
+          track.clock.appendBeats(track.queue.slice(from).map(entry => entry.point.beat));
+        }
       }
-    }, () => {
+    }
+    appendPages().catch(() => {
+      if (controller.signal.aborted) return;
       cancel = null;
       error = failed;
       update();

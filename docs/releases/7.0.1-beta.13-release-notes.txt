@@ -1,0 +1,15 @@
+<es-ES>
+Estudio y el metrónomo usan las mismas barras y numeran igual los compases del PDF, incluida la anacrusa cuando la confirman los números impresos. En estudios anteriores, pulsa «Localizar compases» para actualizar el mapa. Se conservan tus marcas de inicio y ajustes de pulso.
+</es-ES>
+<en-US>
+Studio and the metronome now use the same PDF barlines and bar numbers, including a pickup when printed numbers confirm it. In an existing study, tap “Locate bars” to update the map. Your block markers and beat adjustments are preserved.
+</en-US>
+<ca>
+Estudi i el metrònom fan servir les mateixes barres i numeren igual els compassos del PDF, inclosa l’anacrusi quan la confirmen els números impresos. En estudis anteriors, prem «Localitza els compassos» per actualitzar el mapa. Es conserven les marques d’inici i els ajustos de pulsació.
+</ca>
+<de-DE>
+Studio und Metronom verwenden im PDF dieselben Taktstriche und Taktnummern. Ein Auftakt zählt als Takt 0, wenn die gedruckten Zahlen ihn bestätigen. Tippe in bestehenden Studien auf „Takte finden“, um die Zuordnung zu aktualisieren. Startmarken und Schlagkorrekturen bleiben erhalten.
+</de-DE>
+<hu-HU>
+A Stúdió és a metronóm most ugyanazokat az ütemvonalakat és ütemszámokat használja a PDF-ben. A felütés a 0. ütem, ha ezt a nyomtatott számok megerősítik. Korábbi tanulmányokban az „Ütemek keresése” gombbal frissítheted a térképet. A kezdőpontok és a kézi ütésbeállítások megmaradnak.
+</hu-HU>

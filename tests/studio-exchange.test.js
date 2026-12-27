@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {emptyMap,readMap,scoreRows} from '../src/companion/studio/map.js';
 import {makeRequest,prompt,reviewResponse,acceptResponse} from '../src/companion/studio/exchange.js';
-import {findSystems} from '../src/companion/studio/systems.js';
+import { scanPrintedPage } from '../src/companion/pdf-pulse-scan.js';
+import { numberedSystems } from '../src/companion/pdf-bar-reader.js';
+const findSystems = (image, page, start) => numberedSystems(scanPrintedPage(image).rows, page, start);
 
 const context={studyKey:'private-work-id',sourceHash:'private-digest',revision:0,map:emptyMap()};
 const section={type:'section',movement:1,start:1,end:4,name:'A',reason:'Change in register',cue:'Bass',like:0,relation:''};

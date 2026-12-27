@@ -141,7 +141,7 @@ export async function mount(root, options) {
         `<div class="st-empty">${suggested ? btn('suggested','Use suggested study · 10 min','primary') : icon('technique')}<p>${t.begin}</p>
         <div class="st-files">${btn('analyze',t.structure,'primary')}${btn('import',t.importAnalysis)}</div>
         ${btn('add',icon('plus')+t.first,'quiet')}</div>`}
-      ${options.openStudy && b && !map.score ? `<div class="st-locate">
+      ${options.openStudy && b && !map.score?.systems.some(s => s.movement !== 1) ? `<div class="st-locate">
         ${btn('locate',locating ? t.locating : t.locate,'',locating ? 'disabled' : '')}
         <p role="status">${esc(locationMessage)}</p></div>` : ''}
       ${map.score && b ? `<p class="muted">${t.estimate}</p>` : ''}
@@ -252,7 +252,8 @@ export async function mount(root, options) {
           root.querySelector('.st-locate p').textContent = '';
           try {
             const source=await score.localAsset();
-            const active=()=>locating && root.isConnected && !map.score;
+            const initialMap = map;
+            const active=()=>locating && root.isConnected && map === initialMap;
             const found=await locateBars(source.base64,source.hash,active, page => {
               locationMessage = (page ? t.scanFailed + ' ' + page + '.' : t.scanLimit) + ' ' + t.manualHint;
             });

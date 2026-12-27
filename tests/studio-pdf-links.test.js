@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {findSystems,startsWithPickup} from '../src/companion/studio/systems.js';
+import { scanPrintedPage } from '../src/companion/pdf-pulse-scan.js';
+import { numberedSystems, startsWithPickup } from '../src/companion/pdf-bar-reader.js';
+const findSystems = (image, page, start) => numberedSystems(scanPrintedPage(image).rows, page, start);
 import {blockStart,changeBlock,emptyMap,parseCopy,readMap,scoreRows} from '../src/companion/studio/map.js';
 
 const sha256='a'.repeat(64);

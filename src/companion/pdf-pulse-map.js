@@ -67,11 +67,14 @@ function guidePositions({ first, right, events, hands, space, groups }, signatur
 // Carry a detected change across both line and page breaks.
 export function mapPulsePage(scan, previous, override = '', edits = []) {
   const { width, height, skew, measures } = scan;
-  let meter = previous?.meter, number = previous?.number || 0;
+  // Display numbers include an optional bar zero. Edits keep the original
+  // zero-based index within the page, regardless of displayed numbering.
+  let meter = previous?.meter, number = scan.start == null ? previous?.number ?? 0 : scan.start - 1;
   const beats = [];
   for (const [index, bar] of measures.entries()) {
     meter = bar.meter || meter;
-    const edit = edits.find(e => e.bar === index);
+    const editIndex = bar.editIndex ?? index;
+    const edit = edits.find(e => e.bar === editIndex);
     const signature = edit?.meter || override || meter || '4/4';
     const manual = edit?.positions?.map(x => x * width);
     const positions = manual?.length === beatCount(signature) && manual.every(x => x > bar.left && x < bar.right)
@@ -87,7 +90,7 @@ export function mapPulsePage(scan, previous, override = '', edits = []) {
       const gap = Math.min(span * .14, bar.space * (beat === positions.length - 1 ? .65 : .42));
       const w = span - gap;
       const center = edges[beat] + w / 2;
-      beats.push({ number, index, beat, signature, estimated: !edit?.meter && !override && !meter,
+      beats.push({ number, index, editIndex, beat, signature, estimated: !edit?.meter && !override && !meter,
         x: x / width, left: edges[beat] / width, y: (bar.y + (center - width / 2) * skew) / height,
         w: w / width, h: bar.space * .83 / height });
     }

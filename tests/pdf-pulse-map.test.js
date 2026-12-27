@@ -92,3 +92,15 @@ test('wide bars have connected strips with a small consistent gutter even across
   assert.ok(b.left + b.w < .96 && b.left + b.w > .95);
   for (const point of beats) assert.ok(point.left < point.x && point.x < point.left + point.w);
 });
+
+test('recovering a written bar preserves the saved correction on the following bar', () => {
+  const scan = page({ editIndex: 1 }, { editIndex: 0 });
+  scan.start = 0;
+  const edits = [{ page: 1, bar: 0, meter: '3/4', positions: [.1,.2,.3] }];
+  const { beats } = mapPulsePage(scan, null, '', edits);
+  assert.deepEqual(beats.map(p => p.number), [0,0,0,0,1,1,1]);
+  assert.deepEqual(beats.slice(4).map(p => p.x), edits[0].positions);
+  assert.equal(beats[4].editIndex, 0);
+  assert.equal(beats[4].index, 1);
+  assert.ok(moveBeat(scan, beats, beats[4], 1)[0] > .1);
+});

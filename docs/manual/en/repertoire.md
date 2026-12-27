@@ -128,3 +128,9 @@ The orange highlight moves with each main beat. **Clicks per beat** subdivides t
 Keep **All bars** on **Auto** for time changes. The beat is a quarter note in 2/4, 3/4 and 4/4, an eighth note in 2/8, 3/8 and 4/8, and a half note in 2/2 and 3/2. Count dotted quarter notes in 6/8 (two beats), 9/8 (three) and 12/8 (four). If the opening meter is unreadable, the guide starts with an estimated 4/4. The guide can misread pickups, dense music, missing barlines and uneven scans.
 
 To correct one measure, stop the metronome, tap its rectangle and open **Adjust bar**. Set the meter first, then select a beat and use the arrows to move its start. The correction stays with that PDF in your notebook. **Reset bar** removes the local correction. Neither action changes the original PDF or your annotations. **Hide beats** removes the overlay from the screen.
+
+### Use the same bar numbers in Studio and the PDF metronome
+
+In Android beta 183, **Locate bars** in Studio uses the same page analysis as **Metronome**. A confirmed opening pickup is bar zero in both views. Look for bar one at the first full measure. When there is insufficient printed evidence for a pickup, numbering starts at one.
+
+For an existing study, choose **Locate bars** to refresh the saved map. **Undo** restores the previous map. If a page cannot be read, the previous map stays in place. Automatic location in Studio supports up to 16 pages. Use **View PDF with study → Mark start** to place a block yourself. A manual start moves that block’s link. **Adjust bar** in the metronome changes the meter or beat positions within a bar. Both kinds of edits stay with their respective tools.
