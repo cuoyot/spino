@@ -1,3 +1,5 @@
+2026-12-27 · SCORE-01 / PRACTICE-05 · [PDF repeats](captures/session/2026-12-27-pdf-repeats-02/README.md). The 1867 print of Für Elise returned to the one-beat pickup after two beats of bar 8 and returned from 22 to 9 across pages. Physical timing remains open.
+
 2026-12-26 · SCORE-01 / PRACTICE-05 · [PDF toolbar spacing and curve](captures/session/2026-12-26-pdf-pulses-03/README.md). The responsive browser check covers phone and tablet rotation. Check touch and audio timing on a physical device next.
 
 ## 2026-12-26 — PDF metronome toolbar

@@ -1,3 +1,5 @@
+2026-12-27 · SCORE-01 / PRACTICE-05 · [PDF repeats](captures/session/2026-12-27-pdf-repeats-02/README.md). Check the two returns with Miguel’s edition and test the metronome on a physical tablet.
+
 2026-12-26 · SCORE-01 / PRACTICE-05 · [PDF toolbar spacing and curve](captures/session/2026-12-26-pdf-pulses-03/README.md). Review the updated leading corners with Miguel.
 
 2026-12-26 · SCORE-01 / PRACTICE-05 · [PDF metronome in the floating toolbar](captures/session/2026-12-26-pdf-pulses-02/README.md). Responsive browser checks cover the menu, tempo, playback and spacing beside Record. Next, review narrow-phone spacing with Miguel and verify touch targets and latency on physical devices.

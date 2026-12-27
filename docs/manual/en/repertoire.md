@@ -137,6 +137,10 @@ Studio saves edits to the notebook even when offline. With notebook sync enabled
 
 **Locate bars** in Studio uses the same page analysis as **Metronome**. A confirmed opening pickup is bar zero in both views. Look for bar one at the first full measure. When there is insufficient printed evidence for a pickup, numbering starts at one.
 
+The metronome follows detected repeat signs once. When the score has two one-bar endings, both carry the same number. On the first pass, the guide returns at the repeat sign. On the second, it skips the first ending. **Repeat bar** loops only the ending you selected.
+
+In the 1867 edition of *Für Elise*, the first ending of bar 8 takes two eighth-note beats. The pickup supplies the third, and the next accent falls on bar 1. The second ending of bar 8 takes all three beats. The next repeat returns from 22 to 9. Check the guide against your edition, especially for faint dots, longer endings or nested repeats.
+
 Open **View PDF with study** to see each section’s name and color from the map alongside its bar ranges. An outline marks the selected block. If space is tight, tap the shortened label or dot to read the full name and see any overlapping phrases or passages.
 
 For an existing study, choose **Locate bars** to refresh the saved map. **Undo** restores the previous map. If a page cannot be read, the previous map stays in place. Automatic location in Studio supports up to 16 pages. Use **View PDF with study → Mark start** to place a block yourself. A manual start moves that block’s link. **Adjust bar** in the metronome changes the meter or beat positions within a bar. Both kinds of edits stay with their respective tools.

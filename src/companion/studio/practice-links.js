@@ -1,6 +1,6 @@
 import {blockEditor} from './edit.js';
 import {escapeHTML as esc} from '../views.js';
-import {readMap, emptyMap, changeBlock, blockStart} from './map.js';
+import {readMap, emptyMap, changeBlock, blockStart, systemBarNumbers} from './map.js';
 import {entryCopy} from './copy.js';
 import {blockTones} from './tones.js';
 import {digest} from '../library.js';
@@ -12,13 +12,14 @@ export function practiceRanges(map, page, crop) {
   for (const system of map.score?.systems || []) {
     const {cuts, start, movement, top, bottom} = system;
     if (system.page !== page || (crop && (bottom <= crop.y || top >= crop.y + crop.h))) continue;
-    const blocks = map.blocks.filter(b => b.movement === movement && b.end >= start && b.start < start + cuts.length - 1);
+    const numbers = systemBarNumbers(system);
+    const blocks = map.blocks.filter(b => b.movement === movement && b.end >= start && b.start <= numbers.at(-1));
     let last;
     for (let i = 0; i < cuts.length - 1; i++) {
       const left = Math.max(cuts[i], crop?.x ?? 0);
       const right = Math.min(cuts[i+1], crop ? crop.x + crop.w : 1);
       if (right <= left) continue;
-      const bar = start + i;
+      const bar = numbers[i];
       const matches = blocks.filter(b => b.start <= bar && b.end >= bar);
       if (!matches.length) { last = null; continue; }
       if (last && matches.length === last.blocks.length && matches.every((b,j) => b === last.blocks[j])) {

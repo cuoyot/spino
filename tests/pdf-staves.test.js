@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { detectSystems, estimateSkew } from '../src/companion/pdf-staves.js';
+import { detectSystemGrids, detectSystems, estimateSkew } from '../src/companion/pdf-staves.js';
+import { scanPulsePage } from '../src/companion/pdf-pulse-scan.js';
 
 function page(width = 600, height = 400) {
   const ink = new Uint8Array(width * height);
@@ -64,6 +65,33 @@ test('staves linked only at the left share their matching barlines', () => {
   }
   score.mark(140, 50, 1, 41);
   assert.deepEqual(detectSystems(score).map(s => s.bars), [[20, 270, 580]]);
+});
+
+test('paired old print recovers smudged lines and projecting doubles without counting aligned stems or an empty tail', () => {
+  const score = page();
+  score.mark(20, 50, 1, 136);
+  for (const y of [50, 145]) {
+    score.staff(y);
+    score.mark(105, y, 2, 41);
+    for (let i = 0; i < 4; i++) score.mark(99, y + i * 10 + 2, 14, 1);
+    for (const x of [215, 456]) {
+      score.mark(x, y - 4, 2, 49);
+      score.mark(x + 7, y - 4, 5, 49);
+    }
+    score.mark(340, y - 4, 2, 49);
+    score.mark(365, y, 1, 41);
+  }
+  score.staff(280);
+  score.mark(320, 280, 1, 41);
+  const { systems, previous } = detectSystemGrids(score);
+  assert.deepEqual(systems[0].bars, [20, 105.5, 215.5, 365, 580]);
+  assert.deepEqual(previous[0].bars, [20, 365, 580]);
+  const keys = () => scanPulsePage(score).measures.map(m => m.editIndex);
+  assert.deepEqual(keys(), [0, 4, 5, 1, 2, 3]);
+  // When the earlier detector missed this system entirely, its two
+  // original bars already use keys after those of the following system.
+  for (const y of [50, 145]) score.mark(65, y + 5, 451, 1);
+  assert.deepEqual(keys(), [2, 4, 5, 3, 0, 1]);
 });
 
 test('heavy brace ink on either or both piano staves does not shift the opening bar', () => {

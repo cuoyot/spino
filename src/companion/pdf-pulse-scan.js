@@ -2,6 +2,8 @@ import { detectSystemGrids, estimateSkew } from './pdf-staves.js';
 import { detectMeters } from './pdf-meter.js';
 import { detectMeasureOnsets } from './pdf-onsets.js';
 import { detectBeamGroups } from './pdf-beams.js';
+import { detectRepeatMarks } from './pdf-repeat-marks.js';
+import { firstEnding } from './pdf-volta.js';
 
 function straighten(image, skew) {
   if (!skew) return image;
@@ -51,41 +53,67 @@ function* writtenBars(image, system) {
 
 // Beat corrections were stored by page and ordinal. Match each old start
 // at most once on its original staff. New bars use keys beyond that range.
-function editKeys(image, previous) {
-  const starts = [];
-  for (const system of previous) {
-    for (const { left } of writtenBars(image, system)) {
-      starts.push({ index: starts.length, staves: system.staves, left });
-    }
-  }
-  let next = starts.length;
-  return (staves, left) => {
+function editKeys(image, previous, legacy) {
+  let starts = [], next = 0;
+  function keyFor(staves, left) {
     const match = starts.findIndex(old => Math.abs(old.left - left) <= staves[0].space &&
       old.staves.some(a => staves.some(b => a.top === b.top)));
     return match < 0 ? next++ : starts.splice(match, 1)[0].index;
-  };
+  }
+  for (const grid of legacy ? [legacy, previous] : [previous]) {
+    const updated = [];
+    for (const system of grid) {
+      for (const { left } of writtenBars(image, system)) {
+        updated.push({ index: keyFor(system.staves, left), staves: system.staves, left });
+      }
+    }
+    starts = updated;
+  }
+  return keyFor;
 }
 
 export function scanPulsePage(binary) {
   const skew = estimateSkew(binary);
   const image = straighten(binary, skew);
-  const { systems, previous } = detectSystemGrids(image);
-  const keyFor = previous && editKeys(image, previous);
+  const { systems, previous, legacy } = detectSystemGrids(image);
+  const keyFor = previous && editKeys(image, previous, legacy);
   const measures = [], rows = [];
+  let ordinal = 0;
   for (const [index, system] of systems.entries()) {
     const { staves } = system, { space } = staves[0];
     const y = guideRow(image, staves, systems[index + 1]?.staves[0]);
     const offset = measures.length;
+    const marks = detectRepeatMarks(image, system);
+    let opening;
     for (const { left, right, sign, i } of writtenBars(image, system)) {
+      let editIndex = keyFor ? keyFor(staves, left) : ordinal++;
       const bounds = { left, right, after: sign?.right ?? left, first: !i };
       const { events, hands } = detectMeasureOnsets(image, system, bounds);
+      // A forward repeat after the clef and time signature can look like
+      // the end of an empty measure. Keep the next bar's original edit key.
+      if (!i && marks[i + 1].start && !marks[i + 1].end &&
+          right - left < 12 * space && !events.length) {
+        opening = { left, sign, editIndex };
+        continue;
+      }
       const groups = detectBeamGroups(image, system, bounds, hands.length ? hands : [events]);
       const inset = !i && !sign ? 5 : 1.8;
       const fallback = Math.min(bounds.after + space * inset, left + .35 * (right - left));
       const first = events[0] < right - space * .75 ? events[0] : fallback;
-      measures.push({ left, right, y, space, paired: staves.length === 2,
-        meter: sign && sign.numerator + '/' + sign.denominator, first, events, hands, groups });
-      if (keyFor) measures.at(-1).editIndex = keyFor(staves, left);
+      const meter = sign || opening?.sign;
+      const bar = { left: opening?.left ?? left, right, y, space, paired: staves.length === 2,
+        meter: meter && meter.numerator + '/' + meter.denominator, first, events, hands, groups };
+      if (opening && previous?.[index]?.staves === staves && !previous[index].bars.includes(left)) {
+        editIndex = opening.editIndex;
+      }
+      opening = null;
+      if (keyFor || editIndex !== measures.length) bar.editIndex = editIndex;
+      if (marks[i].start) bar.repeatStart = true;
+      if (marks[i + 1].end) {
+        bar.repeatEnd = true;
+        if (firstEnding(image, staves[0], left, right)) bar.ending = 1;
+      }
+      measures.push(bar);
     }
     // Only the accepted measures contribute cuts. A courtesy time signature
     // at the right margin must not become an extra bar in Studio.

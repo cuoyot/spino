@@ -49,3 +49,21 @@ test('landscape crops only expose visible bars and keep markers inside the crop'
   ]);
   assert.deepEqual(practiceRanges(map,1,{x:0,y:.5,w:1,h:.4}),[]);
 });
+
+test('a practice block covers both endings on one line or across a page turn',()=>{
+  const opening={movement:1,start:0,end:8}, next={movement:1,start:9,end:10};
+  const linked={blocks:[opening,next],score:{systems:[
+    {...system,start:5},
+    {...system,page:2,start:8,alternates:[0,3]}
+  ]}};
+  assert.deepEqual(practiceRanges(linked,1),[
+    {left:.1,right:.9,top:.2,start:5,end:8,blocks:[opening]}
+  ]);
+  assert.deepEqual(practiceRanges(linked,2),[
+    {left:.1,right:.3,top:.2,start:8,end:8,blocks:[opening]},
+    {left:.3,right:.9,top:.2,start:9,end:10,blocks:[next]}
+  ]);
+  assert.deepEqual(practiceRanges(linked,2,{x:.75,y:0,w:.25,h:1}),[
+    {left:.75,right:.9,top:.2,start:10,end:10,blocks:[next]}
+  ]);
+});

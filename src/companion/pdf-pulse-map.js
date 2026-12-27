@@ -12,17 +12,20 @@ export function beatCount(meter) {
   return compound(n, d) ? n / 3 : n;
 }
 
-function guidePositions({ first, right, events, hands, space, groups }, signature) {
-  const count = beatCount(signature);
+export function groupBeats(group, signature) {
+  const [n, d] = signature.split('/').map(Number);
+  const quarters = group.mixedQuarter ? 1 : group.count / (2 ** group.beams);
+  return quarters * beatCount(signature) * d / (n * 4);
+}
+
+function guidePositions({ first, right, events, hands, space, groups }, signature, count) {
   const step = (right - first) / count;
   const grid = Array.from({ length: count }, (_, i) => first + step * i);
   // Keep the entire group of eight 32nd notes on a single quarter beat.
   // A change of note density can shift a beat far from the proportional grid.
-  const [n, d] = signature.split('/').map(Number);
   const candidates = [first];
   for (const group of groups) {
-    const quarters = group.mixedQuarter ? 1 : group.count / (2 ** group.beams);
-    const span = quarters * count * d / (n * 4);
+    const span = groupBeats(group, signature);
     if (span === 1) candidates.push(group.x);
     // Four beamed eighths can cover two quarter beats. Follow the stems
     // from that hand even when the other hand has extra offbeat notes.
@@ -67,8 +70,7 @@ function guidePositions({ first, right, events, hands, space, groups }, signatur
 // Carry a detected change across both line and page breaks.
 export function mapPulsePage(scan, previous, override = '', edits = []) {
   const { width, height, skew, measures } = scan;
-  // Display numbers include an optional bar zero. Edits keep the original
-  // zero-based index within the page, regardless of displayed numbering.
+  // Edits identify the printed interval even when two endings share a number.
   let meter = previous?.meter, number = scan.start == null ? previous?.number ?? 0 : scan.start - 1;
   const beats = [];
   for (const [index, bar] of measures.entries()) {
@@ -76,22 +78,29 @@ export function mapPulsePage(scan, previous, override = '', edits = []) {
     const editIndex = bar.editIndex ?? index;
     const edit = edits.find(e => e.bar === editIndex);
     const signature = edit?.meter || override || meter || '4/4';
-    const manual = edit?.positions?.map(x => x * width);
-    const positions = manual?.length === beatCount(signature) && manual.every(x => x > bar.left && x < bar.right)
-      ? manual : guidePositions(bar, signature);
-    number++;
+    const manual = edit?.positions?.every(x => x * width > bar.left && x * width < bar.right)
+      ? edit.positions.map(x => x * width) : null;
+    const full = beatCount(signature);
+    const count = bar.partial && !edit?.meter && signature === meter && manual?.length !== full ? bar.partial : full;
+    const positions = manual?.length === count ? manual : guidePositions(bar, signature, count);
+    number = bar.number ?? number + 1;
+    // The pickup completes the closing measure. Its first click is weak,
+    // even if an earlier manual correction already shortened the pickup.
+    const offset = number === 0 && meter && beatUnit(meter) === beatUnit(signature)
+      ? Math.max(0, beatCount(meter) - count) : 0;
     // Each strip begins at its notehead and spans the printed beat. Limit the
     // gutter by staff size so widely spaced passages stay visually connected.
     const edges = positions.map((x, i) => x - Math.min(.54 * bar.space,
       (x - (positions[i - 1] ?? bar.left)) * .42));
     edges.push(bar.right);
-    for (const [beat, x] of positions.entries()) {
-      const span = edges[beat + 1] - edges[beat];
-      const gap = Math.min(span * .14, bar.space * (beat === positions.length - 1 ? .65 : .42));
+    for (const [i, x] of positions.entries()) {
+      const span = edges[i + 1] - edges[i];
+      const gap = Math.min(span * .14, bar.space * (i === positions.length - 1 ? .65 : .42));
       const w = span - gap;
-      const center = edges[beat] + w / 2;
-      beats.push({ number, index, editIndex, beat, signature, estimated: !edit?.meter && !override && !meter,
-        x: x / width, left: edges[beat] / width, y: (bar.y + (center - width / 2) * skew) / height,
+      const center = edges[i] + w / 2;
+      beats.push({ number, index, editIndex, beat: offset + i, signature, estimated: !edit?.meter && !override && !meter,
+        ending: bar.ending, repeatStart: !i && bar.repeatStart, repeatEnd: i === count - 1 && bar.repeatEnd,
+        x: x / width, left: edges[i] / width, y: (bar.y + (center - width / 2) * skew) / height,
         w: w / width, h: bar.space * .83 / height });
     }
   }
@@ -102,7 +111,8 @@ export function moveBeat(scan, beats, selected, direction) {
   const { width } = scan;
   const { space, left, right } = scan.measures[selected.index];
   const positions = beats.filter(b => b.index === selected.index).map(b => b.x);
-  const i = selected.beat;
+  const i = positions.indexOf(selected.x);
+  if (i < 0) return null;
   const edge = positions[i + direction] ?? (direction < 0 ? left : right) / width;
   const step = Math.min(.5 * space / width, direction * (edge - selected.x) - .65 * space / width);
   if (step < 1e-8) return null;

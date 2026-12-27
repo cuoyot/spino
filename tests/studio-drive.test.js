@@ -109,7 +109,10 @@ test('Studio survives incremental Drive sync both ways, including clearing the l
 });
 
 test('Studio edits change the daily backup fingerprint and survive organized JSON and complete ZIP round trips', async () => {
-  const book = await notebook(), text = JSON.stringify(book);
+  const book = await notebook();
+  const rows = book.data.works[0].studioMap.score.systems;
+  rows.push({ ...rows[0], page: 2, start: 1, cuts: [.1, .3, .7, .9], alternates: [0, 2] });
+  const text = JSON.stringify(book);
   const changed = structuredClone(book);
   changed.data.works[0].studioMap.blocks[0].cue = 'Breathe';
   assert.notEqual(await backupFingerprint(text, []), await backupFingerprint(JSON.stringify(changed), []));

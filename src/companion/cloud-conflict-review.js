@@ -1,5 +1,5 @@
 import {stableJSON} from './cloud-merge.js';
-import {readMap} from './studio/map.js';
+import {readMap,systemBarNumbers} from './studio/map.js';
 
 // The materialized Drive record can be the local branch. Show and resolve
 // against the other map in that case, without changing the cached record.
@@ -39,7 +39,7 @@ function studioPreview(map,other) {
     text=[block.name,`${block.start}–${block.end}`,...changed].filter(Boolean).join(' · ');
   }else if(map.score){
     const rows=map.score.systems;
-    text=`PDF · ${rows[0].start}–${rows.at(-1).start+rows.at(-1).cuts.length-2}`;
+    text=`PDF · ${rows[0].start}–${systemBarNumbers(rows.at(-1)).at(-1)}`;
   }
   return {kind:'studio',count:map.blocks.length,text:text.slice(0,240)};
 }

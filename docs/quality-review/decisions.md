@@ -1,3 +1,5 @@
+2026-12-27 · SCORE-01 / PRACTICE-05 · [PDF repeats](captures/session/2026-12-27-pdf-repeats-02/README.md). A one-bar second ending shares its number with the first. The local repeat control loops only the selected ending.
+
 2026-12-26 · SCORE-01 / PRACTICE-05 · [PDF toolbar spacing and curve](captures/session/2026-12-26-pdf-pulses-03/README.md). Miguel requested separation and a leading button shape that follows the toolbar. The revised corners await visual acceptance.
 
 ## 2026-12-26 — Keep PDF metronome controls together

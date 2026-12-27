@@ -132,7 +132,7 @@ function findStaves(image, candidates) {
 }
 
 // Find strokes that span all four spaces. Allow a small break in printed ink.
-function strokes({ width, ink }, { top, bottom, left, right }) {
+export function strokes({ width, ink }, { top, bottom, left, right }) {
   const first = Math.ceil(top), last = Math.floor(bottom), result = [];
   let start;
   for (let x = left; x <= right + 1; x++) {
@@ -147,7 +147,7 @@ function strokes({ width, ink }, { top, bottom, left, right }) {
   return result;
 }
 
-function isBar({ width, ink }, { top, bottom, space }, { x, thickness }) {
+function isBar({ width, ink }, { top, bottom, space }, { x, thickness }, lineMargin = .15, overhang = .25) {
   // A note stem can be as tall as a bar. Reject extensions beyond the staff
   // and noteheads/beams on either side, excluding the horizontal staff ink.
   const center = Math.round(x), side = Math.ceil(thickness / 2 + space * .12);
@@ -156,7 +156,7 @@ function isBar({ width, ink }, { top, bottom, space }, { x, thickness }) {
     const p = y * width + center;
     if (y < top - .18 * space || y > bottom + .18 * space) extensions += ink[p] || 0;
     const line = Math.round((y - top) / space);
-    if (Math.abs(y - top - line * space) < Math.max(.15 * space, 1)) continue;
+    if (Math.abs(y - top - line * space) < Math.max(lineMargin * space, 1)) continue;
     // Inside the staff, even a thin rim can indicate a hollow head.
     // Outside, allow for a slur close to an otherwise clean barline.
     if (ink[p - side] || ink[p + side]) {
@@ -164,7 +164,7 @@ function isBar({ width, ink }, { top, bottom, space }, { x, thickness }) {
       if (y >= top && y <= bottom) inside++;
     }
   }
-  return extensions < .25 * space && wings < .37 * space && inside < .24 * space && thickness <= .85 * space;
+  return extensions < overhang * space && wings < .37 * space && inside < .24 * space && thickness <= .85 * space;
 }
 
 function connectors(image, upper, lower) {
@@ -211,7 +211,31 @@ function missingPartner(image, { left, top, bottom, space }, lines) {
   return false;
 }
 
-function barlines(image, upper, lower, links) {
+// A warped print can move all five horizontal lines a few pixels. Widen
+// their exclusion band only for strokes that line up across both hands.
+function recoverPairedBar(image, upper, lower, line, match) {
+  if (isBar(image, upper, line, .225) || isBar(image, lower, match, .225)) return true;
+  // Old double bars can project past both edges of each staff. Require a
+  // thick companion in the pair and clean stroke edges in both hands.
+  const doubled = (staff, stroke) => staff.lines.some(other => other !== stroke &&
+    Math.abs(other.x - stroke.x) < 1.5 * staff.space &&
+    Math.max(other.thickness, stroke.thickness) >= .38 * staff.space);
+  if (!doubled(upper, line) || !doubled(lower, match) ||
+      !isBar(image, upper, line, .225, .65) || !isBar(image, lower, match, .225, .65)) return false;
+  // A final double bar may leave a strip of unused staff to its right.
+  return [upper, lower].some(({ top, space, right }) => {
+    for (let x = Math.ceil(line.x + 1.5 * space); x < right - space; x++) {
+      let occupied = 0;
+      for (let i = 0; i < 4; i++) {
+        const row = Math.round(top + (i + .5) * space) * image.width;
+        if (image.ink[row + x] && ++occupied >= 2) return true;
+      }
+    }
+    return false;
+  });
+}
+
+function barlines(image, upper, lower, links, additions) {
   const { left, right, space } = upper, bars = [left];
   const connected = links.some(({ x }) => x > left + space);
   for (const line of upper.lines) {
@@ -225,7 +249,11 @@ function barlines(image, upper, lower, links) {
     } else if (lower) {
       // Some editions join the two staves only at the left margin.
       const match = lower.lines.find(other => Math.abs(other.x - x) <= .34 * space);
-      if (!match || !(isBar(image, upper, line) || isBar(image, lower, match))) continue;
+      if (!match) continue;
+      if (!isBar(image, upper, line) && !isBar(image, lower, match)) {
+        if (additions && recoverPairedBar(image, upper, lower, line, match)) additions.push(x);
+        continue;
+      }
     } else if (!isBar(image, upper, line)) continue;
     bars.push(x);
   }
@@ -234,7 +262,7 @@ function barlines(image, upper, lower, links) {
 
 // Coordinates are in the full deskewed page's pixels. Each pair of adjacent
 // bar positions encloses one measure, in reading order.
-function groupStaves(image, staves, lines) {
+function groupStaves(image, staves, lines, previous) {
   const systems = [];
   for (const staff of staves) staff.lines = strokes(image, staff);
   for (let i = 0; i < staves.length; i++) {
@@ -242,9 +270,17 @@ function groupStaves(image, staves, lines) {
     const links = next ? connectors(image, upper, next) : [];
     const lower = links.length ? staves[++i] : null;
     if (lines && !lower && missingPartner(image, upper, lines)) return [];
-    const bars = barlines(image, upper, lower, links);
+    const additions = previous && [];
+    let bars = barlines(image, upper, lower, links, additions);
     const group = lower ? [upper, lower] : [upper];
     for (const staff of group) delete staff.lines;
+    previous?.push({ staves: group, bars });
+    if (additions?.length) {
+      // Keep every original boundary, including the accepted side of a double.
+      bars = bars.slice();
+      for (const x of additions) if (bars.every(b => Math.abs(x - b) >= 1.5 * upper.space)) bars.push(x);
+      bars.sort((a, b) => a - b);
+    }
     systems.push({ staves: group, bars });
   }
   return systems;
@@ -253,14 +289,17 @@ function groupStaves(image, staves, lines) {
 export function detectSystemGrids(image) {
   const lines = horizontalLines(image), candidates = staffCandidates(image, lines);
   const staves = findStaves(image, candidates);
-  const systems = groupStaves(image, staves, lines);
-  // Only a newly recovered staff can move an existing correction. Reuse
-  // the same peaks and grouping rules to reconstruct the old page order.
-  if (!systems.length || !candidates.some(c => c.recovered && staves.some(s => s.top === c.top && s.bottom === c.bottom))) {
-    return { systems };
+  const previous = [], systems = groupStaves(image, staves, lines, previous);
+  if (!systems.length) return { systems };
+  // A page may already contain keys assigned when we first recovered
+  // missing staves. Reserve those keys before adding any new barlines.
+  let legacy;
+  if (candidates.some(c => c.recovered && staves.some(s => s.top === c.top && s.bottom === c.bottom))) {
+    const strict = findStaves(image, candidates.filter(c => !c.recovered));
+    legacy = groupStaves(image, strict);
   }
-  const strict = findStaves(image, candidates.filter(c => !c.recovered));
-  return { systems, previous: groupStaves(image, strict) };
+  if (systems.some((s, i) => s.bars.length !== previous[i].bars.length)) return { systems, previous, legacy };
+  return legacy ? { systems, previous: legacy } : { systems };
 }
 
 export function detectSystems(image) {

@@ -1,3 +1,5 @@
+2026-12-27 · SCORE-01 / PRACTICE-05 · [PDF repeats](captures/session/2026-12-27-pdf-repeats-02/README.md). Responsive browser checks cover both ending labels, playback across a page turn and the Studio excerpt.
+
 2026-12-26 · SCORE-01 / PRACTICE-05 · [PDF toolbar spacing and curve](captures/session/2026-12-26-pdf-pulses-03/README.md). Rechecked PDF reading, practice with Record, and the dragged toolbar.
 
 2026-12-26 · SCORE-01 / PRACTICE-05 and C-SCORE · [PDF metronome toolbar](captures/session/2026-12-26-pdf-pulses-02/README.md) reopens standalone reading and timed practice for menu positioning, playback and spacing beside Record. Responsive browser evidence only. Owner and physical-device checks remain open.

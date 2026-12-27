@@ -3,6 +3,10 @@ import {scoreRows} from './map.js';
 
 const label = r => r.start === r.end ? String(r.start) : r.start + '–' + r.end;
 const decode = base64 => Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+// Endings on separate systems can share the boundary bar. Check for gaps
+// directly so the overlap cannot mask a missing bar elsewhere in the block.
+const complete = (rows,b) => rows[0]?.start === b.start && rows.at(-1).end === b.end &&
+  rows.every((row,i) => !i || row.start <= rows[i-1].end+1);
 
 // Render only the selected rectangle. The original PDF and its annotations are never changed.
 export function studyScore({store,assetId,dialog,showDialog}, t) {
@@ -37,13 +41,13 @@ export function studyScore({store,assetId,dialog,showDialog}, t) {
   function markup(map,b,large=false) {
     if (!map.score) return '';
     const rows = scoreRows(map.score,b);
-    const missing = rows.reduce((sum,r)=>sum+r.end-r.start+1,0) !== b.end-b.start+1;
+    const missing = !complete(rows,b);
     return `<div class="st-score" data-block="${b.id}">
       ${!large && rows.length ? `<button type="button" class="quiet" data-expand>${t.expand}</button>` : ''}
       ${rows.map((r,i)=>`<figure data-system="${i}">
         <figcaption>${t.bars} ${label(r)} · ${t.page} ${r.page}</figcaption>
         <div class="st-paper" style="max-width:${Math.min(100,(r.cuts.at(-1)-r.cuts[0])*180)}%">
-          <div class="st-numbers">${r.cuts.slice(1).map((x,j)=>`<span style="flex:${x-r.cuts[j]} 0 0">${r.start+j}</span>`).join('')}</div>
+          <div class="st-numbers">${r.numbers.map((number,j)=>`<span style="width:${100*(r.cuts[j+1]-r.cuts[j])/(r.cuts.at(-1)-r.cuts[0])}%">${number}</span>`).join('')}</div>
           <canvas hidden aria-label="${t.bars} ${label(r)}"></canvas>
         </div></figure>`).join('')}
       ${missing ? `<p class="muted">${t.unmapped}</p>` : ''}</div>`;
@@ -71,7 +75,7 @@ export function studyScore({store,assetId,dialog,showDialog}, t) {
   }
   async function excerpt(score,b) {
     const rows = scoreRows(score,b);
-    if (!rows.length || rows.length>32 || rows.reduce((sum,r)=>sum+r.end-r.start+1,0)!==b.end-b.start+1) throw new Error(t.unmapped);
+    if (rows.length>32 || !complete(rows,b)) throw new Error(t.unmapped);
     const figures = rows.map(row=>({row,canvas:document.createElement('canvas')}));
     const {PDFDocument} = await import('pdf-lib');
     const pdf = await PDFDocument.create();

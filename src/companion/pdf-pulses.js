@@ -4,6 +4,7 @@ import { createPulseHighlight } from './pdf-pulse-highlight.js';
 import { getAppLanguage, ui } from './locale.js';
 import { scoreIcon } from './score-controls.js';
 import { readScorePages } from './pdf-bar-reader.js';
+import { pulseRoute, loopBar } from './pdf-pulse-route.js';
 import { beatUnit, mapPulsePage, frameBeats, moveBeat } from './pdf-pulse-map.js';
 import { pulseMeters } from './score-view.js';
 import './pdf-pulses.css';
@@ -124,7 +125,7 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
   const editor = controls.querySelector('details');
   controls.addEventListener('keydown', event => event.stopPropagation());
   let saving = false;
-  let enabled = false, cancel, error = '', track, visible = [], selected, activeRect, tempo = 60;
+  let enabled = false, cancel, error = '', track, visible = [], selected, replay = false, activeRect, tempo = 60;
 
   function dismiss() {
     if (panel.hidden) return false;
@@ -208,14 +209,15 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
     identify();
   }
   function identify() {
-    const label = selected ? bar + ' ' + selected.number + ' · ' + (selected.estimated ? assumed + ' ' : '') + selected.signature : '';
+    const number = selected?.ending ? selected.number + ' (' + selected.ending + '.)' : selected?.number;
+    const label = selected ? bar + ' ' + number + ' · ' + (selected.estimated ? assumed + ' ' : '') + selected.signature : '';
     const output = controls.querySelector('output');
     if (output.textContent !== label) output.textContent = label;
     editor.hidden = !selected || !!track || !pages[current().page - 1]?.beats.includes(selected);
     if (editor.hidden) return;
     const page = current().page;
     const local = edits.find(e => e.page === page && e.bar === selected.editIndex);
-    editor.querySelector('summary span').textContent = selected.number;
+    editor.querySelector('summary span').textContent = number;
     editor.querySelector('.pulse-nudge span').textContent = beatLabel + ' ' + (selected.beat + 1);
     find('local-meter').disabled = saving;
     find('local-meter').value = local?.meter || '';
@@ -246,8 +248,9 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
       || pages[i].beats.find(p => p.editIndex === bar);
     draw();
   }
-  function select(point) {
+  function select(point, returning = false) {
     selected = point;
+    replay = returning;
     updateTempoMark();
     activeRect?.classList.remove('is-current');
     activeRect = layer.children[visible.indexOf(point)];
@@ -266,6 +269,7 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
       }
       rect.dataset.bar = number;
       rect.dataset.beat = beat + 1;
+      if (point.ending) rect.dataset.ending = point.ending;
       layer.append(rect);
     }
     select(visible.includes(selected) ? selected : visible[0]);
@@ -283,29 +287,23 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
     update();
   }
 
-  // Append the next scanned pages to the audio clock without restarting it.
-  function extendQueue(queue, frames) {
-    while (frames.length && frames.at(-1).page <= pages.length) {
-      const frame = frames.pop();
-      for (const point of frameBeats(pages[frame.page - 1].beats, frame.section)) queue.push({ point, frame });
-    }
-  }
   function scan() {
     if (scans.length >= getPDF().numPages || cancel) return;
     const controller = new AbortController();
     cancel = () => controller.abort();
     async function appendPages() {
       const pdf = getPDF(), hash = await getHash();
-      const options = { signal: controller.signal, page: scans.length + 1, start: (pages.at(-1)?.number ?? 0) + 1 };
+      const previous = scans.at(-1);
+      const options = { signal: controller.signal, page: scans.length + 1, previous, start: previous?.nextStart };
       for await (const result of readScorePages(pdf, hash, options)) {
         if (controller.signal.aborted) return;
         scans.push(result);
         pages.push(mapped(result.page - 1));
         if (result.page === current().page) draw();
         else if (!selected) update();
-        if (track?.frames.length) {
+        if (track?.route) {
           const from = track.queue.length;
-          extendQueue(track.queue, track.frames);
+          track.route.extend(pages);
           track.clock.appendBeats(track.queue.slice(from).map(entry => entry.point.beat));
         }
       }
@@ -342,7 +340,7 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
       navigate(entry.frame);
       draw();
     }
-    select(entry.point);
+    select(entry.point, entry.replay);
   }
   function onFrame(index, periodMs, elapsedMs, loop) {
     const active = highlight.sync({ queue: track.queue, index, periodMs, elapsedMs, loop });
@@ -352,19 +350,15 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
     if (!selected) return;
     editor.open = false;
     const loop = find('loop').checked;
-    const frame = current();
-    const position = visible.indexOf(selected);
-    const points = visible.slice(position);
-    if (loop) points.push(...visible.slice(0, position));
-    const queue = points.filter(p => !loop || p.number === selected.number).map(point => ({ point, frame }));
-    const list = loop ? [] : frames();
-    const following = list.slice(list.findIndex(f => sameFrame(f, frame)) + 1).reverse();
-    extendQueue(queue, following);
+    const route = loop ? null : pulseRoute(frames(), selected, replay);
+    route?.extend(pages);
+    const queue = loop ? loopBar(current(), visible, selected) : route.queue;
+    if (!queue.length) return;
     const pattern = queue.map(entry => entry.point.beat);
     // Change the target on the next beat without disrupting the audio grid.
     if (!countIn && track) {
       track.queue = queue;
-      track.frames = following;
+      track.route = route;
       track.clock.adjust({ ...settings(), pattern, loop });
       return;
     }
@@ -372,7 +366,7 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
     error = '';
     try {
       const clock = createPdfPulseClock(ac(), onTick, onFrame);
-      track = { clock, queue, frames: following, countIn };
+      track = { clock, queue, route, countIn };
       clock.configure({ pattern, loop, countIn, ...settings() });
       if (!countIn) layer.classList.add('is-playing');
       update();
@@ -469,11 +463,11 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
   find('left').onclick = () => correct(find('local-meter').value, moved(-1));
   find('right').onclick = () => correct(find('local-meter').value, moved(1));
   find('meter').onchange = () => {
-    const number = selected?.number;
+    const index = selected?.index;
     pause();
     for (const i of scans.keys()) pages[i] = mapped(i);
     draw();
-    select(visible.find(p => p.number === number) ?? visible[0]);
+    select(visible.find(p => p.index === index) ?? visible[0]);
   };
   const suspend = () => { if (document.hidden) pause(); };
   document.addEventListener('visibilitychange', suspend);

@@ -4,6 +4,7 @@ import { scanPrintedPage } from '../src/companion/pdf-pulse-scan.js';
 import { numberedSystems, startsWithPickup } from '../src/companion/pdf-bar-reader.js';
 const findSystems = (image, page, start) => numberedSystems(scanPrintedPage(image).rows, page, start);
 import {blockStart,changeBlock,emptyMap,parseCopy,readMap,scoreRows} from '../src/companion/studio/map.js';
+import {studyScore} from '../src/companion/studio/score.js';
 
 const sha256='a'.repeat(64);
 const block={id:'return',kind:'section',name:'A′',movement:1,start:39,end:61,
@@ -54,4 +55,40 @@ test('navigation only jumps to the actual start, with manual marks taking preced
   assert.equal(blockStart(mapped,{...block,start:37},sha256),null);
   assert.equal(blockStart(mapped,block,'b'.repeat(64)),null);
   assert.deepEqual(blockStart(mapped,{...block,pdfStart},sha256),pdfStart);
+});
+
+test('both endings keep their own cuts, share a number and survive a portable copy',()=>{
+  const first={movement:1,page:1,start:7,cuts:[.1,.3,.9],top:.1,bottom:.3};
+  const second={...first,page:2,start:8,cuts:[.1,.2,.4,.6,.8,.9],alternates:[0,3]};
+  const score={sha256,systems:[first,second]};
+  const range={...block,start:8,end:10};
+  const saved=parseCopy(JSON.stringify({...emptyMap(),score,blocks:[range]}));
+  assert.deepEqual(saved.score,score);
+  const rows=scoreRows(saved.score,range);
+  assert.deepEqual(rows.map(row=>row.numbers),[[8],[8,9,10,10]]);
+  assert.deepEqual(rows.map(row=>row.cuts),[[.3,.9],[.1,.2,.4,.6,.8]]);
+  assert.equal(blockStart(saved,range,sha256).page,1);
+  assert.equal(blockStart(saved,{...range,start:10},sha256).x,.5);
+  assert.deepEqual(scoreRows(saved.score,{...range,start:11,end:11})[0].cuts,[.8,.9]);
+
+  const {markup}=studyScore({},{unmapped:'Missing bars'});
+  const html=markup(saved,range);
+  assert.deepEqual([...html.matchAll(/>(\d+)<\/span>/g)].map(m=>Number(m[1])),[8,8,9,10,10]);
+  assert.doesNotMatch(html,/Missing bars/);
+  const gap={...first,page:3,start:13};
+  const incomplete=readMap({...saved,score:{sha256,systems:[first,second,gap]}});
+  assert.match(markup(incomplete,{...range,end:13}),/Missing bars/);
+});
+
+test('an alternate must follow its first ending exactly once within its movement',()=>{
+  const first={movement:1,page:1,start:7,cuts:[.1,.3,.6,.9],top:.1,bottom:.3};
+  const second={...first,page:2,start:9,alternates:[0]};
+  const mapped=(...systems)=>readMap({...emptyMap(),score:{sha256,systems}});
+  for (const alternates of [null,1,[0],[-1],[.5],[1,1],[2,1],[1,2],[3]]) {
+    assert.throws(()=>mapped({...first,alternates}),/invalid/);
+  }
+  for (const change of [{start:8},{start:10},{movement:2},{alternates:[]},{alternates:[0,1]}]) {
+    assert.throws(()=>mapped(first,{...second,...change}),/invalid/);
+  }
+  assert.throws(()=>mapped({...first,alternates:[2]},{...second,start:8}),/invalid/);
 });

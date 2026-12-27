@@ -8,7 +8,16 @@ const bar = n => Number.isInteger(n) && n >= 0 && n <= 9999;
 const id = s => validText(s, 100) && /^[a-zA-Z0-9_-]+$/.test(s);
 function fail(code) { throw new Error(code); }
 
-// Each pair of adjacent cuts bounds one written bar on the rendered PDF page.
+// Each pair of cuts has its own printed area. A second ending reuses the
+// preceding number. At a line break, start already includes that adjustment.
+export function systemBarNumbers({start,cuts,alternates=[]}) {
+  let number = start;
+  return cuts.slice(1).map((_,i) => {
+    if (i && !alternates.includes(i)) number++;
+    return number;
+  });
+}
+
 function readScore(score) {
   if (!score || typeof score.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(score.sha256) ||
       !Array.isArray(score.systems) || !score.systems.length || score.systems.length > 1000) fail('invalid');
@@ -19,10 +28,21 @@ function readScore(score) {
         !fraction(s.top) || !fraction(s.bottom) || s.bottom <= s.top ||
         !Array.isArray(s.cuts) || s.cuts.length < 2 || s.cuts.length > 65 ||
         !s.cuts.every((x,i) => fraction(x) && (!i || x > s.cuts[i-1]))) fail('invalid');
-    const end = s.start + s.cuts.length - 2;
-    if (!bar(end) || last.get(s.movement) >= s.start) fail('invalid');
-    last.set(s.movement,end);
-    return {movement:s.movement, page:s.page, start:s.start, top:s.top, bottom:s.bottom, cuts:[...s.cuts]};
+    const {alternates=[]} = s;
+    if (!Array.isArray(alternates) || alternates.length >= s.cuts.length) fail('invalid');
+    for (const [j,i] of alternates.entries()) {
+      if (!Number.isInteger(i) || i < 0 || i >= s.cuts.length-1 ||
+          (j && i <= alternates[j-1]+1)) fail('invalid');
+    }
+    const prior = last.get(s.movement);
+    if (alternates[0] === 0) {
+      if (!prior || prior.end !== s.start || prior.alternate) fail('invalid');
+    } else if (prior?.end >= s.start) fail('invalid');
+    const end = systemBarNumbers(s).at(-1);
+    if (!bar(end)) fail('invalid');
+    last.set(s.movement,{end,alternate:alternates.at(-1) === s.cuts.length-2});
+    return {movement:s.movement, page:s.page, start:s.start, top:s.top, bottom:s.bottom, cuts:[...s.cuts],
+      ...(alternates.length ? {alternates:[...alternates]} : {})};
   });
   return {sha256:score.sha256, systems};
 }
@@ -30,11 +50,13 @@ function readScore(score) {
 export function scoreRows(score, block) {
   const rows = [];
   for (const s of score?.systems || []) {
-    const start = Math.max(s.start,block.start);
-    const end = Math.min(s.start+s.cuts.length-2,block.end);
-    if (s.movement !== block.movement || start > end) continue;
-    const cuts = s.cuts.slice(start-s.start, end-s.start+2);
-    rows.push({page:s.page,top:s.top,bottom:s.bottom,start,end,cuts});
+    if (s.movement !== block.movement || s.start > block.end || s.start+s.cuts.length-2 < block.start) continue;
+    const numbers = systemBarNumbers(s);
+    const start = Math.max(s.start,block.start), end = Math.min(numbers.at(-1),block.end);
+    if (start > end) continue;
+    const first = numbers.indexOf(start), last = numbers.lastIndexOf(end);
+    rows.push({page:s.page,top:s.top,bottom:s.bottom,start,end,
+      cuts:s.cuts.slice(first,last+2),numbers:numbers.slice(first,last+1)});
   }
   return rows;
 }
