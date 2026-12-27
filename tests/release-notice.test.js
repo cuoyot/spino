@@ -53,6 +53,38 @@ test('6.3 highlights Studio and offline scores in every language', () => {
   }
 });
 
+test('7.1 shows the new highlights once after stable 7.0 or beta 184 and skips patch updates', () => {
+  for (const previous of ['7.0.0', '7.0.1-beta.14']) {
+    const storage = memory();
+    createReleaseNoticeState({storage, version:previous, existingNotebook:false});
+    const upgrade = createReleaseNoticeState({storage, version:'7.1.0', existingNotebook:true});
+    assert.equal(upgrade.pending, true);
+    upgrade.acknowledge();
+    assert.equal(storage.getItem(RELEASE_NOTICE_KEY), '7.1');
+    for (const version of ['7.1.0', '7.1.1', '7.1.2-beta.1']) {
+      assert.equal(createReleaseNoticeState({storage, version, existingNotebook:true}).pending, false);
+    }
+  }
+  assert.equal(createReleaseNoticeState({storage:memory(), version:'7.1.0', existingNotebook:false}).pending, false);
+});
+
+test('7.1 explains Studio sync, the PDF metronome, annotations and performance comparison in five languages', () => {
+  for (const [lang, heading] of Object.entries({
+    en:'Studio on both devices', es:'Estudio en ambos dispositivos', ca:'Estudi als dos dispositius',
+    de:'Studio auf beiden Geräten', hu:'Stúdió mindkét eszközön',
+  })) {
+    const html = releaseNoticeMarkup('7.1.0', lang);
+    assert.ok(html.includes(heading));
+    assert.equal((html.match(/<li>/g) || []).length, 4);
+    assert.match(html, /Google Drive.*JSON.*ZIP.*PDF.*MusicXML.*MIDI.*MXL/);
+    assert.match(html, /data-action="close-dialog"/);
+    assert.match(html, /data-action="release-notice-rate"/);
+    assert.match(html, /data-action="feature-request"/);
+    assert.doesNotMatch(html, /cp-seven/);
+  }
+  assert.equal(releaseNoticeMarkup('7.1.0', 'unknown'), releaseNoticeMarkup('7.1.0', 'en'));
+});
+
 test('the 6.3.0 upgrade and the earlier 7.0 preview each show the four highlights once', () => {
   const marker = 'spino.release-notice.7-social';
   for (const previous of ['6.3.0','7.0']) {

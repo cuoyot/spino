@@ -1,6 +1,12 @@
 # Updates and ratings
 
-## SPino 7
+## SPino 7.1
+
+When you upgrade from 7.0, the notice explains how to sync Studio maps through Google Drive, follow the metronome in a PDF, annotate a PDF made from MusicXML and compare recordings with a score. Comparison results saved to Progress stay on this device.
+
+The notice waits for Today with no unfinished practice or open dialog. Choose **Continue** to return to Today. You can also rate SPino or request a feature. Each installation remembers the notice separately. Fresh installations skip it, and later 7.1 updates do not repeat it.
+
+## SPino 7.0
 
 The update page introduces your piano practice notebook. You can plan sessions, track your practice and choose from 28 difficulty levels for sight-reading. The page highlights four features. Share a practice or your progress using 20 designs, photos and videos. Check MIDI feedback, use Studio tools in PDFs and read the developer journal offline.
 

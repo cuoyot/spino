@@ -4,7 +4,8 @@ import {openBrowser} from './browser.js';
 import {readFile} from 'node:fs/promises';
 const version = JSON.parse(await readFile('package.json','utf8')).version;
 const stableUpdate = version === '6.2.4';
-const simulateUpgrade = `localStorage.removeItem('spino.release-notice.7-social'); localStorage.setItem('spino.release-notice.v1','${version.startsWith('7.0.') ? '6.3' : '5.9.9'}'); ${stableUpdate ? "localStorage.removeItem('spino.release-6.2.4')" : ''}`;
+const previous = version.startsWith('7.1.') ? '7.0' : version.startsWith('7.0.') ? '6.3' : '5.9.9';
+const simulateUpgrade = `localStorage.removeItem('spino.release-notice.7-social'); localStorage.setItem('spino.release-notice.v1','${previous}'); ${stableUpdate ? "localStorage.removeItem('spino.release-6.2.4')" : ''}`;
 test('update notice is once per installation, defers active practice and opens the existing store listing', {timeout:60000}, async t=>{
  const {send,evaluate,url,errors}=await openBrowser(t,{companion:true,releaseNotice:true});
  const wait=exp=>evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{if(${exp}){clearInterval(timer);resolve();}else if(++n>1000){clearInterval(timer);reject(Error('Release notice timeout'));}},20)})`);
@@ -17,6 +18,11 @@ test('update notice is once per installation, defers active practice and opens t
  }
  await evaluate(simulateUpgrade);
  await send('Page.reload');await wait(`document.querySelector('[data-release-notice]')`);
+ if (version.startsWith('7.1.')) {
+  assert.equal(await evaluate("localStorage.getItem('spino.release-notice.v1')"),'7.1');
+  assert.equal(await evaluate("document.querySelectorAll('.cp-release-list li').length"),4);
+  assert.match(await evaluate("document.querySelector('.cp-release-list').textContent"),/Google Drive.*JSON.*ZIP.*PDF.*MusicXML.*MIDI.*MXL/);
+ }
  assert.match(await evaluate(`document.querySelector('[data-release-notice]').textContent`),stableUpdate ? /independiente|independently/ : version.startsWith('7.0.') ? /28[\s\S]*MIDI/ : /Studio|MusicXML/);
  assert.equal(await evaluate(`document.activeElement.id`),'cp-dialog-title');
  assert.equal(await evaluate(`getComputedStyle(document.querySelector('#cp-dialog-title')).outlineStyle`),'none');

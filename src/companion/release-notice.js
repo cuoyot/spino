@@ -65,6 +65,38 @@ const STUDIO_NEWS = {
   de: [["Studio", "Mit Studio kannst du Stücke in Abschnitte gliedern, verwandte Stellen vergleichen und Übungsvorschläge vor der Übernahme prüfen."], ["Weihnachtslieder", "Übe 11 Weihnachtslieder mit 22 kostenlosen Offline-Notenausgaben nach Spielniveau und 10-Minuten-Übungsplänen auf Englisch."]],
   hu: [["Studio", "A Studio segítségével szakaszokra bonthatod a darabokat, összehasonlíthatod a kapcsolódó részeket, és alkalmazás előtt áttekintheted a gyakorlási javaslatokat."], ["Karácsonyi dalok", "Gyakorolj 11 karácsonyi dalt 22 ingyenes, offline kottával, nehézségi szint és 10 perces angol gyakorlási terv alapján."]],
 };
+const SEVEN_ONE_NEWS = {
+  en: [
+    ['Studio on both devices', 'Update both devices and sync the same Google Drive notebook to share existing maps. JSON and ZIP backups include them too.'],
+    ['Metronome on the score', 'Follow the beat in a PDF and loop a bar. Studio and the metronome use the same bar numbers.'],
+    ['Annotate your scores', 'Make a PDF from MusicXML and add text and musical notes. You can still open the original.'],
+    ['Review your playing', 'Compare audio or MIDI recordings with MusicXML or MXL to check notes and timing. Save results in Progress on this device.'],
+  ],
+  es: [
+    ['Estudio en ambos dispositivos', 'Actualiza los dos dispositivos y sincroniza el mismo cuaderno de Google Drive para compartir tus esquemas. Las copias JSON y ZIP también los incluyen.'],
+    ['Metrónomo en la partitura', 'Sigue el pulso en el PDF y repite un compás. Estudio y el metrónomo numeran igual los compases.'],
+    ['Anota tus partituras', 'Crea un PDF a partir de MusicXML y añade texto y figuras musicales. Podrás seguir abriendo el original.'],
+    ['Revisa tu interpretación', 'Compara grabaciones de audio o MIDI con MusicXML o MXL para revisar notas y ritmo. Guarda los resultados en Progreso en este dispositivo.'],
+  ],
+  ca: [
+    ['Estudi als dos dispositius', 'Actualitza tots dos dispositius i sincronitza el mateix quadern de Google Drive per compartir els teus esquemes. Les còpies JSON i ZIP també els inclouen.'],
+    ['Metrònom a la partitura', 'Segueix la pulsació al PDF i repeteix un compàs. Estudi i el metrònom numeren igual els compassos.'],
+    ['Anota les partitures', 'Crea un PDF a partir de MusicXML i afegeix-hi text i figures musicals. Podràs continuar obrint l’original.'],
+    ['Revisa la interpretació', 'Compara gravacions d’àudio o MIDI amb MusicXML o MXL per revisar notes i ritme. Desa els resultats a Progrés en aquest dispositiu.'],
+  ],
+  de: [
+    ['Studio auf beiden Geräten', 'Aktualisiere beide Geräte und synchronisiere dasselbe Notizbuch über Google Drive. So übernimmst du deine Studio-Übersichten. Auch JSON- und ZIP-Sicherungen enthalten sie.'],
+    ['Metronom im Notenblatt', 'Folge dem Puls im PDF und wiederhole einzelne Takte. Studio und Metronom verwenden dieselben Taktnummern.'],
+    ['Noten ergänzen', 'Erstelle aus MusicXML ein PDF und füge Text und Noten hinzu. Das Original bleibt verfügbar.'],
+    ['Dein Spiel auswerten', 'Vergleiche Audio- oder MIDI-Aufnahmen mit MusicXML oder MXL und prüfe Töne und Rhythmus. Speichere die Ergebnisse unter Fortschritt auf diesem Gerät.'],
+  ],
+  hu: [
+    ['Stúdió mindkét eszközön', 'Frissítsd az alkalmazást mindkét eszközön, majd szinkronizáld ugyanazt a füzetet a Google Drive-on. A formai vázlatok a JSON- és ZIP-mentésekbe is bekerülnek.'],
+    ['Metronóm a kottán', 'Kövesd a lüktetést a PDF-ben, és ismételj meg egy ütemet. A Stúdió és a metronóm ugyanúgy számozza az ütemeket.'],
+    ['Jegyzetelj a kottán', 'Készíts PDF-et a MusicXML-kottából, majd adj hozzá szöveget és hangjegyeket. Az eredetit továbbra is megnyithatod.'],
+    ['Ellenőrizd a játékodat', 'Hasonlítsd össze a hang- vagy MIDI-felvételt a MusicXML- vagy MXL-kottával. Ellenőrizd a hangokat és a ritmust, majd mentsd az eredményt ezen az eszközön a Haladás nézetben.'],
+  ],
+};
 const SEVEN = {
   en: {
     skip: 'Skip', title: 'Your piano practice notebook', intro: 'Plan your practice and track your progress. Choose from 28 difficulty levels for sight-reading.',
@@ -159,7 +191,8 @@ export function releaseNoticeMarkup(version, language, {nativeReview = false} = 
     </section>`;
   }
   if (isSeven(version)) return sevenMarkup(language, c);
-  const seriesNews = /^6\.3\./.test(version) ? STUDIO_NEWS : null;
+  const seriesNews = /^7\.1\./.test(version) ? SEVEN_ONE_NEWS
+    : /^6\.3\./.test(version) ? STUDIO_NEWS : null;
   const news = seriesNews
     ? seriesNews[language] || seriesNews.en
     : [[c.interface,c.interfaceText],[c.catalogue,c.catalogueText],[c.xml,c.xmlText]];
