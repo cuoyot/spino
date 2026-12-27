@@ -25,7 +25,7 @@ const element = (name, attributes = {}) => {
   for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
   return node;
 };
-export async function openScore({ asset, title, formats, loadStudy, save, saveView = async () => {}, session, onClose = () => {} }) {
+export async function openScore({ asset, title, formats, loadStudy, studyBlockId, save, saveView = async () => {}, session, onClose = () => {} }) {
   let annotations = validateAnnotations(asset.annotations);
   let views = validateScoreView(asset.scoreView), viewSaving = null;
   let pdf, page = 1, pageWidth = 595, pageHeight = 842, fit = 1, zoom = 1, tool = 'read', color = MARK_COLORS[0];
@@ -86,12 +86,15 @@ export async function openScore({ asset, title, formats, loadStudy, save, saveVi
   const currentOrientation = () => viewport.clientWidth > viewport.clientHeight ? 'landscape' : 'portrait';
   orientation = currentOrientation();
   const pageSections = p => sortSections(sections.filter(section => section.page === p));
-  const activeSection = () => orientation === 'landscape' && !splitting ? pageSections(page)[sectionIndex] || null : null;
+  // Studio needs the entire page, including bars outside saved practice crops.
+  // Keep the crops in views so that editing and ordinary practice still use them.
+  const useSections = () => !studyBlockId && orientation === 'landscape' && !splitting;
+  const activeSection = () => useSections() ? pageSections(page)[sectionIndex] || null : null;
   // Reading positions in order: each section of a split page, or the whole page otherwise.
   function frames() {
     const list = [];
     for (let p = 1; p <= (pdf?.numPages || 0); p++) {
-      const count = orientation === 'landscape' && !splitting ? pageSections(p).length : 0;
+      const count = useSections() ? pageSections(p).length : 0;
       if (count) for (let i = 0; i < count; i++) list.push([p, i]); else list.push([p, 0]);
     }
     return list;
@@ -115,7 +118,7 @@ export async function openScore({ asset, title, formats, loadStudy, save, saveVi
     },
     current: () => ({ page, section: activeSection() }),
     frames: () => frames().map(([p, i]) => ({ page: p, index: i,
-      section: orientation === 'landscape' ? pageSections(p)[i] : null })),
+      section: useSections() ? pageSections(p)[i] : null })),
     navigate(target, focus) {
       const frame = { ...captureFrame() };
       if (focus) {
@@ -644,8 +647,9 @@ export async function openScore({ asset, title, formats, loadStudy, save, saveVi
         if (g.edit) {if(g.distance>3)changed(annotations.marks.map(m=>m.id===mark.id?mark:m));else paint();}
         else if (mark.type === 'pen' || mark.type === 'note' || g.distance > 3) changed([...annotations.marks, mark]); else paint();
       } else if ((g.inPage || activeSection() || readTool === 'read') && g.pointers === 1 && distance <= (readTool === 'read' ? TAP_SLOP : 7)) {
-        if (g.studyLink?.isConnected && readTool === 'read') { g.studyLink.click(); return; }
         const point = pagePoint(event.clientX, event.clientY, g.rect);
+        if (readTool === 'read' && g.inPage && study?.place(page,point)) return;
+        if (g.studyLink?.isConnected && readTool === 'read') { g.studyLink.click(); return; }
         if (readTool === 'read' && g.inPage && pulses.seek(point, g.rect)) return;
         if (tool === 'text' && g.inPage && !running()) addText(point, hitMark(event.clientX, event.clientY, true));
         else if (tool === 'fingering' && g.inPage && !running()) {
@@ -746,6 +750,7 @@ export async function openScore({ asset, title, formats, loadStudy, save, saveVi
         await session.toggle(); updateTimer(); if(session.returnOnStop && !running()) await close(); return;
       }
       if (action === 'tools') {
+        study?.cancelPlacement();
         if (running()) { await session.toggle(); updateTimer(); }
         expanded = true; editingRequested = true; controls(); return;
       }
@@ -821,7 +826,7 @@ export async function openScore({ asset, title, formats, loadStudy, save, saveVi
     // A soft keyboard can shorten the viewport without rotating the score.
     if (textEdit && viewport.clientWidth === textEdit.initialWidth) { textEdit.layout(); return; }
     const nextOrientation = currentOrientation();
-    const frame = nextOrientation !== orientation ? views[nextOrientation] || fittedFrame() : captureFrame();
+    const frame = nextOrientation !== orientation ? (!studyBlockId && views[nextOrientation]) || fittedFrame() : captureFrame();
     const switched = nextOrientation !== orientation;
     if (switched) sectionIndex = 0;
     orientation = nextOrientation;
@@ -831,11 +836,18 @@ export async function openScore({ asset, title, formats, loadStudy, save, saveVi
   observer.observe(viewport); controls(); updateTimer();
   try {
     pdf = await task.promise;
-    if (!closed) { await renderPage(views[orientation] || fittedFrame()); if (ready) showTurnZones(); if (ready) state(ui('Local annotations · the original PDF is preserved.', 'Anotaciones locales · el PDF original se conserva.')); }
+    if (!closed) { await renderPage((!studyBlockId && views[orientation]) || fittedFrame()); if (ready) showTurnZones(); if (ready) state(ui('Local annotations · the original PDF is preserved.', 'Anotaciones locales · el PDF original se conserva.')); }
   } catch (error) { if (!closed) state(readableError(error).message, true); }
-  if (session && loadStudy && !closed) {
+  function goToStart(point) {
+    if (!point || !pdf || closed || point.page > pdf.numPages) return;
+    pulses.changeFrame();
+    page = point.page;
+    sectionIndex = 0;
+    void renderPage({...fittedFrame(),centerX:point.x,centerY:point.y}).then(() => { if (!closed) showTurnZones(); });
+  }
+  if (loadStudy && !closed && pdf) {
     // The score remains usable if the optional local study cannot be read.
-    import('./studio/practice-links.js').then(({practiceLinks}) => practiceLinks(modal, paper, loadStudy, asset))
+    import('./studio/practice-links.js').then(({practiceLinks}) => practiceLinks(modal, paper, loadStudy, asset, studyBlockId, goToStart))
       .then(links => { if (!closed) { study = links; controls(); } })
       .catch(() => { if (!closed) state(ui('Study unavailable.', 'Estudio no disponible.')); });
   }

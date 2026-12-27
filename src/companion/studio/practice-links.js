@@ -1,6 +1,6 @@
 import {blockEditor} from './edit.js';
 import {escapeHTML as esc} from '../views.js';
-import {readMap, emptyMap} from './map.js';
+import {readMap, emptyMap, changeBlock, blockStart} from './map.js';
 import {entryCopy} from './copy.js';
 import {digest} from '../library.js';
 import {ui} from '../locale.js';
@@ -41,14 +41,20 @@ function append(parent, tag, text, action) {
   return el;
 }
 
-export async function practiceLinks(modal, paper, load, asset) {
+export async function practiceLinks(modal, paper, load, asset, initialId, goToStart) {
   const local = await load();
   if (!modal.isConnected) return;
   const t = entryCopy();
   let map = local.snapshot ? readMap(local.snapshot.map) : emptyMap();
   let revision = local.snapshot?.revision ?? 0;
   // A different PDF disables the overlay without discarding the saved coordinates.
-  const mapped = map.score && map.score.sha256 === await digest(Uint8Array.from(atob(asset.base64), c => c.charCodeAt(0)));
+  const hash = initialId || map.score || map.blocks.some(b=>b.pdfStart)
+    ? await digest(Uint8Array.from(atob(asset.base64), c => c.charCodeAt(0))) : null;
+  const mapped = !!map.score && map.score.sha256 === hash;
+  const pinned = b => !!b.pdfStart && b.pdfStart.sha256 === hash;
+  const hasLinks = () => mapped || map.blocks.some(pinned);
+  const initial = map.blocks.find(b => b.id === initialId);
+  let focusedId = initial?.id;
   if (!modal.isConnected) return;
   const layer = append(paper, 'div', '');
   layer.className = 'pdf-study-links';
@@ -65,6 +71,47 @@ export async function practiceLinks(modal, paper, load, asset) {
     event.stopPropagation();
     if (saving) event.preventDefault();
   };
+  let placing = null;
+  const prompt = append(modal,'div','');
+  prompt.className = 'pdf-study-prompt';
+  prompt.hidden = true;
+  function cancelPlacement() {
+    if (!placing) return;
+    placing = null;
+    tools.hidden = false;
+    prompt.hidden = true;
+  }
+  function mark(b) {
+    if (saving) return;
+    sheet.close();
+    placing = b;
+    tools.hidden = true;
+    prompt.replaceChildren();
+    append(prompt,'strong',t.tapStart + ' · ' + b.name + ' (' + b.start + ')');
+    append(prompt,'button',ui('Cancel','Cancelar'),cancelPlacement);
+    prompt.hidden = false;
+  }
+  async function saveBlock(next,id) {
+    await local.save(next, revision);
+    revision++;
+    map = next;
+    const frame = previous;
+    previous = null;
+    if (frame) update(frame.page, frame.crop, !tools.hidden);
+    return map.blocks.find(b => b.id === id);
+  }
+  async function setStart(b,pdfStart) {
+    if (saving) return;
+    saving = true;
+    try {
+      enabled = true;
+      const saved = await saveBlock(changeBlock(map,{...b,pdfStart}),b.id);
+      if (sheet.open) show([saved]);
+    } catch (error) {
+      show([b]);
+      append(sheet,'p',Object.hasOwn(t,error.message) ? t[error.message] : t.failed).setAttribute('role','alert');
+    } finally { saving = false; }
+  }
   function edit(original, focusNote = false) {
     blockEditor({
       map, original, t, esc, dialog:editor,
@@ -92,15 +139,9 @@ export async function practiceLinks(modal, paper, load, asset) {
         };
       },
       async commit(change, id) {
-        const next = change();
-        await local.save(next, revision);
-        revision++;
-        map = next;
-        const frame = previous;
-        previous = null;
-        if (frame) update(frame.page, frame.crop, !tools.hidden);
+        const saved = await saveBlock(change(),id);
         delete sheet.dataset.dock;
-        show([map.blocks.find(b => b.id === id)]);
+        show([saved]);
       }
     });
     editor.showModal();
@@ -108,10 +149,20 @@ export async function practiceLinks(modal, paper, load, asset) {
     if (focusNote) editor.querySelector('[name=note]').focus();
   }
   function show(blocks, marker) {
-    if (marker) {
+    if (initialId && !marker && blocks.length === 1 && blocks !== map.blocks) {
+      const point = blockStart(map,blocks[0],hash);
+      sheet.dataset.dock = !point || point.y < .5 ? 'bottom' : 'top';
+      if (point) goToStart(point);
+    } else if (marker) {
       const rect = marker.getBoundingClientRect();
       sheet.dataset.dock = rect.top + rect.height / 2 < modal.clientHeight / 2 ? 'bottom' : 'top';
     } else if (blocks === map.blocks) delete sheet.dataset.dock;
+    if (initialId && blocks !== map.blocks && blocks.length === 1) {
+      focusedId = blocks[0].id;
+      for (const button of layer.querySelectorAll('button[data-blocks]')) {
+        button.classList.toggle('pdf-study-current', button.dataset.blocks.split(' ').includes(focusedId));
+      }
+    }
     sheet.replaceChildren();
     const header = append(sheet, 'header', '');
     append(header, 'strong', t.title);
@@ -120,7 +171,7 @@ export async function practiceLinks(modal, paper, load, asset) {
     close.setAttribute('aria-label', ui('Close','Cerrar'));
     if (blocks === map.blocks) {
       append(sheet, 'button', '+ ' + t.new, () => edit(null)).className = 'pdf-study-add';
-      if (!mapped && blocks.length) append(sheet, 'p', map.score ? t.unavailable : t.unmapped);
+      if (!initialId && !hasLinks() && blocks.length) append(sheet, 'p', map.score ? t.unavailable : t.unmapped);
     }
     for (const b of blocks) {
       const item = append(sheet, 'article', '');
@@ -129,6 +180,12 @@ export async function practiceLinks(modal, paper, load, asset) {
       if (b.cue) append(item, 'strong', b.cue);
       if (b.note) append(item, 'p', b.note);
       const actions = append(item, 'div', '');
+      if (initialId) {
+        const point = blockStart(map,b,hash);
+        if (blocks === map.blocks && point) append(actions,'button',t.page + ' ' + point.page,()=>show([b]));
+        append(actions,'button',t.markStart,()=>mark(b));
+        if (pinned(b)) append(actions,'button',t.clearStart,()=>setStart(b,undefined));
+      }
       append(actions, 'button', t.note, () => edit(b, true));
       append(actions, 'button', t.edit, () => edit(b));
       const linked = b.link && map.blocks.find(x => x.id === b.link);
@@ -138,37 +195,65 @@ export async function practiceLinks(modal, paper, load, asset) {
     sheet.scrollTop = 0;
     close.focus({preventScroll:true});
   }
-  let enabled = false, previous;
+  let enabled = !!initialId, previous;
   const toggle = append(tools, 'button', t.title, () => {
-    if (!mapped) return show(map.blocks);
+    if (!hasLinks()) return show(map.blocks);
     enabled = !enabled;
     toggle.setAttribute('aria-pressed', String(enabled));
     layer.hidden = !enabled;
-
   });
-  if (mapped) toggle.setAttribute('aria-pressed','false');
+
   const index = append(tools, 'button', '☰', () => show(map.blocks));
   index.setAttribute('aria-label', t.map);
   layer.hidden = true;
+  function markCurrent(button,blocks) {
+    if (!initialId) return;
+    button.dataset.blocks=blocks.map(b=>b.id).join(' ');
+    button.classList.toggle('pdf-study-current',blocks.some(b=>b.id===focusedId));
+  }
   function update(page, crop, visible) {
-    tools.hidden = !visible;
-    layer.hidden = !visible || !enabled;
-    if (!visible || !mapped || (previous?.page === page && previous.crop === crop)) return;
+    tools.hidden = !visible || !!placing;
+    if (hasLinks()) toggle.setAttribute('aria-pressed',String(enabled));
+    else toggle.removeAttribute('aria-pressed');
+    layer.hidden = !visible || !enabled || !hasLinks();
+    if (!visible || (previous?.page === page && previous.crop === crop)) return;
     previous = {page, crop};
     layer.replaceChildren();
+    for (const block of map.blocks.filter(pinned)) {
+      const {x,y,page:p} = block.pdfStart;
+      if (p !== page || (crop && (x<crop.x || x>crop.x+crop.w || y<crop.y || y>crop.y+crop.h))) continue;
+      const pin = append(layer,'button',String(block.start),()=>show([block],pin));
+      pin.className = 'pdf-study-pin';
+      markCurrent(pin,[block]);
+      pin.style.left = x*100+'%';
+      pin.style.top = y*100+'%';
+      pin.setAttribute('aria-label',block.name + ' · ' + t.bars + ' ' + bars(block));
+    }
+    if (!mapped) return;
     for (const range of practiceRanges(map, page, crop)) {
       const rail = append(layer, 'div', '');
       const marker = append(rail, 'button', bars(range), () => show(range.blocks, marker));
+      markCurrent(marker,range.blocks);
       marker.setAttribute('aria-label', t.bars + ' ' + bars(range) + ' · ' + range.blocks.map(b => b.name).join(', '));
       rail.style.left = range.left * 100 + '%';
       rail.style.top = range.top * 100 + '%';
       rail.style.width = (range.right - range.left) * 100 + '%';
     }
   }
+  if (initial) show([initial]);
   return {
-    update,
+    update, cancelPlacement,
+    place(page,point) {
+      if (!placing) return false;
+      const b = placing;
+      cancelPlacement();
+      void setStart(b,{page,...point,sha256:hash});
+      return true;
+    },
     close() {
-      if (editor.open) { if (!saving) editor.close(); return true; }
+      if (placing) { cancelPlacement(); return true; }
+      if (saving) return true;
+      if (editor.open) { editor.close(); return true; }
       if (!sheet.open) return false;
       sheet.close();
       return true;

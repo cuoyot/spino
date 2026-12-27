@@ -39,6 +39,7 @@ export async function mount(root, options) {
   }
   if (!root.isConnected) return;
   let selected = remembered.get(work.id), comparing = false, saving = false;
+  let locating = false, locationMessage = '';
   const expanded = new Set();
   const past = [], future = [], folded = new Set();
   const find = id => map.blocks.find(b => b.id === id);
@@ -50,6 +51,7 @@ export async function mount(root, options) {
   function details(b) {
     return `<div class="st-caption">${movement(b)}${t[b.kind]} · ${t.bars} ${bars(b)}</div>
       <h3>${esc(b.name)}</h3>
+      ${options.openStudy ? btn('pdf',icon('reading') + t.viewStudy,'primary st-open-pdf',`data-id="${b.id}"`) : ''}
       ${score.markup(map,b)}
       ${b.cue ? `<section class="st-cue"><strong>${pin}${t.cue}</strong><p>${esc(b.cue)}</p></section>` : ''}
       ${b.note ? `<section class="st-note"><strong>${t.note}</strong><p>${esc(b.note)}</p></section>` : ''}
@@ -139,7 +141,9 @@ export async function mount(root, options) {
         `<div class="st-empty">${suggested ? btn('suggested','Use suggested study · 10 min','primary') : icon('technique')}<p>${t.begin}</p>
         <div class="st-files">${btn('analyze',t.structure,'primary')}${btn('import',t.importAnalysis)}</div>
         ${btn('add',icon('plus')+t.first,'quiet')}</div>`}
-      ${options.assetId && b && !map.score ? btn('locate',t.locate) : ''}
+      ${options.openStudy && b && !map.score ? `<div class="st-locate">
+        ${btn('locate',locating ? t.locating : t.locate,'',locating ? 'disabled' : '')}
+        <p role="status">${esc(locationMessage)}</p></div>` : ''}
       ${map.score && b ? `<p class="muted">${t.estimate}</p>` : ''}
       <footer><span>${t.local}</span><div>${secondary('copy',t.copy,!b)}${secondary('restore',t.restore,false)}</div></footer>`;
     for (const part of root.querySelectorAll('.st-part')) {
@@ -226,14 +230,45 @@ export async function mount(root, options) {
           break;
         }
         case 'back': back(); break;
+        case 'pdf':
+          if (find(id)) {
+            locating = false;
+            remembered.set(work.id,id);
+            control.disabled = true;
+            control.setAttribute('aria-busy','true');
+            try { await options.openStudy(id); }
+            finally {
+              control.disabled = false;
+              control.removeAttribute('aria-busy');
+            }
+          }
+          break;
         case 'locate': {
-          control.disabled=true;
+          if (locating) break;
+          locating = true;
+          locationMessage = '';
+          control.disabled = true;
+          control.textContent = t.locating;
+          root.querySelector('.st-locate p').textContent = '';
           try {
             const source=await score.localAsset();
-            const found=await locateBars(source.base64,source.hash,()=>root.isConnected);
-            if (found && root.isConnected) await commit(()=>readMap({...map,score:found}),selected);
-            else toast(t.unmapped);
-          } finally { control.disabled=false; }
+            const active=()=>locating && root.isConnected && !map.score;
+            const found=await locateBars(source.base64,source.hash,active, page => {
+              locationMessage = (page ? t.scanFailed + ' ' + page + '.' : t.scanLimit) + ' ' + t.manualHint;
+            });
+            if (found && active()) {
+              await commit(()=>readMap({...map,score:found}),selected);
+              root.querySelector('.st-open-pdf')?.scrollIntoView({block:'nearest'});
+            }
+          } finally {
+            locating = false;
+            const button=root.querySelector('[data-study=locate]');
+            if (button) {
+              button.disabled=false;
+              button.textContent=t.locate;
+              root.querySelector('.st-locate p').textContent=locationMessage;
+            }
+          }
           break;
         }
         case 'analyze': case 'import': {

@@ -52,6 +52,13 @@ export function readMap(value) {
     if (!bar(b.start) || !bar(b.end) || b.start > b.end || !bar(b.movement) || !b.movement) fail('range');
     const {id: key, kind, name, movement, start, end, parent, link, relation, cue, note} = b;
     const block = {id:key, kind, name:name.trim(), movement, start, end, parent, link, relation, cue, note};
+    // A block marker is a single point, never a guess about surrounding bar widths.
+    if (b.pdfStart !== undefined) {
+      const p = b.pdfStart;
+      if (!p || typeof p.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(p.sha256) ||
+          !bar(p.page) || !p.page || ![p.x,p.y].every(n=>Number.isFinite(n) && n>=0 && n<=1)) fail('invalid');
+      block.pdfStart = {sha256:p.sha256,page:p.page,x:p.x,y:p.y};
+    }
     if (b.group !== undefined && kind === 'section') {
       if (!validText(b.group,80)) fail('invalid');
       block.group = b.group.trim();
@@ -85,7 +92,18 @@ export function readMap(value) {
   return {...emptyMap(), blocks, ...(value.score === undefined ? {} : {score:readScore(value.score)})};
 }
 
+export function blockStart(map, block, hash) {
+  if (block.pdfStart && block.pdfStart.sha256 === hash) return block.pdfStart;
+  if (!map.score || map.score.sha256 !== hash) return null;
+  const [row] = scoreRows(map.score,block);
+  if (!row || row.start !== block.start) return null;
+  return {page:row.page,x:(row.cuts[0]+row.cuts[1])/2,y:(row.top+row.bottom)/2};
+}
+
 export function changeBlock(map, block) {
+  const previous = map.blocks.find(b => b.id === block.id);
+  if (previous && (previous.start !== block.start || previous.movement !== block.movement))
+    block = {...block,pdfStart:undefined};
   return readMap({...map, blocks: [...map.blocks.filter(b => b.id !== block.id), block]});
 }
 

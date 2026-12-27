@@ -61,6 +61,10 @@
 #app-shell [data-studio] .st-group button.st-child { padding-left:32px; }
 #app-shell .st-child b { font-weight:500; }
 .st-child::before { content:''; width:10px; height:10px; flex:none; border:solid var(--theme-muted); border-width:0 0 1.5px 1.5px; border-radius:0 0 0 3px; margin-bottom:5px; }
+#app-shell .st-open-pdf { width:100%; margin:0 0 12px; }
+.st-locate { margin-top:14px; }
+.st-locate p:empty { display:none; }
+.st-locate p { line-height:1.45; margin:8px 0; }
 .st-info { background:var(--theme-panel); border:1px solid var(--studio-edge); border-radius:18px; padding:20px; }
 #app-shell .st-info h3 { font-size:23px; margin:4px 0 16px; letter-spacing:-.025em; }
 .st-note, .st-relation { margin:16px 0; }

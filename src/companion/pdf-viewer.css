@@ -317,6 +317,18 @@
   .pdf-study-links button::after { inset-inline: max(1px,50% - 10px); }
   .pdf-study-links button::before { content: '•'; font-size: 16px; }
 }
+.pdf-study-links button.pdf-study-current::after { background:#2353af; box-shadow:0 0 0 2px white; }
+.pdf-study-links button.pdf-study-pin {
+  position:absolute; width:44px; transform:translate(-50%,-75%); font-size:12px;
+}
+.pdf-study-links button.pdf-study-pin::after { inset:6px; background:#2353af; border:2px solid white; border-radius:50%; }
+.pdf-study-links button.pdf-study-pin::before { content:none; }
+.pdf-study-prompt:not([hidden]) {
+  position:absolute; z-index:4; left:50%; transform:translateX(-50%); top:max(8px,env(safe-area-inset-top));
+  width:max-content; max-width:94%; padding:4px 6px 4px 14px; border-radius:14px;
+  background:var(--theme-panel,#1c2940); display:flex; gap:10px; align-items:center;
+}
+.pdf-study-prompt strong { overflow-wrap:anywhere; }
 .pdf-study-sheet[data-dock] { max-height: 44dvh; }
 .pdf-study-sheet[data-dock=top] { margin: max(8px,env(safe-area-inset-top)) auto auto; }
 .pdf-study-sheet[data-dock=bottom] { margin: auto auto max(8px,env(safe-area-inset-bottom)); }

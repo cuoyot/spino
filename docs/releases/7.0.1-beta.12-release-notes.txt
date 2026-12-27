@@ -1,0 +1,15 @@
+<es-ES>
+En Estudio, selecciona un bloque y pulsa «Ver PDF con estudio» para consultar tus pistas y notas sin iniciar una práctica. SPino reconoce mejor las barras de compás y las anacrusas. Si no detecta un bloque, pulsa «Marcar inicio» y toca su primer compás en la partitura.
+</es-ES>
+<en-US>
+In Studio, select a block and tap “View PDF with study” to see your cues and notes without starting a practice session. Barline and pickup detection has improved. If a block is missing, tap “Mark start” and touch its first bar on the score.
+</en-US>
+<ca>
+A Estudi, tria un bloc i prem «Veure el PDF amb l’estudi» per consultar les pistes i les notes sense iniciar una pràctica. SPino reconeix millor les barres de compàs i les anacrusis. Si no detecta un bloc, prem «Marca l’inici» i toca el primer compàs a la partitura.
+</ca>
+<de-DE>
+Wähle im Studio einen Baustein und tippe auf „PDF mit Studie öffnen“, um Hinweise und Notizen ohne Übungssitzung zu sehen. SPino erkennt Taktstriche und Auftakte besser. Fehlt ein Baustein, tippe auf „Anfang markieren“ und dann auf seinen ersten Takt.
+</de-DE>
+<hu-HU>
+A Stúdióban válassz egy blokkot, majd a „PDF megnyitása jegyzetekkel” gombbal nézd meg a támpontokat és a jegyzeteket gyakorlás indítása nélkül. Javult az ütemvonalak és a felütések felismerése. Ha hiányzik egy blokk, válaszd a „Kezdet jelölése” gombot, majd érintsd meg az első ütemét.
+</hu-HU>

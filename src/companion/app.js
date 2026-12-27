@@ -1188,6 +1188,7 @@ export async function bootCompanion(reader) {
       const shared=sharedAnalysis?.id===studyWork.id ? sharedAnalysis.raw : null;
       sharedAnalysis=null;
       studio.mount(root.querySelector('[data-studio]'), {
+        openStudy: studyWork.assetId && !studyWork.libraryId ? blockId => showScore(studyWork.id, {blockId}) : null,
         work:studyWork, assetId:sessionOptions().assetFor(studyWork), store, esc, showDialog, dialog, formEnd, back:navigateBack, toast, shared,
       });
     }
@@ -1612,7 +1613,7 @@ export async function bootCompanion(reader) {
     for(const asset of text.assets)delete asset.remoteContent;
     return JSON.stringify(text);
   }
-  async function showScore(id) {
+  async function showScore(id, study = null) {
     if (openingScore || scoreViewer) return;
     const libraryWork = resource(id);
     if (libraryWork?.libraryId) {
@@ -1640,7 +1641,8 @@ export async function bootCompanion(reader) {
       const { openScore } = await import('./pdf-viewer.js');
       let alreadyClosed = false;
       const controller = await openScore({ asset, title: w.title,
-        loadStudy: inPractice && currentBlock().workId === w.id ? () => store.localStudy(w) : null,
+        studyBlockId: study?.blockId,
+        loadStudy: study?.blockId || (inPractice && currentBlock().workId === w.id) ? () => store.localStudy(w) : null,
         save: annotations => store.saveAnnotations(asset.id, annotations),
         saveView: scoreView => store.saveScoreView(asset.id, scoreView),
         session: inPractice ? {
@@ -1651,7 +1653,7 @@ export async function bootCompanion(reader) {
           read: () => ({ time: clock(displayedBlockMs()), totalTime: clock(totalMs()), elapsedMs: displayedBlockMs(), totalElapsedMs: totalMs(), running: data.active?.runningSince != null }),
           toggle: () => { if (!data.active) return; if (data.active.runningSince == null) { data.active.runningSince = Date.now(); checkpoint(); } else pauseSession(); updateClock(); },
         } : null,
-        onClose: () => { alreadyClosed = true; scoreViewer = null; if(data.active?.lessonPracticeEventId) void returnToLesson().catch(error=>toast(error.message)); else {render(); updateClock();} },
+        onClose: () => { alreadyClosed = true; scoreViewer = null; if(!study?.blockId && data.active?.lessonPracticeEventId) void returnToLesson().catch(error=>toast(error.message)); else {render(); updateClock();} },
       });
       if (!alreadyClosed) scoreViewer = controller;
     } finally { openingScore = false; }

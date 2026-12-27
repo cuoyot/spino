@@ -21,11 +21,20 @@ export function findSystems({width:w,height:h,data},page,start) {
   const lines=clusters(peaks,1).map(group=>group.reduce((a,b)=>density[a]>density[b]?a:b));
   const staves=[];
   for (let i=0;i+4<lines.length;) {
-    const d=(lines[i+4]-lines[i])/4;
-    if (d>=4 && d<w*.03 && lines.slice(i,i+5).every((v,k)=>Math.abs(v-lines[i]-k*d)<=Math.max(1.6,d*.13))) {
-      staves.push({top:lines[i],bottom:lines[i+4],d});
-      i+=5;
-    } else i++;
+    // A long beam can create one extra peak between staff lines. Still require
+    // five actual lines at uniform spacing, preferring consecutive peaks.
+    let matched = false;
+    for (const span of [4,5]) {
+      const top=lines[i], bottom=lines[i+span], d=(bottom-top)/4;
+      if (!(d>=4 && d<w*.03)) continue;
+      const inner=lines.slice(i+1,i+span);
+      if (![1,2,3].every(k=>inner.some(y=>Math.abs(y-top-k*d)<=Math.max(1.6,d*.13)))) continue;
+      staves.push({top,bottom,d});
+      i+=span+1;
+      matched = true;
+      break;
+    }
+    if (!matched) i++;
   }
   if (!staves.length || staves.length%2) return [];
   const systems=[];
@@ -55,29 +64,66 @@ export function findSystems({width:w,height:h,data},page,start) {
   return systems;
 }
 
-export async function locateBars(base64,sha256,active) {
+// Count an opening pickup as bar zero only when multiple printed system
+// numbers agree. A lone page number or fingering must not shift the score.
+export function startsWithPickup(rows,labels) {
+  let matches=0;
+  for (const row of rows.slice(1)) {
+    const near=labels.filter(l=>Math.abs(l.x-row.cuts[0])<.035 &&
+      l.y>=row.top && l.y<row.top+(row.bottom-row.top)*.42);
+    if (near.some(l=>l.number===row.start)) return false;
+    if (near.some(l=>l.number===row.start-1)) matches++;
+  }
+  return matches>=2;
+}
+
+async function printedNumbers(page,viewport) {
+  const {items}=await page.getTextContent();
+  return items.flatMap(item=>{
+    if (!/^\d{1,4}$/.test(item.str?.trim())) return [];
+    const [x,y]=viewport.convertToViewportPoint(item.transform[4],item.transform[5]);
+    return [{number:Number(item.str),x:x/viewport.width,y:y/viewport.height}];
+  });
+}
+
+export async function locateBars(base64,sha256,active,onFailure = () => {}) {
   const {loadPDF}=await import('../pdf-document.js');
   const task=loadPDF(base64);
   try {
     const doc=await task.promise, systems=[];
-    if (doc.numPages>16) return;
+    if (doc.numPages>16) { onFailure(null); return; }
     let start=1;
     for(let i=1;i<=doc.numPages;i++) {
       if (!active()) return;
       const page=await doc.getPage(i);
       const size=page.getViewport({scale:1});
-      const viewport=page.getViewport({scale:Math.min(1900/size.width,2640/size.height)});
       const canvas=document.createElement('canvas');
-      canvas.width=Math.ceil(viewport.width);
-      canvas.height=Math.ceil(viewport.height);
-      const ctx=canvas.getContext('2d',{willReadFrequently:true});
-      await page.render({canvasContext:ctx,viewport}).promise;
-      const found=findSystems(ctx.getImageData(0,0,canvas.width,canvas.height),i,start);
-      canvas.width=canvas.height=0;
-      if (!found.length) return;
-      systems.push(...found);
-      start=found.at(-1).start+found.at(-1).cuts.length-1;
-      page.cleanup();
+      try {
+        const ctx=canvas.getContext('2d',{willReadFrequently:true});
+        let found;
+        // A second pixel grid can recover fine lines lost to antialiasing.
+        // Never skip an unreadable page: that would renumber all later bars.
+        for (const factor of [1,1.25]) {
+          if (!active()) return;
+          const viewport=page.getViewport({scale:factor*Math.min(1900/size.width,2640/size.height)});
+          canvas.width=Math.ceil(viewport.width);
+          canvas.height=Math.ceil(viewport.height);
+          await page.render({canvasContext:ctx,viewport}).promise;
+          if (!active()) return;
+          found=findSystems(ctx.getImageData(0,0,canvas.width,canvas.height),i,start);
+          if (found.length) break;
+        }
+        if (!found.length) { onFailure(i); return; }
+        if (i===1 && found.length>=3) {
+          const labels=await printedNumbers(page,size).catch(()=>[]);
+          if (startsWithPickup(found,labels)) for (const row of found) row.start--;
+        }
+        systems.push(...found);
+        start=found.at(-1).start+found.at(-1).cuts.length-1;
+      } finally {
+        canvas.width=canvas.height=0;
+        page.cleanup();
+      }
     }
     return {sha256,systems};
   } finally { await task.destroy(); }
