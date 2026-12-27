@@ -10,3 +10,17 @@ if (typeof Promise.withResolvers !== 'function') {
     },
   });
 }
+
+// PDF.js trims the font metadata buffer before passing it to the renderer.
+if (typeof ArrayBuffer.prototype.transferToFixedLength !== 'function') {
+  Object.defineProperty(ArrayBuffer.prototype, 'transferToFixedLength', {
+    configurable: true,
+    writable: true,
+    value: function transferToFixedLength(length = this.byteLength) {
+      const result = new ArrayBuffer(length);
+      new Uint8Array(result).set(new Uint8Array(this, 0, Math.min(this.byteLength, result.byteLength)));
+      structuredClone(null, { transfer: [this] });
+      return result;
+    },
+  });
+}

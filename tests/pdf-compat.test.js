@@ -21,3 +21,13 @@ test('PDF compatibility leaves existing Promise.withResolvers intact', () => {
   const method = runInNewContext('Promise.withResolvers = existing;\n' + compat + '\nPromise.withResolvers', { existing });
   assert.equal(method, existing);
 });
+
+test('PDF font metadata transfers to a fixed buffer in older WebViews', () => {
+  const BufferType = runInNewContext('delete ArrayBuffer.prototype.transferToFixedLength;\n' + compat + '\nArrayBuffer', { structuredClone });
+  const source = new BufferType(3);
+  new Uint8Array(source).set([7, 8, 9]);
+  const trimmed = source.transferToFixedLength(2);
+  assert.equal(source.byteLength, 0);
+  assert.deepEqual([...new Uint8Array(trimmed)], [7, 8]);
+  assert.deepEqual([...new Uint8Array(trimmed.transferToFixedLength(4))], [7, 8, 0, 0]);
+});
