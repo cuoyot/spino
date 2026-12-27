@@ -31,6 +31,12 @@ const copy = {
 
 // The same illustrated cover identifies each story in the archive and on its own page.
 const covers = {
+  'beats-on-the-score': ['#155879','#51d9bc',`<rect x="-90" y="-57" width="180" height="118" rx="14"/>
+    <path d="M-75-22H75M-75-10H75M-75 2H75M-75 14H75M-75 26H75" stroke="#1b6178" stroke-width="3"/>
+    <path d="M-49 14V-30L-11-36V2M62 14V-29" fill="none" stroke="#163453" stroke-width="6"/>
+    <path d="M-52-33L-8-40V-30L-52-23Z" fill="#163453"/>
+    <g fill="#163453"><ellipse cx="-56" cy="14" rx="10" ry="8"/><ellipse cx="-18" cy="2" rx="10" ry="8"/><ellipse cx="55" cy="14" rx="10" ry="8"/></g>
+    <rect x="14" y="-48" width="8" height="96" rx="4" fill="#e56230"/><circle cx="18" cy="2" r="13" fill="#ffb64f" stroke="#e56230" stroke-width="5"/>`],
   comments: ['#145b76','#6de9c8','<path d="M-78-58H24Q40-58 40-42V-8Q40 8 24 8H-30L-60 29V8H-78Q-94 8-94-8V-42Q-94-58-78-58Z"/><path d="M-7-16H79Q94-16 94-1V32Q94 47 79 47H67V67L36 47H-7Q-22 47-22 32V-1Q-22-16-7-16Z" fill="#163453" stroke="#90eed5" stroke-width="5"/><circle cx="13" cy="15" r="6"/><circle cx="36" cy="15" r="6"/><circle cx="59" cy="15" r="6"/>'],
   metronome: ['#145b91','#63e3e3','<path d="M-20-62H20L57 67H-57Z"/><path d="M-6-44H6L20 39H-20Z" fill="#163453"/><path d="M0 47L-55-64" stroke="#163453" stroke-width="8" stroke-linecap="round"/><rect x="-16" y="-65" width="32" height="21" rx="3" fill="#ffb64f" transform="rotate(-26 0 47)"/><circle cy="47" r="10" fill="#163453"/>'],
   feedback: ['#6762de','#fd97bd', '<path d="M-65 -43h82q19 0 19 19V9q0 17-17 17H-20L-48 47l3-21h-20q-16 0-16-17v-35q0-17 16-17Z"/><g fill="#28234e"><circle cx="-49" cy="-8" r="6"/><circle cx="-23" cy="-8" r="6"/><circle cx="3" cy="-8" r="6"/></g><path fill="#29234d" d="M-3 15H69Q83 15 83 29V57Q83 71 69 71H63L65 86L44 71H-3Q-17 71-17 57V29Q-17 15-3 15Z"/><path d="M2 42h5m8-10v20m9-28v36m9-23v10m9-19v28m9-24v20m8-10h5" stroke="white" stroke-width="4" stroke-linecap="round"/>'],

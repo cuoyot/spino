@@ -1,0 +1,48 @@
+{
+  "version": "7.1.0",
+  "build": 186,
+  "appCommit": "3600bb56619c3937b5da760195900891b6d4d82d",
+  "date": "2026-12-27",
+  "distribution": "Stable Android APK and Google Play production bundle",
+  "nativeEvidence": {
+    "date": "2026-12-27T12:36:51.553815+00:00",
+    "package": "com.miguecoll.spino",
+    "versionCode": 186,
+    "versionName": "7.1.0",
+    "previousVersionCode": 185,
+    "sameAppId": true,
+    "sameDataDir": true,
+    "sameFirstInstallTime": true,
+    "replacementInstall": "Success",
+    "installedApkSha256": "17c8ef0e0b53ade079ed80da51954bef45826a0a5fb889db396bccc91817baeb",
+    "foreground": "com.miguecoll.spino/.MainActivity",
+    "applicationStorageCleared": false,
+    "personalNotebookInspected": false,
+    "physicalDeviceAcceptance": false,
+    "separateBetaPackageUnchanged": true,
+    "targetSdk": 36,
+    "bundleSHA256": "e19ab26d759b328f52c71689b8bced22cd3cde303e38251899dca7bfeb06d745"
+  },
+  "tests": {
+    "packagedFilesVerified": 900,
+    "debugUnit": {
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "releaseUnit": {
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "locales": {
+      "es-ES": 400,
+      "en-US": 348,
+      "ca": 404,
+      "de-DE": 423,
+      "hu-HU": 463
+    }
+  }
+}

@@ -14,7 +14,7 @@ export const APP_STORE_RELEASE = {
   version: '7.0.0', minimumOS: '15', catalogue: { works:85, editions:96, pdf:96, xml:0 },
 };
 export const appleName = lang => ['es','ca'].includes(lang) ? 'SPino: Smart Piano Notebook' : 'SPino: Piano Notebook';
-export const STABLE_RELEASE = { version: '7.0.0', code: '173' };
+export const STABLE_RELEASE = { version: '7.1.0', code: '186' };
 export const PRACTICE_PATHS = {
   tracker: '/piano-practice-tracker/', reading: '/piano-sight-reading/',
   score: '/annotate-sheet-music/', hanon: '/hanon-exercises/',

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+(() => {
+  const root = document.documentElement, key = 'spino.site.theme';
+  function apply(theme) {
+    const light = theme === 'light';
+    root.dataset.theme = light ? 'light' : 'dark';
+    document.querySelectorAll('.theme-toggle').forEach(button => {
+      button.title = light ? button.dataset.dark : button.dataset.light;
+      button.setAttribute('aria-label', button.title);
+    });
+  }
+  function restore() {
+    try { apply(localStorage.getItem(key)); } catch { apply(root.dataset.theme); }
+  }
+  restore();
+  document.addEventListener('DOMContentLoaded', () => {
+    apply(root.dataset.theme);
+    document.querySelectorAll('.theme-toggle').forEach(button => button.addEventListener('click', () => {
+      apply(root.dataset.theme === 'light' ? 'dark' : 'light');
+      try { localStorage.setItem(key, root.dataset.theme); } catch {}
+    }));
+  });
+  window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+  window.addEventListener('storage', event => { if (event.key === key) restore(); });
+})();
+</script>
+<title>Könnte ich den Puls auch sehen? · Entwicklertagebuch · SPino</title>
+<meta name="description" content="Mir kam ein Gedanke. Wenn wir schon das PDF scannen konnten, dann könnte mir das Metronom doch jeden Schlag direkt in den Noten anzeigen.">
+<meta name="author" content="Miguel Coll">
+<meta property="article:published_time" content="2026-12-27">
+<link rel="canonical" href="https://spinoapp.com/de/journal/beats-on-the-score/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="alternate" hreflang="es" href="https://spinoapp.com/journal/beats-on-the-score/">
+<link rel="alternate" hreflang="en" href="https://spinoapp.com/en/journal/beats-on-the-score/">
+<link rel="alternate" hreflang="ca" href="https://spinoapp.com/ca/journal/beats-on-the-score/">
+<link rel="alternate" hreflang="de" href="https://spinoapp.com/de/journal/beats-on-the-score/">
+<link rel="alternate" hreflang="hu" href="https://spinoapp.com/hu/journal/beats-on-the-score/">
+<link rel="alternate" hreflang="x-default" href="https://spinoapp.com/journal/beats-on-the-score/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SPino">
+<meta property="og:url" content="https://spinoapp.com/de/journal/beats-on-the-score/">
+<meta property="og:locale" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ca_ES">
+<meta property="og:locale:alternate" content="hu_HU">
+<meta property="og:title" content="Könnte ich den Puls auch sehen? · Entwicklertagebuch · SPino">
+<meta property="og:description" content="Mir kam ein Gedanke. Wenn wir schon das PDF scannen konnten, dann könnte mir das Metronom doch jeden Schlag direkt in den Noten anzeigen.">
+<meta property="og:image" content="https://spinoapp.com/img/feature.png">
+<meta property="og:image:alt" content="Könnte ich den Puls auch sehen? · Entwicklertagebuch · SPino">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Könnte ich den Puls auch sehen? · Entwicklertagebuch · SPino">
+<meta name="twitter:description" content="Mir kam ein Gedanke. Wenn wir schon das PDF scannen konnten, dann könnte mir das Metronom doch jeden Schlag direkt in den Noten anzeigen.">
+<meta name="twitter:image" content="https://spinoapp.com/img/feature.png">
+<meta name="twitter:image:alt" content="Könnte ich den Puls auch sehen? · Entwicklertagebuch · SPino">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://spinoapp.com/de/journal/beats-on-the-score/#webpage","url":"https://spinoapp.com/de/journal/beats-on-the-score/","name":"Könnte ich den Puls auch sehen? · Entwicklertagebuch · SPino","description":"Mir kam ein Gedanke. Wenn wir schon das PDF scannen konnten, dann könnte mir das Metronom doch jeden Schlag direkt in den Noten anzeigen.","inLanguage":"de","isPartOf":{"@id":"https://spinoapp.com/#website"},"about":{"@id":"https://spinoapp.com/#app"},"mainEntity":{"@id":"https://spinoapp.com/de/journal/beats-on-the-score/#post"}},{"@type":"BlogPosting","@id":"https://spinoapp.com/de/journal/beats-on-the-score/#post","url":"https://spinoapp.com/de/journal/beats-on-the-score/","inLanguage":"de","mainEntityOfPage":{"@id":"https://spinoapp.com/de/journal/beats-on-the-score/#webpage"},"headline":"Könnte ich den Puls auch sehen?","description":"Mir kam ein Gedanke. Wenn wir schon das PDF scannen konnten, dann könnte mir das Metronom doch jeden Schlag direkt in den Noten anzeigen.","author":{"@type":"Person","@id":"https://spinoapp.com/journal/#miguel-coll","url":"https://spinoapp.com/journal/#miguel-coll","name":"Miguel Coll"},"image":"https://spinoapp.com/img/journal/beats-on-the-score.svg","datePublished":"2026-12-27","isPartOf":{"@type":"Blog","@id":"https://spinoapp.com/de/journal/#blog","url":"https://spinoapp.com/de/journal/","name":"Zwischen zwei Tastaturen","inLanguage":"de"},"articleBody":"Mir kam ein Gedanke. Wenn wir schon das PDF scannen konnten, dann könnte mir das Metronom doch jeden Schlag direkt in den Noten anzeigen.\n\nSo könnte ich beim Üben meiner Stücke dem Puls folgen. Und dann fragte ich mich, ob ich auch beurteilen könnte, wie gut ich spielte."}]}</script>
+<link rel="icon" href="/img/icon-64.png">
+<link rel="stylesheet" href="/showcase.css">
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/journal.css">
+<link rel="stylesheet" href="/comments.css"><script type="module" src="/comments.js"></script>
+<script src="/showcase.js" defer></script>
+<script defer src="/web-privacy.js"></script>
+</head>
+<body>
+<header class="masthead">
+    <nav class="shell" aria-label="SPino">
+      <a class="brand" href="/de/"><img src="/img/mark-128.png" width="34" height="34" alt="">SPino</a>
+      <details class="explore">
+        <summary><span>Entdecken</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><svg class="hamburger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></summary>
+        <div class="flyout">
+          <a href="/de/">Start</a><a href="/de/#features">Funktionen</a>
+          <a href="/de/#spino-7">SPino 7</a>
+          <a href="/de/#beta">Notenlesen</a>
+          <a href="/de/#catalogue">Katalog</a>
+          <a href="/de/#hanon">Hanon</a><a href="/de/journal/" aria-current="location">Tagebuch</a>
+          <a href="/de/#arcade">SPino Arcade</a><a href="/de/#faq">Hilfe</a>
+          <div class="social-links"><a href="https://www.youtube.com/@spinoapp" target="_blank" rel="noopener noreferrer" aria-label="SPino · YouTube (öffnet sich in einem neuen Tab)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 4c-2.8 0-7.3.1-8.6.5a3 3 0 0 0-2.1 2.1C1 8 1 10.8 1 12s0 4 .3 5.4a3 3 0 0 0 2.1 2.1c1.3.4 5.8.5 8.6.5s7.3-.1 8.6-.5a3 3 0 0 0 2.1-2.1c.3-1.4.3-4.2.3-5.4s0-4-.3-5.4a3 3 0 0 0-2.1-2.1C19.3 4.1 14.8 4 12 4Zm-2.2 4.5v7l6-3.5Z"/></svg>YouTube</a><a href="https://www.instagram.com/spinoapp/" target="_blank" rel="noopener noreferrer" aria-label="SPino · Instagram (öffnet sich in einem neuen Tab)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.5"/></g><circle fill="currentColor" cx="17.8" cy="6.3" r="1.3"/></svg>Instagram</a></div>
+        </div>
+      </details>
+      <div class="shortcuts"><a href="/de/#features">Funktionen</a><a href="/de/#catalogue">Katalog</a><a href="/de/journal/" aria-current="location">Tagebuch</a><a href="/de/#spino-7">SPino 7</a></div>
+      <div class="utilities"><button class="theme-toggle" type="button" aria-label="Zum hellen Modus wechseln" data-light="Zum hellen Modus wechseln" data-dark="Zum dunklen Modus wechseln">
+    <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <g class="theme-sun"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></g>
+      <path class="theme-moon" d="M20.9 14.1A9.2 9.2 0 0 1 9.9 3.1a9.2 9.2 0 1 0 11 11Z"/>
+    </svg>
+  </button><details class="language-picker"><summary aria-label="Deutsch — Sprache ändern" title="Deutsch"><span class="flag flag-de" aria-hidden="true"></span></summary><div class="language-options"><a href="/journal/beats-on-the-score/" lang="es" hreflang="es"><span class="flag flag-es" aria-hidden="true"></span>Español</a><a href="/en/journal/beats-on-the-score/" lang="en" hreflang="en"><span class="flag flag-en" aria-hidden="true"></span>English</a><a href="/ca/journal/beats-on-the-score/" lang="ca" hreflang="ca"><span class="flag flag-ca" aria-hidden="true"></span>Català</a><a href="/hu/journal/beats-on-the-score/" lang="hu" hreflang="hu"><span class="flag flag-hu" aria-hidden="true"></span>Magyar</a></div></details></div>
+      <a href="/de/#downloads" class="cta nav-download">Download</a>
+    </nav>
+  </header>
+<main class="shell journal" id="webpage"><div class="page-links"><a class="return" href="/de/journal/"><svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>Alle Einträge</a><span>Entwicklertagebuch</span></div>
+    <article id="post" lang="de">
+      <div class="title-page">
+        <div>
+          <div class="meta" lang="de"><a class="byline" rel="author" href="/de/journal/#miguel-coll">Miguel Coll</a> · <time datetime="2026-12-27">27. Dezember 2026</time></div>
+          <h1>Könnte ich den Puls auch sehen?</h1>
+        </div>
+        <svg class="cover" aria-hidden="true" viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="sky-beats-on-the-score" x1="0" y1="0" x2=".95" y2=".6">
+      <stop stop-color="#161737"/><stop offset=".54" stop-color="#155879"/><stop offset="1" stop-color="#51d9bc"/>
+    </linearGradient></defs>
+    <path d="M0 0H400V320H0Z" fill="url(#sky-beats-on-the-score)"/>
+    <circle cx="235" cy="111" r="117" fill="#51d9bc" opacity=".66"/>
+    <g fill="none" stroke="white" opacity=".35" stroke-width="1.5">
+      <path d="M-10 82q90-114 210-22T410 35"/><path d="M-10 96q90-114 210-22T410 49"/><path d="M-10 110q90-114 210-22T410 63"/><path d="M-10 124q90-114 210-22T410 77"/><path d="M-10 138q90-114 210-22T410 91"/>
+    </g>
+    <g class="symbol" transform="translate(202 105) rotate(-8)" fill="#fffdf8"><rect x="-90" y="-57" width="180" height="118" rx="14"/>
+    <path d="M-75-22H75M-75-10H75M-75 2H75M-75 14H75M-75 26H75" stroke="#1b6178" stroke-width="3"/>
+    <path d="M-49 14V-30L-11-36V2M62 14V-29" fill="none" stroke="#163453" stroke-width="6"/>
+    <path d="M-52-33L-8-40V-30L-52-23Z" fill="#163453"/>
+    <g fill="#163453"><ellipse cx="-56" cy="14" rx="10" ry="8"/><ellipse cx="-18" cy="2" rx="10" ry="8"/><ellipse cx="55" cy="14" rx="10" ry="8"/></g>
+    <rect x="14" y="-48" width="8" height="96" rx="4" fill="#e56230"/><circle cx="18" cy="2" r="13" fill="#ffb64f" stroke="#e56230" stroke-width="5"/></g>
+    <g transform="translate(-65 257) rotate(-10)" fill="#12142c">
+      <path d="M0 0H540V180H0Z"/>
+      <rect x="0" y="7" width="34" height="167" fill="#fffcf6"/><rect x="36" y="7" width="34" height="167" fill="#fffcf6"/><rect x="72" y="7" width="34" height="167" fill="#fffcf6"/><rect x="108" y="7" width="34" height="167" fill="#fffcf6"/><rect x="144" y="7" width="34" height="167" fill="#fffcf6"/><rect x="180" y="7" width="34" height="167" fill="#fffcf6"/><rect x="216" y="7" width="34" height="167" fill="#fffcf6"/><rect x="252" y="7" width="34" height="167" fill="#fffcf6"/><rect x="288" y="7" width="34" height="167" fill="#51d9bc"/><rect x="324" y="7" width="34" height="167" fill="#fffcf6"/><rect x="360" y="7" width="34" height="167" fill="#fffcf6"/><rect x="396" y="7" width="34" height="167" fill="#fffcf6"/><rect x="432" y="7" width="34" height="167" fill="#fffcf6"/><rect x="468" y="7" width="34" height="167" fill="#fffcf6"/><rect x="504" y="7" width="34" height="167" fill="#fffcf6"/>
+      <rect x="24" width="22" height="85" rx="3"/><rect x="60" width="22" height="85" rx="3"/><rect x="132" width="22" height="85" rx="3"/><rect x="168" width="22" height="85" rx="3"/><rect x="204" width="22" height="85" rx="3"/><rect x="276" width="22" height="85" rx="3"/><rect x="312" width="22" height="85" rx="3"/><rect x="384" width="22" height="85" rx="3"/><rect x="420" width="22" height="85" rx="3"/><rect x="456" width="22" height="85" rx="3"/>
+    </g></svg>
+      </div>
+      <div class="prose"><p>Mir kam ein Gedanke. Wenn wir schon das PDF scannen konnten, dann könnte mir das Metronom doch jeden Schlag direkt in den Noten anzeigen.</p>
+      <p>So könnte ich beim Üben meiner Stücke dem Puls folgen. Und dann fragte ich mich, ob ich auch beurteilen könnte, wie gut ich spielte.</p></div>
+    </article>
+    <section class="conversation" id="comments" data-entry="beats-on-the-score" aria-labelledby="discussion-heading"
+      data-empty="Noch keine Kommentare." data-anonymous="Anonym" data-author="Autor"
+      data-thanks="Danke! Dein Kommentar wartet auf Freigabe." data-unavailable="Kommentare sind momentan nicht verfügbar." data-error="Senden fehlgeschlagen. Dein Text ist noch da." data-verifying="Wird überprüft…">
+    <h2 id="discussion-heading">Kommentare</h2>
+    <p class="question">Was funktioniert für dich in SPino gut? Was würdest du ändern?</p>
+    <form hidden="hidden" method="post">
+      <label>Dein Kommentar<textarea name="message" rows="4" maxlength="1500" required="required" aria-describedby="comment-notice"></textarea></label>
+      <div class="comment-bottom">
+        <label>Name oder Pseudonym (optional)<input name="alias" maxlength="40" autocomplete="off"></label>
+        <button class="send" type="submit">Zur Prüfung senden</button>
+      </div>
+      <p class="notice" id="comment-notice">Ich lese jeden Kommentar vor der Veröffentlichung. Nach der Freigabe sind dein Text und dein gewählter Name öffentlich. Bitte gib keine persönlichen Daten an. Beim Senden nutzen wir Cloudflare Turnstile zum Spamschutz.
+        <a href="mailto:support@spinoapp.com?subject=SPino%20journal%20beats-on-the-score">Entfernung beantragen</a>
+      </p>
+      <div class="verification"></div>
+    </form>
+    <p role="status" class="submission"></p>
+    <ol class="thread"></ol>
+    <p role="status" class="comment-status"></p>
+    <button class="more" hidden="hidden" type="button">Mehr Kommentare anzeigen</button>
+    <button class="retry" hidden="hidden" type="button">Erneut versuchen</button>
+    <noscript>Kommentare sind momentan nicht verfügbar.</noscript>
+  </section>
+    <footer>
+      <nav aria-label="Entwicklertagebuch"><a href="/de/journal/comments/"><span>Älterer Eintrag<svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span><strong lang="de">Wie wäre es, wenn wir uns hier austauschen?</strong></a></nav>
+      <div class="page-links"><a class="return" href="/de/journal/"><svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>Alle Einträge</a><a class="return" href="/de/"><svg aria-hidden="true" class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>Zurück zu SPino</a></div>
+    </footer></main>
+</body>
+</html>

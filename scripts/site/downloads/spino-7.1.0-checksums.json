@@ -1,0 +1,43 @@
+{
+  "version": "7.1.0",
+  "build": 186,
+  "date": "2026-12-27",
+  "channel": "stable",
+  "distribution": "stable",
+  "stable": {
+    "version": "7.1.0",
+    "build": 186
+  },
+  "beta": {
+    "version": "7.0.1-beta.14",
+    "build": 184
+  },
+  "artifacts": [
+    {
+      "file": "spino-7.1.0-186-android.apk",
+      "bytes": 84415218,
+      "sha256": "17c8ef0e0b53ade079ed80da51954bef45826a0a5fb889db396bccc91817baeb",
+      "applicationId": "com.miguecoll.spino"
+    },
+    {
+      "file": "spino-7.1.0-186-android.aab",
+      "bytes": 78332788,
+      "sha256": "e19ab26d759b328f52c71689b8bced22cd3cde303e38251899dca7bfeb06d745",
+      "applicationId": "com.miguecoll.spino"
+    },
+    {
+      "file": "spino-7.1.0-play-console-handoff.zip",
+      "bytes": 78000624,
+      "sha256": "38715efefdecbf6f518751080f351099e5d628dce46e6c28022cd7700486d2d3"
+    },
+    {
+      "file": "7.1.0-release-notes.txt",
+      "bytes": 2227,
+      "sha256": "583f0b0d6019616832ec4aafc0d356868fb8f163c7ff985eeec89fc485ff570d"
+    }
+  ],
+  "source": {
+    "tag": "v7.1.0",
+    "url": "https://github.com/cuoyot/spino/tree/v7.1.0"
+  }
+}

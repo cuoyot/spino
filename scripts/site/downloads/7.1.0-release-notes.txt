@@ -1,0 +1,30 @@
+<es-ES>
+• Sincroniza tus esquemas de Estudio con Google Drive. Actualiza ambos dispositivos y sincroniza el mismo cuaderno.
+• Sigue el pulso en el PDF, repite compases y localiza cada sección por su nombre y color de Estudio.
+• Convierte MusicXML a PDF sin perder el original y añade texto y figuras musicales.
+• Analiza audio y MIDI, compara tus grabaciones con la partitura y consulta tu evolución semanal.
+</es-ES>
+<en-US>
+• Sync Studio maps with Google Drive. Update both devices and sync the same notebook.
+• Follow the beat on a PDF, loop a bar and find sections by their Studio names and colors.
+• Convert MusicXML to PDF, keep the original and add text and musical notes.
+• Analyze audio and MIDI, compare recordings with the score and track your progress each week.
+</en-US>
+<ca>
+• Sincronitza els esquemes d’Estudi amb Google Drive. Actualitza tots dos dispositius i sincronitza el mateix quadern.
+• Segueix la pulsació al PDF, repeteix compassos i localitza cada secció pel nom i el color d’Estudi.
+• Converteix MusicXML a PDF sense perdre l’original i afegeix text i figures musicals.
+• Analitza àudio i MIDI, compara les gravacions amb la partitura i consulta l’evolució setmanal.
+</ca>
+<de-DE>
+• Synchronisiere Studio-Übersichten über Google Drive. Aktualisiere beide Geräte und synchronisiere dasselbe Notizbuch.
+• Folge dem Takt im PDF, wiederhole Takte und erkenne Abschnitte an ihren Namen und Farben aus dem Studio.
+• Wandle MusicXML in PDF um, behalte das Original und füge Text und Noten hinzu.
+• Analysiere Audio und MIDI, vergleiche Aufnahmen mit der Partitur und verfolge deine Fortschritte Woche für Woche.
+</de-DE>
+<hu-HU>
+• Szinkronizáld a Stúdió formai vázlatait a Google Drive-on. Frissítsd az alkalmazást mindkét eszközön, és szinkronizáld ugyanazt a füzetet.
+• Kövesd a lüktetést a PDF-ben, ismételj ütemeket, és ismerd fel a szakaszokat a Stúdióban látható nevük és színük alapján.
+• Alakítsd a MusicXML-t PDF-fé az eredeti megtartásával, és adj hozzá szöveget és hangjegyeket.
+• Elemezd a hang- és MIDI-felvételeket, hasonlítsd össze őket a kottával, és kövesd heti fejlődésedet.
+</hu-HU>

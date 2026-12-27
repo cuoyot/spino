@@ -1,0 +1,39 @@
+{
+  "id": "beats-on-the-score",
+  "date": "2026-12-27",
+  "es": {
+    "title": "¿Y si pudiera ver el pulso?",
+    "paragraphs": [
+      "Se me ocurrió que, si ya podíamos escanear el PDF, podíamos hacer que el metrónomo me enseñara cada pulso en la propia partitura.",
+      "Así podría empezar a trabajar mis piezas siguiendo el pulso. Y de ahí pasé a preguntarme si también podría evaluar cómo lo estaba haciendo."
+    ]
+  },
+  "en": {
+    "title": "What if I could see the beat?",
+    "paragraphs": [
+      "It occurred to me that if we could already scan the PDF, we could make the metronome show me each beat right on the score.",
+      "That way I could start working on my pieces by following the beat. And that got me wondering if I could also tell how well I was playing."
+    ]
+  },
+  "ca": {
+    "title": "I si pogués veure la pulsació?",
+    "paragraphs": [
+      "Vaig pensar que, si ja podíem escanejar el PDF, podíem fer que el metrònom em mostràs cada pulsació a la mateixa partitura.",
+      "Així podria començar a treballar les meves peces seguint la pulsació. I d’aquí vaig passar a demanar-me si també podria avaluar com ho estava fent."
+    ]
+  },
+  "de": {
+    "title": "Könnte ich den Puls auch sehen?",
+    "paragraphs": [
+      "Mir kam ein Gedanke. Wenn wir schon das PDF scannen konnten, dann könnte mir das Metronom doch jeden Schlag direkt in den Noten anzeigen.",
+      "So könnte ich beim Üben meiner Stücke dem Puls folgen. Und dann fragte ich mich, ob ich auch beurteilen könnte, wie gut ich spielte."
+    ]
+  },
+  "hu": {
+    "title": "Mi lenne, ha látnám a lüktetést?",
+    "paragraphs": [
+      "Eszembe jutott, hogy ha már be tudjuk olvasni a PDF-et, akkor a metronóm közvetlenül a kottán is mutathatná az egyes ütéseket.",
+      "Így a lüktetést követve kezdhetném el gyakorolni a darabjaimat. Aztán azon kezdtem gondolkodni, hogy azt is fel tudnám-e mérni, hogyan megy a játék."
+    ]
+  }
+}

@@ -1,4 +1,3 @@
-import {extraCopy} from '../../src/companion/locale-extra.js';
 import {readFile,readdir} from 'node:fs/promises';
 
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -7,6 +6,7 @@ const inline=text=>esc(text.replace(/\[([^\]]+)\]\([^)]+\)/g,'$1')).replace(/\*\
 const markup=text=>text.split(/\n\s*\n/).filter(Boolean).map(p=>{
   const feature=p.match(/^• ([^\n]+)\n([^•\n]+)$/);
   if(feature)return `<p><strong>${inline(feature[1])}</strong><br>${inline(feature[2])}</p>`;
+  if(p.startsWith('• ') && p.split('\n').every(line=>line.startsWith('• ')))return `<ul>${p.split('\n').map(line=>`<li>${inline(line.slice(2))}</li>`).join('')}</ul>`;
   if(p.startsWith('- '))return `<ul>${p.split('\n').filter(l=>l.startsWith('- ')).map(l=>`<li>${inline(l.slice(2))}</li>`).join('')}</ul>`;
   return `<p>${inline(p.replace(/\n/g,' '))}</p>`;
 }).join('');
@@ -95,8 +95,14 @@ if(beta7){
 }
 
 export function releaseDialog(lang){
-  const labels={en:['Release notes','Close release notes','Current beta and previous versions. Historical notes retain their original language.','Full archived notes'],es:['Notas de versión','Cerrar notas de versión','Beta actual y versiones anteriores. Las notas históricas conservan su idioma original.','Notas completas del archivo'],ca:['Notes de versió','Tanca les notes de versió','Beta actual i versions anteriors. Les notes històriques conserven l’idioma original.','Notes completes de l’arxiu']};
-  const c=labels[lang]||extraCopy(labels.en,lang);
+  const labels={
+    en:['Release notes','Close release notes','Stable and beta releases. Older notes appear in their original language.','Full archived notes'],
+    es:['Notas de versión','Cerrar notas de versión','Versiones estables y beta. Las notas antiguas conservan su idioma original.','Notas completas del archivo'],
+    ca:['Notes de versió','Tanca les notes de versió','Versions estables i beta. Les notes antigues conserven l’idioma original.','Notes completes de l’arxiu'],
+    de:['Versionshinweise','Versionshinweise schließen','Stabile Versionen und Betaversionen. Ältere Hinweise bleiben in ihrer Originalsprache.','Vollständige archivierte Hinweise'],
+    hu:['Kiadási megjegyzések','Kiadási megjegyzések bezárása','Stabil és béta verziók. A régebbi megjegyzések az eredeti nyelvükön olvashatók.','Teljes archivált megjegyzések']
+  };
+  const c=labels[lang]||labels.en;
   return `<dialog id="release-notes" class="release-dialog" aria-labelledby="release-notes-title"><header><h2 id="release-notes-title">${c[0]}</h2><button type="button" data-release-close aria-label="${c[1]}">×</button></header><div class="release-body"><template><p class="muted">${c[2]}</p>${releases.map((r,i)=>`<details data-version="${esc(r.version)}" ${i===0?'open':''}><summary>SPino ${esc(r.title)}</summary>${markup(r.notes[lang]||r.notes.en||'No detailed release notes were archived.')}<p><a href="https://github.com/cuoyot/spino/blob/master/${r.source}" target="_blank" rel="noopener noreferrer">${c[3]} ↗</a></p></details>`).join('')}</template></div></dialog><script>const releaseDialog=document.getElementById('release-notes');let releaseTrigger;document.querySelectorAll('[data-release-open]').forEach(trigger=>trigger.addEventListener('click',event=>{releaseTrigger=event.currentTarget;const body=releaseDialog.querySelector('.release-body');const template=body.querySelector('template');if(template)template.replaceWith(template.content);releaseDialog.showModal();const selected=body.querySelector('details[data-version="'+releaseTrigger.dataset.releaseOpen+'"]')||body.querySelector('details');for(const details of body.querySelectorAll('details'))details.open=details===selected;body.scrollTop=0;if(selected!==body.querySelector('details'))selected.scrollIntoView({block:'start'})}));releaseDialog.querySelector('[data-release-close]').addEventListener('click',()=>releaseDialog.close());releaseDialog.addEventListener('click',event=>{if(event.target===releaseDialog)releaseDialog.close()});releaseDialog.addEventListener('close',()=>releaseTrigger?.focus());</script>`;
 }
 
@@ -374,7 +380,7 @@ if(scoreGestureBeta){
  for(const [lang,tag] of [['en','en-US'],['es','es-ES'],['ca','ca'],['de','de-DE'],['hu','hu-HU']])scoreGestureBeta.notes[lang]=text.split('<'+tag+'>')[1].split('</'+tag+'>')[0].trim();
 }
 
-for(const version of ['6.2.4-beta.11','6.2.4-beta.12','6.2.4-beta.13','6.2.4-beta.14','6.2.5','6.2.6','6.2.6-beta.1','6.2.6-beta.2','6.2.6-beta.3','6.3.0-beta.1','6.3.0-beta.2','6.3.0-beta.3','6.3.0-beta.4','6.3.0-beta.5','6.3.0','6.3.1-beta.1','6.3.1-beta.2','6.3.1-beta.3','7.0.0-beta.1','7.0.0-beta.5','7.0.0-beta.6','7.0.0-165','7.0.0-166','7.0.0-167','7.0.0-168','7.0.0-169','7.0.0','7.0.1-beta.1','7.0.1-beta.2','7.0.1-beta.3','7.0.1-beta.4','7.0.1-beta.5','7.0.1-beta.7','7.0.1-beta.8','7.0.1-beta.10','7.0.1-beta.11','7.0.1-beta.12','7.0.1-beta.13','7.0.1-beta.14']){
+for(const version of ['6.2.4-beta.11','6.2.4-beta.12','6.2.4-beta.13','6.2.4-beta.14','6.2.5','6.2.6','6.2.6-beta.1','6.2.6-beta.2','6.2.6-beta.3','6.3.0-beta.1','6.3.0-beta.2','6.3.0-beta.3','6.3.0-beta.4','6.3.0-beta.5','6.3.0','6.3.1-beta.1','6.3.1-beta.2','6.3.1-beta.3','7.0.0-beta.1','7.0.0-beta.5','7.0.0-beta.6','7.0.0-165','7.0.0-166','7.0.0-167','7.0.0-168','7.0.0-169','7.0.0','7.0.1-beta.1','7.0.1-beta.2','7.0.1-beta.3','7.0.1-beta.4','7.0.1-beta.5','7.0.1-beta.7','7.0.1-beta.8','7.0.1-beta.10','7.0.1-beta.11','7.0.1-beta.12','7.0.1-beta.13','7.0.1-beta.14','7.1.0']){
  const release=releases.find(item=>item.version===version);
  if(!release)continue;
  const text=await readFile(new URL('../../docs/releases/'+version+'-release-notes.txt',import.meta.url),'utf8');
