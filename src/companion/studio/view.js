@@ -4,6 +4,7 @@ import {groupRuns, emptyMap, maxCopyBytes, parseCopy, readMap, removeBlock} from
 import {blockEditor} from './edit.js';
 import {studyScore} from './score.js';
 import {locateBars} from './systems.js';
+import {blockTones} from './tones.js';
 import {exportAnalysis,importAnalysis,saveFile} from './chat.js';
 import {ui} from '../locale.js';
 import {icon} from '../icons.js';
@@ -85,23 +86,20 @@ export async function mount(root, options) {
       <span>${t[b.relation]}</span></div>`;
   }
   function diagram() {
+    const tones = blockTones(map.blocks);
     const items = map.blocks.filter(b=>!b.parent);
     const movementIds = [...new Set(items.map(b=>b.movement))];
     return movementIds.map(m => {
       const row = items.filter(b=>b.movement===m);
       const sections = row.filter(b=>b.kind==='section');
-      function color(b) {
-        const related = sections.find(s=>s.id===b.link);
-        return (Math.max(0,sections.indexOf(related || b)) % 5);
-      }
-      const node = (b, mode, tint) => {
+      const node = (b, mode) => {
         const active = b.id === selected;
-        const attrs = `data-id="${b.id}" data-tone="${tint}" aria-pressed="${active}"`;
+        const attrs = `data-id="${b.id}" data-tone="${tones.get(b.id)}" aria-pressed="${active}"`;
         return btn('pick',`<b>${esc(b.name)}</b><small>${mode==='track'?'':t.bars+' '}${bars(b)}</small>`, 'st-'+mode, attrs);
       };
       const runs = groupRuns(sections,t.part);
       const grouped = runs.some(run=>run.name);
-      const track = items => `<div class="st-track">${items.map(b=>node(b,'track',color(b))).join('')}</div>`;
+      const track = items => `<div class="st-track">${items.map(b=>node(b,'track')).join('')}</div>`;
       const overview = runs.map(({name,items})=>{
         if (!name) return track(items);
         const first=items[0], last=items.at(-1);
@@ -115,10 +113,9 @@ export async function mount(root, options) {
         <div class="st-list">${row.filter(b=>!grouped || b.kind!=='section' || runs.some(r=>r.items.includes(b) && (!r.name || expanded.has(r.items[0].id)))).map(b=>{
           const children = map.blocks.filter(c=>c.parent===b.id);
           const fold = children.length ? btn('fold',glyph('M6 9l6 6 6-6'),'quiet st-fold',`data-id="${b.id}" aria-expanded="${!folded.has(b.id)}" aria-label="${esc(b.name)}"`) : '';
-          const tint = b.kind==='section' ? color(b) : 5;
-          return `<div class="st-group" data-tone="${tint}">
-            <div class="st-row">${node(b,'node',tint)}${fold}</div>
-            ${!folded.has(b.id) ? children.map(c=>node(c,'child',tint)).join('') : ''}
+          return `<div class="st-group" data-tone="${tones.get(b.id)}">
+            <div class="st-row">${node(b,'node')}${fold}</div>
+            ${!folded.has(b.id) ? children.map(c=>node(c,'child')).join('') : ''}
           </div>`;
         }).join('')}</div>
       </section>`;

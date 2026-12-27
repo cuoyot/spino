@@ -43,8 +43,10 @@ async function fixture() {
     parent: '', cue: '', note: '', link: '', relation: '' };
   const continuation = { ...opening, id: 'second', name: 'Second page', start: 6, end: 11,
     pdfStart: { page: 2, x: .21, y: .28, sha256 } };
+  const manual = { ...opening, id: 'manual', name: 'Return', start: 12, end: 15,
+    link: 'opening', relation: 'repeat', pdfStart: { page: 1, x: .84, y: .42, sha256 } };
   const key = ['study-v1', 'review', work.id, work.addedAt];
-  const snapshot = { revision: 1, map: { ...emptyMap(), blocks: [opening, continuation] } };
+  const snapshot = { revision: 1, map: { ...emptyMap(), blocks: [opening, continuation, manual] } };
   return { data, asset, key, snapshot };
 }
 
@@ -132,6 +134,54 @@ for (const first of ['Studio', 'metronome']) {
       await click('[data-pdf=close]');
       await wait('!' + query('.pdf-viewer'));
     }
+    async function checkStudyLabels() {
+      await click('[data-action=open-studio]');
+      await click('button.st-track[data-id=opening]');
+      const colors = await evaluate(`Object.fromEntries([...document.querySelectorAll('button.st-track')].map(button =>
+        [button.dataset.id, { tone: button.dataset.tone, color: getComputedStyle(button).borderTopColor }]))`);
+      assert.notEqual(colors.opening.color, colors.second.color);
+      await click('[data-study=pdf][data-id=opening]');
+      await click('.pdf-study-sheet[open] article > div > button:first-child');
+      await wait(query('.pdf-study-prompt:not([hidden])'));
+      assert.match(await evaluate(query('.pdf-study-prompt strong') + '.textContent'), /Opening \(0\)/);
+      for (const [id, name, ranges] of [
+        ['opening', 'Opening', ['0–1', '2–3', '4–5']],
+        ['second', 'Second page', ['6–7', '8–9', '10–11']],
+      ]) {
+        await wait(query(`.pdf-study-links:not([hidden]) > div > button[data-blocks=${id}]`));
+        const { tone, color } = colors[id];
+        const labels = await evaluate(`[...document.querySelectorAll('.pdf-study-links > div')].map(rail => {
+          const button = rail.querySelector('button');
+          return {
+            text: button.textContent, tone: rail.dataset.tone,
+            rail: getComputedStyle(rail, '::before').backgroundColor,
+            marker: getComputedStyle(button, '::after').backgroundColor,
+            selected: button.classList.contains('pdf-study-current')
+          };
+        })`);
+        assert.deepEqual(labels, ranges.map(range => ({
+          text: name + ' · ' + range, tone, rail: color, marker: color, selected: id === 'opening'
+        })));
+        if (id === 'opening') {
+          const manual = '.pdf-study-pin[data-blocks=manual]';
+          assert.equal(await evaluate(query(manual + ' span') + '.innerText'), 'Return');
+          assert.equal(await evaluate(query(manual) + '.dataset.tone'), colors.opening.tone);
+          await click('.pdf-study-prompt button');
+          await click('[data-pdf=next]');
+        }
+      }
+      const pin = await evaluate(`(() => {
+        const button = document.querySelector('.pdf-study-pin');
+        return { text: button.textContent, label: button.getAttribute('aria-label'),
+          tone: button.dataset.tone, color: getComputedStyle(button, '::after').backgroundColor };
+      })()`);
+      assert.equal(pin.text, '6');
+      assert.match(pin.label, /Second page.*6–11/);
+      assert.equal(pin.tone, colors.second.tone);
+      assert.equal(pin.color, colors.second.color);
+      await click('[data-pdf=close]');
+      await wait('!' + query('.pdf-viewer'));
+    }
     const steps = first === 'Studio' ? [studio, metronome] : [metronome, studio];
     await steps[0]();
     const scans = await evaluate('scanCount');
@@ -147,6 +197,7 @@ for (const first of ['Studio', 'metronome']) {
       // The guide starts just before the saved onset.
       assert.ok(Math.abs(corrected[i].x - x) < .01);
     }
+    if (first === 'Studio') await checkStudyLabels();
     const saved = await notebook(`const result = state.get(${JSON.stringify(key)});`);
     assert.deepEqual(saved.map.blocks, snapshot.map.blocks);
     assert.equal(saved.map.score.sha256, snapshot.map.blocks[1].pdfStart.sha256);

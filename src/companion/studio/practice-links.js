@@ -2,6 +2,7 @@ import {blockEditor} from './edit.js';
 import {escapeHTML as esc} from '../views.js';
 import {readMap, emptyMap, changeBlock, blockStart} from './map.js';
 import {entryCopy} from './copy.js';
+import {blockTones} from './tones.js';
 import {digest} from '../library.js';
 import {ui} from '../locale.js';
 
@@ -33,6 +34,7 @@ export function practiceRanges(map, page, crop) {
 }
 
 const bars = b => b.start === b.end ? String(b.start) : b.start + '–' + b.end;
+const rangeLabel = range => range.blocks.find(b => b.kind === 'section') ?? range.blocks[0];
 function append(parent, tag, text, action) {
   const el = document.createElement(tag);
   el.textContent = text;
@@ -219,22 +221,39 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
     if (!visible || (previous?.page === page && previous.crop === crop)) return;
     previous = {page, crop};
     layer.replaceChildren();
+    const tones = blockTones(map.blocks);
+    const ranges = mapped ? practiceRanges(map, page, crop) : [];
+    const visibleBlocks = new Set(ranges.map(rangeLabel));
     for (const block of map.blocks.filter(pinned)) {
       const {x,y,page:p} = block.pdfStart;
       if (p !== page || (crop && (x<crop.x || x>crop.x+crop.w || y<crop.y || y>crop.y+crop.h))) continue;
       const pin = append(layer,'button',String(block.start),()=>show([block],pin));
       pin.className = 'pdf-study-pin';
+      pin.dataset.tone = tones.get(block.id);
       markCurrent(pin,[block]);
       pin.style.left = x*100+'%';
       pin.style.top = y*100+'%';
       pin.setAttribute('aria-label',block.name + ' · ' + t.bars + ' ' + bars(block));
+      pin.title = pin.getAttribute('aria-label');
+      // Keep the tap point fixed. Only add a caption if no rail already names this block.
+      if (!visibleBlocks.has(block)) {
+        const caption = append(pin, 'span', block.name);
+        const left = crop?.x ?? 0, right = left + (crop?.w ?? 1);
+        caption.style[x - left > right - x ? 'right' : 'left'] = '100%';
+        caption.style.maxWidth = `min(160px, ${Math.max(x-left, right-x)*100}cqw - 26px)`;
+      }
     }
-    if (!mapped) return;
-    for (const range of practiceRanges(map, page, crop)) {
+    for (const range of ranges) {
+      const section = rangeLabel(range);
       const rail = append(layer, 'div', '');
-      const marker = append(rail, 'button', bars(range), () => show(range.blocks, marker));
+      rail.dataset.tone = tones.get(section.id);
+      const marker = append(rail, 'button', '', () => show(range.blocks, marker));
+      append(marker, 'span', section.name).className = 'pdf-study-name';
+      append(marker, 'span', ' · ').className = 'pdf-study-divider';
+      append(marker, 'span', bars(range));
       markCurrent(marker,range.blocks);
       marker.setAttribute('aria-label', t.bars + ' ' + bars(range) + ' · ' + range.blocks.map(b => b.name).join(', '));
+      marker.title = marker.getAttribute('aria-label');
       rail.style.left = range.left * 100 + '%';
       rail.style.top = range.top * 100 + '%';
       rail.style.width = (range.right - range.left) * 100 + '%';

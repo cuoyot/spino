@@ -1,3 +1,5 @@
+@import './tones.css';
+
 #app-shell [data-studio] {
   --studio-edge:var(--theme-line);
   --studio-accent:var(--theme-link);
@@ -29,12 +31,6 @@
 .st-compare-head { display:flex; justify-content:space-between; color:var(--studio-accent); align-items:center; flex-wrap:wrap; margin-bottom:12px; }
 .st-layout.st-pair { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; }
 .st-fold[aria-expanded=false] svg { transform:rotate(-90deg); }
-[data-tone="0"] { --tone:#3881dc; }
-[data-tone="1"] { --tone:#0f9885; }
-[data-tone="2"] { --tone:#af73cf; }
-[data-tone="3"] { --tone:#df9051; }
-[data-tone="4"] { --tone:#ce6481; }
-[data-tone="5"] { --tone:#8995ae; }
 #app-shell [data-studio] button.st-track {
   background:color-mix(in srgb,var(--tone) 17%,var(--theme-panel));
   border:1px solid transparent;

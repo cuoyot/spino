@@ -135,6 +135,8 @@ Studio saves edits to the notebook even when offline. With notebook sync enabled
 
 ### Use the same bar numbers in Studio and the PDF metronome
 
-In Android beta 183, **Locate bars** in Studio uses the same page analysis as **Metronome**. A confirmed opening pickup is bar zero in both views. Look for bar one at the first full measure. When there is insufficient printed evidence for a pickup, numbering starts at one.
+**Locate bars** in Studio uses the same page analysis as **Metronome**. A confirmed opening pickup is bar zero in both views. Look for bar one at the first full measure. When there is insufficient printed evidence for a pickup, numbering starts at one.
+
+Open **View PDF with study** to see each section’s name and color from the map alongside its bar ranges. An outline marks the selected block. If space is tight, tap the shortened label or dot to read the full name and see any overlapping phrases or passages.
 
 For an existing study, choose **Locate bars** to refresh the saved map. **Undo** restores the previous map. If a page cannot be read, the previous map stays in place. Automatic location in Studio supports up to 16 pages. Use **View PDF with study → Mark start** to place a block yourself. A manual start moves that block’s link. **Adjust bar** in the metronome changes the meter or beat positions within a bar. Both kinds of edits stay with their respective tools.

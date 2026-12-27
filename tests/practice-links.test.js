@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {practiceRanges} from '../src/companion/studio/practice-links.js';
+import {blockTones} from '../src/companion/studio/tones.js';
 
 const system = {page:1,movement:1,start:1,top:.2,bottom:.4,cuts:[.1,.3,.5,.7,.9]};
 const section = {movement:1,start:1,end:6};
@@ -9,6 +10,22 @@ const map = {
   score:{systems:[system,{...system,page:2,start:5}]},
   blocks:[section,passage,{...passage,movement:2}]
 };
+
+test('Studio and PDF tones follow sections across pages, groups and linked returns', () => {
+  const section = (id, fields = {}) => ({kind:'section', movement:1, id, ...fields});
+  const blocks = [
+    section('opening'), section('middle', {group:'Development'}),
+    {kind:'passage', id:'extra', movement:1},
+    section('return', {link:'opening'}),
+    {kind:'phrase', id:'phrase', movement:1, parent:'return'},
+    section('variation', {link:'return'}), section('coda'), section('last'),
+    section('next', {movement:2, link:'middle'})
+  ];
+  assert.deepEqual([...blockTones(blocks).entries()].sort(), [
+    ['coda',4], ['extra',5], ['last',0], ['middle',1], ['next',0],
+    ['opening',0], ['phrase',0], ['return',0], ['variation',2]
+  ]);
+});
 
 test('a passage and its section share one marker per continuous range',()=>{
   assert.deepEqual(practiceRanges(map,1),[
