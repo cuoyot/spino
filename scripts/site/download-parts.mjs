@@ -4625,5 +4625,36 @@ export default {
         "sha256": "0681fb6422e878b15dff8c09c209e9623f33c24725d9de2f7dd8403e98f3319b"
       }
     ]
+  },
+  "/downloads/spino-7.0.1-beta.12-182-beta-android.apk": {
+    "bytes": 95916371,
+    "sha256": "f1916402571375912a7ef79d3bc313b7a69ca6cf4e1f3a458a133df1627adf04",
+    "parts": [
+      {
+        "path": "/downloads/parts/spino-7.0.1-beta.12-182-beta-android.apk.000.bin",
+        "bytes": 20971520,
+        "sha256": "197b3fb41fe708453324b7a62eb0e291e0369d9a009d04b145fa514e0bb120ad"
+      },
+      {
+        "path": "/downloads/parts/spino-7.0.1-beta.12-182-beta-android.apk.001.bin",
+        "bytes": 20971520,
+        "sha256": "5c808e2451cc4302884718963b035b51f5d1b8822bfe2fa7ec7918f3d9818a73"
+      },
+      {
+        "path": "/downloads/parts/spino-7.0.1-beta.12-182-beta-android.apk.002.bin",
+        "bytes": 20971520,
+        "sha256": "2b8a7967d5a67675547da2b3af0e92bbee6f4d29e3707014ddb0943255457444"
+      },
+      {
+        "path": "/downloads/parts/spino-7.0.1-beta.12-182-beta-android.apk.003.bin",
+        "bytes": 20971520,
+        "sha256": "bf9095dd763ac6da6f80adfa06df5a8507a7898df6b180fee6266be17d2cfa7b"
+      },
+      {
+        "path": "/downloads/parts/spino-7.0.1-beta.12-182-beta-android.apk.004.bin",
+        "bytes": 12030291,
+        "sha256": "a4ca0cdf0185e4aa46e1621865a921d569884e508e866cbd5c99bdcc02a611ef"
+      }
+    ]
   }
 };

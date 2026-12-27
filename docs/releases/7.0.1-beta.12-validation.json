@@ -1,0 +1,152 @@
+{
+  "version": "7.0.1-beta.12",
+  "build": 182,
+  "date": "2026-12-27",
+  "base": "a7453acf56e9afbf9f163864e558e2eaacd289e3",
+  "studioCommit": "b708a710b174a1b274f61d1584d7f111359b301a",
+  "appCommit": "ba10ca225b4c7602713f82e5dbfb3254dc00d9c0",
+  "distribution": "website-beta and Google Play open testing",
+  "nativeEvidence": {
+    "package": "com.miguecoll.spino.beta",
+    "versionCode": 182,
+    "physicalDeviceAcceptance": false,
+    "apkSHA256": "f1916402571375912a7ef79d3bc313b7a69ca6cf4e1f3a458a133df1627adf04",
+    "certificateMatchesWebsite181": true,
+    "targetSdk": 36,
+    "playPackage": "com.miguecoll.spino",
+    "bundleSHA256": "fc25fc8e3dad6a937b8e41420aaf026acf5210d00514a800af7c7706e2eb38eb",
+    "uploadKeyMatches181": true,
+    "replacementInstall": "Updated the Android emulator from 181 to 182 using replacement installs. All 26 IndexedDB files matched before the final launch. The installed APK matched the signed file.",
+    "androidTablet": [
+      {
+        "orientation": "portrait",
+        "viewport": {
+          "width": 800,
+          "height": 1196,
+          "dpr": 1
+        },
+        "study": {
+          "cue": "Lift the wrist",
+          "note": "Keep the left hand soft",
+          "fullPage": true,
+          "fits": true
+        },
+        "manualStart": {
+          "sha256": "361864b334d0d53f33e52a3181219b016494a751ea8103f13b03e1300f2d8949",
+          "page": 2,
+          "x": 0.38,
+          "y": 0.5298076923076923
+        },
+        "fingeringAndUndo": true,
+        "metronome": [
+          "138",
+          "3/8",
+          "2",
+          "eighth",
+          "eighth"
+        ],
+        "originalPDFAndAnnotationsAndCropsRetained": true
+      },
+      {
+        "orientation": "landscape",
+        "viewport": {
+          "width": 1280,
+          "height": 716,
+          "dpr": 1
+        },
+        "study": {
+          "cue": "Lift the wrist",
+          "note": "Keep the left hand soft",
+          "fullPage": true,
+          "fits": true
+        },
+        "retainedStart": true,
+        "fingeringAndUndo": true,
+        "metronome": [
+          "138",
+          "3/8",
+          "2",
+          "eighth",
+          "eighth"
+        ],
+        "originalPDFAndAnnotationsAndCropsRetained": true
+      }
+    ],
+    "ordinaryReaderAppliedCrop": true,
+    "detectedSystems": [
+      [
+        1,
+        0,
+        2
+      ],
+      [
+        1,
+        2,
+        2
+      ],
+      [
+        1,
+        4,
+        2
+      ],
+      [
+        2,
+        6,
+        2
+      ],
+      [
+        2,
+        8,
+        2
+      ],
+      [
+        2,
+        10,
+        2
+      ]
+    ]
+  },
+  "tests": {
+    "packagedFilesVerified": 899,
+    "debugUnit": {
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "releaseUnit": {
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "locales": {
+      "es-ES": 269,
+      "en-US": 240,
+      "ca": 266,
+      "de-DE": 251,
+      "hu-HU": 286
+    },
+    "focusedJavaScript": 97,
+    "compiledBrowser": 49,
+    "website": 34,
+    "responsiveReview": "Studio opened the selected block on page two at 390 × 844, 844 × 390, 820 × 1180 and 1180 × 820. Saved marks survived reload. No practice session started. The PDF, annotations and landscape crop remained unchanged.",
+    "broaderSuite": {
+      "tests": 848,
+      "pass": 839,
+      "fail": 8,
+      "skipped": 1
+    },
+    "baselineComparison": "All eight failures reproduced on 181. The broader suite skipped the official PDF catalogue download check.",
+    "baselineFailures": [
+      "Catalan presentation preserves notebook data, original titles and unknown diagnostics",
+      "every target keeps its pitches, rhythms and visible range even on narrow keyboards",
+      "Progress uses a singular practice label in all five languages",
+      "a saved calendar date keeps the same displayed day across device time zones",
+      "reviewed PDF guidance translates without rewriting titles, edition evidence, downloads or catalog IDs",
+      "mobile reading and technique honor a manually selected narrow keyboard throughout the piano",
+      "generation without a screen keyboard retains the selected hand and difficulty range",
+      "all known persisted diagnostic messages have German and Hungarian copy"
+    ]
+  }
+}
