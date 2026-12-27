@@ -18,6 +18,9 @@ export function mergeNotebooks(base, local, remote, preference = null, reviewedP
   const equal = (a, b) => stableJSON(a) === stableJSON(b);
   const object = value => value && typeof value === 'object' && !Array.isArray(value);
   function merge(b, l, r, path) {
+    // Match Drive's record key even when an imported work ID contains a slash.
+    if (path.endsWith('/studioMap')) path = path.replace(/^\/data\/works\/(.+)\/studioMap$/, (_, id) =>
+      '/data/works/' + encodeURIComponent(id) + '/studioMap');
     if(reviewed.has(path))return preference==='remote'?r:l;
     const reviewing=[...reviewed].some(item=>item.startsWith(path+'/'));
     if (!reviewing && equal(l, r)) return l;
@@ -28,7 +31,10 @@ export function mergeNotebooks(base, local, remote, preference = null, reviewedP
       if (l === undefined) return r;
       if (r === undefined) return l;
     }
-    const atomic = /\/(marks\/[^/]+|executions\/[^/]+|active|scoreView)$/.test(path);
+    // Blocks, their parent links and the PDF coordinates form one Studio map.
+    // Drive also merges each work separately under /record.
+    const studio = /^\/(?:data\/works\/[^/]+|record)\/studioMap$/.test(path);
+    const atomic = studio || /\/(marks\/[^/]+|executions\/[^/]+|active|scoreView)$/.test(path);
     if (!atomic && object(l) && object(r) && (b === undefined || object(b))) {
       const result = {};
       for (const key of new Set([...Object.keys(b || {}), ...Object.keys(l), ...Object.keys(r)])) {

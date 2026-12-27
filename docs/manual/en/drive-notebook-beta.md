@@ -14,6 +14,14 @@ Open Cloud synchronization, connect the **same Google account**, select the exis
 
 The overview says Connected to Google Drive when the notebook is connected, and shows its account and notebook name separately. Paused or error states remain visible. An account may be authorized while no notebook is selected; that is still shown as Not connected.
 
+## Sync Studio maps
+
+Update both devices and connect them to the same notebook. A saved Studio map travels with its repertoire work, including sections, phrases, passages, links, cues, notes, bar locations and manually marked starts. Existing maps join the next sync without a separate import. A matching title alone does not link two pieces.
+
+If both devices edited a map, open **Review changes** and compare the two versions for that work. Your choice keeps one complete map, including the links between blocks. Edits to other works and independent changes such as a new tempo are preserved. To keep a separate file before resolving a conflict, open the work in **Studio** and choose **Save a copy**.
+
+Notebook backups made with this update also include the maps. Older backups made before Studio sync do not contain local maps. If a PDF has not downloaded to the second device yet, open the score there to download it. Bar locations and manual starts apply only to the same PDF.
+
 ## Reconfigure the Google account
 
 Android beta13 adds Manage whenever an account is authorized, including after cancelled or failed notebook selection. Choose **Disconnect Google account**, then **Connect Google Drive** to start account selection again. This disconnects SPino on this device and keeps the local notebook, recordings, recovery and Drive files. A paused previous file connection and its merge baseline are preserved after failed migration. It does not revoke Google's existing permission grant. Disconnecting an already connected notebook uses the existing confirmation.

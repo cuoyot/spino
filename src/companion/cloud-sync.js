@@ -2,7 +2,7 @@ import { validNotebookId, parseDeviceLink, encodeDeviceLink } from './device-lin
 import { CloudBackup, backupHash, createCloudBackup } from './cloud-backup.js';
 import { validateBackup } from './model.js';
 import { mergeNotebooks, notebookContent, stableJSON } from './cloud-merge.js';
-import { notebookConflictReview, notebookConflictValues } from './cloud-conflict-review.js';
+import { notebookConflictReview, notebookConflictValues, studioReviewWork } from './cloud-conflict-review.js';
 import { cloudErrorCode } from './cloud-errors.js';
 import {driveNotebookContent} from './notebook-transport.js';
 
@@ -57,6 +57,11 @@ export function createNotebookCloud({ adapter = CloudBackup, settings = defaultS
     if (state.notebookId && remoteId && state.notebookId !== remoteId) throw new Error('The linked file belongs to another notebook. Select the original sync file.');
     state.notebookId ||= remoteId || crypto.randomUUID();
     const remote = content(remoteFile.text);
+    if(remoteFile.conflicts?.some(path=>path.endsWith('/studioMap'))){
+      const localWorks=new Map(local.data.works.map(work=>[work.id,work]));
+      remote.data.works=remote.data.works.map(work=>studioReviewWork(localWorks.get(work.id),work,
+        remoteFile.conflictDetails?.['data/works/'+encodeURIComponent(work.id)]));
+    }
     state.operation = 'baseline';
     const base = shared(await readBase());
     if (!state.enabled) return;
@@ -112,7 +117,7 @@ export function createNotebookCloud({ adapter = CloudBackup, settings = defaultS
       if (!eligible() || !canApply() || captured !== revision) { state.status = 'waiting'; return; }
       state.operation = 'apply';
       applying = true;
-      try { await apply(encode(merged), merged); } finally { applying = false; }
+      try { await apply(encode(merged), merged, local.data.works); } finally { applying = false; }
       if (!state.enabled) return;
     }
     lastSyncedRevision=captured;lastRemoteHash=remoteFile.hash||await backupHash(remoteFile.text);
@@ -190,7 +195,7 @@ export function createNotebookCloud({ adapter = CloudBackup, settings = defaultS
         state = { notebookId, mode: 'sync', name: result.name, enabled: false, status: 'paused', error: '', conflicts: [],lastWrittenAt:new Date().toISOString() };
         publish();
         await saveBase(null);
-        if (join) {const remote=content(result.text);if(!keepLocal){if(!canApply()||stableJSON(content(await snapshot()))!==stableJSON(local))throw new Error('Local data changed while connecting. Review the connection again.');await adapter.saveRecovery({text:encode(local)});applying=true;try{await apply(encode(remote),remote);}finally{applying=false;}await saveBase(remote);}}
+        if (join) {const remote=content(result.text);if(!keepLocal){if(!canApply()||stableJSON(content(await snapshot()))!==stableJSON(local))throw new Error('Local data changed while connecting. Review the connection again.');await adapter.saveRecovery({text:encode(local)});applying=true;try{await apply(encode(remote),remote,local.data.works);}finally{applying=false;}await saveBase(remote);}}
         if (!join) await saveBase(local);
         state.enabled = true;
         state.status = 'writing'; publish();

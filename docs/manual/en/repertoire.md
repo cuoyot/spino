@@ -129,6 +129,10 @@ Keep **All bars** on **Auto** for time changes. The beat is a quarter note in 2/
 
 To correct one measure, stop the metronome, tap its rectangle and open **Adjust bar**. Set the meter first, then select a beat and use the arrows to move its start. The correction stays with that PDF in your notebook. **Reset bar** removes the local correction. Neither action changes the original PDF or your annotations. **Hide beats** removes the overlay from the screen.
 
+### Keep a Studio map with its work
+
+Studio saves edits to the notebook even when offline. With notebook sync enabled, the next sync sends the map to the other devices linked to that notebook. You can also use **Save a copy** to keep a separate JSON file for one piece. **Restore map** replaces only that piece’s map after you confirm.
+
 ### Use the same bar numbers in Studio and the PDF metronome
 
 In Android beta 183, **Locate bars** in Studio uses the same page analysis as **Metronome**. A confirmed opening pickup is bar zero in both views. Look for bar one at the first full measure. When there is insufficient printed evidence for a pickup, numbering starts at one.

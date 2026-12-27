@@ -145,7 +145,7 @@ export async function mount(root, options) {
         ${btn('locate',locating ? t.locating : t.locate,'',locating ? 'disabled' : '')}
         <p role="status">${esc(locationMessage)}</p></div>` : ''}
       ${map.score && b ? `<p class="muted">${t.estimate}</p>` : ''}
-      <footer><span>${t.local}</span><div>${secondary('copy',t.copy,!b)}${secondary('restore',t.restore,false)}</div></footer>`;
+      <footer><span>${t.notebook}</span><div>${secondary('copy',t.copy,!b)}${secondary('restore',t.restore,false)}</div></footer>`;
     for (const part of root.querySelectorAll('.st-part')) {
       part.ontoggle = () => {
         const key = part.dataset.first;

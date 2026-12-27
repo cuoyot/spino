@@ -156,14 +156,29 @@ export function cloudManageMarkup(state, options = {}) {
 
 export function cloudConflictMarkup(state, options = {}) {
   const t = copy(options), conflicts = state.conflicts || [];
+  const studioLabels={
+    en:['Studio map','Blocks','Choose which full map to keep for this piece.'],
+    es:['Esquema de Estudio','Bloques','Elige qué esquema completo conservar para esta obra.'],
+    ca:['Esquema d’Estudi','Blocs','Tria quin esquema complet vols conservar per a aquesta obra.'],
+    de:['Studio-Übersicht','Bausteine','Wähle die vollständige Übersicht für dieses Stück aus.'],
+    hu:['Stúdió · Formai vázlat','Blokkok','Válaszd ki, melyik teljes vázlatot szeretnéd megtartani ehhez a darabhoz.'],
+  };
+  const [studioMap,blocks,chooseMap]=studioLabels[options.lang||getAppLanguage()]||studioLabels.en;
+  const fields={...t.fields,studioMap};
   const groups = [...new Set(conflicts.map(path => {
     const parts = path.split('/').filter(Boolean), key = parts[0] === 'data' ? parts[1] : parts[0];
     return t.conflictGroups[key] || t.conflictGroups.unknown;
   }))];
   const review=state.conflictReview;
-  const value=entry=>!entry?'':entry.kind==='practice'?esc(entry.title)+'<small>'+esc(entry.date)+' · '+Math.round(entry.elapsedMs/60000)+' min</small>':entry.kind==='duration'?Math.round(entry.elapsedMs/60000)+' min':entry.kind==='text'?esc(entry.text):esc(t[entry.kind+'Value']||t.detailsValue);
-  const kept=review?`<section class="cp-cloud-preserved"><strong>✓ ${esc(t.keptCount.replace('{count}',review.practiceCount))}</strong><p>${esc(t.keptNote)}</p>${review.practices.length?`<ul>${review.practices.map(s=>`<li>${esc(s.title)}<small>${esc(s.date)} · ${Math.round((s.elapsedMs||0)/60000)} min</small></li>`).join('')}</ul>`:''}</section>`:'';
-  const values=review?.values?.length?`<div class="cp-cloud-conflict-values">${review.values.map(item=>`<section><h3>${esc(item.title||t.conflictGroups[item.group]||t.conflictGroups.unknown)}</h3><p>${esc(t.fields[item.field]||t.conflictGroups[item.group]||t.conflictGroups.unknown)}</p><dl><div><dt>${esc(t.thisDevice)}</dt><dd>${value(item.local)}</dd></div><div><dt>${esc(t.cloudValue)}</dt><dd>${value(item.remote)}</dd></div></dl></section>`).join('')}</div>`:'';
+  const value=entry=>{
+    if(!entry)return '';
+    if(entry.kind==='studio')return esc(blocks+' · '+entry.count)+(entry.text?'<small>'+esc(entry.text)+'</small>':'');
+    if(entry.kind==='practice')return esc(entry.title)+'<small>'+esc(entry.date)+' · '+Math.round(entry.elapsedMs/60000)+' min</small>';
+    if(entry.kind==='duration')return Math.round(entry.elapsedMs/60000)+' min';
+    return entry.kind==='text'?esc(entry.text):esc(t[entry.kind+'Value']||t.detailsValue);
+  };
+  const kept=review?.practiceCount?`<section class="cp-cloud-preserved"><strong>✓ ${esc(t.keptCount.replace('{count}',review.practiceCount))}</strong><p>${esc(t.keptNote)}</p>${review.practices.length?`<ul>${review.practices.map(s=>`<li>${esc(s.title)}<small>${esc(s.date)} · ${Math.round((s.elapsedMs||0)/60000)} min</small></li>`).join('')}</ul>`:''}</section>`:'';
+  const values=review?.values?.length?`<div class="cp-cloud-conflict-values">${review.values.map(item=>`<section><h3>${esc(item.title||t.conflictGroups[item.group]||t.conflictGroups.unknown)}</h3><p>${esc(fields[item.field]||t.conflictGroups[item.group]||t.conflictGroups.unknown)}</p>${item.field==='studioMap'?`<p>${esc(chooseMap)}</p>`:''}<dl><div><dt>${esc(t.thisDevice)}</dt><dd>${value(item.local)}</dd></div><div><dt>${esc(t.cloudValue)}</dt><dd>${value(item.remote)}</dd></div></dl></section>`).join('')}</div>`:'';
   return `<div class="cp-cloud-dialog" data-cloud-dialog="conflicts">${review?'':`<p>${esc(t.conflictNote)}</p>`}${kept}<div class="cp-cloud-conflict-summary"><strong>${esc(conflicts.length===1?t.conflictOne:t.conflictCount.replace('{count}', conflicts.length))}</strong><p>${esc(groups.join(' · '))}</p></div>${values}<div class="cp-cloud-conflict-actions">${button('cloud-resolve-local', t.local, '', disabled(state))}${button('cloud-resolve-remote', t.remote, '', disabled(state))}</div><details class="cp-cloud-details"><summary>${esc(t.technical)}</summary><ul class="cp-cloud-technical">${conflicts.map(path => `<li>${esc(path)}</li>`).join('')}</ul></details>${footer(t)}</div>`;
 }
 

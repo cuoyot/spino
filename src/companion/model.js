@@ -8,6 +8,7 @@ import { importTemplate } from '../levels.js';
 import { LANGUAGES } from '../i18n.js';
 import { validateAnnotations } from './pdf-annotations.js';
 import { validateScoreView } from './score-view.js';
+import { readMap } from './studio/map.js';
 import { validateLibraryState } from './library.js';
 import { validPracticeDefaults } from './practice-defaults.js';
 import { validQuickScore } from './quick-score.js';
@@ -246,6 +247,11 @@ export function validateData(input) {
   if (input.active != null) checkSession(input.active);
   // Remove prototype-bearing keys anywhere before data enters the application.
   const safe = JSON.parse(JSON.stringify(input), (key, value) => ['__proto__', 'constructor', 'prototype'].includes(key) ? undefined : value);
+  for (const work of safe.works) {
+    if (work.studioMap === undefined) continue;
+    try { work.studioMap = readMap(work.studioMap); }
+    catch { fail(); }
+  }
   safe.downloads ||= [];
   safe.preferences.wifiOnly ??= true;
   safe.preferences.theme ??= 'dark';

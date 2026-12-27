@@ -106,7 +106,16 @@ export function mergeCommitGraph(commits){
    for(const candidate of current.slice(1)){
     if(key.startsWith('order/')){const next=value(candidate);if(result&&next&&result.idKey===next.idKey){result={idKey:result.idKey,ids:[...new Set([...result.ids,...next.ids])]};continue;}}
     const wrap=v=>v===undefined?{}:{record:v},merged=mergeNotebooks(common.length?wrap(base):null,wrap(result),wrap(value(candidate)));
-    if(merged.conflicts.length){const detail=conflictDetails[key]??={base,hasBase:common.length>0,paths:[]};detail.paths.push(...merged.conflicts);conflictKeys.push(key);for(const path of merged.conflicts)conflicts.push('/'+key+path.replace(/^\/record/,''));}result=merged.backup.record;
+    if(merged.conflicts.length){
+     const detail=conflictDetails[key]??={base,hasBase:common.length>0,paths:[]};
+     // Keep the other map for review when this device happens to be the first
+     // branch in hash order. A deleted map is also a choice.
+     if(key.startsWith('data/works/')&&merged.conflicts.includes('/record/studioMap')&&!own(detail,'otherStudioMap'))
+      detail.otherStudioMap=value(candidate).studioMap??null;
+     detail.paths.push(...merged.conflicts);conflictKeys.push(key);
+     for(const path of merged.conflicts)conflicts.push('/'+key+path.replace(/^\/record/,''));
+    }
+    result=merged.backup.record;
    }
   }
   if(result!==undefined)records[key]=result;

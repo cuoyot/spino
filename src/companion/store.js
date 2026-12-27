@@ -4,6 +4,8 @@ import { APP_LANGUAGES } from './locale.js';
 import { validateAnnotations } from './pdf-annotations.js';
 import { validateScoreView } from './score-view.js';
 import { LIBRARY_KEY, emptyLibrary } from './library.js';
+import { readMap } from './studio/map.js';
+import { studyKey, exportStudies, attachStudies, adoptInlineStudies, restoreStudies } from './studio/notebook.js';
 const LEGACY_KEYS = ['sr.settings', 'sr.templates', 'sr.progress', 'sr.stats', 'sr.startedL1'];
 
 export function initialNotebookLanguage({ language, languages } = {}) {
@@ -31,7 +33,7 @@ export async function openStore(name='cuaderno-piano') {
   };
   const read = (store, key) => request(db.transaction(store).objectStore(store).get(key));
   return {
-    // Notebook-local keys are outside the export allowlist and never notify sync listeners.
+    // Opening Studio is a read. Only a committed edit schedules synchronization.
     async localStudy({id, addedAt}) {
       let generation, key, snapshot;
       await write(['state'], tx => {
@@ -40,7 +42,7 @@ export async function openStore(name='cuaderno-piano') {
         stamp.onsuccess = () => {
           generation = stamp.result || crypto.randomUUID();
           if (!stamp.result) state.put(generation, 'study-generation');
-          key = ['study-v1', generation, id, addedAt || ''];
+          key = studyKey(generation, {id, addedAt});
           const previous = state.get(key);
           previous.onsuccess = () => { snapshot = previous.result; };
         };
@@ -49,6 +51,7 @@ export async function openStore(name='cuaderno-piano') {
         snapshot,
         studyKey: key,
         async save(map, revision) {
+          const next = readMap(map);
           let stale = false;
           try {
             await write(['state'], tx => {
@@ -64,9 +67,9 @@ export async function openStore(name='cuaderno-piano') {
                   tx.abort();
                   return;
                 }
-                state.put({revision: revision + 1, map}, key);
+                state.put({revision: revision + 1, map: next}, key);
               };
-            }, false);
+            });
           } catch (error) {
             if (stale) throw new Error('conflict');
             throw error;
@@ -80,7 +83,14 @@ export async function openStore(name='cuaderno-piano') {
     async hasNotebook() { return !!(await read('state', 'current')); },
     async load() {
       const saved = await read('state', 'current');
-      if (saved) return validateData(saved);
+      if (saved) {
+        const data = validateData(saved);
+        if (data.works.some(work => work.studioMap)) {
+          await write(['state'], tx => adoptInlineStudies(tx.objectStore('state')), false);
+          return validateData(await read('state', 'current'));
+        }
+        return data;
+      }
       const data = emptyData();
       data.preferences.language = initialNotebookLanguage(globalThis.navigator);
       return data;
@@ -135,12 +145,19 @@ export async function openStore(name='cuaderno-piano') {
     async export(data) {
       await queue.catch(() => {});
       const tx = db.transaction(['state', 'assets']);
-      const [assets, savedData, library] = await Promise.all([request(tx.objectStore('assets').getAll()), request(tx.objectStore('state').get('current')), request(tx.objectStore('state').get(LIBRARY_KEY))]);
+      const state = tx.objectStore('state');
+      const [assets, savedData, library, studies] = await Promise.all([
+        request(tx.objectStore('assets').getAll()), request(state.get('current')),
+        request(state.get(LIBRARY_KEY)), exportStudies(state),
+      ]);
+      const notebook = savedData || structuredClone(data);
+      attachStudies(notebook, studies);
       const legacy = Object.fromEntries(LEGACY_KEYS.map(k => [k, localStorage.getItem(k)]));
-      return JSON.stringify({ format: 'cuaderno-piano', version: VERSION, exportedAt: new Date().toISOString(), data: savedData || data, assets, legacy, ...(library ? { library } : {}) });
+      return JSON.stringify({ format: 'cuaderno-piano', version: VERSION, exportedAt: new Date().toISOString(), data: notebook, assets, legacy, ...(library ? { library } : {}) });
     },
-    async restore(text, { syncBase } = {}) {
+    async restore(text, { syncBase, expectedWorks } = {}) {
       const backup = validateBackup(text);
+      let studyConflict = false;
       for(const asset of backup.assets){if(asset.base64===undefined&&asset.remoteContent){const previous=await read('assets',asset.id);if(previous?.base64&&(sameScoreContent(previous.remoteContent,asset.remoteContent)||await scoreBytesMatch(previous.base64,asset.remoteContent)))asset.base64=previous.base64;}}
       const previous=Object.fromEntries(LEGACY_KEYS.map(k=>[k,localStorage.getItem(k)]));
       try {
@@ -151,8 +168,11 @@ export async function openStore(name='cuaderno-piano') {
         await write(['state', 'assets'], tx => {
           tx.objectStore('assets').clear();
           for (const asset of backup.assets) tx.objectStore('assets').put(asset);
+          restoreStudies(tx.objectStore('state'), backup.data.works, {
+            replace: syncBase === undefined, expectedWorks,
+            onConflict() { studyConflict = true; tx.abort(); },
+          });
           tx.objectStore('state').put(backup.data, 'current');
-          if (syncBase === undefined) tx.objectStore('state').delete('study-generation');
           if (syncBase !== undefined) tx.objectStore('state').put(syncBase, 'cloud-sync-base-v1');
           else tx.objectStore('state').delete('cloud-sync-base-v1');
           if (backup.library) tx.objectStore('state').put(backup.library, LIBRARY_KEY);
@@ -160,6 +180,7 @@ export async function openStore(name='cuaderno-piano') {
         });
       } catch(error) {
         for(const key of LEGACY_KEYS){try{if(previous[key]==null)localStorage.removeItem(key);else localStorage.setItem(key,previous[key]);}catch{}}
+        if (studyConflict) throw Object.assign(new Error('Studio changed during synchronization.'), {code: 'CONFLICT'});
         throw error;
       }
       return backup.data;

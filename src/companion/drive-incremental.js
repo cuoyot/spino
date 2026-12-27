@@ -4,6 +4,7 @@ import {backupHash} from './cloud-backup.js';
 import {validateBackup} from './model.js';
 import {validNotebookId} from './device-link.js';
 import {stableJSON,mergeNotebooks} from './cloud-merge.js';
+import {studioReviewWork} from './cloud-conflict-review.js';
 import {ATOMIC_FORMAT,atomicFailure,notebookRecords,recordsNotebook,recordChanges,validateCommit,validateChanges,mergeCommitGraph,hashPattern} from './atomic-notebook.js';
 import {createDriveObjects,ROOT_MARKER,COMMIT_MARKER,OBJECT_MARKER,PACK_MARKER,PACK_INDEX_MARKER,objectFields,validDriveId} from './drive-objects.js';
 import {createDriveJournal} from './drive-journal.js';
@@ -261,10 +262,11 @@ export function createIncrementalNotebookAdapter({native,recovery,settings,journ
   readLinked:options=>serialized(async()=>read(await current(),options)),
   write:({text,expectedHash})=>serialized(async()=>{const c=await current(),before=await read(c);if(before.hash!==expectedHash)throw atomicFailure('The Drive notebook changed. Reading the latest changes before retrying.','CONFLICT');const backup=validate(text);if(JSON.parse(text).cloudBackup?.sharedNotebookId!==c.notebookId)throw atomicFailure('Notebook identity cannot change during synchronization.');await recovery.saveRecovery({text:before.text});const records=await notebookRecords(backup,c.objects.put);await publish(c,records,{force:before.conflictKeys,base:before});return {providerAccepted:true};}),
   resolveRemote:({local,merged,preference,expectedHash})=>serialized(async()=>{const c=await current(),before=await read(c);if(before.hash!==expectedHash)throw atomicFailure('The synchronized conflict changed. Review the latest changes.','CONFLICT');const wanted=await notebookRecords(validate(merged),c.objects.put),localRecords=await notebookRecords(validate(local),c.objects.put);for(const key of before.conflictKeys){
-   if(preference!=='local'){if(Object.hasOwn(before.records,key))wanted[key]=before.records[key];else delete wanted[key];continue;}
    const detail=before.conflictDetails[key],wrap=value=>value===undefined?{}:{record:value};
-   // Apply the reviewed choice only to conflicting fields, retaining independent edits in the same record.
-   const resolved=mergeNotebooks(detail.hasBase?wrap(detail.base):null,wrap(localRecords[key]),wrap(before.records[key]),'local',detail.paths).backup.record;
+   const chosen=wrap(preference==='local'?localRecords[key]:studioReviewWork(localRecords[key],before.records[key],detail));
+   // Only the reviewed paths override the already merged record. For every other
+   // field, using the same baseline and source keeps the independent edits.
+   const resolved=mergeNotebooks(chosen,wrap(wanted[key]),chosen,'remote',detail.paths).backup.record;
    if(resolved!==undefined)wanted[key]=resolved;else delete wanted[key];
   }const backup=await recordsNotebook(wanted,c.objects.get);backup.cloudBackup={sharedNotebookId:c.notebookId};return stableJSON(backup);}),
   prepareCheckpoint:()=>serialized(async()=>{

@@ -183,6 +183,50 @@ test('duplicate and out-of-order discovery replays the same graph once; missing 
  const c=device(server);c.adapter.choose(roots(server)[0].id);await assert.rejects(c.adapter.pickBackup(),error=>['FILE_UNAVAILABLE','INCOMPLETE'].includes(error.code));
 });
 
+test('reviewing two concurrent Studio maps offers the other branch and preserves independent work edits',async t=>{
+ const map=name=>({format:'spino-studio-map',version:1,blocks:[
+  {id:'a',kind:'section',name,movement:1,start:1,end:8,parent:'',link:'',relation:'',cue:'',note:''},
+ ]});
+ for(const preference of ['local','remote']){
+  const server=syntheticNotebookDrive(),{a,b}=await pair(server);
+  const left=map('Theme'),right=map('Variation');
+  await concurrent(server,a,b,v=>v.data.works[0].studioMap=left,v=>{
+   v.data.works[0].studioMap=right;
+   v.data.works[0].bpm=87;
+  });
+  const graph=await a.adapter.readLinked();
+  assert.deepEqual(graph.conflicts,['/data/works/synthetic-work/studioMap']);
+  // Use the branch chosen by the hash ordering so the default remote and local maps coincide.
+  const here=JSON.parse(graph.text).data.works[0].studioMap,there=here.blocks[0].name==='Theme'?right:left;
+  let local=fixture(),base=fixture(),meta={mode:'sync',enabled:true,name:'Notebook',notebookId:local.cloudBackup.sharedNotebookId};
+  local.data.works[0].studioMap=here;
+  local.data.works[0].notes='Only on this device';
+  const prior=structuredClone(local.data.works);
+  let checked;
+  const engine=createNotebookCloud({
+   adapter:a.adapter,delay:100000,settings:{read:()=>meta,save:v=>{meta=structuredClone(v);}},
+   snapshot:async()=>JSON.stringify(local),eligible:()=>true,readBase:async()=>base,saveBase:async v=>{base=structuredClone(v);},
+   apply:async(text,merged,works)=>{checked=works;local=JSON.parse(text);},
+   backupFactory:o=>createCloudBackup({...o,settings:{read:()=>null,save:()=>{}}}),
+  });
+  t.after(()=>engine.stop());
+  await engine.sync();
+  assert.equal(engine.state.status,'conflict',engine.state.error);
+  assert.deepEqual(engine.state.conflicts,graph.conflicts);
+  const [row]=engine.state.conflictReview.values;
+  assert.ok(row.local.text.includes(here.blocks[0].name));
+  assert.ok(row.remote.text.includes(there.blocks[0].name));
+  assert.equal(commits(server).length,3);
+  await engine.resolve(preference);
+  assert.equal(engine.state.status,'saved',engine.state.error);
+  assert.deepEqual(checked,prior);
+  const result=await b.restart().readLinked();
+  assert.deepEqual(result.conflicts,[]);
+  assert.deepEqual(JSON.parse(result.text).data.works[0],{...prior[0],bpm:87,studioMap:preference==='local'?here:there});
+  assert.deepEqual(local.data.works,JSON.parse(result.text).data.works);
+ }
+});
+
 test('choosing local conflicting notes retains an independent remote tempo in that same piece',async()=>{
  const server=syntheticNotebookDrive(),{a,b}=await pair(server);
  await concurrent(server,a,b,v=>v.data.works[0].notes='Local conflicting note',v=>{v.data.works[0].notes='Cloud conflicting note';v.data.works[0].bpm=96;});
