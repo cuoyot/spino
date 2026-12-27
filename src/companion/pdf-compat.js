@@ -24,3 +24,26 @@ if (typeof ArrayBuffer.prototype.transferToFixedLength !== 'function') {
     },
   });
 }
+
+// PDF.js iterates the text stream to read printed bar numbers and PDF metadata.
+if (typeof ReadableStream !== 'undefined' && !ReadableStream.prototype[Symbol.asyncIterator]) {
+  Object.defineProperty(ReadableStream.prototype, Symbol.asyncIterator, {
+    configurable: true,
+    writable: true,
+    value: async function* () {
+      const reader = this.getReader();
+      let done = false;
+      try {
+        while (true) {
+          const chunk = await reader.read();
+          done = chunk.done;
+          if (done) return;
+          yield chunk.value;
+        }
+      } finally {
+        try { if (!done) await reader.cancel(); }
+        finally { reader.releaseLock(); }
+      }
+    },
+  });
+}
