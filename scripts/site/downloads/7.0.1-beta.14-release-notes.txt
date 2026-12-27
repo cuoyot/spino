@@ -1,0 +1,15 @@
+<es-ES>
+Los esquemas de Estudio ya se sincronizan con el cuaderno en Google Drive. Actualiza ambos dispositivos y sincroniza para incluir los estudios que ya tenías. Si editas el mismo esquema en los dos, podrás comparar las versiones y elegir cuál conservar. Las copias JSON y ZIP también incluyen los esquemas.
+</es-ES>
+<en-US>
+Studio maps now sync with your notebook in Google Drive. Update both devices and sync to include your existing maps. If you edit the same map on both devices, you can compare the versions and choose which one to keep. JSON and ZIP backups now include your maps too.
+</en-US>
+<ca>
+Els esquemes d’Estudi ja se sincronitzen amb el quadern a Google Drive. Actualitza tots dos dispositius i sincronitza per incloure els estudis que ja tenies. Si edites el mateix esquema als dos dispositius, podràs comparar les versions i triar quina vols conservar. Les còpies JSON i ZIP també inclouen els esquemes.
+</ca>
+<de-DE>
+Deine Studio-Übersichten werden jetzt mit dem Notizbuch über Google Drive synchronisiert. Aktualisiere beide Geräte und synchronisiere sie, um vorhandene Übersichten zu übernehmen. Wenn du dieselbe Übersicht auf beiden Geräten bearbeitest, kannst du beide Versionen vergleichen und eine davon behalten. Auch JSON- und ZIP-Sicherungen enthalten die Übersichten.
+</de-DE>
+<hu-HU>
+A Stúdió formai vázlatai mostantól a füzettel együtt szinkronizálódnak a Google Drive-on. Frissítsd az alkalmazást mindkét eszközön, majd szinkronizálj a meglévő vázlatok átviteléhez. Ha ugyanazt a vázlatot mindkét eszközön szerkeszted, összehasonlíthatod a két változatot, és kiválaszthatod, melyiket tartod meg. A JSON- és ZIP-mentések is tartalmazzák a vázlatokat.
+</hu-HU>

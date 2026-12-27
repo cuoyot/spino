@@ -7,7 +7,7 @@ const copy = {
     reading: 'Read at your own pace', levels: 'Explore 28 levels and check notes and rhythm separately with MIDI.',
     technique: 'See the scale before you play', scales: 'Follow the notes on the staff and the 3D keyboard, then try them in thirds.',
     detail: 'Look back at your session', time: 'See how much time you spent on each piece and exercise.',
-    beta: 'This APK installs SPino Beta with its own notebook. Studio and the metronome use the same PDF bar numbers. In an existing study, tap “Locate bars” to update the map. Your block markers and beat adjustments are preserved.'
+    beta: 'This APK installs SPino Beta with its own notebook. Update both devices and sync the same Google Drive notebook to see your existing Studio maps on both. JSON and ZIP backups include your maps too.'
   },
   es: {
     more: 'Descubre la 7', label: 'Novedades de SPino 7', title: 'Tu semana al piano, hecha póster.',
@@ -17,7 +17,7 @@ const copy = {
     reading: 'Lee a tu ritmo', levels: 'Explora 28 niveles y revisa por separado las notas y el ritmo con MIDI.',
     technique: 'Visualiza la escala antes de tocar', scales: 'Sigue las notas en el pentagrama y el teclado 3D. Después, prueba a tocar en terceras.',
     detail: 'Repasa tu sesión', time: 'Descubre cuánto tiempo has dedicado a cada obra y ejercicio.',
-    beta: 'Este APK instala SPino Beta con su propio cuaderno. Estudio y el metrónomo numeran igual los compases del PDF. En estudios anteriores, pulsa «Localizar compases». Se conservan las marcas de inicio y los ajustes de pulso.'
+    beta: 'Este APK instala SPino Beta con su propio cuaderno. Actualiza ambos dispositivos y sincroniza el mismo cuaderno en Google Drive para ver tus esquemas de Estudio en los dos. Las copias JSON y ZIP también los incluyen.'
   },
   ca: {
     more: 'Descobreix la 7', label: 'Novetats de SPino 7', title: 'La teva setmana al piano, feta pòster.',
@@ -27,7 +27,7 @@ const copy = {
     reading: 'Llegeix al teu ritme', levels: 'Explora 28 nivells i revisa per separat les notes i el ritme amb MIDI.',
     technique: 'Visualitza l’escala abans de tocar', scales: 'Segueix les notes al pentagrama i al teclat 3D. Després, prova de tocar en terceres.',
     detail: 'Repassa la sessió', time: 'Descobreix quant de temps has dedicat a cada obra i exercici.',
-    beta: 'Aquest APK instal·la SPino Beta amb un quadern propi. Estudi i el metrònom numeren igual els compassos del PDF. En estudis anteriors, prem «Localitza els compassos». Es conserven les marques d’inici i els ajustos de pulsació.'
+    beta: 'Aquest APK instal·la SPino Beta amb un quadern propi. Actualitza tots dos dispositius i sincronitza el mateix quadern a Google Drive per veure els teus esquemes d’Estudi en tots dos. Les còpies JSON i ZIP també els inclouen.'
   },
   de: {
     more: 'SPino 7 entdecken', label: 'Neu in SPino 7', title: 'Deine Woche am Klavier als Poster.',
@@ -37,7 +37,7 @@ const copy = {
     reading: 'Lies in deinem Tempo', levels: 'Entdecke 28 Stufen und überprüfe mit MIDI Töne und Rhythmus getrennt.',
     technique: 'Schau dir die Tonleiter vor dem Spielen an', scales: 'Folge den Noten im Notenbild und auf der 3D-Klaviatur. Probiere dann Terzen aus.',
     detail: 'Blicke auf deine Übungszeit zurück', time: 'Sieh nach, wie viel Zeit du jedem Stück und jeder Übung gewidmet hast.',
-    beta: 'Diese APK installiert SPino Beta mit einem eigenen Übungsheft. Studio und Metronom verwenden dieselben Taktnummern im PDF. Tippe in bestehenden Studien auf „Takte finden“. Startmarken und Schlagkorrekturen bleiben erhalten.'
+    beta: 'Diese APK installiert SPino Beta mit einem eigenen Notizbuch. Aktualisiere beide Geräte und synchronisiere dasselbe Notizbuch über Google Drive. So siehst du deine Studio-Übersichten auf beiden Geräten. Auch JSON- und ZIP-Sicherungen enthalten sie.'
   },
   hu: {
     more: 'Fedezd fel a SPino 7-et', label: 'A SPino 7 újdonságai', title: 'Egy hét a zongoránál, egy plakáton.',
@@ -47,7 +47,7 @@ const copy = {
     reading: 'Olvass kottát a saját tempódban', levels: 'Fedezz fel 28 szintet, és MIDI-vel ellenőrizd külön a hangokat és a ritmust.',
     technique: 'Nézd meg a skálát játék előtt', scales: 'Kövesd a hangokat a kottában és a 3D-s billentyűzeten, majd próbálj meg tercekben játszani.',
     detail: 'Tekints vissza a gyakorlásodra', time: 'Nézd meg, mennyi időt szántál egy-egy darabra és gyakorlatra.',
-    beta: 'Ez az APK saját naplóval telepíti a SPino Beta alkalmazást. A Stúdió és a metronóm ugyanazokat az ütemszámokat használja a PDF-ben. Korábbi tanulmányokban koppints az „Ütemek keresése” gombra. A kezdőpontok és a kézi ütésbeállítások megmaradnak.'
+    beta: 'Ez az APK saját füzettel telepíti a SPino Beta alkalmazást. Frissítsd az alkalmazást mindkét eszközön, és szinkronizáld ugyanazt a füzetet a Google Drive-on. A Stúdió formai vázlatai így mindkét eszközön elérhetők lesznek. A JSON- és ZIP-mentések is tartalmazzák őket.'
   }
 };
 
