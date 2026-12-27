@@ -1,0 +1,15 @@
+<es-ES>
+El metrónomo sigue los signos de repetición impresos en el PDF. Si la primera y la segunda casilla duran un compás cada una, ambas llevan el mismo número. Al volver al inicio, los pulsos de la primera casilla y la anacrusa completan un compás. Para actualizar un esquema de Estudio, pulsa «Localizar compases».
+</es-ES>
+<en-US>
+The metronome follows printed repeat signs in your PDF. When the first and second endings each last one bar, they share a bar number. When you repeat from the beginning, the pickup completes the missing beats of the first ending. To refresh an existing Studio map, tap “Locate bars.”
+</en-US>
+<ca>
+El metrònom segueix els signes de repetició impresos al PDF. Si les caselles de primera i segona vegada duren un compàs cadascuna, tenen el mateix número. En tornar a l’inici, les pulsacions de la primera casella i l’anacrusi completen un compàs. Per actualitzar un esquema d’Estudi, prem «Localitza els compassos».
+</ca>
+<de-DE>
+Das Metronom folgt den gedruckten Wiederholungszeichen im PDF. Sind die beiden Schlussklammern jeweils einen Takt lang, erhalten sie dieselbe Taktnummer. Beim Sprung zurück zum Anfang ergeben der erste Schluss und der Auftakt zusammen einen vollen Takt. Tippe im Studio auf „Takte finden“, um eine vorhandene Übersicht zu aktualisieren.
+</de-DE>
+<hu-HU>
+A metronóm követi a PDF-ben látható ismétlőjeleket. Ha az első és a második befejezés egy-egy ütem hosszú, azonos ütemszámot kapnak. Az elejétől ismételve az első befejezés és a felütés együtt ad ki egy teljes ütemet. A meglévő formai vázlat frissítéséhez válaszd a Stúdióban az „Ütemek keresése” lehetőséget.
+</hu-HU>
