@@ -28,6 +28,10 @@ function localPDFFiles() {
     cpSync(fileURLToPath(new URL(`./node_modules/pdfjs-dist/${directory}`, import.meta.url)), `${destination}/${directory}`, { recursive: true });
   }
   cpSync(fileURLToPath(new URL('./node_modules/pdfjs-dist/LICENSE', import.meta.url)), `${destination}/LICENSE`);
+  // The worker has its own global scope. Keep its module exports for PDF.js's fallback.
+  const compat = readFileSync(new URL('./src/companion/pdf-compat.js', import.meta.url), 'utf8');
+  const worker = readFileSync(new URL('./node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs', import.meta.url), 'utf8');
+  writeFileSync(`${destination}/pdf.worker.min.js`, compat + '\n' + worker);
 }
 
 // OCR is optional at runtime, but its worker, engine and language data are always local.

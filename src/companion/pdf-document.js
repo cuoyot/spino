@@ -1,11 +1,10 @@
+import './pdf-compat.js';
 import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist/legacy/build/pdf.mjs';
-import workerURL from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import { ui } from './locale.js';
-
-GlobalWorkerOptions.workerSrc = workerURL;
 
 export function loadPDF(base64) {
   const assets = new URL('pdfjs/', document.baseURI).href;
+  GlobalWorkerOptions.workerSrc = assets + 'pdf.worker.min.js';
   return getDocument({ data: Uint8Array.from(atob(base64), c => c.charCodeAt(0)),
     cMapUrl: assets + 'cmaps/', cMapPacked: true, standardFontDataUrl: assets + 'standard_fonts/',
     wasmUrl: assets + 'wasm/', iccUrl: assets + 'iccs/', enableXfa: false,
