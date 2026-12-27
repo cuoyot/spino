@@ -5,27 +5,49 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {block,beginSession,saveSession} from '../src/companion/model.js';
 import {createIncrementalNotebookAdapter} from '../src/companion/drive-incremental.js';
+import {scoreBytesMatch} from '../src/companion/score-content.js';
 import {syntheticNotebookDrive} from './fixtures/drive/notebook-server.js';
 import {connectedDriveBootstrap} from '../scripts/review/drive-connected-fixture.mjs';
 import {driveNotebookBootstrap} from '../scripts/review/drive-notebook-fixture.mjs';
 import {cloudRecoveryFixture} from '../scripts/review/cloud-recovery-fixture.mjs';
 const snapshot=evaluate=>evaluate(`new Promise(resolve=>{const q=indexedDB.open('cuaderno-piano',1);q.onsuccess=()=>{const db=q.result,tx=db.transaction(['state','assets']),data=tx.objectStore('state').get('current'),assets=tx.objectStore('assets').getAll();tx.oncomplete=()=>{resolve({data:data.result,assets:assets.result});db.close();};};})`);
 async function setup(t,options={}){
- const b=await openBrowser(t,{companion:true});await b.send('Page.addScriptToEvaluateOnNewDocument',{source:options.modern?await connectedDriveBootstrap(options):driveNotebookBootstrap(options)});await b.send('Page.navigate',{url:b.url});
+ const b=await openBrowser(t,{companion:true,language:options.language});await b.send('Page.addScriptToEvaluateOnNewDocument',{source:options.legacy?driveNotebookBootstrap(options):await connectedDriveBootstrap(options)});await b.send('Page.navigate',{url:b.url});
  const wait=condition=>b.evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{if(${condition}){clearInterval(timer);resolve()}else if(++n>500){clearInterval(timer);reject(Error('Drive local timeout: '+${JSON.stringify(condition)}));}},20)})`);
  const click=action=>b.evaluate(`document.querySelector('[data-action="${action}"]').click()`);await wait(`document.querySelector('.cp-today')&&__cloudReview.statusCalls>0`);return {...b,wait,click};
 }
-async function connect(b){await b.click('settings');await b.click('profile-backup');await b.click('drive-connect');await b.wait(`document.querySelector('[data-drive-picker]')`);await b.evaluate(`document.querySelector('[data-drive-picker]').requestSubmit()`);await b.wait(`document.querySelector('#cloud-backup[data-cloud-status=saved]')`);}
+async function connect({click,wait,evaluate}){
+ await click('settings');await click('profile-backup');await click('drive-connect');
+ await wait(`document.querySelector('[data-drive-picker] input[name=notebook]:checked')`);
+ await evaluate(`document.querySelector('[data-drive-picker]').requestSubmit()`);
+ await wait(`document.querySelector('[data-open-remote]')`);
+ await evaluate(`document.querySelector('[data-open-remote]').closest('form').requestSubmit()`);
+ await wait(`document.querySelector('#cloud-backup[data-cloud-status=saved],#cloud-backup[data-cloud-status=conflict]')`);
+ // The Catalan fixture includes a separate reader preset on Drive.
+ if(await evaluate(`!!document.querySelector('#cloud-backup[data-cloud-status=conflict]')`)){
+  assert.equal(await evaluate(`JSON.parse(localStorage.getItem('sr.settings')).lang`),'ca');
+  assert.deepEqual(await evaluate(`JSON.parse(localStorage.getItem('spino.cloud-sync.device.v1')).conflicts`),['/legacy/sr.settings']);
+  await click('cloud-conflicts');await click('cloud-resolve-local');
+  await wait(`document.querySelector('#cloud-backup[data-cloud-status=saved]')`);
+ }
+}
+async function checkScores(assets,language='es'){
+ assert.deepEqual(assets.map(({remoteContent,...asset})=>asset),cloudRecoveryFixture(language).assets);
+ for(const asset of assets)assert.equal(await scoreBytesMatch(asset.base64,asset.remoteContent),true);
+}
 test('Catalan Drive notebook keeps reader settings, scores and annotations and rejects invalid cloud data',{timeout:60000},async t=>{
- const b=await setup(t,{language:'ca'}),{evaluate,wait,click,errors}=b;await connect(b);const healthy=await snapshot(evaluate);assert.equal(healthy.data.preferences.language,'ca');assert.deepEqual(healthy.assets,cloudRecoveryFixture('ca').assets);
- await click('cloud-manage');assert.match(await evaluate(`document.querySelector('#cp-dialog').textContent`),/30 segons/);await click('close-dialog');
- await evaluate(`{const file=[...__driveFixture.files.values()].find(f=>f.appProperties?.spinoType==='spino-object-v2'&&JSON.parse(f.text).kind==='score-bytes');file.text=file.text.replace('JVBER','AVBER');file.revision++;__driveFixture.touch(file);window.invalidRemoteID=file.id;window.invalidRemote=file.text;window.writesBeforeInvalid=__driveFixture.requests.filter(r=>r.method==='PUT').length;}`);
- await click('cloud-sync');await wait(`document.querySelector('#cloud-backup[data-cloud-status=error]')`);assert.deepEqual(await snapshot(evaluate),healthy);assert.equal(await evaluate(`__driveFixture.files.get(invalidRemoteID).text===invalidRemote&&__driveFixture.requests.filter(r=>r.method==='PUT').length===writesBeforeInvalid`),true);assert.deepEqual(errors,[]);
+ const b=await setup(t,{language:'ca'}),{evaluate,wait,click,errors}=b;await connect(b);const healthy=await snapshot(evaluate);assert.equal(healthy.data.preferences.language,'ca');await checkScores(healthy.assets,'ca');assert.equal(await evaluate(`JSON.parse(localStorage.getItem('sr.settings')).lang`),'ca');
+ await click('cloud-manage');assert.match(await evaluate(`document.querySelector('#drive-auto-help').textContent`),/Envia i rep els canvis desats amb SPino obert.*poden trigar una mica a aparèixer/);await click('close-dialog');
+ await evaluate(`{const file=[...__driveFixture.files.values()].find(f=>f.appProperties?.spinoType==='spino-object-v2'&&JSON.parse(f.text).kind==='score-bytes');file.text=file.text.replace('JVBER','AVBER');file.revision++;window.invalidRemoteID=file.id;window.invalidRemote=file.text;window.writesBeforeInvalid=__driveFixture.requests.filter(r=>r.method!=='GET').length;}`);
+ // The incremental client checks Drive metadata before fetching deferred PDF bytes.
+ const checksum=createHash('sha256').update(await evaluate('invalidRemote')).digest('hex');
+ await evaluate(`__driveFixture.includeChecksum=true;__driveFixture.checksums.set(invalidRemoteID,'${checksum}');__driveFixture.touch(__driveFixture.files.get(invalidRemoteID))`);
+ await click('cloud-sync');await wait(`document.querySelector('#cloud-backup[data-cloud-status=error]')`);assert.deepEqual(await snapshot(evaluate),healthy);assert.equal(await evaluate(`__driveFixture.files.get(invalidRemoteID).text===invalidRemote&&__driveFixture.requests.filter(r=>r.method!=='GET').length===writesBeforeInvalid`),true);assert.deepEqual(errors,[]);
 });
 test('offline practice starts without a sync prompt, saves progress and keeps automatic sync enabled after restart',{timeout:60000},async t=>{
  const b=await setup(t),{send,evaluate,wait,click,errors}=b;await connect(b);await evaluate(`__driveFixture.offline=true`);
- await click('practice');await evaluate(`document.querySelector('[data-action=prepare][data-id=reading]').click();document.querySelector('#prepare-form').requestSubmit()`);await wait(`document.querySelector('[data-action=session-end]')`);assert.equal(await evaluate(`!!document.querySelector('#cp-dialog[open]')`),false);assert.equal(await evaluate(`JSON.parse(localStorage.getItem('spino.cloud-sync.device.v1')).enabled`),true);
- const active=await snapshot(evaluate);assert.deepEqual(active.assets,cloudRecoveryFixture().assets);await click('session-end');await wait(`document.querySelector('#cp-dialog [name=title]')`);await evaluate(`document.querySelector('#cp-dialog [name=title]').value='Saved offline';document.querySelector('#cp-dialog form').requestSubmit(document.querySelector('#cp-dialog button[value=save]'))`);await wait(`document.querySelector('.cp-today')`);
+ await click('practice');await evaluate(`document.querySelector('[data-action=prepare][data-id=free]').click();document.querySelector('#prepare-form').requestSubmit()`);await wait(`document.querySelector('[data-action=session-end]')`);assert.equal(await evaluate(`!!document.querySelector('#cp-dialog[open]')`),false);assert.equal(await evaluate(`JSON.parse(localStorage.getItem('spino.cloud-sync.device.v1')).enabled`),true);
+ const active=await snapshot(evaluate);await checkScores(active.assets);await click('session-end');await wait(`document.querySelector('#cp-dialog [name=title]')`);await evaluate(`document.querySelector('#cp-dialog [name=title]').value='Saved offline';document.querySelector('#finish-form').requestSubmit()`);await wait(`document.querySelector('.cp-today')`);
  await send('Page.reload');await wait(`document.querySelector('.cp-today')`);assert.equal(await evaluate(`JSON.parse(localStorage.getItem('spino.cloud-sync.device.v1')).enabled`),true);await click('settings');await click('profile-backup');await click('cloud-manage');assert.equal(await evaluate(`document.querySelector('#cp-dialog [role=switch]').getAttribute('aria-checked')`),'true');await click('close-dialog');await click('cloud-sync');await wait(`document.querySelector('#cloud-backup[data-cloud-status=saved]')`);
  assert.equal(await evaluate(`[...__driveFixture.files.values()].filter(f=>f.appProperties?.spinoType==='spino-object-v2').flatMap(f=>JSON.parse(f.text).changes||[]).find(c=>c.key.startsWith('data/sessions/')&&c.value?.title==='Saved offline')?.value.title`),'Saved offline');assert.deepEqual((await snapshot(evaluate)).assets,active.assets);assert.deepEqual(errors,[]);
 });
@@ -34,7 +56,7 @@ test('old file connection stays paused and canceling the Google notebook selecti
  await click('drive-connect');await wait(`document.querySelector('[data-drive-picker]')`);assert.equal(await evaluate(`!!document.querySelector('[data-drive-picker] button[type=submit]')`),true);await click('close-dialog');assert.deepEqual(await snapshot(evaluate),before);assert.equal(await evaluate(`__driveFixture.files.size`),0);assert.equal(await evaluate(`__cloudReview.reads+__cloudReview.writes+__cloudReview.picks`),0);assert.deepEqual(errors,[]);
 });
 test('a stalled Drive read can be paused immediately and still permits a local JSON export',{timeout:60000},async t=>{
- const b=await setup(t),{evaluate,wait,click,errors}=b;await connect(b);await evaluate(`__driveStall=true`);await click('cloud-sync');await wait(`window.__releaseDrive`);await click('cloud-manage');await evaluate(`document.querySelector('#cp-dialog [data-action=cloud-toggle]').click()`);await wait(`document.querySelector('#cloud-backup[data-cloud-status=paused]')`);await click('export-backup');assert.equal(await evaluate(`!!document.querySelector('#cp-dialog [name=format]')`),true);await evaluate(`__driveStall=false;__releaseDrive()`);await click('close-dialog');assert.deepEqual(errors,[]);
+ const b=await setup(t),{evaluate,wait,click,errors}=b;await connect(b);await evaluate(`__driveStall=true`);await click('cloud-sync');await wait(`window.__releaseDrive`);await click('cloud-manage');await evaluate(`document.querySelector('#cp-dialog [data-action=cloud-toggle]').click()`);await wait(`document.querySelector('#cloud-backup[data-cloud-status=paused]')`);await wait(`document.querySelector('#cp-dialog [data-action=export-json]:not(:disabled)')`);await click('export-json');assert.equal(await evaluate(`!!document.querySelector('#cp-dialog [name=format]')`),true);await evaluate(`__driveStall=false;__releaseDrive()`);await click('close-dialog');assert.deepEqual(errors,[]);
 });
 
 // Publish a valid second-device change through the production adapter against a cloned synthetic server.
@@ -52,7 +74,7 @@ test('stalled Drive never gates practice and late incoming changes wait until th
  const capture=async state=>{if(!folder)return;await mkdir(folder,{recursive:true});for(const [width,height] of [[390,844],[844,390],[768,1024],[1024,768]]){await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});assert.equal(await evaluate(`document.querySelector('.cp-page').scrollWidth>document.querySelector('.cp-page').clientWidth+1`),false);const file=state+'-'+width+'x'+height+'.png',shot=await send('Page.captureScreenshot',{format:'png'});await writeFile(folder+'/'+file,Buffer.from(shot.data,'base64'));frames.push({state,width,height,file});}};
  await remoteEdit(b,value=>{value.data.works[0].notes='Independent note from the second device';});
  await evaluate(`__driveStall=true;window.__practicePageMarker=true`);await click('cloud-sync');await wait(`window.__releaseDrive`);
- await click('practice');await evaluate(`document.querySelector('[data-action=prepare][data-id=reading]').click()`);
+ await click('practice');await evaluate(`document.querySelector('[data-action=prepare][data-id=free]').click()`);
  // A failed local save must not leave the start reservation stuck; a second submission retries locally.
  await evaluate(`window.__originalPut=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(value,...args){if(this.name==='state'&&value?.active){IDBObjectStore.prototype.put=__originalPut;window.__practiceSaveFailed=true;throw new DOMException('Synthetic local storage failure','QuotaExceededError');}return __originalPut.call(this,value,...args)};document.querySelector('#prepare-form').requestSubmit()`);
  await wait(`window.__practiceSaveFailed`);await wait(`document.querySelector('#cp-toast')?.textContent.includes('Synthetic local storage failure')`);
@@ -71,8 +93,8 @@ test('stalled Drive never gates practice and late incoming changes wait until th
  assert.equal((await snapshot(evaluate)).data.active.id,sessionId);
  assert.equal((await snapshot(evaluate)).data.works[0].notes,initial.data.works[0].notes);
  await capture('late-changes-deferred');
- await click('session-end');await wait(`document.querySelector('#cp-dialog [name=title]')`);await evaluate(`document.querySelector('#cp-dialog [name=title]').value='Practice started without waiting';document.querySelector('#cp-dialog form').requestSubmit(document.querySelector('#cp-dialog button[value=save]'))`);
- // Incoming adoption reloads the app; poll durable state across that expected navigation.
+ await click('session-end');await wait(`document.querySelector('#cp-dialog [name=title]')`);await evaluate(`document.querySelector('#cp-dialog [name=title]').value='Practice started without waiting';document.querySelector('#finish-form').requestSubmit()`);
+ // Wait for durable adoption after the local practice has been saved.
  let saved;for(let n=0;n<200;n++){try{saved=await snapshot(evaluate);if(!saved.data.active&&saved.data.works[0].notes==='Independent note from the second device')break;}catch(error){if(!/context|navigat/i.test(error.message))throw error;}await new Promise(r=>setTimeout(r,50));}
  assert.equal(saved.data.active,null);assert.equal(saved.data.works[0].notes,'Independent note from the second device');
  assert.equal(saved.data.sessions.filter(s=>s.id===sessionId&&s.title==='Practice started without waiting').length,1);
@@ -117,7 +139,7 @@ test('a paused phone practice stays local while completed tablet history arrives
  const tablet=beginSession({title:'Tablet finished repertoire',context:'piano',blocks:[block('repertoire',{workId:'synthetic-work'})]});tablet.elapsedMs=tablet.blockElapsedMs=31*60000;let savedId;
  await remoteEdit(b,value=>{const s=saveSession(value.data,tablet,{notes:'Independent tablet lesson',mood:4});savedId=s.id;});
  await click('cloud-sync');let received;for(let n=0;n<200;n++){try{received=await snapshot(evaluate);if(received.data.sessions.some(s=>s.id===savedId))break;}catch(error){if(!/document is not defined|context|navigat/i.test(error.message))throw error;}if(received?.data.sessions.some(s=>s.id===savedId))break;await new Promise(r=>setTimeout(r,30));}
- assert.ok(received.data.sessions.some(s=>s.id===savedId));assert.deepEqual(received.data.active,pending);assert.deepEqual(received.assets,initial.assets);await wait(`document.querySelector('.cp-today')`);await click('settings');await click('profile-backup');await wait(`document.querySelector('#cloud-backup[data-cloud-status=saved]')`);
+ assert.ok(received.data.sessions.some(s=>s.id===savedId));assert.deepEqual(received.data.active,pending);assert.deepEqual(received.assets,initial.assets);await click('home');await wait(`document.querySelector('.cp-today')`);await click('settings');await click('profile-backup');await wait(`document.querySelector('#cloud-backup[data-cloud-status=saved]')`);
  assert.equal(await evaluate(`!!document.querySelector('[data-cloud-checked]')&&!document.querySelector('[data-cloud-checked]').hidden`),true);
  const folder=process.env.SPINO_SYNC_RECOVERY_EVIDENCE,frames=[];if(folder){await mkdir(folder,{recursive:true});await writeFile(folder+'/fixture.json',JSON.stringify({pending,tabletResultId:savedId,original:initial},null,2));}
  const capture=async state=>{for(const theme of ['light','dark'])for(const [width,height] of [[390,844],[844,390],[768,1024],[1024,768],[320,640]]){await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});await evaluate(`document.documentElement.dataset.theme='${theme}'`);assert.equal(await evaluate(`document.querySelector('.cp-content').scrollWidth<=document.querySelector('.cp-content').clientWidth+1`),true);if(folder){const file=`${state}-${theme}-${width}x${height}.png`,shot=await send('Page.captureScreenshot',{format:'png'});await writeFile(folder+'/'+file,Buffer.from(shot.data,'base64'));frames.push({file,state,theme,width,height});}}};
@@ -129,8 +151,7 @@ test('a paused phone practice stays local while completed tablet history arrives
 });
 
 test('calendar keeps its visible date when incoming synchronization inserts earlier cards',{timeout:60000},async t=>{
- const b=await setup(t,{modern:true}),{send,evaluate,wait,click,errors}=b;
- await click('settings');await click('profile-backup');await click('drive-connect');await wait(`document.querySelector('[data-drive-picker]')`);await evaluate(`document.querySelector('[data-drive-picker]').requestSubmit()`);await wait(`document.querySelector('[data-open-remote]')||document.querySelector('#cloud-backup[data-cloud-status=saved]')`);await evaluate(`document.querySelector('[data-open-remote]')?.closest('form').requestSubmit()`);await wait(`document.querySelector('#cloud-backup[data-cloud-status=saved]')`);
+ const b=await setup(t),{send,evaluate,wait,click,errors}=b;await connect(b);
  const initial=await snapshot(evaluate),samples=[];
  await click('calendar');
  const date=await evaluate(`document.querySelector('[data-agenda-date]').dataset.agendaDate`);

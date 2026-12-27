@@ -5,16 +5,36 @@ import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {openBrowser} from './browser.js';
 import {driveNotebookBootstrap} from '../scripts/review/drive-notebook-fixture.mjs';
+import {connectedDriveBootstrap} from '../scripts/review/drive-connected-fixture.mjs';
 import {cloudRecoveryFixture} from '../scripts/review/cloud-recovery-fixture.mjs';
+// The storage picker lets Drive allocate folder IDs. The notebook fixture
+// otherwise only sees requests for objects with preallocated IDs.
+const folderIds=`{
+ const request=window.Capacitor.nativePromise;
+ window.Capacitor.nativePromise=async(plugin,method,args)=>{
+  if(plugin==='DriveNotebook'&&method==='request'&&args.method==='POST'&&args.path.startsWith('/drive/v3/files?')){
+   const file=JSON.parse(args.text);
+   if(!file.id&&file.mimeType==='application/vnd.google-apps.folder')args={...args,text:JSON.stringify({...file,id:'synthetic-folder-'+__driveFixture.nextID++})};
+  }
+  return request(plugin,method,args);
+ };
+}`;
 async function setup(t,options={}){
- const b=await openBrowser(t,{companion:true});await b.send('Page.addScriptToEvaluateOnNewDocument',{source:driveNotebookBootstrap(options)});await b.send('Page.navigate',{url:b.url});
- const wait=condition=>b.evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{if(${condition}){clearInterval(timer);resolve()}else if(++n>500){clearInterval(timer);reject(Error('Drive notebook timeout: '+${JSON.stringify(condition)}));}},20)})`);
+ const b=await openBrowser(t,{companion:true});
+ const seed=options.notebook?await connectedDriveBootstrap(options):driveNotebookBootstrap(options);
+ await b.send('Page.addScriptToEvaluateOnNewDocument',{source:seed+folderIds});await b.send('Page.navigate',{url:b.url});
+ const wait=condition=>b.evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{if(${condition}){clearInterval(timer);resolve()}else if(++n>500){clearInterval(timer);reject(Error('Drive notebook timeout: '+${JSON.stringify(condition)}+' '+document.body.innerText.slice(-520)));}},20)})`);
  const click=action=>b.evaluate(`document.querySelector('[data-action="${action}"]').click()`);
  await wait(`document.querySelector('.cp-profile-nav')&&window.__cloudReview.statusCalls`);await click('settings');await click('profile-backup');
- return {...b,wait,click};
+ const createFolder=async()=>{
+  await b.evaluate(`document.querySelector('[data-drive-picker]').requestSubmit()`);
+  await wait(`document.querySelector('#cp-dialog [name=fileName]')`);
+  await b.evaluate(`document.querySelector('#cp-dialog form').requestSubmit()`);
+ };
+ return {...b,wait,click,createFolder};
 }
 test('Drive setup, legacy migration, reconnect, offline continuation and local JSON copies',{timeout:120000},async t=>{
- const {send,evaluate,wait,click,errors}=await setup(t,{legacy:true});
+ const {send,evaluate,wait,click,errors,createFolder}=await setup(t,{legacy:true});
  const folder=process.env.SPINO_DRIVE_NOTEBOOK_EVIDENCE,frames=[];
  async function capture(state){if(!folder)return;await mkdir(folder,{recursive:true});for(const [layout,width,height] of [['phone-portrait',390,844],['phone-landscape',844,390],['tablet-portrait',768,1024],['tablet-landscape',1024,768]]){
   await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});assert.equal(await evaluate(`document.documentElement.scrollWidth>innerWidth+1`),false);
@@ -22,29 +42,33 @@ test('Drive setup, legacy migration, reconnect, offline continuation and local J
  }}
  await capture('legacy-paused');await click('drive-connect');await wait(`document.querySelector('[data-drive-picker]')`);await capture('drive-picker');
  assert.equal(await evaluate(`__driveFixture.files.size`),0);assert.equal(await evaluate(`!!document.querySelector('[data-drive-picker] [data-action=drive-use-local]')`),false);assert.equal(await evaluate(`!!document.querySelector('[data-drive-picker] input[name=notebook]:checked')`),true);
- await evaluate(`document.querySelector('#cp-dialog form').requestSubmit()`);
+ await createFolder();
  await wait(`document.querySelector('#cloud-backup[data-cloud-status=saved]')`);
+ await wait(`document.querySelector('#cp-dialog [name=destination]')`);await click('close-dialog');
  assert.equal(await evaluate(`JSON.parse(localStorage.getItem('spino.cloud-sync.device.v1')).notebookId`),cloudRecoveryFixture().cloudBackup.sharedNotebookId);
  assert.equal(await evaluate(`__cloudReview.linked`),false,'Legacy link is released without deleting its file');
  assert.equal(await evaluate(`[...__driveFixture.files.values()].filter(f=>f.appProperties?.spinoType==='spino-notebook-v2').length`),1);
  assert.equal(await evaluate(`new Promise(resolve=>{const q=indexedDB.open('cuaderno-piano',1);q.onsuccess=()=>{const db=q.result,r=db.transaction('assets').objectStore('assets').get('synthetic-pdf');r.onsuccess=()=>{db.close();resolve(r.result.annotations.marks[0].id);};};})`),'synthetic-mark');
  assert.equal(await evaluate(`document.querySelector('#cloud-backup').textContent.includes('synthetic-owner@example.invalid')`),true);
- await capture('connected');await click('cloud-manage');assert.equal(await evaluate(`document.querySelector('.cp-drive-manage [role=switch]').getAttribute('aria-checked')`),'true');assert.equal(await evaluate(`document.querySelector('.cp-drive-manage-repair').open`),false);await capture('manage');await click('close-dialog');
+ await capture('connected');await click('cloud-sync');await wait(`document.querySelector('#cloud-backup[data-cloud-status=saved]')`);
+ await click('cloud-manage');assert.equal(await evaluate(`document.querySelector('.cp-drive-manage [role=switch]').getAttribute('aria-checked')`),'true');assert.equal(await evaluate(`document.querySelector('.cp-drive-manage-repair').open`),false);await capture('manage');
  assert.equal(await evaluate(`!!document.querySelector('[data-action=cloud-create-shared],[data-action=cloud-join-shared],[data-action=cloud-connect],[data-action=cloud-relink]')`),false);
+ // Keep Manage open to isolate the notebook poll from media and archive checks.
  const pollingStart=await evaluate(`__driveFixture.requests.length`);
  const stable=await evaluate(`(()=>{const p=document.querySelector('#cloud-backup');window.__stableCloud=p;return {height:p.getBoundingClientRect().height,buttons:[...p.querySelectorAll('button')].map(b=>b.dataset.action)};})()`);
  await evaluate(`new Promise(resolve=>setTimeout(resolve,31000))`);
- assert.equal(await evaluate(`__driveFixture.requests.slice(${pollingStart}).every(r=>r.method==='GET'&&r.path.startsWith('/drive/v3/changes?'))`),true,'An unchanged timer poll only requests the changes cursor');
+ const poll=await evaluate(`__driveFixture.requests.slice(${pollingStart}).map(r=>[r.method,r.path])`);
+ assert.ok(poll.length&&poll.every(([method,path])=>method==='GET'&&path.startsWith('/drive/v3/changes?')),'An unchanged timer poll only requests the changes cursor. Received '+JSON.stringify(poll));
  assert.equal(await evaluate(`document.querySelector('#cloud-backup')===__stableCloud`),true,'An unchanged background check keeps the existing card mounted');
  assert.deepEqual(await evaluate(`({height:__stableCloud.getBoundingClientRect().height,buttons:[...__stableCloud.querySelectorAll('button')].map(b=>b.dataset.action)})`),stable);
- assert.equal(await evaluate(`!!document.querySelector('[data-action=export-backup]')&&!!document.querySelector('[data-action=import-backup]')`),true);
- await click('export-backup');assert.equal(await evaluate(`!!document.querySelector('[name=format]')`),true);await capture('local-copy');await click('close-dialog');
+ assert.equal(await evaluate(`!!document.querySelector('[data-action=export-json]')&&!!document.querySelector('[data-action=import-json]')`),true);
+ await click('export-json');assert.equal(await evaluate(`!!document.querySelector('[name=format]')`),true);await capture('local-copy');await click('close-dialog');
  await evaluate(`__driveFixture.revoked=true`);await click('cloud-sync');await wait(`document.querySelector('#cloud-backup[data-cloud-status=error]')`);
  await click('cloud-manage');assert.equal(await evaluate(`!!document.querySelector('[data-action=drive-reconnect]')`),true);await click('drive-reconnect');await wait(`document.querySelector('#cloud-backup[data-cloud-status=saved]')`);
  await evaluate(`__driveFixture.offline=true`);await click('cloud-sync');await wait(`document.querySelector('#cloud-backup[data-cloud-status=error]')`);await capture('offline');
  await click('cloud-manage');await evaluate(`document.querySelector('[data-action=cloud-toggle][data-id=false]').click()`);await wait(`document.querySelector('#cloud-backup[data-cloud-status=paused]')`);
  await send('Page.reload');await wait(`document.querySelector('.cp-profile-nav')`);await click('settings');await click('profile-backup');
- await wait(`document.querySelector('#cloud-backup[data-cloud-status=paused]')`);assert.equal(await evaluate(`!!document.querySelector('[data-action=export-backup]')&&!!document.querySelector('[data-action=import-backup]')`),true);
+ await wait(`document.querySelector('#cloud-backup[data-cloud-status=paused]')`);await click('cloud-manage');assert.equal(await evaluate(`!!document.querySelector('[data-action=export-json]')&&!!document.querySelector('[data-action=import-json]')`),true);await click('close-dialog');
  assert.equal(await evaluate(`[...__driveFixture.files.values()].filter(f=>f.appProperties?.spinoType==='spino-notebook-v2').length`),1);
  await click('cloud-manage');await click('cloud-disconnect');await evaluate(`document.querySelector('#cp-confirm').click()`);await wait(`document.querySelector('#cloud-backup[data-cloud-status=disconnected]')`);assert.equal(await evaluate(`[...__driveFixture.files.values()].filter(f=>f.appProperties?.spinoType==='spino-notebook-v2').length`),1);
  assert.deepEqual(errors,[]);
@@ -52,9 +76,11 @@ test('Drive setup, legacy migration, reconnect, offline continuation and local J
 });
 test('a second device finds and joins the Drive notebook from Profile',{timeout:60000},async t=>{
  const remote=cloudRecoveryFixture();remote.data.works.push({...remote.data.works[0],id:'second-work',title:'Remote addition',assetId:null});
- const {evaluate,wait,click,errors}=await setup(t,{remote});await click('drive-connect');await wait(`document.querySelector('[data-drive-picker] input[name=notebook]')`);
+ const {evaluate,wait,click,errors}=await setup(t,{notebook:remote});await click('drive-connect');await wait(`document.querySelector('[data-drive-picker] input[name=notebook]')`);
  await evaluate(`window.__beforeDriveJoin=true`);
  try{await evaluate(`document.querySelector('[data-drive-picker]').requestSubmit()`);}catch(error){if(!/navigated|context/i.test(error.message))throw error;}
+ await wait(`document.querySelector('[data-open-remote]')`);
+ await evaluate(`document.querySelector('[data-open-remote]').closest('form').requestSubmit()`);
  await wait(`document.querySelector('#cloud-backup[data-cloud-status=saved]')`);
  assert.equal(await evaluate(`window.__beforeDriveJoin`),true,'Joining applies incoming data without reloading');
  assert.equal(await evaluate(`document.querySelector('.cp-page').dataset.view`),'profile-backup');
@@ -63,12 +89,13 @@ test('a second device finds and joins the Drive notebook from Profile',{timeout:
 });
 
 test('authorized account can disconnect after failed legacy migration and configure again without losing local data',{timeout:60000},async t=>{
- const {send,evaluate,wait,click,errors}=await setup(t,{legacy:true});
+ const {send,evaluate,wait,click,errors,createFolder}=await setup(t,{legacy:true});
  const capture=async state=>{const folder=process.env.SPINO_DRIVE_NOTEBOOK_EVIDENCE;if(!folder)return;await mkdir(folder,{recursive:true});for(const [layout,width,height] of [['phone-portrait',390,844],['phone-landscape',844,390],['tablet-portrait',768,1024],['tablet-landscape',1024,768]]){await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});assert.equal(await evaluate(`document.documentElement.scrollWidth>innerWidth+1`),false);if(height<500&&state==='failed-migration-manage')await evaluate(`document.querySelector('[data-action=drive-disconnect]').scrollIntoView({block:'center'})`);const shot=await send('Page.captureScreenshot',{format:'png'});await writeFile(folder+'/'+state+'-'+layout+'.png',Buffer.from(shot.data,'base64'));}};
  const snapshot=()=>evaluate(`new Promise(resolve=>{const q=indexedDB.open('cuaderno-piano',1);q.onsuccess=()=>{const db=q.result,r=db.transaction('state').objectStore('state').get('current');r.onsuccess=()=>{db.close();resolve(JSON.stringify(r.result));};};})`);
  const before=await snapshot();
  await click('drive-connect');await wait(`document.querySelector('[data-drive-picker]')`);
- await evaluate(`__driveFixture.beforeCommit=()=>{__driveFixture.beforeCommit=null;throw Object.assign(Error('Synthetic interrupted commit upload'),{code:'PROVIDER_ERROR'});};document.querySelector('[data-drive-picker]').requestSubmit()`);
+ await evaluate(`__driveFixture.beforeCommit=()=>{__driveFixture.beforeCommit=null;throw Object.assign(Error('Synthetic interrupted commit upload'),{code:'PROVIDER_ERROR'});}`);
+ await createFolder();
  await wait(`document.querySelector('[data-cloud-dialog=manage] [data-action=drive-disconnect]')`);
  assert.equal(await evaluate(`!!document.querySelector('[data-cloud-dialog=manage] [role=alert]')`),true);await capture('failed-migration-manage');
  const baseline=await evaluate(`localStorage.getItem('spino.cloud-sync.device.v1')`);
@@ -120,10 +147,11 @@ test('duplicate notebook comparison, exact QR, rename and channel-specific local
 });
 
 test('Manage keeps routine controls readable and recovery separate without leaving on pause',{timeout:60000},async t=>{
- const {send,evaluate,wait,click,errors}=await setup(t,{legacy:true});
+ const {send,evaluate,wait,click,errors,createFolder}=await setup(t,{legacy:true});
  await click('drive-connect');await wait(`document.querySelector('[data-drive-picker]')`);
- await evaluate(`document.querySelector('[data-drive-picker]').requestSubmit()`);
- await wait(`document.querySelector('#cloud-backup[data-cloud-status=saved]')`);await click('cloud-manage');
+ await createFolder();
+ await wait(`document.querySelector('#cloud-backup[data-cloud-status=saved]')`);
+ await wait(`document.querySelector('#cp-dialog [name=destination]')`);await click('close-dialog');await click('cloud-manage');
  const folder=process.env.SPINO_DRIVE_MANAGE_EVIDENCE;
  if(folder){await mkdir(folder,{recursive:true});for(const theme of ['light','dark'])for(const [layout,width,height] of [['phone-portrait',390,844],['phone-landscape',844,390],['tablet-portrait',768,1024],['tablet-landscape',1024,768]]){
   await evaluate(`document.documentElement.dataset.theme=${JSON.stringify(theme)}`);
