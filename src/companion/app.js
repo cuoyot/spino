@@ -1187,9 +1187,11 @@ export async function bootCompanion(reader) {
     if (studyWork) {
       const shared=sharedAnalysis?.id===studyWork.id ? sharedAnalysis.raw : null;
       sharedAnalysis=null;
+      const assetId = sessionOptions().assetFor(studyWork);
+      const pdf = !studyWork.libraryId || executionFor(library, studyWork.libraryId).framedPDF?.defaultFormat === 'pdf';
       studio.mount(root.querySelector('[data-studio]'), {
-        openStudy: studyWork.assetId && !studyWork.libraryId ? blockId => showScore(studyWork.id, {blockId}) : null,
-        work:studyWork, assetId:sessionOptions().assetFor(studyWork), store, esc, showDialog, dialog, formEnd, back:navigateBack, toast, shared,
+        openStudy: assetId && pdf ? blockId => showScore(studyWork.id, {blockId, assetId}) : null,
+        work:studyWork, assetId, store, esc, showDialog, dialog, formEnd, back:navigateBack, toast, shared,
       });
     }
     const heading = root.querySelector('.cp-content h1');
@@ -1616,7 +1618,7 @@ export async function bootCompanion(reader) {
   async function showScore(id, study = null) {
     if (openingScore || scoreViewer) return;
     const libraryWork = resource(id);
-    if (libraryWork?.libraryId) {
+    if (libraryWork?.libraryId && !study?.assetId) {
       const inPractice = view === 'session' && currentBlock()?.type === 'repertoire';
       if (inPractice && !manualPracticeState(catalogueRecords(library).find(r => r.piece_id === libraryWork.libraryId), executionFor(library, libraryWork.libraryId), library).playable) throw new Error(ui("This score needs validation, analysis or piano-part selection before practice.", "Esta partitura necesita validación, análisis o selección de las partes de piano antes de practicar."));
       return previewLibrary(libraryWork.libraryId, null, inPractice ? {
@@ -1634,7 +1636,8 @@ export async function bootCompanion(reader) {
     try {
       // Pause automatic downloads before editing so a revision cannot race an annotation save.
       await pauseTransfers();
-      const w = resource(id), asset = w?.assetId && await ensureScoreAsset(w.assetId);
+      const w = resource(id), assetId = study?.assetId || w?.assetId;
+      const asset = w && assetId && await ensureScoreAsset(assetId);
       if (!asset) throw new Error(ui("Add or download the score again.", "Vuelve a añadir o descargar la partitura."));
       const inPractice = view === 'session' && currentBlock()?.type === 'repertoire';
       if (inPractice) checkpoint(); else pauseSession();

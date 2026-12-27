@@ -252,6 +252,24 @@ test('one catalogue work keeps its MusicXML and framed PDF across format switche
   await action('open-pdf', work.id);
   await pdfReady();
   await close('pdf');
+  // Studio must use the converted PDF and leave the original MusicXML intact.
+  await action('open-studio', work.id);
+  await click('[data-study=add]');
+  await evaluate(`{
+    const form = document.querySelector('#cp-dialog .studio-editor');
+    form.elements.name.value = 'Opening';
+    form.elements.cue.value = 'Left hand';
+    form.requestSubmit();
+  }`);
+  await show('[data-study=locate]');
+  await click('[data-study=pdf]');
+  await pdfReady();
+  await show('.pdf-study-sheet[open] article');
+  assert.equal(await evaluate("document.querySelector('.pdf-study-sheet article strong').textContent"), 'Left hand');
+  await click('.pdf-study-sheet header button[aria-label]');
+  await close('pdf');
+  await click('[data-study=back]');
+  await show('[data-action=practice-work]');
   const after = await execution();
   assert.equal(after.framedPDF.assetId, pdfId);
   assert.equal(after.framedPDF.defaultFormat, 'pdf');

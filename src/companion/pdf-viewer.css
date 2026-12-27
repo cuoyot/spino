@@ -307,8 +307,9 @@
 }
 .pdf-study-links button {
   position: relative; pointer-events: auto; padding: 0; min-height: 40px; min-width: 0; width: min(100%, 76px);
-  font: 600 12px/1 system-ui; color: white; border: 0; background: transparent; isolation: isolate;
+  font: 600 12px/1 system-ui; border: 0; background: transparent; isolation: isolate;
 }
+.pdf-viewer .pdf-study-links button[aria-label] { color: white; }
 .pdf-study-links button::after {
   content: ''; position: absolute; z-index: -1; inset: 9px 0; background: #08655f; border-radius: 12px;
 }
