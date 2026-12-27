@@ -1,0 +1,45 @@
+{
+  "version": "7.0.1-beta.13",
+  "build": 183,
+  "date": "2026-12-27",
+  "appCommit": "04a664e1ec76458cb4a191236561934d7a576d42",
+  "distribution": "website-beta and Google Play open testing",
+  "nativeEvidence": {
+    "package": "com.miguecoll.spino.beta",
+    "versionCode": 183,
+    "physicalDeviceAcceptance": false,
+    "apkSHA256": "19ade35ca3e8f086c056892452a82161572d3ae366beafe2fb7ed0385117b7c1",
+    "targetSdk": 36,
+    "playPackage": "com.miguecoll.spino",
+    "bundleSHA256": "4a11f0ef2b89d1edd1d689223e27e36dfc4f97f7a8936cf8fb56a55549933ac2",
+    "emulator": {
+      "version": "7.0.1-beta.13",
+      "build": 183,
+      "retainedFiles": 26,
+      "replacementInstall": "Success",
+      "foreground": true
+    }
+  },
+  "tests": {
+    "packagedFilesVerified": 900,
+    "debugUnit": {
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "releaseUnit": {
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "locales": {
+      "es-ES": 276,
+      "en-US": 237,
+      "ca": 287,
+      "de-DE": 284,
+      "hu-HU": 284
+    }
+  }
+}
