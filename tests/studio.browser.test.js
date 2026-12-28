@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {mkdir, writeFile} from 'node:fs/promises';
+import {setTimeout as delay} from 'node:timers/promises';
 import {openBrowser} from './browser.js';
 import {emptyData} from '../src/companion/model.js';
 
@@ -89,6 +91,52 @@ test('Studio saves maps offline without modifying notebook data', {timeout:60000
   await work('two');
   await open();
   assert.ok(await evaluate("!!document.querySelector('.st-empty')"));
+  // The next standalone block would start at 106. The selected section ends at 81.
+  await act('add');
+  await submit({name:'Section B',start:59,end:81});
+  const section = await evaluate("document.querySelector('button.st-track').dataset.id");
+  await act('add');
+  await submit({name:'Section C',start:82,end:105});
+  await click('button.st-track[data-id="' + section + '"]');
+  await act('add');
+  const edit = changes => evaluate(`(() => {
+    const f = document.querySelector('#cp-dialog .studio-editor').elements;
+    for (const [name,value] of Object.entries(${JSON.stringify(changes)})) {
+      f[name].value = value;
+      f[name].dispatchEvent(new Event('change'));
+    }
+    return [f.movement.valueAsNumber, f.start.valueAsNumber, f.end.valueAsNumber];
+  })()`);
+  assert.deepEqual(await edit({}),[1,106,106]);
+  assert.deepEqual(await edit({kind:'phrase'}),[1,59,81]);
+  assert.equal(await evaluate("document.querySelector('#cp-dialog [name=parent]').value"),section);
+  const dir = process.env.STUDIO_PHRASE_CAPTURE;
+  if (dir) {
+    await mkdir(dir,{recursive:true});
+    for (const [width,height] of [[390,844],[844,390],[768,1024],[1024,768]]) {
+      await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
+      await delay(250);
+      await evaluate("document.querySelector('#cp-dialog [name=parent]').scrollIntoView({block:'center'})");
+      await writeFile(dir+'/phrase-'+width+'x'+height+'.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+    }
+    await send('Emulation.clearDeviceMetricsOverride');
+  }
+  assert.deepEqual(await edit({end:64,kind:'passage'}),[1,106,106]);
+  assert.deepEqual(await edit({kind:'phrase'}),[1,59,64]);
+  await submit({name:'Question'});
+  await act('edit');
+  assert.deepEqual(await edit({}),[1,59,64]);
+  await submit({name:'First phrase'});
+  await click('button.st-track[data-id="' + section + '"]');
+  await act('phrase');
+  assert.deepEqual(await edit({}),[1,65,81]);
+  await submit({name:'Answer',start:75});
+  await act('add');
+  await submit({name:'New movement',movement:2,start:0,end:4});
+  await act('add');
+  assert.deepEqual(await edit({kind:'phrase'}),[2,0,4]);
+  assert.deepEqual(await edit({parent:section}),[1,65,74]);
+  await submit({name:'Middle phrase'});
   await send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
   await send('Page.reload');
   await wait("document.querySelector('.cp-today')");

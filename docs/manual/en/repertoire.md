@@ -131,6 +131,10 @@ Keep **All bars** on **Auto** for time changes. The beat is a quarter note in 2/
 
 To correct one measure, stop the metronome, tap its rectangle and open **Adjust bar**. Set the meter first, then select a beat and use the arrows to move its start. The correction stays with that PDF in your notebook. **Reset bar** removes the local correction. Neither action changes the original PDF or your annotations. **Hide beats** removes the overlay from the screen.
 
+### Add a phrase within a section
+
+Select a section and choose **Add phrase**, or choose **New block → Phrase** in Studio or the PDF study menu. The phrase uses the selected section’s movement and bar limits. An empty section starts with its full range. If there are already phrases, SPino suggests the bars after the last one or an earlier gap when available. You can shorten this range before saving. Phrases in the same section cannot overlap.
+
 ### Practice a Studio block in a loop
 
 Select a section, phrase or passage in **Studio** and choose **Loop block**. During PDF practice you can also open the Studio menu on the score and choose **Loop block** on the block’s card.

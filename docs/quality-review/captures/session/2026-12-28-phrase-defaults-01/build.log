@@ -1,0 +1,83 @@
+
+> spino@7.1.1-beta.2 build
+> vite build
+
+vite v8.3.1 building client environment for production...
+transforming...
+✓ 873 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/metronome-processor-CAeh0_5d.js            3.97 kB
+dist/assets/take-worker-KRnx4v3Z.js                    9.83 kB
+dist/index.html                                       17.36 kB │ gzip:   4.81 kB
+dist/assets/pdf-pulse-worker-Bpv6mHG_.js              17.73 kB
+dist/assets/cromo-DFsKhvdi.webp                      120.06 kB
+dist/assets/spino-symbol-512-Buw3jNkk.png            156.40 kB
+dist/assets/chopin-kqMmuPLx.webp                     267.06 kB
+dist/assets/evans-CyWkgcxu.webp                      272.33 kB
+dist/assets/performance-worker-BvunKtSt.js           283.56 kB
+dist/assets/collage-C0rud6qj.webp                    362.16 kB
+dist/assets/lofi-BXJiZT0c.webp                       382.38 kB
+dist/assets/mozart-CpEhIVfE.webp                     391.50 kB
+dist/assets/oleo-CebFbnYU.webp                       403.78 kB
+dist/assets/grunge-DVMlWwpJ.webp                     462.81 kB
+dist/assets/nina-C8EFt7dS.webp                       483.38 kB
+dist/assets/cubismo-D4gpVaV7.webp                    537.92 kB
+dist/assets/jazz-CoE5XXmt.webp                       562.93 kB
+dist/assets/litografia-DSt-XqPh.webp                 726.18 kB
+dist/assets/bach-wHJloy4L.webp                       787.05 kB
+dist/assets/musicxml-worker-Dv8IGmNH.js              869.43 kB
+dist/assets/performance-review-CHoof_Vy.css            2.34 kB │ gzip:   0.85 kB
+dist/assets/musicxml-viewer--QKJMVE6.css               4.58 kB │ gzip:   1.13 kB
+dist/assets/performance-sheet-D51tGLiC.css             5.49 kB │ gzip:   1.47 kB
+dist/assets/view-uZt-BC6C.css                          8.67 kB │ gzip:   2.34 kB
+dist/assets/pdf-viewer-DzevZlEI.css                    9.23 kB │ gzip:   2.57 kB
+dist/assets/path-DP-La0Nn.css                         23.97 kB │ gzip:   5.59 kB
+dist/assets/pdf-viewer-formats-DPDiYAzl.css           40.03 kB │ gzip:   8.05 kB
+dist/assets/app-vrCC7o-S.css                         350.86 kB │ gzip:  63.44 kB
+dist/assets/web-Dq96itSo.js                            0.36 kB │ gzip:   0.24 kB
+dist/assets/drill--SuuUG9R.js                          1.13 kB │ gzip:   0.65 kB
+dist/assets/rolldown-runtime-C0FnF6B9.js               1.29 kB │ gzip:   0.71 kB
+dist/assets/asset-print-BQ7OLmk1.js                    1.65 kB │ gzip:   0.75 kB
+dist/assets/score-print-BfSHqOqJ.js                    1.82 kB │ gzip:   1.02 kB
+dist/assets/musicxml-print-B4_5NL5M.js                 2.00 kB │ gzip:   1.17 kB
+dist/assets/pdf-metadata-CLcDpgoX.js                   2.07 kB │ gzip:   1.03 kB
+dist/assets/pdf-annotations-CRFPXk3m.js                2.75 kB │ gzip:   1.43 kB
+dist/assets/engraving-controls-TB0uNXUa.js             2.93 kB │ gzip:   1.45 kB
+dist/assets/catalogue-preview-CtQfgk7L.js              3.09 kB │ gzip:   1.45 kB
+dist/assets/score-metadata-DOG7KR_0.js                 3.55 kB │ gzip:   1.89 kB
+dist/assets/edition-viewer-BfJ00nSv.js                 4.26 kB │ gzip:   1.97 kB
+dist/assets/media-trim-browser-kW2FQkU7.js             4.26 kB │ gzip:   1.89 kB
+dist/assets/web-BRDIu2fP.js                            4.43 kB │ gzip:   1.28 kB
+dist/assets/musicxml-pdf-Ccn2Jacx.js                   4.71 kB │ gzip:   2.39 kB
+dist/assets/pdf-bar-reader-DT0t0eVK.js                 6.18 kB │ gzip:   3.07 kB
+dist/assets/pdf-viewer-formats-By5BBge2.js             6.59 kB │ gzip:   2.90 kB
+dist/assets/practice-links-CO4te9Bp.js                 7.38 kB │ gzip:   3.28 kB
+dist/assets/dist-BSeY-Q0R.js                           7.76 kB │ gzip:   3.10 kB
+dist/assets/performance-sheet-C5MvyVnS.js             11.88 kB │ gzip:   5.36 kB
+dist/assets/performance-review-DbX-HTIm.js            16.89 kB │ gzip:   7.50 kB
+dist/assets/score-ocr-CxE8ZfL2.js                     18.43 kB │ gzip:   7.86 kB
+dist/assets/tones-C_R9tr7x.js                         21.70 kB │ gzip:   9.40 kB
+dist/assets/browser-NM0WNCww.js                       23.47 kB │ gzip:   8.86 kB
+dist/assets/musicxml-viewer-VvkXvDWO.js               24.38 kB │ gzip:   9.09 kB
+dist/assets/view-Cj_jwoJ6.js                          33.23 kB │ gzip:  12.94 kB
+dist/assets/score-controls-BKYPe4AF.js                50.31 kB │ gzip:  20.14 kB
+dist/assets/pdf-viewer-DB4bmXMN.js                    53.27 kB │ gzip:  20.95 kB
+dist/assets/path-Cb1Rg0ke.js                          70.69 kB │ gzip:  28.83 kB
+dist/assets/lamejs-DxgK9G4m.js                       162.69 kB │ gzip:  56.94 kB
+dist/assets/library--60XbAKY.js                      173.15 kB │ gzip:  47.28 kB
+dist/assets/pdf-print-CSFSR3vF.js                    221.87 kB │ gzip: 165.89 kB
+dist/assets/esm-BBchjGm5.js                          368.75 kB │ gzip: 108.08 kB
+dist/assets/es-PjXyftyC.js                           424.86 kB │ gzip: 177.39 kB
+dist/assets/pdf-document-lqgR1Y_r.js                 488.53 kB │ gzip: 148.68 kB
+dist/assets/locale-D5kx_7NZ.js                       502.70 kB │ gzip: 161.79 kB
+dist/assets/opensheetmusicdisplay.min-BrXXX89h.js  1,310.28 kB │ gzip: 337.33 kB
+dist/assets/app-IKNxhpdE.js                        2,318.52 kB │ gzip: 935.95 kB
+
+[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0mnode_modules/fflate/esm/browser.js is dynamically imported by src/companion/social-share-files.js but also statically imported by src/companion/complete-backup.js, src/companion/drive-object-pack.js, src/companion/musicxml-document.js, dynamic import will not move module into another chunk.
+
+[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/companion/musicxml-document.js is dynamically imported by src/companion/asset-print.js, src/companion/catalogue-preview.js, src/companion/score-thumbnail.js but also statically imported by src/companion/edition-viewer.js, src/companion/library-pipeline.js, src/companion/library-ui.js, src/companion/musicxml-analysis.js, src/companion/musicxml-segments.js, ..., dynamic import will not move module into another chunk.
+
+[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/companion/musicxml-segments.js is dynamically imported by src/companion/catalogue-preview.js, src/companion/performance-sheet.js, src/companion/score-thumbnail.js but also statically imported by src/companion/library-pipeline.js, src/companion/musicxml-pdf.js, src/companion/musicxml-viewer.js, dynamic import will not move module into another chunk.
+
+✓ built in 1.41s

@@ -145,7 +145,7 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
   function edit(original, focusNote = false) {
     pulses.exitBlock();
     blockEditor({
-      map, original, t, esc, dialog:editor,
+      map, original, t, esc, dialog:editor, selected: map.blocks.find(b => b.id === focusedId),
       formEnd: label => `<footer><p role="alert"></p><button type="button">${ui('Cancel','Cancelar')}</button><button type="submit">${label}</button></footer>`,
       showDialog(title, body, submit) {
         editor.setAttribute('aria-label', title);

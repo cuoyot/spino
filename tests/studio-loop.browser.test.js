@@ -175,5 +175,35 @@ test('Studio loops bars across a page turn and remembers only the tempo actually
   await click('.pdf-study-sheet[open] [data-loop-block=coda]');
   await wait(`${query('.pulse-panel p')}.textContent.includes('Revisa') && ${play}.disabled`);
   assert.deepEqual(await savedStudy(), after);
+
+  await t.test('a new phrase in the PDF editor follows its section and keeps manual bars when linking', async () => {
+    await click('.pdf-study-tools button:last-child');
+    await click('.pdf-study-sheet[open] .pdf-study-add');
+    const form = query('.pdf-study-editor[open] form.studio-editor');
+    await wait(form);
+    const change = (name, value) => evaluate(`{
+      const field = ${form}.elements.namedItem('${name}');
+      field.value = '${value}';
+      field.dispatchEvent(new Event('change', { bubbles: true }));
+    }`);
+    const range = () => evaluate(`(() => {
+      const { parent, movement, start, end } = ${form}.elements;
+      return { section: parent.value, movement: movement.valueAsNumber,
+        bars: [start.valueAsNumber, end.valueAsNumber], limits: [start.min, start.max, end.min, end.max] };
+    })()`);
+    await change('kind', 'phrase');
+    assert.deepEqual(await range(), { section: 'coda', movement: 1, bars: [11, 15], limits: ['11','15','11','15'] });
+    await change('parent', 'opening');
+    assert.deepEqual(await range(), { section: 'opening', movement: 1, bars: [8, 9], limits: ['8','9','8','9'] });
+    await change('start', 9);
+    await change('link', 'ending');
+    assert.deepEqual((await range()).bars, [9, 9]);
+    await change('parent', 'ending');
+    assert.deepEqual(await range(), { section: 'ending', movement: 1, bars: [10, 10], limits: ['10','10','10','10'] });
+    await change('kind', 'passage');
+    assert.deepEqual((await range()).limits, ['0','9999','0','9999']);
+    await click('.pdf-study-editor[open] footer button[type=button]');
+    assert.deepEqual(await savedStudy(), after);
+  });
   assert.deepEqual(errors, []);
 });

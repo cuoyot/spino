@@ -37,7 +37,7 @@ test('editing a name or note retains the latest loop tempo even if saved after o
   const map = documentWith({...a,lastTempo:80}, phrase);
   const current = changeBlock(map, {...a,lastTempo:92});
   let submit, edited;
-  const elements = {kind:{value:'section'}, parent:{closest:()=>({})}, link:{}, relation:{}};
+  const elements = {kind:{value:'section'}, parent:{closest:()=>({})}, movement:{}, start:{}, end:{}, link:{}, relation:{}};
   blockEditor({
     map, original:map.blocks[0], t:entryCopy(), esc:String, formEnd:()=>'',
     showDialog(title, body, save) { submit = save; },

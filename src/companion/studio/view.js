@@ -298,7 +298,7 @@ export async function mount(root, options) {
           root.querySelector('.st-compare-head, .st-info').scrollIntoView({block:'nearest'});
           break;
         case 'add': case 'edit': case 'phrase':
-          blockEditor({...options,t,map,commit,original:study==='edit'?b:null,parent:study==='phrase'?b:null});
+          blockEditor({...options,t,map,commit,original:study==='edit'?b:null,parent:study==='phrase'?b:null,selected:b});
           break;
         case 'remove':
           showDialog(t.remove,`<form><p>${reference(b)}</p>${formEnd(t.remove)}</form>`,async()=>{

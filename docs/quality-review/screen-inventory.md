@@ -1,3 +1,5 @@
+2026-12-28 · SCORE-01 / PRACTICE-05 · Reopened Studio and the PDF study editor for [section-bound phrase defaults](captures/session/2026-12-28-phrase-defaults-01/README.md). Responsive browser checks cover both orientations on phone and tablet.
+
 2026-12-28 · SCORE-01 / PRACTICE-05 · Reopened the shared PDF toolbar, Studio details and the in-score study menu. [PDF defaults](captures/session/2026-12-28-pdf-tempo-02/README.md) and [Studio loops](captures/session/2026-12-28-studio-loop-01/README.md) have responsive evidence for phones and tablets in both orientations. Drive checks use a synthetic service.
 
 2026-12-28 · PRACTICE-02/04 · [Playable reading signs](captures/reading/2026-12-28-playable-signs-02/README.md). Reopens the 21 December book, MIDI timing and settings evidence for the shared course, score, guide, player, result and session return. The browser review covers exercises for 13 signs, two hand preparations, repeated visits, tempo and turns with delayed frames. Physical MIDI remains open.

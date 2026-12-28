@@ -1,0 +1,65 @@
+TAP version 13
+# Subtest: one catalogue work keeps its MusicXML and framed PDF across format switches and reloads
+ok 1 - one catalogue work keeps its MusicXML and framed PDF across format switches and reloads
+  ---
+  duration_ms: 4374.033917
+  type: 'test'
+  ...
+# Subtest: PDF bar detection is shared when Studio opens first
+ok 2 - PDF bar detection is shared when Studio opens first
+  ---
+  duration_ms: 2137.648583
+  type: 'test'
+  ...
+# Subtest: PDF bar detection is shared when metronome opens first
+ok 3 - PDF bar detection is shared when metronome opens first
+  ---
+  duration_ms: 1697.952625
+  type: 'test'
+  ...
+# Subtest: Drive shows both versions of a Studio map and syncs subsequent edits without another notebook change
+ok 4 - Drive shows both versions of a Studio map and syncs subsequent edits without another notebook change
+  ---
+  duration_ms: 3938.963
+  type: 'test'
+  ...
+# Subtest: Android share opens the matching Studio review and only saves selected changes
+ok 5 - Android share opens the matching Studio review and only saves selected changes
+  ---
+  duration_ms: 1346.269209
+  type: 'test'
+  ...
+# Subtest: Studio loops bars across a page turn and remembers only the tempo actually practised
+    # Subtest: a new phrase in the PDF editor follows its section and keeps manual bars when linking
+    ok 1 - a new phrase in the PDF editor follows its section and keeps manual bars when linking
+      ---
+      duration_ms: 19.438542
+      type: 'test'
+      ...
+    1..1
+ok 6 - Studio loops bars across a page turn and remembers only the tempo actually practised
+  ---
+  duration_ms: 8814.259
+  type: 'test'
+  ...
+# Subtest: existing Studio maps follow notebook exports, sync and restores in IndexedDB
+ok 7 - existing Studio maps follow notebook exports, sync and restores in IndexedDB
+  ---
+  duration_ms: 412.984208
+  type: 'test'
+  ...
+# Subtest: Studio saves maps offline without modifying notebook data
+ok 8 - Studio saves maps offline without modifying notebook data
+  ---
+  duration_ms: 2685.477084
+  type: 'test'
+  ...
+1..8
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15048.102917

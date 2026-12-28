@@ -1,0 +1,51 @@
+{
+  "revision": 1,
+  "map": {
+    "format": "spino-studio-map",
+    "version": 1,
+    "blocks": [
+      {
+        "id": "a",
+        "name": "Sección A",
+        "kind": "section",
+        "start": 1,
+        "end": 58,
+        "movement": 1,
+        "parent": "",
+        "cue": "",
+        "note": "",
+        "link": "",
+        "relation": "",
+        "lastTempo": 120
+      },
+      {
+        "id": "opening",
+        "name": "Sección B",
+        "kind": "section",
+        "start": 59,
+        "end": 81,
+        "movement": 1,
+        "parent": "",
+        "cue": "",
+        "note": "",
+        "link": "",
+        "relation": "",
+        "lastTempo": 120
+      },
+      {
+        "id": "c",
+        "name": "Sección C",
+        "kind": "section",
+        "start": 82,
+        "end": 105,
+        "movement": 1,
+        "parent": "",
+        "cue": "",
+        "note": "",
+        "link": "",
+        "relation": "",
+        "lastTempo": 120
+      }
+    ]
+  }
+}
