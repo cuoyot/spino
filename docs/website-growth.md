@@ -56,6 +56,21 @@ Use the [reading exercise](https://spinoapp.com/en/piano-sight-reading/) as the 
 
 ## Read the results
 
+### Personal LinkedIn post, 28 December 2026
+
+Compare the [post](https://www.linkedin.com/feed/update/urn:li:activity:7543315365435617280/) totals with the **Event count** for each name in the SPino GA4 Events report. Filter event names by `linkedin_`. Count arrivals separately even when both links open in one session.
+
+| Destination | GA4 event | Manual ad content |
+| --- | --- | --- |
+| [English home page](https://spinoapp.com/en/?utm_source=linkedin&utm_medium=social&utm_campaign=spino_social&utm_content=personal_20261228_web) | `linkedin_web` | `personal_20261228_web` |
+| [GitHub via SPino](https://spinoapp.com/go/github/?utm_source=linkedin&utm_medium=social&utm_campaign=spino_social&utm_content=personal_20261228_github) | `linkedin_github` | `personal_20261228_github` |
+
+Both use `linkedin / social` and campaign `spino_social`. GA4 counts visits after analytics consent. Reloads and history navigation skip the named events. The GitHub event records arrival at the redirect page. It cannot confirm that GitHub loaded. The page opens the fixed repository even with cookies declined, no response, a blocked tag or JavaScript disabled. The redirect skips the usual page view.
+
+The counts start with the tagged links. People can share the same URLs elsewhere. LinkedIn counts repeat clicks and GA4 can miss visits, so the totals may differ. Store clicks and installs remain separate.
+
+### Search and store reports
+
 **Website discovery.** In [Search Console](https://search.google.com/search-console), open Performance → Search results. Filter by exact page and compare impressions, clicks and click-through rate. Look at the queries for that page, separating searches for SPino from searches for the task. [Google omits some queries](https://support.google.com/webmasters/answer/17011259?hl=en), so filtered totals can differ. These figures describe Google Search traffic to the website. Play Store search has its own report. If a page has no impressions, check [URL Inspection and crawling](https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl) before changing its copy.
 
 **Store attribution.** The website’s [store links](../scripts/site/store-links.mjs) use the same campaign name in Google Play’s `utm_campaign` and Apple’s `ct`. Play also receives `utm_source=spinoapp.com` and `utm_medium=referral`.

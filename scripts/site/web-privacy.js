@@ -24,6 +24,10 @@
   let active = false;
   const disabled = 'ga-disable-'+id;
   const adsOff = {ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'};
+  const repositoryPage = location.pathname === '/go/github/';
+  function openRepository(){
+    location.replace('https://github.com/cuoyot/spino');
+  }
   function tag(){ window.dataLayer.push(arguments); }
   function forget(){
     for(const entry of document.cookie.split(';')){
@@ -48,13 +52,18 @@
   function socialCampaign(search){
     const params=new URLSearchParams(search);
     const source=params.get('utm_source');
-    if(!['instagram','youtube'].includes(source) || params.get('utm_medium')!=='social' ||
+    if(!['instagram','youtube','linkedin'].includes(source) || params.get('utm_medium')!=='social' ||
         params.get('utm_campaign')!=='spino_social') return {};
+    const content=params.get('utm_content');
+    const campaign={campaign_source:source,campaign_medium:'social',campaign_name:'spino_social'};
+    if(source==='linkedin'){
+      const web=location.pathname==='/en/' && content==='personal_20261228_web';
+      const github=repositoryPage && content==='personal_20261228_github';
+      return web || github ? {...campaign,campaign_content:content} : {};
+    }
     const placements=source==='instagram'
       ? ['bio','reel_6_consejos','reel_que_es_spino']
       : ['channel','video_7_consejos','short_6_consejos','short_que_es_spino'];
-    const content=params.get('utm_content');
-    const campaign={campaign_source:source,campaign_medium:'social',campaign_name:'spino_social'};
     if(placements.includes(content)) campaign.campaign_content=content;
     return campaign;
   }
@@ -65,14 +74,33 @@
     window.dataLayer=window.dataLayer||[];
     tag('consent','default',{...adsOff,analytics_storage:'denied'});
     tag('consent','update',{...adsOff,analytics_storage:'granted'});
-    tag('js',new Date());
     const referrer=/^https?:/.test(document.referrer) ? new URL(document.referrer).origin : '';
-    tag('config',id,{
-      ...socialCampaign(location.search),
+    const campaign=socialCampaign(location.search);
+    // The Google tag can send its first hit at initialization. Apply the URL
+    // filter before 'js' and let the handoff event be the only hit on that route.
+    const settings={
+      ...campaign,
+      send_page_view:!repositoryPage,
       allow_google_signals:false,allow_ad_personalization_signals:false,
       cookie_expires:lifetime,cookie_update:false,cookie_domain:'spinoapp.com',cookie_flags:'SameSite=Lax;Secure',
       page_location:location.origin+location.pathname,page_referrer:referrer,
-    });
+    };
+    tag('set',settings);
+    tag('js',new Date());
+    tag('config',id,settings);
+    // Count each arrival even when both links open during a single Analytics session.
+    const navigation=window.performance?.getEntriesByType('navigation')[0];
+    if(campaign.campaign_source==='linkedin' && (!navigation || navigation.type==='navigate')){
+      const event={send_to:id};
+      if(repositoryPage){
+        event.event_callback=openRepository;
+        event.event_timeout=900;
+        setTimeout(openRepository,1200); // Keep the link working if the tag is blocked.
+      }
+      tag('event',repositoryPage?'linkedin_github':'linkedin_web',event);
+    }else if(repositoryPage){
+      openRepository();
+    }
     const loader=document.createElement('script');
     loader.async=true;
     loader.referrerPolicy='no-referrer';
@@ -93,6 +121,8 @@
     button:focus-visible,a:focus-visible{outline:3px solid #5395ff;outline-offset:3px}
     #manage{text-decoration:underline;text-underline-offset:3px;padding:8px 18px;font-size:14px;color:inherit}
     aside{position:fixed;z-index:2147483645;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));width:min(720px,calc(100% - 24px));max-height:calc(100dvh - 40px);overflow:auto;border-radius:20px;padding:22px 24px;color:#192437;background:#fff;border:1px solid #d5dce7;box-shadow:0 6px 40px #0e1e3c33;text-align:left}
+    :host([data-inline]) aside{position:static;transform:none;margin:auto;max-height:none}
+    :host([data-inline]) #manage[aria-expanded="true"]{display:none}
     h2{font:650 19px/1.25 system-ui;margin:0 0 8px;letter-spacing:-.4px}
     p{margin:0 0 14px}small{display:block;margin-bottom:12px}small:empty{display:none}
     nav{display:flex;align-items:center;gap:12px}
@@ -109,6 +139,7 @@
   </aside>`;
   const el=sel=>root.querySelector(sel);
   const panel=el('aside'), settings=el('#manage');
+  if(repositoryPage) host.setAttribute('data-inline','');
   settings.title=manage;
   el('h2').textContent=title;
   el('p').textContent=description;
@@ -129,6 +160,7 @@
     else {
       window[disabled]=true;
       forget();
+      if(repositoryPage) return openRepository();
       if(active) location.reload();
     }
   }
@@ -139,6 +171,7 @@
   document.body.append(host);
   show(allowed===null && !location.pathname.endsWith('/privacy/'));
   if(allowed) start(); else forget();
+  if(repositoryPage && allowed===false) openRepository();
   window.addEventListener('storage',e=>{if((e.key===preference||e.key===null)&&read()!==allowed)location.reload();});
   window.addEventListener('pageshow',e=>{if(e.persisted && read()!==allowed)location.reload();});
 })();

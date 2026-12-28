@@ -162,6 +162,8 @@ const policy = (await readFile('docs/play-store/privacy-policy.html', 'utf8'))
   .replace('<head>', '<head>\n<link rel="icon" href="../img/icon-64.png">');
 await mkdir(join(OUT, 'privacy'), { recursive: true });
 await writeFile(join(OUT, 'privacy', 'index.html'), enhanceStaticPage(policy, {path:'/privacy/',lang:'en'}));
+await mkdir(join(OUT, 'go', 'github'), { recursive: true });
+await copyFile('scripts/site/github.html', join(OUT, 'go', 'github', 'index.html'));
 await writeFile(join(OUT, '_headers'), `/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
