@@ -1,0 +1,15 @@
+<es-ES>
+En Técnica, Lectura y calentamientos, cada pulso se ilumina en naranja al ritmo del metrónomo. Los rectángulos sustituyen a la línea roja y dejan las notas a la vista. Sin tempo, el indicador espera a que aciertes. También hemos separado las digitaciones de Hanon para que se lean mejor.
+</es-ES>
+<en-US>
+In Technique, Reading and warm-ups, each beat lights up in orange in time with the metronome. Rectangles replace the red line and keep the notes in view. In self-paced practice, the highlight waits for the correct answer. Hanon finger numbers now have more space between lines.
+</en-US>
+<ca>
+A Tècnica, Lectura i escalfaments, cada pulsació s’il·lumina en taronja al ritme del metrònom. Els rectangles substitueixen la línia vermella i deixen les notes a la vista. Sense tempo, l’indicador espera que l’encertis. També hem separat les digitacions de Hanon perquè es llegeixin millor.
+</ca>
+<de-DE>
+Bei Technikübungen, beim Blattspiel und beim Aufwärmen leuchtet jeder Schlag im Takt des Metronoms orange auf. Rechtecke ersetzen die rote Linie und lassen die Noten frei. Beim Üben ohne Tempo wartet die Markierung auf die richtige Antwort. Die Fingersätze in den Hanon-Übungen haben jetzt mehr Platz.
+</de-DE>
+<hu-HU>
+A technikai gyakorlatok, a lapról olvasás és a bemelegítés során minden ütés narancssárgán világít a metronóm ütemében. A piros vonalat téglalapok váltják fel, így a kottát könnyebb követni. Tempó nélkül a jelzés megvárja a helyes választ. A Hanon-gyakorlatok ujjrendjei között több hely marad.
+</hu-HU>
