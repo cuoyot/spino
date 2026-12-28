@@ -1,0 +1,15 @@
+<es-ES>
+El metrónomo usa el tempo del PDF cuando lo detecta y sincroniza tus cambios. En Estudio, toca una sección o frase para repetirla a tu último tempo. Entre vueltas tienes 10 segundos de descanso. Ajusta la duración o toca la cuenta atrás para pasar a los cuatro pulsos de entrada.
+</es-ES>
+<en-US>
+The metronome uses the tempo it finds in your PDF and syncs your changes. In Studio, tap a section or phrase to loop it at your last practice tempo. Rest for 10 seconds between repeats, change the duration or tap the countdown to start the four-beat count-in.
+</en-US>
+<ca>
+El metrònom fa servir el tempo que detecta al PDF i sincronitza els canvis. A Estudi, toca una secció o frase per repetir-la al darrer tempo practicat. Entre repeticions tens 10 segons de descans. Ajusta’n la durada o toca el compte enrere per passar a les quatre pulsacions d’entrada.
+</ca>
+<de-DE>
+Das Metronom übernimmt das erkannte Tempo aus der PDF und synchronisiert deine Änderungen. Tippe im Studio auf einen Abschnitt oder eine Phrase, um im letzten Übetempo zu wiederholen. Die Pause dauert 10 Sekunden. Ändere die Dauer oder tippe auf den Countdown, um vier Schläge einzuzählen.
+</de-DE>
+<hu-HU>
+A metronóm átveszi a PDF-ben felismert tempót, és szinkronizálja a módosításaidat. A Stúdióban egy szakaszra vagy frázisra koppintva a legutóbbi gyakorlási tempóban ismételhetsz. Az ismétlések közti 10 másodperces szünet hosszát módosíthatod. A visszaszámlálóra koppintva indul a négyütéses beszámolás.
+</hu-HU>
