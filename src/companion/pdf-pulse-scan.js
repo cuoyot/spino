@@ -129,7 +129,9 @@ export function scanPulsePage(binary) {
       cuts: [measures[offset].left / width, ...measures.slice(offset).map(m => m.right / width)],
     });
   }
-  return { width: image.width, height: image.height, skew, measures, rows };
+  // Printed notes below the heading can confuse OCR on scanned editions.
+  const firstStaff = systems.length ? systems[0].staves[0].top / image.height : undefined;
+  return { width: image.width, height: image.height, skew, firstStaff, measures, rows };
 }
 
 export function scanPrintedPage({ width, height, data }) {

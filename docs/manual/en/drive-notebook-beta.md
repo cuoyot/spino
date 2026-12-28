@@ -14,9 +14,15 @@ Open Cloud synchronization, connect the **same Google account**, select the exis
 
 The overview says Connected to Google Drive when the notebook is connected, and shows its account and notebook name separately. Paused or error states remain visible. An account may be authorized while no notebook is selected; that is still shown as Not connected.
 
+## Sync the PDF metronome
+
+When you change the metronome tempo in a PDF, the next notebook sync shares that number with your other devices. Open the same score on an updated device to use it. The original PDF, annotations and repertoire target stay unchanged. Notebook backups also keep your chosen tempo.
+
 ## Sync Studio maps
 
 Update both devices and connect them to the same notebook. A saved Studio map travels with its repertoire work, including sections, phrases, passages, links, cues, notes, bar locations and manually marked starts. Existing maps join the next sync without a separate import. A matching title alone does not link two pieces.
+
+The last tempo you practiced in each Studio loop syncs with that block in the work’s Studio map. The PDF keeps its own tempo.
 
 If both devices edited a map, open **Review changes** and compare the two versions for that work. Your choice keeps one complete map, including the links between blocks. Edits to other works and independent changes such as a new tempo are preserved. To keep a separate file before resolving a conflict, open the work in **Studio** and choose **Save a copy**.
 

@@ -59,6 +59,8 @@ test('work form imports PDF and suggests editable metadata locally, including re
     const asset = await read('assets', state.works[0].assetId); assert.equal(asset.base64, await evaluate('window.scannedFixture'));
     await action('open-pdf'); await wait(`document.querySelector('.pdf-paper')?.getAttribute('aria-busy')==='false'`);
     assert.equal(await evaluate(`document.querySelector('.pdf-page-count').textContent`), '1 / 1');
+    await evaluate(`document.querySelector('[data-pulse=toggle]').click()`);
+    assert.equal(await evaluate(`document.querySelector('.pulse-tempo input').valueAsNumber`), 96);
     await evaluate(`document.querySelector('[data-pdf=close]').click()`);
     await action('edit-work'); assert.equal(await evaluate(`document.querySelector('#cp-dialog [name=score]')`), null);
     await evaluate(`document.querySelector('#cp-dialog form').requestSubmit()`); await wait(`!document.querySelector('#cp-dialog').open`);
@@ -91,6 +93,30 @@ test('work form imports PDF and suggests editable metadata locally, including re
     const after = await read('state', 'current'); assert.equal(after.works.length, 2);
     assert.ok(after.works.find(item => item.id === work.id).assetId);
     assert.equal(after.works.find(item => item.id === work.id).title, work.title);
+    await action('open-pdf');
+    await wait(`document.querySelector('.pdf-paper')?.getAttribute('aria-busy')==='false'`);
+    await evaluate(`document.querySelector('[data-pulse=toggle]').click()`);
+    await wait(`document.querySelector('.pulse-tempo input').valueAsNumber===96`);
+    await evaluate(`document.querySelector('[data-pdf=close]').click()`);
+    await wait(`!document.querySelector('.pdf-viewer')`);
+    const id = after.works.find(item => item.id === work.id).assetId;
+    assert.equal((await read('assets', id)).scoreView, undefined);
+
+    // Input while the scan is starting wins, even for two identical PDF files.
+    await action('open-pdf');
+    await wait(`document.querySelector('.pdf-paper')?.getAttribute('aria-busy')==='false'`);
+    await evaluate(`{
+      document.querySelector('[data-pulse=toggle]').click();
+      const input = document.querySelector('.pulse-tempo input');
+      input.value = '105';
+      input.dispatchEvent(new Event('input'));
+    }`);
+    await wait(`document.querySelector('.pdf-pulses .is-current')`);
+    assert.equal(await evaluate(`document.querySelector('.pulse-tempo input').valueAsNumber`), 105);
+    await evaluate(`document.querySelector('[data-pdf=close]').click()`);
+    await wait(`!document.querySelector('.pdf-viewer')`);
+    assert.equal((await read('assets', id)).scoreView.pulseTempo, 105);
+    assert.equal((await read('assets', state.works[0].assetId)).scoreView, undefined);
   });
   assert.deepEqual(errors, []);
 });

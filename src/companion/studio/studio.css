@@ -57,7 +57,10 @@
 #app-shell [data-studio] .st-group button.st-child { padding-left:32px; }
 #app-shell .st-child b { font-weight:500; }
 .st-child::before { content:''; width:10px; height:10px; flex:none; border:solid var(--theme-muted); border-width:0 0 1.5px 1.5px; border-radius:0 0 0 3px; margin-bottom:5px; }
-#app-shell .st-open-pdf { width:100%; margin:0 0 12px; }
+.st-tempo { margin:0 0 12px; color:var(--theme-muted); font-size:14px; }
+.st-tempo b { margin-inline-start:4px; white-space:nowrap; color:var(--theme-text); font-variant-numeric:tabular-nums; }
+.st-score-actions { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+#app-shell .st-score-actions button { flex:1 1 auto; padding-inline:10px; }
 .st-locate { margin-top:14px; }
 .st-locate p:empty { display:none; }
 .st-locate p { line-height:1.45; margin:8px 0; }

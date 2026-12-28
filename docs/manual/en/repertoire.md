@@ -115,9 +115,11 @@ Title, Composer and Stage keep their quiet appearance with larger touch areas. S
 
 Open a PDF in reading mode and tap **Metronome** on the floating toolbar. SPino scans the pages on your device. Each rectangle represents a main beat. Look below a single staff or between the two staves of a piano score. The darker rectangles mark the start of each bar.
 
+SPino starts at the tempo it recognizes in the first-page heading, including a marking read during import. If it cannot identify a single number between 30 and 240, it starts at 60. When you change the tempo, SPino remembers your choice for that PDF in both reading and practice. The work’s target tempo stays the same.
+
 The menu and toolbar show a note followed by **=** and the tempo. In the menu, type a number or tap **+** or **−**. Tap **Metronome** again or press **Escape** to close the menu and keep the beats visible. Drag the dotted handle to move the toolbar and its menu together. During practice, double-tap the handle to minimize or restore the toolbar while the metronome keeps playing.
 
-The note shows what counts as one beat. In 3/8, a tempo of 138 means 138 eighth notes per minute. Changing the meter updates the note and keeps the number.
+The note shows what counts as one beat. In 3/8, a tempo of 136 means 136 eighth notes per minute. Changing the meter updates the note and keeps the number.
 
 Tap a rectangle and tap **Play** to start there. To start from the first playable beat of the PDF, hold **Play** for just over half a second. You can release it when the countdown appears.
 
@@ -128,6 +130,16 @@ The orange highlight moves with each main beat. **Clicks per beat** subdivides t
 Keep **All bars** on **Auto** for time changes. The beat is a quarter note in 2/4, 3/4 and 4/4, an eighth note in 2/8, 3/8 and 4/8, and a half note in 2/2 and 3/2. Count dotted quarter notes in 6/8 (two beats), 9/8 (three) and 12/8 (four). If the opening meter is unreadable, the guide starts with an estimated 4/4. The guide can misread pickups, dense music, missing barlines and uneven scans.
 
 To correct one measure, stop the metronome, tap its rectangle and open **Adjust bar**. Set the meter first, then select a beat and use the arrows to move its start. The correction stays with that PDF in your notebook. **Reset bar** removes the local correction. Neither action changes the original PDF or your annotations. **Hide beats** removes the overlay from the screen.
+
+### Practice a Studio block in a loop
+
+Select a section, phrase or passage in **Studio** and choose **Loop block**. During PDF practice you can also open the Studio menu on the score and choose **Loop block** on the block’s card.
+
+Set the tempo and tap **Play**. After four clicks, the guide follows the selected bars across page turns. It returns to the start of the block without a new count. Inside the block it visits each printed bar once per pass, including both endings. To return to the whole score and its tempo, open the metronome and choose **Exit loop**.
+
+The first time, the loop uses the PDF tempo. After you play, **Last practice tempo** appears in the block details and becomes the starting tempo for that block. Changing the number while stopped or cancelling the count leaves the previous practice tempo in place.
+
+If the guide cannot find the whole block, check the bar numbers and the block’s location in **Studio**. Play stays unavailable for an incomplete range.
 
 ### Keep a Studio map with its work
 

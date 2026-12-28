@@ -94,6 +94,15 @@ test('Studio survives incremental Drive sync both ways, including clearing the l
   expected[0].studioMap.blocks[0].note = 'Relax the wrist';
   for (const d of [a, b]) assert.deepEqual(d.book.data.works, expected);
 
+  for (const [writer, reader, tempo] of [[a, b, 106], [b, a, 114]]) {
+    writer.edit(work => { work.studioMap.blocks[0].lastTempo = tempo; });
+    await writer.sync();
+    await reader.sync();
+    expected[0].studioMap.blocks[0].lastTempo = tempo;
+    assert.deepEqual(reader.book.data.works, expected);
+    assert.deepEqual(reader.book.assets, original);
+  }
+
   a.edit(work => { work.studioMap = emptyMap(); });
   await a.sync();
   await b.sync();
@@ -110,6 +119,7 @@ test('Studio survives incremental Drive sync both ways, including clearing the l
 
 test('Studio edits change the daily backup fingerprint and survive organized JSON and complete ZIP round trips', async () => {
   const book = await notebook();
+  book.data.works[0].studioMap.blocks[0].lastTempo = 140;
   const rows = book.data.works[0].studioMap.score.systems;
   rows.push({ ...rows[0], page: 2, start: 1, cuts: [.1, .3, .7, .9], alternates: [0, 2] });
   const text = JSON.stringify(book);

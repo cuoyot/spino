@@ -292,6 +292,10 @@ test('one catalogue work keeps its MusicXML and framed PDF across format switche
   await show('#prepare-form');
   await evaluate(`document.querySelector('#prepare-form').requestSubmit()`);
   await pdfReady();
+  await click('.pdf-study-tools button:last-child');
+  await show('.pdf-study-sheet[open] [data-loop-block]');
+  assert.equal(await evaluate("document.querySelector('.pdf-study-sheet article h3').textContent"), 'Opening');
+  await click('.pdf-study-sheet header button[aria-label]');
   await click('[data-pdf=tools]');
   await click('[data-pdf=view]');
   const session = await read('state','current','.active');
@@ -303,6 +307,7 @@ test('one catalogue work keeps its MusicXML and framed PDF across format switche
   await layouts('practice-xml');
   await click('[data-open-format=pdf]');
   await pdfReady();
+  await show('.pdf-study-tools button:last-child');
   assert.equal(await evaluate("document.querySelector('.score-timer').dataset.running"), 'false');
   const resumed = await read('state','current','.active');
   assert.equal(resumed.blocks[0].workId, work.id);

@@ -29,6 +29,31 @@ test('incremental notebook preserves stable IDs, PDF bytes and annotations, with
  assert.deepEqual(await device(server,{account:'another-owner'}).adapter.list(),[]);
 });
 
+test('PDF tempo changes sync both ways without replacing the score or changing the repertoire BPM', async () => {
+  const server = syntheticNotebookDrive(), { a, b } = await pair(server);
+  const original = fixture(), start = server.requests.length;
+  const view = { version: 1, portrait: { zoom: 2, centerX: .5, centerY: .4 },
+    pulseEdits: [{ page: 1, bar: 0, meter: '3/8' }], pulseTempo: 140 };
+  const first = await a.adapter.readLinked(), fromA = JSON.parse(first.text);
+  fromA.assets[0].scoreView = view;
+  await a.adapter.write({ text: JSON.stringify(fromA), expectedHash: first.hash });
+  const second = await b.adapter.readLinked(), fromB = JSON.parse(second.text);
+  assert.deepEqual(fromB.assets[0], { ...original.assets[0], scoreView: view });
+  fromB.assets[0].scoreView.pulseTempo = 90;
+  await b.adapter.write({ text: JSON.stringify(fromB), expectedHash: second.hash });
+  const received = await load(a.restart());
+  assert.deepEqual(received.assets, fromB.assets);
+  assert.deepEqual(received.data.works, original.data.works);
+  const { reader, result } = await joinFast(server);
+  const [deferred] = JSON.parse(result.text).assets;
+  assert.equal(deferred.base64, undefined);
+  assert.deepEqual(deferred.scoreView, fromB.assets[0].scoreView);
+  const downloaded = await reader.adapter.downloadAsset(deferred.id);
+  assert.deepEqual(downloaded.scoreView, deferred.scoreView);
+  assert.equal(downloaded.base64, original.assets[0].base64);
+  assert.ok(!server.requests.slice(start).some(r => r.method === 'POST' && r.text?.includes('score-bytes')));
+});
+
 test('unchanged warm and restarted polls transfer only the changes cursor and never objects or uploads',async()=>{
  const server=syntheticNotebookDrive(),a=device(server);await a.adapter.create({text:JSON.stringify(fixture())});await a.adapter.readLinked();
  const start=server.requests.length;for(let n=0;n<5;n++)await a.adapter.readLinked();await a.restart().readLinked();

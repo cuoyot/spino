@@ -52,7 +52,11 @@ export async function mount(root, options) {
   function details(b) {
     return `<div class="st-caption">${movement(b)}${t[b.kind]} · ${t.bars} ${bars(b)}</div>
       <h3>${esc(b.name)}</h3>
-      ${options.openStudy ? btn('pdf',icon('reading') + t.viewStudy,'primary st-open-pdf',`data-id="${b.id}"`) : ''}
+      ${b.lastTempo ? `<div class="st-tempo">${t.lastTempo} <b>${b.lastTempo} BPM</b></div>` : ''}
+      ${options.openStudy ? `<div class="st-score-actions" role="group" aria-label="${reference(b)}">
+        ${btn('pdf',icon('reading') + t.viewStudy,'primary st-open-pdf',`data-id="${b.id}"`)}
+        ${btn('loop',icon('loop') + t.loopBlock,'',`data-id="${b.id}"`)}
+      </div>` : ''}
       ${score.markup(map,b)}
       ${b.cue ? `<section class="st-cue"><strong>${pin}${t.cue}</strong><p>${esc(b.cue)}</p></section>` : ''}
       ${b.note ? `<section class="st-note"><strong>${t.note}</strong><p>${esc(b.note)}</p></section>` : ''}
@@ -227,13 +231,13 @@ export async function mount(root, options) {
           break;
         }
         case 'back': back(); break;
-        case 'pdf':
+        case 'pdf': case 'loop':
           if (find(id)) {
             locating = false;
             remembered.set(work.id,id);
             control.disabled = true;
             control.setAttribute('aria-busy','true');
-            try { await options.openStudy(id); }
+            try { await options.openStudy(id, study === 'loop'); }
             finally {
               control.disabled = false;
               control.removeAttribute('aria-busy');

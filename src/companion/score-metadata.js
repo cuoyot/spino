@@ -13,23 +13,34 @@ const isName = text => {
     && parts.every(part => /^(?:\p{Lu}[\p{L}.'’\-]*|de|del|da|di|van|von|der|la|le)$/u.test(part));
 };
 
-export function suggestTempo(lines) {
+// Repertoire targets stop at 160. The PDF metronome can play faster markings.
+export function suggestTempo(lines, maxBpm = 160) {
   for (const line of [...lines].sort((a, b) => a.y - b.y)) {
     if (line.confidence != null && line.confidence < 60) continue;
     const text = clean(line.text);
     // OCR may read a musical stem as J/d/q or 1/I/l. Keep the mark for visual review.
-    const match = text.match(/(?:[♩♪♫𝅘𝅥𝅘𝅥𝅮𝅗𝅥𝅘𝅥𝅯𝅝qdhJ][.·]?\s*=\s*|^=\s*|\b(?:tempo|bpm|m\.\s*m\.)\s*[:=]?\s*)(\d{2,3})(?:\s*[-–—]\s*(\d{2,3}))?(?!\d)/iu)
-      || text.match(/\b(\d{2,3})(?:\s*[-–—]\s*(\d{2,3}))?\s*bpm\b/i)
-      || (line.confidence != null && text.match(/^[1Il][.·]?\s*=\s*(\d{2,3})(?:\s*[-–—]\s*(\d{2,3}))?\s*$/));
+    // Engravers also use private font codes, or draw the note outside the text layer.
+    const match = text.match(/(?:(?:[♩♪♫𝅘𝅥𝅘𝅥𝅮𝅗𝅥𝅘𝅥𝅯𝅝\ue000-\uf8ff]|\b[qdehJ])\s*[.·]?\s*=\s*|(?:^|\()\s*=\s*|\b(?:tempo|bpm|m\.\s*m\.)\s*[:=]?\s*)(\d{2,3})(?:\s*[-–—]\s*(\d{2,3}))?(?!\d|[.,]\d)/iu)
+      || text.match(/(?:^|[^\w.,])(\d{2,3})(?:\s*[-–—]\s*(\d{2,3}))?\s*bpm\b/i)
+      // An eighth-note flag can look like a closing parenthesis in a scan.
+      || ((line.confidence != null || line.imported) && text.match(/(?:^|\()\s*[1IlJqdeh][.·]?\s*\)?\s*=\s*(\d{2,3})(?:\s*[-–—]\s*(\d{2,3}))?\s*\)?$/i));
     if (!match) continue;
     const first = Number(match[1]), last = match[2] ? Number(match[2]) : first;
     if (first < 20 || first > 400 || last < first || last > 400) continue;
-    return { bpm: first === last && first >= 30 && first <= 160 ? first : null, tempoMark: text.slice(0, 120) };
+    return { bpm: first === last && first >= 30 && first <= maxBpm ? first : null, tempoMark: text.slice(0, 120) };
   }
   const verbal = [...lines].sort((a, b) => a.y - b.y).find(line => line.y >= .12 && line.y < .42
     && (line.confidence == null || line.confidence >= 60)
     && /^(?:allegro|allegretto|andante|andantino|adagio|adagietto|moderato|presto|prestissimo|largo|larghetto|lento|vivace|grave|tempo (?:di|giusto|primo))\b/i.test(clean(line.text)));
   return { bpm: null, tempoMark: verbal ? clean(verbal.text).slice(0, 120) : '' };
+}
+
+export function pdfHeaderLines(items, viewport) {
+  return groupHeaderLines(items.filter(item => item.str).map(item => {
+    const [x, y] = viewport.convertToViewportPoint(item.transform[4], item.transform[5]);
+    const height = Math.hypot(item.transform[2], item.transform[3]);
+    return { text: item.str, x: x / viewport.width, y: (y - height) / viewport.height, w: item.width / viewport.width, h: height / viewport.height };
+  }));
 }
 
 export function groupHeaderLines(boxes) {

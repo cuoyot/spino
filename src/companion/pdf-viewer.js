@@ -26,9 +26,9 @@ const element = (name, attributes = {}) => {
   for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
   return node;
 };
-export async function openScore({ asset, title, formats, loadStudy, studyBlockId, save, saveView = async () => {}, session, onClose = () => {} }) {
+export async function openScore({ asset, title, tempoMark, formats, loadStudy, studyBlockId, loopStudy, save, saveView = async () => {}, session, onClose = () => {} }) {
   let annotations = validateAnnotations(asset.annotations);
-  let views = validateScoreView(asset.scoreView), viewSaving = null;
+  let views = validateScoreView(asset.scoreView), viewSaving = null, tempoSaving = null;
   let pdf, page = 1, pageWidth = 595, pageHeight = 842, fit = 1, zoom = 1, tool = 'read', color = MARK_COLORS[0];
   let rendering = null, renderVersion = 0, ready = false, closed = false, closing = false, resizeTimer, textEdit;
   let draft = null, gesture = null, pinch = null, dirty = false, saving = null, editVersion = 0;
@@ -89,7 +89,8 @@ export async function openScore({ asset, title, formats, loadStudy, studyBlockId
   const pageSections = p => sortSections(sections.filter(section => section.page === p));
   // Studio needs the entire page, including bars outside saved practice crops.
   // Keep the crops in views so that editing and ordinary practice still use them.
-  const useSections = () => !studyBlockId && orientation === 'landscape' && !splitting;
+  let loopingBlock = false;
+  const useSections = () => !studyBlockId && !loopingBlock && orientation === 'landscape' && !splitting;
   const activeSection = () => useSections() ? pageSections(page)[sectionIndex] || null : null;
   // Reading positions in order: each section of a split page, or the whole page otherwise.
   function frames() {
@@ -105,23 +106,19 @@ export async function openScore({ asset, title, formats, loadStudy, studyBlockId
   const pulses = pdfPulses({
     modal, paper, getPDF: () => pdf,
     getHash: () => scoreHash ??= digest(Uint8Array.from(atob(asset.base64), c => c.charCodeAt(0))),
-    edits: views.pulseEdits,
-    async saveEdits(pulseEdits) {
-      if (viewSaving) return false;
-      const saving = (async () => {
-        try {
-          const next = validateScoreView({ ...views, pulseEdits });
-          await saveView(next);
-          views = next;
-          return true;
-        } catch { return false; }
-      })();
-      viewSaving = saving; controls();
-      try { return await saving; } finally { viewSaving = null; controls(); }
-    },
+    edits: views.pulseEdits, savedTempo: views.pulseTempo, tempoMark, savePulses: saveViewChange,
     current: () => ({ page, section: activeSection() }),
     frames: () => frames().map(([p, i]) => ({ page: p, index: i,
       section: useSections() ? pageSections(p)[i] : null })),
+    setBlockMode(active) {
+      if (active) expandWidget?.();
+      const section = activeSection();
+      loopingBlock = active;
+      if (section !== activeSection()) {
+        sectionIndex = 0;
+        void renderPage(fittedFrame());
+      }
+    },
     navigate(target, focus) {
       const frame = { ...captureFrame() };
       if (focus) {
@@ -179,7 +176,7 @@ export async function openScore({ asset, title, formats, loadStudy, studyBlockId
         ? ui('Turn your device sideways to read one section at a time.', 'Gira el dispositivo para leer por tramos en horizontal.') : '';
     $('[data-pdf=reset-view]').disabled = !ready || !!viewSaving;
     modal.dataset.running = String(running());
-    pulses.sync(ready, editing(), !!viewSaving);
+    pulses.sync(ready, editing(), !!viewSaving && viewSaving !== tempoSaving);
     $('[data-pdf=close]').hidden = !!session && (running() || editing()); $('[data-pdf=tools]').hidden = editing();
     $('[data-pdf=finish]')?.toggleAttribute('hidden', false);
     $('.pdf-panel').hidden = running() || !expanded;
@@ -317,16 +314,36 @@ export async function openScore({ asset, title, formats, loadStudy, studyBlockId
     }
     sectionLayer.replaceChildren(...nodes);
   }
-  async function saveSections(next) {
-    const view = validateScoreView({ ...views, sections: next }), previous = viewSaving;
-    views = view; sections = view.sections || []; paintSections(); controls();
+  // Merge against the last successful write. A tempo change can arrive while a
+  // correction or frame is still being saved, including just before closing.
+  async function saveViewChange(change) {
+    const previous = viewSaving;
     const saving = (async () => {
       await previous;
-      try { await saveView(view); $('.pdf-view-status').textContent = ui('Page parts saved.', 'Partes de la página guardadas.'); return true; }
-      catch { $('.pdf-view-status').textContent = ui('Could not save the page parts. Try again.', 'No se han podido guardar las partes. Vuelve a intentarlo.'); return false; }
+      try {
+        const next = validateScoreView({ ...views, ...change });
+        await saveView(next);
+        views = next;
+        return true;
+      } catch { return false; }
     })();
+    // A background tempo write must not interrupt Play or disable the bar controls.
+    if (change.pulseTempo != null && previous === tempoSaving) tempoSaving = saving;
     viewSaving = saving; controls();
-    try { return await saving; } finally { if (viewSaving === saving) viewSaving = null; controls(); }
+    try { return await saving; }
+    finally {
+      if (tempoSaving === saving) tempoSaving = null;
+      if (viewSaving === saving) viewSaving = null;
+      controls();
+    }
+  }
+  async function saveSections(next) {
+    sections = validateScoreView({ version: 1, sections: next }).sections || [];
+    paintSections();
+    const saved = await saveViewChange({ sections });
+    $('.pdf-view-status').textContent = saved ? ui('Page parts saved.', 'Partes de la página guardadas.')
+      : ui('Could not save the page parts. Try again.', 'No se han podido guardar las partes. Vuelve a intentarlo.');
+    return saved;
   }
   function addSection(d) {
     const x = Math.max(0, Math.min(d.x, d.x2)), y = Math.max(0, Math.min(d.y, d.y2));
@@ -467,7 +484,7 @@ export async function openScore({ asset, title, formats, loadStudy, studyBlockId
     if (event.key === 'ArrowLeft') dock.x -= 24; if (event.key === 'ArrowRight') dock.x += 24;
     clampWidget();
   });
-  if (session) enableScoreWidgetMinimize(widget, handle, clampWidget);
+  const expandWidget = session && enableScoreWidgetMinimize(widget, handle, clampWidget);
   const widgetResize = new ResizeObserver(clampWidget);
   widgetResize.observe(widget);
 
@@ -491,18 +508,12 @@ export async function openScore({ asset, title, formats, loadStudy, studyBlockId
 
   async function storeFrame(reset = false) {
     if (!ready || running() || viewSaving) return;
-    const next = validateScoreView({ ...views, [orientation]: reset ? fittedFrame() : captureFrame() });
     $('.pdf-view-status').textContent = ui('Saving frame…', 'Guardando encuadre…');
-    viewSaving = (async () => {
-      try {
-        await saveView(next); views = next;
-        if (reset) await renderPage(fittedFrame());
-        $('.pdf-view-status').textContent = ui(`Frame saved · ${orientation}.`, `Encuadre guardado · ${orientation === 'portrait' ? 'retrato' : 'apaisado'}.`);
-        return true;
-      } catch { $('.pdf-view-status').textContent = ui('Could not save the frame. Try again.', 'No se ha podido guardar el encuadre. Vuelve a intentarlo.'); return false; }
-    })();
-    controls();
-    try { await viewSaving; } finally { viewSaving = null; controls(); }
+    const saved = await saveViewChange({ [orientation]: reset ? fittedFrame() : captureFrame() });
+    if (saved && reset) await renderPage(fittedFrame());
+    $('.pdf-view-status').textContent = saved
+      ? ui(`Frame saved · ${orientation}.`, `Encuadre guardado · ${orientation === 'portrait' ? 'retrato' : 'apaisado'}.`)
+      : ui('Could not save the frame. Try again.', 'No se ha podido guardar el encuadre. Vuelve a intentarlo.');
   }
 
   function hitMark(x, y, textOnly = false) {
@@ -684,6 +695,8 @@ export async function openScore({ asset, title, formats, loadStudy, studyBlockId
     // Back during practice pauses first; leaving the score is a separate paused action.
     if (running()) { await session.toggle(); updateTimer(); if (!session.returnOnStop) return; }
     closing = true;
+    void pulses.flushTempo();
+    if (study) await study.flush();
     if (!finishText()) { closing = false; return; }
     if (dirty && !await persistMarks()) { closing = false; return; }
     if (viewSaving && !await viewSaving) { closing = false; return; }
@@ -829,11 +842,11 @@ export async function openScore({ asset, title, formats, loadStudy, studyBlockId
     // A soft keyboard can shorten the viewport without rotating the score.
     if (textEdit && viewport.clientWidth === textEdit.initialWidth) { textEdit.layout(); return; }
     const nextOrientation = currentOrientation();
-    const frame = nextOrientation !== orientation ? (!studyBlockId && views[nextOrientation]) || fittedFrame() : captureFrame();
+    const frame = nextOrientation !== orientation ? (!studyBlockId && !loopingBlock && views[nextOrientation]) || fittedFrame() : captureFrame();
     const switched = nextOrientation !== orientation;
     if (switched) sectionIndex = 0;
     orientation = nextOrientation;
-    if (switched && sections.length) pulses.changeFrame();
+    if (switched && !loopingBlock && sections.length) pulses.changeFrame();
     clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { clampWidget(); void renderPage(frame); }, 100);
   });
   observer.observe(viewport); controls(); updateTimer();
@@ -843,14 +856,14 @@ export async function openScore({ asset, title, formats, loadStudy, studyBlockId
   } catch (error) { if (!closed) state(readableError(error).message, true); }
   function goToStart(point) {
     if (!point || !pdf || closed || point.page > pdf.numPages) return;
-    pulses.changeFrame();
     page = point.page;
     sectionIndex = 0;
+    pulses.changeFrame();
     void renderPage({...fittedFrame(),centerX:point.x,centerY:point.y}).then(() => { if (!closed) showTurnZones(); });
   }
   if (loadStudy && !closed && pdf) {
     // The score remains usable if the optional local study cannot be read.
-    import('./studio/practice-links.js').then(({practiceLinks}) => practiceLinks(modal, paper, loadStudy, asset, studyBlockId, goToStart))
+    import('./studio/practice-links.js').then(({practiceLinks}) => practiceLinks(modal, paper, loadStudy, asset, studyBlockId, goToStart, pulses, loopStudy))
       .then(links => { if (!closed) { study = links; controls(); } })
       .catch(() => { if (!closed) state(ui('Study unavailable.', 'Estudio no disponible.')); });
   }

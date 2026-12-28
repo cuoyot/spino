@@ -1,0 +1,130 @@
+{
+  "data": {
+    "schemaVersion": 1,
+    "preferences": {
+      "name": "",
+      "context": "mobile",
+      "weeklyMinutes": 90,
+      "notificationsEnabled": false,
+      "practiceSuggestions": false,
+      "wifiOnly": true,
+      "theme": "system",
+      "language": "es"
+    },
+    "works": [
+      {
+        "id": "tempo-study",
+        "title": "Pulse study",
+        "composer": "",
+        "stage": "En estudio",
+        "notes": "",
+        "passage": "",
+        "bpm": 72,
+        "target": null,
+        "assetId": "tempo-pdf",
+        "onStand": true
+      }
+    ],
+    "downloads": [],
+    "downloadJobs": [],
+    "routines": [],
+    "plans": [],
+    "events": [],
+    "sessions": [],
+    "active": null,
+    "lastBackup": null
+  },
+  "generation": "tempo-review",
+  "snapshot": {
+    "revision": 1,
+    "map": {
+      "format": "spino-studio-map",
+      "version": 1,
+      "blocks": [
+        {
+          "id": "opening",
+          "name": "Page turn",
+          "kind": "section",
+          "start": 8,
+          "end": 9,
+          "movement": 1,
+          "parent": "",
+          "cue": "",
+          "note": "",
+          "link": "",
+          "relation": ""
+        },
+        {
+          "id": "ending",
+          "name": "Ending",
+          "kind": "section",
+          "start": 10,
+          "end": 10,
+          "movement": 1,
+          "parent": "",
+          "cue": "",
+          "note": "",
+          "link": "",
+          "relation": "",
+          "lastTempo": 90
+        },
+        {
+          "id": "coda",
+          "name": "Coda",
+          "kind": "section",
+          "start": 11,
+          "end": 15,
+          "movement": 1,
+          "parent": "",
+          "cue": "",
+          "note": "",
+          "link": "",
+          "relation": ""
+        }
+      ],
+      "score": {
+        "sha256": "0388060358d66f620f4809a70de9ce0150a3d6c8e2927f785631af4ea305a1bf",
+        "systems": [
+          {
+            "movement": 1,
+            "page": 1,
+            "start": 7,
+            "top": 0.77,
+            "bottom": 0.98,
+            "cuts": [
+              0.06666666666666667,
+              0.4633333333333333,
+              0.9333333333333333
+            ]
+          },
+          {
+            "movement": 1,
+            "page": 2,
+            "start": 9,
+            "top": 0.18,
+            "bottom": 0.32,
+            "cuts": [
+              0.06666666666666667,
+              0.4633333333333333,
+              0.9333333333333333
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "scoreView": {
+    "version": 1,
+    "pulseTempo": 140,
+    "sections": [
+      {
+        "id": "top",
+        "page": 1,
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 0.5
+      }
+    ]
+  }
+}

@@ -115,6 +115,7 @@ export function enableScoreWidgetMinimize(widget, handle, onResize = () => {}) {
   });
   handle.addEventListener('click', event => { if (event.detail === 0) { lastTap = null; toggle(); } });
   label();
+  return () => { if (widget.classList.contains('score-widget-minimized')) toggle(); };
 }
 
 function annotationTools() {

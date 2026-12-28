@@ -2,38 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
-import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { rhythmPDF } from './pdf-rhythm-fixture.js';
 import { openBrowser, disableWarmup } from './browser.js';
-
-// Original rhythm drill. Two different bar widths, then a single staff on page two.
-async function rhythmPDF() {
-  const doc = await PDFDocument.create();
-  const bold = await doc.embedFont(StandardFonts.TimesRomanBold);
-  for (const paired of [true, false]) {
-    const page = doc.addPage([600, 780]);
-    const line = (x, y, x2, y2, thickness = .9) => page.drawLine({ start: { x, y }, end: { x: x2, y: y2 }, thickness });
-    page.drawText('Pulse study', { x: 234, y: 697, size: 25, font: bold });
-    for (const y of [612, 460, 308, 156]) {
-      for (const top of paired ? [y, y - 86] : [y]) {
-        for (let i = 0; i < 5; i++) line(40, top - 8*i, 560, top - 8*i, .75);
-        if (paired && y === 612) {
-          for (const dy of [16,32]) page.drawText('4', { x: 60, y: top - dy, size: 23, font: bold });
-        }
-        for (const [left, step] of [[91, 23], [300, 33]]) {
-          for (let i = 0; i < 8; i++) {
-            const x = left + i * step;
-            page.drawEllipse({ x, y: top - 24, xScale: 5.2, yScale: 4 });
-            line(x+5, top - 24, x+5, top + 5);
-            if (!(i % 2)) line(x+5, top + 5, x+5+step, top + 5, 3.8);
-          }
-        }
-      }
-      for (const x of [40, 278, 560]) line(x, y, x, y - (paired ? 118 : 32), 1.2);
-    }
-  }
-  doc.addPage([600,780]);
-  return Buffer.from(await doc.save());
-}
 
 test('PDF pulses scan locally, follow the audio clock, loop a tapped bar and stop on pause', { timeout: 60000 }, async t => {
   const { send, evaluate, url, errors } = await openBrowser(t, { companion: true });
@@ -157,6 +127,7 @@ test('PDF pulses scan locally, follow the audio clock, loop a tapped bar and sto
   assert.equal(await evaluate('document.querySelectorAll(".pdf-pulses rect").length'),32);
   assert.equal(await evaluate(active+'.getAttribute("data-beat")'),'1');
   await checkTempo('quarter',60);
+  assert.equal(await evaluate('!!window.saved'),false);
   const first = await evaluate(active+'.y.baseVal.value / 10000');
   assert.ok(first > (780-612+32)/780 && first < (780-612+86)/780);
   for (const [w,h] of [[320,568],[390,844],[844,390],[768,1024],[1024,768]]) {
@@ -249,7 +220,7 @@ test('PDF pulses scan locally, follow the audio clock, loop a tapped bar and sto
   assert.equal(await evaluate('document.querySelectorAll(".pdf-pulses rect").length'),0);
   await evaluate('viewer.close()');
   assert.equal(await evaluate('window.writes'),0);
-  assert.equal(await evaluate('!!window.saved'),false);
+  assert.deepEqual(await evaluate('window.saved'), {version:1, pulseTempo:240});
   const reopen = async () => {
     await evaluate('(async()=>{await reopen()})()');
     await wait(ready);
@@ -261,7 +232,7 @@ test('PDF pulses scan locally, follow the audio clock, loop a tapped bar and sto
   await setPulse('[data-pulse=local-meter]','3/8');
   const count = 'document.querySelectorAll(".pdf-pulses rect").length';
   await wait(count+'===31');
-  await checkTempo('eighth',60);
+  await checkTempo('eighth',240);
   const before = await evaluate(active+'.x.baseVal.value');
   await click('[data-pulse=right]');
   await wait(active+'.x.baseVal.value > '+before);
@@ -276,7 +247,7 @@ test('PDF pulses scan locally, follow the audio clock, loop a tapped bar and sto
   await evaluate('viewer.close()');
   await reopen();
   assert.equal(await evaluate(count),31);
-  await checkTempo('eighth',60);
+  await checkTempo('eighth',240);
   await setPulse('.pulse-tempo input',240);
   await click('[data-pulse=toggle]');
   await tap('rect[data-bar="1"][data-beat="3"]');
@@ -299,7 +270,14 @@ test('PDF pulses scan locally, follow the audio clock, loop a tapped bar and sto
   assert.equal(await evaluate(active+'.x.baseVal.value'),before);
   assert.equal(await evaluate('!!saved.pulseEdits'),false);
   assert.equal(await evaluate('window.writes'),0);
+  await evaluate('window.noSpace=true');
+  await click('[data-pulse=slower]');
+  await wait('document.querySelector(".pulse-panel [role=status]").textContent.includes("guardar")');
+  assert.equal(await evaluate('saved.pulseTempo'),240);
+  await evaluate('window.noSpace=false');
+  await setPulse('.pulse-tempo input',138);
   await evaluate('viewer.close()');
+  assert.equal(await evaluate('saved.pulseTempo'),138);
 
   for (const mode of ['reader', 'record']) {
     await evaluate(`(async()=>{await reopen('${mode}')})()`);
@@ -361,7 +339,7 @@ test('PDF pulses scan locally, follow the audio clock, loop a tapped bar and sto
   assert.deepEqual(errors,[]);
 });
 
-test('a PDF imported in Repertoire reopens with its own beat edits after a reload', {timeout: 60000}, async t => {
+test('a PDF uses the printed tempo, then reopens with its own manual tempo and beat edits', {timeout: 60000}, async t => {
   const {send, evaluate, url, errors} = await openBrowser(t, {companion:true});
   const wait = async expression => {
     for (let i=0; i<200; i++) {
@@ -388,7 +366,22 @@ test('a PDF imported in Repertoire reopens with its own beat edits after a reloa
   const count = 'document.querySelectorAll(".pdf-pulses rect").length';
   await go();
   await click('[data-action=add-work], [data-action=new-work]');
-  const pdf = (await rhythmPDF()).toString('base64');
+  const source = await rhythmPDF(true), pdf = source.toString('base64');
+  const dir = process.env.PDF_TEMPO_CAPTURE;
+  if (dir) { await mkdir(dir, {recursive:true}); await writeFile(dir+'/study.pdf',source); }
+  const tempo = 'document.querySelector(".pulse-tempo input")';
+  const mark = 'document.querySelector("[data-pulse=toggle]").textContent.trim()';
+  async function check(value) {
+    assert.equal(await evaluate(tempo+'.valueAsNumber'),value);
+    assert.equal(await evaluate(mark),'='+value);
+    if (!dir) return;
+    for (const [width, height] of [[390,844],[844,390],[768,1024],[1024,768]]) {
+      await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
+      await delay(350);
+      await wait('document.querySelector(".pdf-paper[aria-busy=false]")');
+      await writeFile(dir+'/'+value+'-'+width+'x'+height+'.png', Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+    }
+  }
   await evaluate(`(() => {
     const input = document.querySelector('#cp-dialog [name=score]');
     const data = new DataTransfer();
@@ -397,16 +390,38 @@ test('a PDF imported in Repertoire reopens with its own beat edits after a reloa
     input.dispatchEvent(new Event('change'));
   })()`);
   await wait('document.querySelector("#cp-dialog [name=score]")?.validity.valid');
-  await evaluate('document.querySelector("#cp-dialog form").requestSubmit()');
+  // Simulate an existing import with no saved marking and an unrelated target.
+  await evaluate(`{
+    const form = document.querySelector('#cp-dialog form');
+    form.elements.tempoMark.value = '';
+    form.elements.bpm.value = '72';
+    form.requestSubmit();
+  }`);
   await open();
-  assert.equal(await evaluate(count),32);
+  await check(136);
+  assert.equal(await evaluate(tempo+'.dataset.unit'),'eighth');
+  assert.equal(await evaluate(count),24);
+  await evaluate(`{
+    const field = ${tempo};
+    field.focus();
+    field.value = '140';
+    field.dispatchEvent(new Event('input'));
+  }`);
+  assert.equal(await evaluate(mark),'=140');
+  await click('[data-pdf=close]');
+  await wait('!document.querySelector(".pdf-viewer")');
+  await go();
+  await click('[data-action=work-detail]');
+  await open();
+  await check(140);
+  assert.equal(await evaluate(tempo+'.dataset.unit'),'eighth');
   await click('.pulse-edit summary');
   await evaluate(`(() => {
     const input = document.querySelector('[data-pulse=local-meter]');
-    input.value = '2/4';
+    input.value = '2/8';
     input.dispatchEvent(new Event('change'));
   })()`);
-  await wait(count+'===30');
+  await wait(count+'===23');
   await click('[data-pulse=right]');
   await wait('!document.querySelector("[data-pulse=right]").disabled');
   const x = 'document.querySelector(".pdf-pulses .is-current").x.baseVal.value';
@@ -416,7 +431,16 @@ test('a PDF imported in Repertoire reopens with its own beat edits after a reloa
   await go();
   await click('[data-action=work-detail]');
   await open();
-  assert.equal(await evaluate(count),30);
+  assert.equal(await evaluate(count),23);
+  assert.equal(await evaluate(x),moved);
+  assert.equal(await evaluate(tempo+'.valueAsNumber'),140);
+  await click('[data-pulse=faster]');
+  await click('[data-pulse=faster]');
+  await click('[data-pulse=slower]');
+  await click('[data-pdf=close]');
+  await wait('!document.querySelector(".pdf-viewer")');
+  await open();
+  assert.equal(await evaluate(tempo+'.valueAsNumber'),141);
   assert.equal(await evaluate(x),moved);
   await click('[data-pdf=close]');
   assert.deepEqual(errors,[]);

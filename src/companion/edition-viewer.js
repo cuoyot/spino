@@ -7,7 +7,7 @@ import { digest } from './library.js';
 // practice block, return to a lesson or leave a second MIDI listener running.
 export async function openEditionScore({
   id, source, segment, session, store, resolveAsset, getLibrary, setLibrary,
-  onRendered, onClose, recording, title,
+  onRendered, onClose, recording, title, loadStudy,
 }) {
   const execution = () => getLibrary().executions[id];
   const initial = execution();
@@ -98,7 +98,7 @@ export async function openEditionScore({
     const shared = { asset, session, formats, onClose: finish };
     try {
       current = pdf ? await viewer.openScore({
-        ...shared, title,
+        ...shared, title, loadStudy,
         save: annotations => store.saveAnnotations(asset.id, annotations),
         saveView: view => store.saveScoreView(asset.id, view),
       }) : await viewer.openMusicScore({

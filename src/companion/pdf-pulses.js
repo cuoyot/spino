@@ -3,10 +3,12 @@ import { createPdfPulseClock } from './pdf-pulse-clock.js';
 import { createPulseHighlight } from './pdf-pulse-highlight.js';
 import { getAppLanguage, ui } from './locale.js';
 import { scoreIcon } from './score-controls.js';
+import { icon as appIcon } from './icons.js';
 import { readScorePages } from './pdf-bar-reader.js';
-import { pulseRoute, loopBar } from './pdf-pulse-route.js';
+import { pulseRoute, loopBar, loopStudyBlock } from './pdf-pulse-route.js';
 import { beatUnit, mapPulsePage, frameBeats, moveBeat } from './pdf-pulse-map.js';
-import { pulseMeters } from './score-view.js';
+import { pulseMeters, validPulseTempo } from './score-view.js';
+import { suggestTempo } from './score-metadata.js';
 import './pdf-pulses.css';
 
 const labels = {
@@ -53,7 +55,7 @@ const restartHint = {
   hu: 'Tartsd nyomva a ▶ gombot az elejétől való indításhoz.',
 };
 
-export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navigate, startTiming, edits = [], saveEdits }) {
+export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navigate, setBlockMode, startTiming, edits = [], savedTempo, tempoMark, savePulses }) {
   const [scanning, empty, failed, hint, repeat, meter, sound, clicks, hide, bar, assumed, unavailable] = labels[getAppLanguage()];
   const [all, edit, beatLabel, leftLabel, rightLabel, resetLabel, saveFailed] = correctionLabels[getAppLanguage()];
   const options = '<option value="">Auto</option>' + pulseMeters.map(m => '<option>' + m + '</option>').join('');
@@ -91,9 +93,10 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
   controls.innerHTML = `
     <div class="pulse-panel" id="pdf-pulse-panel" hidden>
       <div class="pulse-summary"><strong>${name}</strong><output></output></div>
+      <div class="pulse-block" hidden><div><strong></strong><span></span></div><button type="button" data-pulse="exit-block"></button></div>
       <div class="pulse-tempo">
         <button type="button" data-pulse="slower" aria-label="${ui('Slower','Más lento')}">−</button>
-        <label><span class="pulse-mark" aria-hidden="true"></span><input type="number" inputmode="numeric" min="30" max="240" value="60"></label>
+        <label><span class="pulse-mark" aria-hidden="true"></span><input type="number" inputmode="numeric" min="30" max="240"></label>
         <button type="button" data-pulse="faster" aria-label="${ui('Faster','Más rápido')}">+</button>
       </div>
       <div class="pulse-settings">
@@ -123,9 +126,18 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
   const compactMark = toggle.querySelector('.pulse-mark'), panelMark = panel.querySelector('.pulse-mark');
   const scans = [], pages = [];
   const editor = controls.querySelector('details');
+  const blockRow = controls.querySelector('.pulse-block');
   controls.addEventListener('keydown', event => event.stopPropagation());
   let saving = false;
-  let enabled = false, cancel, error = '', track, visible = [], selected, replay = false, activeRect, tempo = 60;
+  let enabled = false, cancel, error = '', track, visible = [], selected, replay = false, activeRect;
+  // A printed mark may come from OCR during import. The work's target is independent.
+  const imported = suggestTempo([{ text: tempoMark, imported: true }], 240).bpm;
+  let tempo = savedTempo ?? imported ?? 60;
+  let manual = savedTempo != null, tempoTimer, tempoError = false, tempoOCR;
+  let blockLoop;
+  const activeTempo = () => blockLoop?.tempo ?? tempo;
+  const playable = () => blockLoop ? !!blockLoop.queue.length : !!selected;
+  bpm.value = tempo;
 
   function dismiss() {
     if (panel.hidden) return false;
@@ -192,20 +204,24 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
       bpm.ariaLabel = ui('Tempo', 'Tempo') + ' · ' + label;
       panelMark.innerHTML = tempoNote(unit) + '=';
     }
-    const title = enabled ? name + ' · ' + label + ' = ' + tempo : name;
+    const title = enabled ? name + ' · ' + label + ' = ' + activeTempo() +
+      (blockLoop ? ' · ' + blockLoop.t.loopBlock + ' · ' + blockLoop.block.name : '') : name;
     if (toggle.title === title) return;
     toggle.title = toggle.ariaLabel = title;
     compactMark.hidden = !enabled;
-    compactMark.innerHTML = enabled ? tempoNote(unit) + '=' + tempo : '';
+    compactMark.innerHTML = enabled ? tempoNote(unit) + '=' + activeTempo() : '';
   }
   function update() {
     toggle.setAttribute('aria-expanded', String(!panel.hidden));
     updateTempoMark();
     play.hidden = !enabled;
-    play.disabled = !selected || saving;
+    play.disabled = !playable() || saving;
     updatePlay();
     if (!enabled) return;
-    status.textContent = error || (!pages[current().page - 1] ? scanning + ' ' + pages.length + ' / ' + getPDF().numPages : selected ? hint + ' ' + holdHint : empty);
+    const progress = scanning + ' ' + pages.length + ' / ' + getPDF().numPages;
+    const waiting = blockLoop && !playable() && (pages.length < getPDF().numPages ? progress : blockLoop.t.loopUnavailable);
+    status.textContent = (tempoError && saveFailed) || error || waiting ||
+      (!pages[current().page - 1] ? progress : selected ? hint + ' ' + holdHint : empty);
     identify();
   }
   function identify() {
@@ -227,7 +243,8 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
     if (editor.open) positionPanel();
   }
   function mapped(i) {
-    return mapPulsePage(scans[i], pages[i - 1], find('meter').value, edits.filter(e => e.page === i + 1));
+    const page = mapPulsePage(scans[i], pages[i - 1], find('meter').value, edits.filter(e => e.page === i + 1));
+    return { ...page, systems: scans[i].systems };
   }
   function moved(direction) {
     const i = current().page - 1;
@@ -238,11 +255,12 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
     const page = current().page, bar = selected.editIndex;
     const next = edits.filter(e => e.page !== page || e.bar !== bar);
     if (meter || positions) next.push({ page, bar, meter, positions });
-    if (!await saveEdits(next)) { error = saveFailed; update(); return; }
+    if (!await savePulses({ pulseEdits: next })) { error = saveFailed; update(); return; }
     edits = next;
     error = '';
     const i = page - 1;
     pages[i] = mapped(i);
+    if (blockLoop) resolveLoop();
     if (page !== current().page || !enabled) return;
     selected = pages[i].beats.find(p => p.index === selected?.index && p.beat === selected?.beat)
       || pages[i].beats.find(p => p.editIndex === bar);
@@ -260,6 +278,7 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
   function draw() {
     const frame = current(), page = pages[frame.page - 1];
     visible = enabled && page ? frameBeats(page.beats, frame.section) : [];
+    if (blockLoop) visible = visible.filter(point => blockLoop.points.has(point));
     layer.replaceChildren();
     for (const point of visible) {
       const rect = document.createElementNS(svgNS, 'rect');
@@ -287,6 +306,33 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
     update();
   }
 
+  async function initialTempo(result, signal) {
+    if (manual) return;
+    let value = result.tempo ?? imported;
+    if (!value && result.imageHeader && result.firstStaff > 0) {
+      // Older scans and scores opened directly from the library can lack import metadata.
+      // A slow OCR job must yield to manual input and never block Play indefinitely.
+      const controller = new AbortController();
+      const stop = () => controller.abort();
+      tempoOCR = controller;
+      signal.addEventListener('abort', stop, { once: true });
+      const timeout = setTimeout(stop, 6000);
+      try {
+        const { readScannedHeader } = await import('./pdf-metadata.js');
+        const lines = await readScannedHeader(await getPDF().getPage(1), { signal: controller.signal, firstStaff: result.firstStaff });
+        value = suggestTempo(lines, 240).bpm;
+      } catch { return; }
+      finally {
+        clearTimeout(timeout);
+        signal.removeEventListener('abort', stop);
+        if (tempoOCR === controller) tempoOCR = null;
+      }
+    }
+    if (!value || signal.aborted || manual) return;
+    // Keep an incomplete number intact while the user is still typing.
+    if (blockLoop?.tempo == null && bpm.valueAsNumber === tempo) bpm.value = value;
+    tempo = value;
+  }
   function scan() {
     if (scans.length >= getPDF().numPages || cancel) return;
     const controller = new AbortController();
@@ -297,9 +343,14 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
       const options = { signal: controller.signal, page: scans.length + 1, previous, start: previous?.nextStart };
       for await (const result of readScorePages(pdf, hash, options)) {
         if (controller.signal.aborted) return;
+        if (result.page === 1) await initialTempo(result, controller.signal);
+        if (controller.signal.aborted) return;
         scans.push(result);
         pages.push(mapped(result.page - 1));
-        if (result.page === current().page) draw();
+        if (blockLoop && !playable()) {
+          resolveLoop(true);
+          draw();
+        } else if (result.page === current().page) draw();
         else if (!selected) update();
         if (track?.route) {
           const from = track.queue.length;
@@ -320,7 +371,7 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
     panel.hidden = false;
     pause();
   }
-  const settings = () => ({ bpm: tempo, subdivision: Number(find('subdivision').value),
+  const settings = () => ({ bpm: activeTempo(), subdivision: Number(find('subdivision').value),
     volume: find('sound').checked ? 1 : 0 });
   function onTick({ index, ended, countIn }) {
     if (countIn) {
@@ -335,9 +386,10 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
       layer.classList.add('is-playing');
       startTiming();
     }
+    if (blockLoop && blockLoop.practiced !== activeTempo()) recordTempo(blockLoop);
     const entry = track.queue[index % track.queue.length];
     if (!sameFrame(current(), entry.frame)) {
-      navigate(entry.frame);
+      navigate(entry.frame, blockLoop && entry.point);
       draw();
     }
     select(entry.point, entry.replay);
@@ -347,12 +399,13 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
     layer.classList.toggle('has-highlight', active);
   }
   function start(countIn = 0) {
-    if (!selected) return;
+    if (!playable()) return;
     editor.open = false;
-    const loop = find('loop').checked;
+    const loop = !!blockLoop || find('loop').checked;
     const route = loop ? null : pulseRoute(frames(), selected, replay);
     route?.extend(pages);
-    const queue = loop ? loopBar(current(), visible, selected) : route.queue;
+    const queue = blockLoop ? loopStudyBlock(frames(), pages, blockLoop.block, blockLoop.score, selected)
+      : loop ? loopBar(current(), visible, selected) : route.queue;
     if (!queue.length) return;
     const pattern = queue.map(entry => entry.point.beat);
     // Change the target on the next beat without disrupting the audio grid.
@@ -373,15 +426,101 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
     } catch { soundError(); }
   }
 
-  function adjust(value) {
-    tempo = Math.min(240, Math.max(30, Math.round(value) || tempo));
+  // Only a beat after the count-in counts as practice. A draft belongs to this loop.
+  function recordTempo(loop) {
+    const value = activeTempo();
+    loop.practiced = value;
+    loop.saveTempo(value).catch(() => {
+      if (loop !== blockLoop || loop.practiced !== value) return;
+      error = loop.t.failed;
+      panel.hidden = false;
+      pause();
+      positionPanel();
+      loop.practiced = null;
+    });
+  }
+  function resolveLoop(focus = false) {
+    blockLoop.queue = loopStudyBlock(frames(), pages, blockLoop.block, blockLoop.score);
+    blockLoop.points = new Set(blockLoop.queue.map(entry => entry.point));
+    if (focus && playable()) focusStart();
+  }
+  function focusStart() {
+    const { frame, point } = blockLoop.queue[0];
+    navigate(frame, point);
+    selected = point;
+  }
+  function loopBlock(config) {
+    pause();
+    enabled = true;
+    editor.open = false;
+    error = '';
+    const { block, range, t } = config;
+    blockLoop = { ...config, tempo: block.lastTempo, practiced: block.lastTempo, queue: [], points: new Set() };
+    setBlockMode(true);
+    toggle.firstElementChild.outerHTML = appIcon('loop');
+    blockRow.hidden = false;
+    blockRow.querySelector('strong').textContent = '↻ ' + block.name;
+    blockRow.querySelector('span').textContent = t.bars + ' ' + range;
+    find('exit-block').textContent = t.exitLoop;
+    find('loop').parentElement.hidden = true;
+    find('loop').checked = false;
+    bpm.value = activeTempo();
+    panel.hidden = false;
+    panel.scrollTop = 0;
+    resolveLoop(true);
+    draw();
+    positionPanel();
+    scan();
+  }
+  function exitBlock() {
+    if (!blockLoop) return;
+    pause();
+    blockLoop = null;
+    toggle.firstElementChild.outerHTML = icon;
+    blockRow.hidden = true;
+    find('loop').parentElement.hidden = false;
     bpm.value = tempo;
+    setBlockMode(false);
+    draw();
+    positionPanel();
+  }
+  find('exit-block').onclick = exitBlock;
+
+  // The score asset can be large. Coalesce successive taps and flush before exit.
+  async function flushTempo() {
+    if (!tempoTimer) return;
+    clearTimeout(tempoTimer);
+    tempoTimer = null;
+    const value = tempo;
+    tempoError = false;
+    const saved = await savePulses({ pulseTempo: value });
+    if (value !== tempo || tempoTimer) return;
+    tempoError = !saved;
+    if (tempoError && enabled) { panel.hidden = false; positionPanel(); }
+    update();
+  }
+  function adjust(value) {
+    const next = Math.min(240, Math.max(30, Math.round(value) || activeTempo()));
+    if (bpm.valueAsNumber !== next) bpm.value = next;
+    if (next === activeTempo() && !tempoError) return;
+    if (blockLoop) {
+      blockLoop.tempo = next;
+      track?.clock.adjust(settings());
+      update();
+      return;
+    }
+    manual = true;
+    tempoOCR?.abort();
+    tempo = next;
     track?.clock.adjust(settings());
+    clearTimeout(tempoTimer);
+    tempoTimer = setTimeout(flushTempo, 300);
     update();
   }
   function off() {
     enabled = false;
     dismiss();
+    exitBlock();
     cancel?.();
     cancel = null;
     pause();
@@ -400,6 +539,14 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
   };
   find('off').onclick = off;
   function fromBeginning() {
+    if (blockLoop) {
+      if (!playable()) return;
+      dismiss();
+      focusStart();
+      draw();
+      start(countInBeats);
+      return;
+    }
     // Follow reading order, skipping covers and empty landscape sections.
     for (const frame of frames()) {
       const page = pages[frame.page - 1];
@@ -453,8 +600,9 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
     if (track) pause();
     else { dismiss(); start(countInBeats); }
   };
-  find('slower').onclick = () => adjust(tempo - 1);
-  find('faster').onclick = () => adjust(tempo + 1);
+  find('slower').onclick = () => adjust(activeTempo() - 1);
+  find('faster').onclick = () => adjust(activeTempo() + 1);
+  bpm.oninput = () => { if (validPulseTempo(bpm.valueAsNumber)) adjust(bpm.valueAsNumber); };
   bpm.onchange = () => adjust(bpm.valueAsNumber);
   for (const key of ['sound', 'subdivision']) find(key).onchange = () => track?.clock.adjust(settings());
   find('loop').onchange = () => { if (track) start(); };
@@ -466,17 +614,18 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
     const index = selected?.index;
     pause();
     for (const i of scans.keys()) pages[i] = mapped(i);
+    if (blockLoop) resolveLoop();
     draw();
     select(visible.find(p => p.index === index) ?? visible[0]);
   };
-  const suspend = () => { if (document.hidden) pause(); };
+  const suspend = () => { if (document.hidden) { pause(); void flushTempo(); } };
   document.addEventListener('visibilitychange', suspend);
 
   return {
-    dismiss,
+    dismiss, flushTempo, loopBlock, exitBlock,
     sync(ready, editing, pending) {
       saving = pending;
-      play.disabled = !selected || saving;
+      play.disabled = !playable() || saving;
       if (enabled) identify();
       buttons.hidden = editing && !secondary;
       toggle.disabled = editing || (!ready && !enabled);
@@ -502,6 +651,7 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
     },
     pause,
     destroy() {
+      clearTimeout(tempoTimer);
       cancelPress();
       highlight.destroy();
       movement.disconnect();

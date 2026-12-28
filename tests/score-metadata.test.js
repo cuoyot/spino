@@ -30,3 +30,19 @@ test('printed numeric tempo is suggested without inventing BPM for words, dates 
   assert.equal(suggestTempo([row('1=96', .1, .2, .02, .1, 82)]).bpm, 96);
   assert.equal(suggestTempo([row('1=96', .1, .2)]).bpm, null, 'only OCR receives the ambiguous stem fallback');
 });
+
+test('the PDF metronome reads one unambiguous marking in its own range', () => {
+  const detect = (text, confidence) => suggestTempo([row(text, .05, .18, .02, .2, confidence)], 240).bpm;
+  for (const mark of ['Poco moto (♪ = 136)', 'Poco moto ( = 136)', '(\ue242 = 136)', 'e = 136', '= 136)']) {
+    assert.equal(detect(mark), 136, mark);
+  }
+  assert.equal(detect('Poco moto (J) = 136)', 89), 136);
+  assert.equal(detect('Poco moto (J) = 136)', 39), null);
+  assert.equal(detect('♩. = 180'), 180);
+  assert.equal(detect('240 bpm'), 240);
+  assert.equal(detect('Tempo 30'), 30);
+  for (const mark of ['Poco moto', 'Op. 136', '136', 'page = 136', '♪ = 136–152', '♩ = 136.5', '136,75 BPM', '136.50 BPM', '♩ = 241', '♩ = 29']) {
+    assert.equal(detect(mark), null, mark);
+  }
+  assert.equal(detect('♩ = 136', 37), null);
+});

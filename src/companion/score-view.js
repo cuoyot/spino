@@ -1,6 +1,7 @@
 const MAX_SECTIONS = 500, MIN_SECTION = .02;
 const unit = value => Number.isFinite(value) && value >= 0 && value <= 1;
 export const pulseMeters = ['1/4','2/4','3/4','4/4','5/4','6/4','2/2','3/2','1/8','2/8','3/8','4/8','5/8','6/8','7/8','9/8','12/8'];
+export const validPulseTempo = value => Number.isInteger(value) && value >= 30 && value <= 240;
 
 export function validateScoreView(value) {
   if (value == null) return { version: 1 };
@@ -19,6 +20,11 @@ export function validateScoreView(value) {
       && Number.isInteger(s.page) && s.page >= 1 && [s.x, s.y, s.w, s.h].every(unit) && s.w >= MIN_SECTION && s.h >= MIN_SECTION && s.x + s.w <= 1.0001 && s.y + s.h <= 1.0001);
     if (!ok || new Set(value.sections.map(s => s.id)).size !== value.sections.length) throw new Error('El encuadre de la partitura no es válido.');
     if (value.sections.length) result.sections = value.sections.map(({ id, page, x, y, w, h }) => ({ id, page, x, y, w, h }));
+  }
+  // Only an explicit tempo overrides the marking detected on the score.
+  if (value.pulseTempo != null) {
+    if (!validPulseTempo(value.pulseTempo)) throw new Error('Invalid PDF metronome tempo.');
+    result.pulseTempo = value.pulseTempo;
   }
   // Corrections belong to the PDF view, independently of zoom and page crops.
   if (value.pulseEdits != null) {

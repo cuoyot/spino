@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {emptyMap, changeBlock, readMap, removeBlock, parseCopy} from '../src/companion/studio/map.js';
+import {blockEditor} from '../src/companion/studio/edit.js';
 import {entryCopy} from '../src/companion/studio/copy.js';
 import {APP_LANGUAGES, setAppLanguage} from '../src/companion/locale.js';
 import {workDetailMarkup} from '../src/companion/work-detail.js';
@@ -19,6 +20,33 @@ test('pickup, multiple movements, nested phrases and overlapping practice ranges
   assert.equal(edited.blocks[3].link,'a');
   assert.equal(map.blocks[0].name,'A');
   assert.deepEqual(removeBlock(edited,'intro').blocks.map(b=>b.id),['a','join','return','next']);
+});
+
+test('a saved loop tempo belongs to its own block and survives a portable map copy', () => {
+  const passage = {...a,kind:'passage',id:'join',start:4,end:10};
+  const map = documentWith({...a,lastTempo:30}, {...phrase,lastTempo:140}, {...passage,lastTempo:240}, repeat);
+  const restored = parseCopy(JSON.stringify(map));
+  assert.deepEqual(restored.blocks.map(b=>b.lastTempo), [30,140,240,undefined]);
+  assert.deepEqual(restored.blocks[3], repeat);
+  for (const lastTempo of [null,29,241,60.5,'136',true,{},NaN,Infinity]) {
+    assert.throws(() => documentWith({...a,lastTempo}), /invalid/);
+  }
+});
+
+test('editing a name or note retains the latest loop tempo even if saved after opening', async () => {
+  const map = documentWith({...a,lastTempo:80}, phrase);
+  const current = changeBlock(map, {...a,lastTempo:92});
+  let submit, edited;
+  const elements = {kind:{value:'section'}, parent:{closest:()=>({})}, link:{}, relation:{}};
+  blockEditor({
+    map, original:map.blocks[0], t:entryCopy(), esc:String, formEnd:()=>'',
+    showDialog(title, body, save) { submit = save; },
+    dialog:{querySelector:()=>({elements}), close(){}},
+    commit(change) { edited = change(current); },
+  });
+  const values = {...a,name:'Opening',note:'Relax the wrist'};
+  await submit(Object.entries(values));
+  assert.deepEqual(edited.blocks, [{...values,lastTempo:92},phrase]);
 });
 
 test('formal ranges are inclusive, ordered and constrained to their parent and movement', () => {

@@ -1,0 +1,1519 @@
+TAP version 13
+# Subtest: every supported reader language survives both backup formats with scores and annotations intact
+ok 1 - every supported reader language survives both backup formats with scores and annotations intact
+  ---
+  duration_ms: 9.395292
+  type: 'test'
+  ...
+# Subtest: organized backup round trip preserves repertoire, score IDs, bytes and annotations
+ok 2 - organized backup round trip preserves repertoire, score IDs, bytes and annotations
+  ---
+  duration_ms: 0.552667
+  type: 'test'
+  ...
+# Subtest: both backup formats preserve an optional per-PDF metronome tempo alongside the view
+ok 3 - both backup formats preserve an optional per-PDF metronome tempo alongside the view
+  ---
+  duration_ms: 1.338208
+  type: 'test'
+  ...
+# Subtest: future and corrupt backup containers are refused before any restoration
+ok 4 - future and corrupt backup containers are refused before any restoration
+  ---
+  duration_ms: 0.477375
+  type: 'test'
+  ...
+# Subtest: native setup receipt restores configuration after activity recreation
+ok 5 - native setup receipt restores configuration after activity recreation
+  ---
+  duration_ms: 2.049375
+  type: 'test'
+  ...
+# Subtest: cloud backup is opt-in, keeps full attachments and skips unchanged snapshots
+ok 6 - cloud backup is opt-in, keeps full attachments and skips unchanged snapshots
+  ---
+  duration_ms: 6.4235
+  type: 'test'
+  ...
+# Subtest: automatic copies wait for foreground idle eligibility and coalesce changes
+ok 7 - automatic copies wait for foreground idle eligibility and coalesce changes
+  ---
+  duration_ms: 3.840333
+  type: 'test'
+  ...
+# Subtest: provider errors and external modifications never advance the last successful backup hash
+ok 8 - provider errors and external modifications never advance the last successful backup hash
+  ---
+  duration_ms: 1.553958
+  type: 'test'
+  ...
+# Subtest: changes arriving during a write are retained, cancellation preserves linkage, disconnect keeps remote files
+ok 9 - changes arriving during a write are retained, cancellation preserves linkage, disconnect keeps remote files
+  ---
+  duration_ms: 3.638916
+  type: 'test'
+  ...
+# Subtest: a missing or moved native destination disables automatic backup after restart
+ok 10 - a missing or moved native destination disables automatic backup after restart
+  ---
+  duration_ms: 0.677792
+  type: 'test'
+  ...
+# Subtest: cloud UI separates the status overview from setup and detailed provider guidance
+ok 11 - cloud UI separates the status overview from setup and detailed provider guidance
+  ---
+  duration_ms: 29.212833
+  type: 'test'
+  ...
+# Subtest: cloud controls remain localized and expose paused state accessibly
+ok 12 - cloud controls remain localized and expose paused state accessibly
+  ---
+  duration_ms: 0.360083
+  type: 'test'
+  ...
+# Subtest: committed changes trigger a debounced automatic write without pressing sync
+ok 13 - committed changes trigger a debounced automatic write without pressing sync
+  ---
+  duration_ms: 36.123458
+  type: 'test'
+  ...
+# Subtest: manual write failure cancels the scheduled attempt and remains stopped after restart
+ok 14 - manual write failure cancels the scheduled attempt and remains stopped after restart
+  ---
+  duration_ms: 165.870542
+  type: 'test'
+  ...
+# Subtest: local backup pause survives restart and a late write without losing the acknowledged hash
+ok 15 - local backup pause survives restart and a late write without losing the acknowledged hash
+  ---
+  duration_ms: 2.90325
+  type: 'test'
+  ...
+# Subtest: three-way merge keeps additions, independent fields, deletions and annotation IDs
+ok 16 - three-way merge keeps additions, independent fields, deletions and annotation IDs
+  ---
+  duration_ms: 2.045125
+  type: 'test'
+  ...
+# Subtest: delete versus edit and same annotation edits require explicit choices
+ok 17 - delete versus edit and same annotation edits require explicit choices
+  ---
+  duration_ms: 0.572292
+  type: 'test'
+  ...
+# Subtest: Catalan reader settings synchronize between same-version devices using the production validator
+ok 18 - Catalan reader settings synchronize between same-version devices using the production validator
+  ---
+  duration_ms: 22.737666
+  type: 'test'
+  ...
+# Subtest: two devices combine offline additions, pull without local edits and preserve recovery
+ok 19 - two devices combine offline additions, pull without local edits and preserve recovery
+  ---
+  duration_ms: 3.917708
+  type: 'test'
+  ...
+# Subtest: continued edits after a deferred upload do not conflict with this device itself
+ok 20 - continued edits after a deferred upload do not conflict with this device itself
+  ---
+  duration_ms: 2.59475
+  type: 'test'
+  ...
+# Subtest: edits during a successful provider write retain the acknowledged baseline
+ok 21 - edits during a successful provider write retain the acknowledged baseline
+  ---
+  duration_ms: 1.087959
+  type: 'test'
+  ...
+# Subtest: provider contention re-reads and merges independent changes automatically
+ok 22 - provider contention re-reads and merges independent changes automatically
+  ---
+  duration_ms: 0.852208
+  type: 'test'
+  ...
+# Subtest: contention on the same field still requires a user choice
+ok 23 - contention on the same field still requires a user choice
+  ---
+  duration_ms: 1.679208
+  type: 'test'
+  ...
+# Subtest: persistent contention is bounded and remains retryable without losing local edits
+ok 24 - persistent contention is bounded and remains retryable without losing local edits
+  ---
+  duration_ms: 1.728375
+  type: 'test'
+  ...
+# Subtest: conflicts retain independent records and require fresh review when remote changes again
+ok 25 - conflicts retain independent records and require fresh review when remote changes again
+  ---
+  duration_ms: 3.365917
+  type: 'test'
+  ...
+# Subtest: ineligible state, concurrent local edits and malformed input never replace local data
+ok 26 - ineligible state, concurrent local edits and malformed input never replace local data
+  ---
+  duration_ms: 1.18525
+  type: 'test'
+  ...
+# Subtest: cloud overview opens a separate conflict review with escaped paths and both choices
+ok 27 - cloud overview opens a separate conflict review with escaped paths and both choices
+  ---
+  duration_ms: 4.411875
+  type: 'test'
+  ...
+# Subtest: automatic sync uploads local changes while editing and defers incoming adoption
+ok 28 - automatic sync uploads local changes while editing and defers incoming adoption
+  ---
+  duration_ms: 2.841125
+  type: 'test'
+  ...
+# Subtest: QR join checks notebook identity and maintains it across two-device edits
+ok 29 - QR join checks notebook identity and maintains it across two-device edits
+  ---
+  duration_ms: 1.596458
+  type: 'test'
+  ...
+# Subtest: reviewed cloud choice waits safely then applies without reopening the same conflict
+ok 30 - reviewed cloud choice waits safely then applies without reopening the same conflict
+  ---
+  duration_ms: 1.839625
+  type: 'test'
+  ...
+# Subtest: deferred conflict choice requires fresh review after a new remote edit
+ok 31 - deferred conflict choice requires fresh review after a new remote edit
+  ---
+  duration_ms: 2.002959
+  type: 'test'
+  ...
+# Subtest: an older client can update a format 1 file without retaining additive QR metadata
+ok 32 - an older client can update a format 1 file without retaining additive QR metadata
+  ---
+  duration_ms: 0.604083
+  type: 'test'
+  ...
+# Subtest: file selection is only offered while disconnected and sharing lives in manage
+ok 33 - file selection is only offered while disconnected and sharing lives in manage
+  ---
+  duration_ms: 2.505833
+  type: 'test'
+  ...
+# Subtest: a reviewed choice survives outbound transfer deferral
+ok 34 - a reviewed choice survives outbound transfer deferral
+  ---
+  duration_ms: 2.035375
+  type: 'test'
+  ...
+# Subtest: transient provider reads retry automatically and preserve pending edits
+ok 35 - transient provider reads retry automatically and preserve pending edits
+  ---
+  duration_ms: 24.096541
+  type: 'test'
+  ...
+# Subtest: persistent provider failures stop after three scheduled retries and manual retry recovers
+ok 36 - persistent provider failures stop after three scheduled retries and manual retry recovers
+  ---
+  duration_ms: 210.602792
+  type: 'test'
+  ...
+# Subtest: invalid cloud content is identified as validation failure and is not automatically retried
+ok 37 - invalid cloud content is identified as validation failure and is not automatically retried
+  ---
+  duration_ms: 42.937917
+  type: 'test'
+  ...
+# Subtest: overview exposes escaped error details and retry without implying every failure is connectivity
+ok 38 - overview exposes escaped error details and retry without implying every failure is connectivity
+  ---
+  duration_ms: 0.75825
+  type: 'test'
+  ...
+# Subtest: a missing Android provider requires reselecting the file rather than scheduled retries
+ok 39 - a missing Android provider requires reselecting the file rather than scheduled retries
+  ---
+  duration_ms: 83.534709
+  type: 'test'
+  ...
+# Subtest: local mode cancels scheduled retries and resumes with local and remote records and annotations intact
+ok 40 - local mode cancels scheduled retries and resumes with local and remote records and annotations intact
+  ---
+  duration_ms: 84.26725
+  type: 'test'
+  ...
+# Subtest: local mode immediately releases a pending provider read (late changes)
+ok 41 - local mode immediately releases a pending provider read (late changes)
+  ---
+  duration_ms: 0.874833
+  type: 'test'
+  ...
+# Subtest: local mode immediately releases a pending provider read (late failure)
+ok 42 - local mode immediately releases a pending provider read (late failure)
+  ---
+  duration_ms: 0.469209
+  type: 'test'
+  ...
+# Subtest: pausing during an acknowledged write keeps its baseline without adopting incoming data
+ok 43 - pausing during an acknowledged write keeps its baseline without adopting incoming data
+  ---
+  duration_ms: 1.197958
+  type: 'test'
+  ...
+# Subtest: reselecting the same notebook preserves deletions, baseline, cancellation and identity checks
+ok 44 - reselecting the same notebook preserves deletions, baseline, cancellation and identity checks
+  ---
+  duration_ms: 3.284334
+  type: 'test'
+  ...
+# Subtest: a connected or paused notebook cannot be replaced through join, create or backup setup
+ok 45 - a connected or paused notebook cannot be replaced through join, create or backup setup
+  ---
+  duration_ms: 0.866375
+  type: 'test'
+  ...
+# Subtest: reviewed conflicting values remain valid after unrelated practice and diagnostic updates
+ok 46 - reviewed conflicting values remain valid after unrelated practice and diagnostic updates
+  ---
+  duration_ms: 1.65625
+  type: 'test'
+  ...
+# Subtest: legacy catalogue diagnostic conflicts are repaired without choosing between notebooks
+ok 47 - legacy catalogue diagnostic conflicts are repaired without choosing between notebooks
+  ---
+  duration_ms: 0.924125
+  type: 'test'
+  ...
+# Subtest: returning to the app resumes exhausted transient retries but retains pauses and permission errors
+ok 48 - returning to the app resumes exhausted transient retries but retains pauses and permission errors
+  ---
+  duration_ms: 30.273708
+  type: 'test'
+  ...
+# Subtest: showing an exact Drive QR does not adopt incoming data or trigger a reload
+ok 49 - showing an exact Drive QR does not adopt incoming data or trigger a reload
+  ---
+  duration_ms: 0.498916
+  type: 'test'
+  ...
+# Subtest: opening existing notebook without adding local data preserves recovery and leaves remote unchanged
+ok 50 - opening existing notebook without adding local data preserves recovery and leaves remote unchanged
+  ---
+  duration_ms: 0.487916
+  type: 'test'
+  ...
+# Subtest: incremental notebook preserves stable IDs, PDF bytes and annotations, with separate bounded objects
+ok 51 - incremental notebook preserves stable IDs, PDF bytes and annotations, with separate bounded objects
+  ---
+  duration_ms: 26.925875
+  type: 'test'
+  ...
+# Subtest: PDF tempo changes sync both ways without replacing the score or changing the repertoire BPM
+ok 52 - PDF tempo changes sync both ways without replacing the score or changing the repertoire BPM
+  ---
+  duration_ms: 19.595458
+  type: 'test'
+  ...
+# Subtest: unchanged warm and restarted polls transfer only the changes cursor and never objects or uploads
+ok 53 - unchanged warm and restarted polls transfer only the changes cursor and never objects or uploads
+  ---
+  duration_ms: 5.787958
+  type: 'test'
+  ...
+# Subtest: one note uploads a small record change and never retransfers unchanged score content
+ok 54 - one note uploads a small record change and never retransfers unchanged score content
+  ---
+  duration_ms: 81.252375
+  type: 'test'
+  ...
+# Subtest: lost upload responses reuse their allocated ID after restart and do not duplicate a commit
+ok 55 - lost upload responses reuse their allocated ID after restart and do not duplicate a commit
+  ---
+  duration_ms: 12.488708
+  type: 'test'
+  ...
+# Subtest: two simultaneous writers retain independent fields without a shared mutable manifest
+ok 56 - two simultaneous writers retain independent fields without a shared mutable manifest
+  ---
+  duration_ms: 13.8955
+  type: 'test'
+  ...
+# Subtest: concurrent overlapping edits require review and a resolution commit is idempotent
+ok 57 - concurrent overlapping edits require review and a resolution commit is idempotent
+  ---
+  duration_ms: 10.428125
+  type: 'test'
+  ...
+# Subtest: migration preserves the entire old file, pauses old clients and redirects a second old-format device
+ok 58 - migration preserves the entire old file, pauses old clients and redirects a second old-format device
+  ---
+  duration_ms: 7.825834
+  type: 'test'
+  ...
+# Subtest: an interrupted migration retries existing objects and never activates a stale legacy snapshot
+ok 59 - an interrupted migration retries existing objects and never activates a stale legacy snapshot
+  ---
+  duration_ms: 11.315209
+  type: 'test'
+  ...
+# Subtest: offline and rejected access leave local linkage and recovery intact
+ok 60 - offline and rejected access leave local linkage and recovery intact
+  ---
+  duration_ms: 3008.799708
+  type: 'test'
+  ...
+# Subtest: cloud engine exposes and resolves remote graph conflicts through the existing review flow
+ok 61 - cloud engine exposes and resolves remote graph conflicts through the existing review flow
+  ---
+  duration_ms: 16.26875
+  type: 'test'
+  ...
+# Subtest: interrupted migration reuses its verified old snapshot and score pieces when the old revision is unchanged
+ok 62 - interrupted migration reuses its verified old snapshot and score pieces when the old revision is unchanged
+  ---
+  duration_ms: 12.05075
+  type: 'test'
+  ...
+# Subtest: an archive acknowledgement lost after migration is recoverable without new uploads
+ok 63 - an archive acknowledgement lost after migration is recoverable without new uploads
+  ---
+  duration_ms: 5.960166
+  type: 'test'
+  ...
+# Subtest: delete versus edit is an explicit conflict and choosing the edit keeps the original identity
+ok 64 - delete versus edit is an explicit conflict and choosing the edit keeps the original identity
+  ---
+  duration_ms: 12.551417
+  type: 'test'
+  ...
+# Subtest: changed or missing immutable remote objects fail integrity/discovery without adopting partial data
+ok 65 - changed or missing immutable remote objects fail integrity/discovery without adopting partial data
+  ---
+  duration_ms: 5.097583
+  type: 'test'
+  ...
+# Subtest: large records remain unchanged across restart and do not create repeated change batches
+ok 66 - large records remain unchanged across restart and do not create repeated change batches
+  ---
+  duration_ms: 19.360667
+  type: 'test'
+  ...
+# Subtest: quiet polling does not rewrite the durable catalog or cached objects
+ok 67 - quiet polling does not rewrite the durable catalog or cached objects
+  ---
+  duration_ms: 2.956166
+  type: 'test'
+  ...
+# Subtest: first setup retains a notebook identity before any transfer and automatic migration preserves the merge baseline
+ok 68 - first setup retains a notebook identity before any transfer and automatic migration preserves the merge baseline
+  ---
+  duration_ms: 7.013666
+  type: 'test'
+  ...
+# Subtest: server checksums avoid downloading our own uploaded score pieces; absent checksums use verified readback
+ok 69 - server checksums avoid downloading our own uploaded score pieces; absent checksums use verified readback
+  ---
+  duration_ms: 5.750167
+  type: 'test'
+  ...
+# Subtest: quiet automatic polling avoids serializing the full unchanged local notebook
+ok 70 - quiet automatic polling avoids serializing the full unchanged local notebook
+  ---
+  duration_ms: 88.468458
+  type: 'test'
+  ...
+# Subtest: ordinary disconnect retains retry/cache data and explicit notebook erasure clears it
+ok 71 - ordinary disconnect retains retry/cache data and explicit notebook erasure clears it
+  ---
+  duration_ms: 4.255541
+  type: 'test'
+  ...
+# Subtest: duplicate and out-of-order discovery replays the same graph once; missing dependencies block adoption
+ok 72 - duplicate and out-of-order discovery replays the same graph once; missing dependencies block adoption
+  ---
+  duration_ms: 20.071625
+  type: 'test'
+  ...
+# Subtest: reviewing two concurrent Studio maps offers the other branch and preserves independent work edits
+ok 73 - reviewing two concurrent Studio maps offers the other branch and preserves independent work edits
+  ---
+  duration_ms: 36.214125
+  type: 'test'
+  ...
+# Subtest: choosing local conflicting notes retains an independent remote tempo in that same piece
+ok 74 - choosing local conflicting notes retains an independent remote tempo in that same piece
+  ---
+  duration_ms: 6.964875
+  type: 'test'
+  ...
+# Subtest: both fully saved offline practices survive either conflict choice on the same shared plan
+ok 75 - both fully saved offline practices survive either conflict choice on the same shared plan
+  ---
+  duration_ms: 36.622959
+  type: 'test'
+  ...
+# Subtest: a reviewed original local field can win without reverting another remote field
+ok 76 - a reviewed original local field can win without reverting another remote field
+  ---
+  duration_ms: 10.875917
+  type: 'test'
+  ...
+# Subtest: choosing one conflicting annotation retains an independently added annotation and original score bytes
+ok 77 - choosing one conflicting annotation retains an independently added annotation and original score bytes
+  ---
+  duration_ms: 8.2495
+  type: 'test'
+  ...
+# Subtest: a tablet practice retries uncertain incremental uploads and reaches the phone once without changing scores
+ok 78 - a tablet practice retries uncertain incremental uploads and reaches the phone once without changing scores
+  ---
+  duration_ms: 108.954959
+  type: 'test'
+  ...
+# Subtest: pause releases a stalled incremental read and an uncached late response cannot overwrite newer practice
+ok 79 - pause releases a stalled incremental read and an uncached late response cannot overwrite newer practice
+  ---
+  duration_ms: 7.0535
+  type: 'test'
+  ...
+# Subtest: legacy current-practice conflicts cannot block completed history or erase the phone in-progress session
+ok 80 - legacy current-practice conflicts cannot block completed history or erase the phone in-progress session
+  ---
+  duration_ms: 13.738042
+  type: 'test'
+  ...
+# Subtest: joining and explicit refresh discover saved history absent from the changes feed
+ok 81 - joining and explicit refresh discover saved history absent from the changes feed
+  ---
+  duration_ms: 3014.304334
+  type: 'test'
+  ...
+# Subtest: rename changes only the selected descriptor and previews never connect or mutate notebooks
+ok 82 - rename changes only the selected descriptor and previews never connect or mutate notebooks
+  ---
+  duration_ms: 3010.150042
+  type: 'test'
+  ...
+# Subtest: fast checkpoint joins keep history visible without fetching any score bytes and accept old-client edits
+ok 83 - fast checkpoint joins keep history visible without fetching any score bytes and accept old-client edits
+  ---
+  duration_ms: 32.268833
+  type: 'test'
+  ...
+# Subtest: protected legacy connection never archives, renames or writes the stable file
+ok 84 - protected legacy connection never archives, renames or writes the stable file
+  ---
+  duration_ms: 1.52325
+  type: 'test'
+  ...
+# Subtest: legacy conversion requires consent for this exact file; modern client follows verified redirect
+ok 85 - legacy conversion requires consent for this exact file; modern client follows verified redirect
+  ---
+  duration_ms: 5.3145
+  type: 'test'
+  ...
+# Subtest: renaming on one device updates the other through its changes feed without changing notebook identity
+ok 86 - renaming on one device updates the other through its changes feed without changing notebook identity
+  ---
+  duration_ms: 4.741417
+  type: 'test'
+  ...
+# Subtest: connected presentation and QR use the verified descriptor name even if engine settings retain an old name
+ok 87 - connected presentation and QR use the verified descriptor name even if engine settings retain an old name
+  ---
+  duration_ms: 5.51175
+  type: 'test'
+  ...
+# Subtest: packs interoperate with the frozen stable 6.1.5 adapter in both directions
+ok 88 - packs interoperate with the frozen stable 6.1.5 adapter in both directions
+  ---
+  duration_ms: 39.446
+  type: 'test'
+  ...
+# Subtest: warm polling and ordinary incoming edits never download packs or add polling requests
+ok 89 - warm polling and ordinary incoming edits never download packs or add polling requests
+  ---
+  duration_ms: 31.225333
+  type: 'test'
+  ...
+# Subtest: new pack generations reuse verified segments and retain all original Drive identities
+ok 90 - new pack generations reuse verified segments and retain all original Drive identities
+  ---
+  duration_ms: 72.615084
+  type: 'test'
+  ...
+# Subtest: lost segment or index responses retry the same IDs without duplicating acceleration files
+    # Subtest: segment
+    ok 1 - segment
+      ---
+      duration_ms: 24.016584
+      type: 'test'
+      ...
+    # Subtest: index
+    ok 2 - index
+      ---
+      duration_ms: 22.454583
+      type: 'test'
+      ...
+    1..2
+ok 91 - lost segment or index responses retry the same IDs without duplicating acceleration files
+  ---
+  duration_ms: 46.968791
+  type: 'test'
+  ...
+# Subtest: corrupt or missing optional packs fall back; changed or missing originals still reject adoption
+    # Subtest: corrupt-pack
+    ok 1 - corrupt-pack
+      ---
+      duration_ms: 20.800375
+      type: 'test'
+      ...
+    # Subtest: corrupt-pack-metadata
+    ok 2 - corrupt-pack-metadata
+      ---
+      duration_ms: 21.06025
+      type: 'test'
+      ...
+    # Subtest: missing-pack
+    ok 3 - missing-pack
+      ---
+      duration_ms: 16.655333
+      type: 'test'
+      ...
+    # Subtest: changed-original
+    ok 4 - changed-original
+      ---
+      duration_ms: 19.546
+      type: 'test'
+      ...
+    # Subtest: missing-original
+    ok 5 - missing-original
+      ---
+      duration_ms: 18.113958
+      type: 'test'
+      ...
+    1..5
+ok 92 - corrupt or missing optional packs fall back; changed or missing originals still reject adoption
+  ---
+  duration_ms: 96.736208
+  type: 'test'
+  ...
+# Subtest: removing an accelerator after discovery never makes the retained original notebook unavailable
+ok 93 - removing an accelerator after discovery never makes the retained original notebook unavailable
+  ---
+  duration_ms: 24.23825
+  type: 'test'
+  ...
+# Subtest: cyclic listing and changes pages stop without losing linkage or notebook data
+    # Subtest: listing
+    ok 1 - listing
+      ---
+      duration_ms: 4.017625
+      type: 'test'
+      ...
+    # Subtest: changes
+    ok 2 - changes
+      ---
+      duration_ms: 3.921125
+      type: 'test'
+      ...
+    1..2
+ok 94 - cyclic listing and changes pages stop without losing linkage or notebook data
+  ---
+  duration_ms: 8.267958
+  type: 'test'
+  ...
+# Subtest: a stalled local cache releases synchronization without dispatching late remote work
+ok 95 - a stalled local cache releases synchronization without dispatching late remote work
+  ---
+  duration_ms: 35.361208
+  type: 'test'
+  ...
+# Subtest: an expired synchronization stops automatic retries, keeps pending edits and recovers manually
+ok 96 - an expired synchronization stops automatic retries, keeps pending edits and recovers manually
+  ---
+  duration_ms: 248.113584
+  type: 'test'
+  ...
+# Subtest: a timed-out accepted commit keeps its allocated ID and manual retry never duplicates it
+ok 97 - a timed-out accepted commit keeps its allocated ID and manual retry never duplicates it
+  ---
+  duration_ms: 205.290125
+  type: 'test'
+  ...
+# Subtest: completed discovery pages survive an interruption and restart without adopting partial history
+ok 98 - completed discovery pages survive an interruption and restart without adopting partial history
+  ---
+  duration_ms: 4.952292
+  type: 'test'
+  ...
+# Subtest: Drive notebooks create, discover and join with exact notebook, score and annotation IDs
+ok 99 - Drive notebooks create, discover and join with exact notebook, score and annotation IDs
+  ---
+  duration_ms: 9.316083
+  type: 'test'
+  ...
+# Subtest: a lost creation response resumes the preallocated Drive file after restart without duplication
+ok 100 - a lost creation response resumes the preallocated Drive file after restart without duplication
+  ---
+  duration_ms: 4.83125
+  type: 'test'
+  ...
+# Subtest: conditional Drive writes reject concurrent changes and keep a local recovery copy
+ok 101 - conditional Drive writes reject concurrent changes and keep a local recovery copy
+  ---
+  duration_ms: 2.53225
+  type: 'test'
+  ...
+# Subtest: offline/revoked access preserves notebook linkage and recovery, disconnect keeps remote files
+ok 102 - offline/revoked access preserves notebook linkage and recovery, disconnect keeps remote files
+  ---
+  duration_ms: 2.193333
+  type: 'test'
+  ...
+# Subtest: missing strong revisions and mismatched notebook identities fail before upload/link
+ok 103 - missing strong revisions and mismatched notebook identities fail before upload/link
+  ---
+  duration_ms: 1.618167
+  type: 'test'
+  ...
+# Subtest: Drive sync combines offline edits and keeps theme/network preferences on each device
+ok 104 - Drive sync combines offline edits and keeps theme/network preferences on each device
+  ---
+  duration_ms: 12.120458
+  type: 'test'
+  ...
+# Subtest: migration keeps notebook identity and merges a second legacy device into the existing Drive file
+ok 105 - migration keeps notebook identity and merges a second legacy device into the existing Drive file
+  ---
+  duration_ms: 5.070333
+  type: 'test'
+  ...
+# Subtest: failed migration keeps the legacy connection paused and leaves its baseline and notebook intact
+ok 106 - failed migration keeps the legacy connection paused and leaves its baseline and notebook intact
+  ---
+  duration_ms: 1.103792
+  type: 'test'
+  ...
+# Subtest: second device retries a revision changed during download, then joins without losing remote edits
+ok 107 - second device retries a revision changed during download, then joins without losing remote edits
+  ---
+  duration_ms: 3.394
+  type: 'test'
+  ...
+# Subtest: beta10 incomplete file resumes on the same ID using v2 revisions without HTTP ETag headers
+ok 108 - beta10 incomplete file resumes on the same ID using v2 revisions without HTTP ETag headers
+  ---
+  duration_ms: 1.630292
+  type: 'test'
+  ...
+# Subtest: metadata and media revisions may differ without blocking creation, joining or conditional updates
+ok 109 - metadata and media revisions may differ without blocking creation, joining or conditional updates
+  ---
+  duration_ms: 2.224792
+  type: 'test'
+  ...
+# Subtest: continuous changes during download are bounded and never link or cache an unverified notebook
+ok 110 - continuous changes during download are bounded and never link or cache an unverified notebook
+  ---
+  duration_ms: 1.517458
+  type: 'test'
+  ...
+# Subtest: text fonts round-trip in backups and legacy text retains its original shape
+ok 111 - text fonts round-trip in backups and legacy text retains its original shape
+  ---
+  duration_ms: 1.903417
+  type: 'test'
+  ...
+# Subtest: note annotations preserve duration, scale, identity and head position in notebook backups
+ok 112 - note annotations preserve duration, scale, identity and head position in notebook backups
+  ---
+  duration_ms: 0.724792
+  type: 'test'
+  ...
+# Subtest: note previews use the same seven distinct vector shapes as PDF marks
+ok 113 - note previews use the same seven distinct vector shapes as PDF marks
+  ---
+  duration_ms: 0.189334
+  type: 'test'
+  ...
+# Subtest: optional text size preserves old annotations and bounds whole-mark movement
+ok 114 - optional text size preserves old annotations and bounds whole-mark movement
+  ---
+  duration_ms: 0.118625
+  type: 'test'
+  ...
+# Subtest: annotations round-trip through backups while older unannotated PDFs remain valid
+ok 115 - annotations round-trip through backups while older unannotated PDFs remain valid
+  ---
+  duration_ms: 1.054
+  type: 'test'
+  ...
+# Subtest: normalized annotation coordinates are stable across screen sizes and zoom
+ok 116 - normalized annotation coordinates are stable across screen sizes and zoom
+  ---
+  duration_ms: 0.086375
+  type: 'test'
+  ...
+# Subtest: fingering and orientation-specific framing survive validated notebook backups
+ok 117 - fingering and orientation-specific framing survive validated notebook backups
+  ---
+  duration_ms: 0.370459
+  type: 'test'
+  ...
+# Subtest: page turning uses wide margins and rejects pointing, holds, drags, annotation and pinch gestures
+ok 118 - page turning uses wide margins and rejects pointing, holds, drags, annotation and pinch gestures
+  ---
+  duration_ms: 0.289583
+  type: 'test'
+  ...
+# Subtest: recovering either hand keeps legacy edits on the following system across a pickup
+ok 119 - recovering either hand keeps legacy edits on the following system across a pickup
+  ---
+  duration_ms: 25.919125
+  type: 'test'
+  ...
+# Subtest: a newly recovered entire system cannot claim keys from a later system
+ok 120 - a newly recovered entire system cannot claim keys from a later system
+  ---
+  duration_ms: 6.245417
+  type: 'test'
+  ...
+# Subtest: follows slanted beams in both hands and ignores unconnected stems
+ok 121 - follows slanted beams in both hands and ignores unconnected stems
+  ---
+  duration_ms: 3.01375
+  type: 'test'
+  ...
+# Subtest: keeps eight fast notes together across a break in the inner beams
+ok 122 - keeps eight fast notes together across a break in the inner beams
+  ---
+  duration_ms: 0.788792
+  type: 'test'
+  ...
+# Subtest: rejects mixed values in a beam and marks before the end of the signature
+ok 123 - rejects mixed values in a beam and marks before the end of the signature
+  ---
+  duration_ms: 0.324042
+  type: 'test'
+  ...
+# Subtest: one eighth and a pair of sixteenths make a single mixed quarter
+ok 124 - one eighth and a pair of sixteenths make a single mixed quarter
+  ---
+  duration_ms: 0.347666
+  type: 'test'
+  ...
+# Subtest: PDF loading supports WebViews without Promise.withResolvers
+ok 125 - PDF loading supports WebViews without Promise.withResolvers
+  ---
+  duration_ms: 2.488167
+  type: 'test'
+  ...
+# Subtest: PDF compatibility leaves existing Promise.withResolvers intact
+ok 126 - PDF compatibility leaves existing Promise.withResolvers intact
+  ---
+  duration_ms: 1.075541
+  type: 'test'
+  ...
+# Subtest: PDF font metadata transfers to a fixed buffer in older WebViews
+ok 127 - PDF font metadata transfers to a fixed buffer in older WebViews
+  ---
+  duration_ms: 1.015334
+  type: 'test'
+  ...
+# Subtest: PDF text streams yield all chunks and release the reader on completion or early exit
+ok 128 - PDF text streams yield all chunks and release the reader on completion or early exit
+  ---
+  duration_ms: 2.702042
+  type: 'test'
+  ...
+# Subtest: reads changing time after a nearby bar and at the right edge once across both staves
+ok 129 - reads changing time after a nearby bar and at the right edge once across both staves
+  ---
+  duration_ms: 5.062625
+  type: 'test'
+  ...
+# Subtest: common time and cut time differ by the central vertical stroke
+ok 130 - common time and cut time differ by the central vertical stroke
+  ---
+  duration_ms: 1.013417
+  type: 'test'
+  ...
+# Subtest: residual staff fragments after deskewing do not join cut time to an accidental
+ok 131 - residual staff fragments after deskewing do not join cut time to an accidental
+  ---
+  duration_ms: 0.801375
+  type: 'test'
+  ...
+# Subtest: compound and irregular signatures can use a wide, centered numerator
+ok 132 - compound and irregular signatures can use a wide, centered numerator
+  ---
+  duration_ms: 1.299792
+  type: 'test'
+  ...
+# Subtest: narrow engraved eights with two upright loops are recognized across meter changes
+ok 133 - narrow engraved eights with two upright loops are recognized across meter changes
+  ---
+  duration_ms: 1.870291
+  type: 'test'
+  ...
+# Subtest: bars, accidentals, noteheads and isolated digits do not signal a meter change
+ok 134 - bars, accidentals, noteheads and isolated digits do not signal a meter change
+  ---
+  duration_ms: 0.934458
+  type: 'test'
+  ...
+# Subtest: opening symbols, key accidentals and meter changes stay outside the beat guide
+ok 135 - opening symbols, key accidentals and meter changes stay outside the beat guide
+  ---
+  duration_ms: 2.432583
+  type: 'test'
+  ...
+# Subtest: a rest can anchor the first beat and a held note has only one onset
+ok 136 - a rest can anchor the first beat and a held note has only one onset
+  ---
+  duration_ms: 1.20325
+  type: 'test'
+  ...
+# Subtest: coincident chords merge across staves while each part retains its own positions
+ok 137 - coincident chords merge across staves while each part retains its own positions
+  ---
+  duration_ms: 4.053375
+  type: 'test'
+  ...
+# Subtest: a broken stem still has a visible notehead in a tightly beamed run
+ok 138 - a broken stem still has a visible notehead in a tightly beamed run
+  ---
+  duration_ms: 4.172375
+  type: 'test'
+  ...
+# Subtest: a stem continuing past the search band still anchors an open ledger-line note
+ok 139 - a stem continuing past the search band still anchors an open ledger-line note
+  ---
+  duration_ms: 0.657334
+  type: 'test'
+  ...
+# Subtest: double barlines and repeat dots are silent, including after an open whole-note chord
+ok 140 - double barlines and repeat dots are silent, including after an open whole-note chord
+  ---
+  duration_ms: 0.832417
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 136 BPM, subdivision 1 and 44100 Hz stays in phase across buffers
+ok 141 - PDF 3/8 at 136 BPM, subdivision 1 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 47.278875
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 136 BPM, subdivision 2 and 44100 Hz stays in phase across buffers
+ok 142 - PDF 3/8 at 136 BPM, subdivision 2 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 37.534208
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 136 BPM, subdivision 8 and 44100 Hz stays in phase across buffers
+ok 143 - PDF 3/8 at 136 BPM, subdivision 8 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 32.288209
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 138 BPM, subdivision 1 and 44100 Hz stays in phase across buffers
+ok 144 - PDF 3/8 at 138 BPM, subdivision 1 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 21.808292
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 138 BPM, subdivision 2 and 44100 Hz stays in phase across buffers
+ok 145 - PDF 3/8 at 138 BPM, subdivision 2 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 30.388709
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 138 BPM, subdivision 8 and 44100 Hz stays in phase across buffers
+ok 146 - PDF 3/8 at 138 BPM, subdivision 8 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 25.763792
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 136 BPM, subdivision 1 and 48000 Hz stays in phase across buffers
+ok 147 - PDF 3/8 at 136 BPM, subdivision 1 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 29.370958
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 136 BPM, subdivision 2 and 48000 Hz stays in phase across buffers
+ok 148 - PDF 3/8 at 136 BPM, subdivision 2 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 20.637917
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 136 BPM, subdivision 8 and 48000 Hz stays in phase across buffers
+ok 149 - PDF 3/8 at 136 BPM, subdivision 8 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 31.140833
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 138 BPM, subdivision 1 and 48000 Hz stays in phase across buffers
+ok 150 - PDF 3/8 at 138 BPM, subdivision 1 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 20.553625
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 138 BPM, subdivision 2 and 48000 Hz stays in phase across buffers
+ok 151 - PDF 3/8 at 138 BPM, subdivision 2 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 35.382084
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 138 BPM, subdivision 8 and 48000 Hz stays in phase across buffers
+ok 152 - PDF 3/8 at 138 BPM, subdivision 8 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 73.58975
+  type: 'test'
+  ...
+# Subtest: a stalled animation skips stale highlights and rejoins the audio grid without replaying missed clicks
+ok 153 - a stalled animation skips stale highlights and rejoins the audio grid without replaying missed clicks
+  ---
+  duration_ms: 34.640791
+  type: 'test'
+  ...
+# Subtest: muting preserves the visual count and unmuting uses the existing beat grid
+ok 154 - muting preserves the visual count and unmuting uses the existing beat grid
+  ---
+  duration_ms: 14.600917
+  type: 'test'
+  ...
+# Subtest: tempo and subdivision changes during the count preserve the next beat and appended page
+ok 155 - tempo and subdivision changes during the count preserve the next beat and appended page
+  ---
+  duration_ms: 17.636791
+  type: 'test'
+  ...
+# Subtest: a second tempo change just before a queued transition cannot extend a previous buffer
+ok 156 - a second tempo change just before a queued transition cannot extend a previous buffer
+  ---
+  duration_ms: 6.201916
+  type: 'test'
+  ...
+# Subtest: selecting another bar during the count changes the loop accent without repeating the count
+ok 157 - selecting another bar during the count changes the loop accent without repeating the count
+  ---
+  duration_ms: 13.2195
+  type: 'test'
+  ...
+# Subtest: one stepping transform holds each unequal beat and stays locked after a long loop
+ok 158 - one stepping transform holds each unequal beat and stays locked after a long loop
+  ---
+  duration_ms: 1.654083
+  type: 'test'
+  ...
+# Subtest: a later page leaves current motion intact and resize, section or tempo rebuild it
+ok 159 - a later page leaves current motion intact and resize, section or tempo rebuild it
+  ---
+  duration_ms: 0.861333
+  type: 'test'
+  ...
+# Subtest: missing animations, a rejected animation and the end of the queue restore SVG highlighting
+ok 160 - missing animations, a rejected animation and the end of the queue restore SVG highlighting
+  ---
+  duration_ms: 0.108958
+  type: 'test'
+  ...
+# Subtest: tempo marks use the same pulse unit as the guide in every supported meter
+ok 161 - tempo marks use the same pulse unit as the guide in every supported meter
+  ---
+  duration_ms: 0.991792
+  type: 'test'
+  ...
+# Subtest: bar widths, silent spans and first events determine positions independently
+ok 162 - bar widths, silent spans and first events determine positions independently
+  ---
+  duration_ms: 0.54775
+  type: 'test'
+  ...
+# Subtest: one quarter for eight 32nd notes, including mixed densities and duplicate beam starts
+ok 163 - one quarter for eight 32nd notes, including mixed densities and duplicate beam starts
+  ---
+  duration_ms: 0.22875
+  type: 'test'
+  ...
+# Subtest: a continuous two-beat beam keeps its own internal pulses despite extra offbeats
+ok 164 - a continuous two-beat beam keeps its own internal pulses despite extra offbeats
+  ---
+  duration_ms: 0.116958
+  type: 'test'
+  ...
+# Subtest: meter carries across pages, honors a manual override and groups compound beats
+ok 165 - meter carries across pages, honors a manual override and groups compound beats
+  ---
+  duration_ms: 0.297208
+  type: 'test'
+  ...
+# Subtest: a blank scan has no markers or synthetic measures
+ok 166 - a blank scan has no markers or synthetic measures
+  ---
+  duration_ms: 3.531375
+  type: 'test'
+  ...
+# Subtest: a saved pickup and moved beats affect just one bar and cannot cross a barline or neighbour
+ok 167 - a saved pickup and moved beats affect just one bar and cannot cross a barline or neighbour
+  ---
+  duration_ms: 0.762417
+  type: 'test'
+  ...
+# Subtest: wide bars have connected strips with a small consistent gutter even across a 32nd-note run
+ok 168 - wide bars have connected strips with a small consistent gutter even across a 32nd-note run
+  ---
+  duration_ms: 0.079166
+  type: 'test'
+  ...
+# Subtest: recovering a written bar preserves the saved correction on the following bar
+ok 169 - recovering a written bar preserves the saved correction on the following bar
+  ---
+  duration_ms: 0.335958
+  type: 'test'
+  ...
+# Subtest: two implicit returns include a weak pickup, skip each first ending and keep printed numbers across pages
+ok 170 - two implicit returns include a weak pickup, skip each first ending and keep printed numbers across pages
+  ---
+  duration_ms: 2.677708
+  type: 'test'
+  ...
+# Subtest: returning from a selected beat in a later frame still reaches the opening sign
+ok 171 - returning from a selected beat in a later frame still reaches the opening sign
+  ---
+  duration_ms: 0.9095
+  type: 'test'
+  ...
+# Subtest: a change of page between endings preserves the logical number, local corrections and loop identity
+ok 172 - a change of page between endings preserves the logical number, local corrections and loop identity
+  ---
+  duration_ms: 0.688208
+  type: 'test'
+  ...
+# Subtest: a Studio loop keeps both endings across a page turn, never jumping outside the block
+ok 173 - a Studio loop keeps both endings across a page turn, never jumping outside the block
+  ---
+  duration_ms: 1.238333
+  type: 'test'
+  ...
+# Subtest: a Studio loop follows the mapped movement and refuses partial or ambiguous bar coverage
+ok 174 - a Studio loop follows the mapped movement and refuses partial or ambiguous bar coverage
+  ---
+  duration_ms: 0.390583
+  type: 'test'
+  ...
+# Subtest: a manual start anchors the whole first bar while preserving the number of bars to practise
+ok 175 - a manual start anchors the whole first bar while preserving the number of bars to practise
+  ---
+  duration_ms: 0.31925
+  type: 'test'
+  ...
+# Subtest: a narrow full bar or a repeat starting later does not establish a pickup
+ok 176 - a narrow full bar or a repeat starting later does not establish a pickup
+  ---
+  duration_ms: 0.235458
+  type: 'test'
+  ...
+# Subtest: a single beamed pickup can join a repeat on a later page without shortening its second ending
+ok 177 - a single beamed pickup can join a repeat on a later page without shortening its second ending
+  ---
+  duration_ms: 0.143
+  type: 'test'
+  ...
+# Subtest: a historical arch needs a detached numeral and an ordinary beam is not a volta
+ok 178 - a historical arch needs a detached numeral and an ordinary beam is not a volta
+  ---
+  duration_ms: 2.801458
+  type: 'test'
+  ...
+# Subtest: opening, back-to-back and closing repeats use the side of each printed dot pair
+ok 179 - opening, back-to-back and closing repeats use the side of each printed dot pair
+  ---
+  duration_ms: 9.893333
+  type: 'test'
+  ...
+# Subtest: an interior repeat survives damaged ink on one staff and unevenly printed dots
+ok 180 - an interior repeat survives damaged ink on one staff and unevenly printed dots
+  ---
+  duration_ms: 1.181417
+  type: 'test'
+  ...
+# Subtest: a solo staff can open a repeat partway through and close before a plain final bar
+ok 181 - a solo staff can open a repeat partway through and close before a plain final bar
+  ---
+  duration_ms: 0.863541
+  type: 'test'
+  ...
+# Subtest: thin bars after dotted chords, undotted doubles and a single dot at the final bar stay linear
+ok 182 - thin bars after dotted chords, undotted doubles and a single dot at the final bar stay linear
+  ---
+  duration_ms: 0.338458
+  type: 'test'
+  ...
+# Subtest: single staves retain uneven widths and reject long stems, beams and spurious ledger lines
+ok 183 - single staves retain uneven widths and reject long stems, beams and spurious ledger lines
+  ---
+  duration_ms: 7.305917
+  type: 'test'
+  ...
+# Subtest: piano staves use one shared bar grid and ignore aligned stems in both hands
+ok 184 - piano staves use one shared bar grid and ignore aligned stems in both hands
+  ---
+  duration_ms: 2.231
+  type: 'test'
+  ...
+# Subtest: staves linked only at the left share their matching barlines
+ok 185 - staves linked only at the left share their matching barlines
+  ---
+  duration_ms: 1.298917
+  type: 'test'
+  ...
+# Subtest: paired old print recovers smudged lines and projecting doubles without counting aligned stems or an empty tail
+ok 186 - paired old print recovers smudged lines and projecting doubles without counting aligned stems or an empty tail
+  ---
+  duration_ms: 26.049875
+  type: 'test'
+  ...
+# Subtest: heavy brace ink on either or both piano staves does not shift the opening bar
+ok 187 - heavy brace ink on either or both piano staves does not shift the opening bar
+  ---
+  duration_ms: 1.703125
+  type: 'test'
+  ...
+# Subtest: a narrow loss of ink after the piano connector is tolerated without joining unconnected lines
+ok 188 - a narrow loss of ink after the piano connector is tolerated without joining unconnected lines
+  ---
+  duration_ms: 0.84875
+  type: 'test'
+  ...
+# Subtest: a doubled staff line and a slightly sloping opening stroke preserve both hands
+ok 189 - a doubled staff line and a slightly sloping opening stroke preserve both hands
+  ---
+  duration_ms: 1.056667
+  type: 'test'
+  ...
+# Subtest: one extra peak in any space preserves the paired grid and the following solo staff
+ok 190 - one extra peak in any space preserves the paired grid and the following solo staff
+  ---
+  duration_ms: 7.301917
+  type: 'test'
+  ...
+# Subtest: a connected four-line fragment triggers a retry without rejecting an independent solo staff
+ok 191 - a connected four-line fragment triggers a retry without rejecting an independent solo staff
+  ---
+  duration_ms: 1.586
+  type: 'test'
+  ...
+# Subtest: skew is a signed pixel slope and horizontal or empty pages stay level
+ok 192 - skew is a signed pixel slope and horizontal or empty pages stay level
+  ---
+  duration_ms: 15.9345
+  type: 'test'
+  ...
+# Subtest: score toolbars translate the finish action, annotations and accessible labels in both languages
+ok 193 - score toolbars translate the finish action, annotations and accessible labels in both languages
+  ---
+  duration_ms: 1.520583
+  type: 'test'
+  ...
+# Subtest: score attachment forms and retained-attachment notices follow the current language
+ok 194 - score attachment forms and retained-attachment notices follow the current language
+  ---
+  duration_ms: 0.510083
+  type: 'test'
+  ...
+# Subtest: known PDF import failures are translated without changing the original file title
+ok 195 - known PDF import failures are translated without changing the original file title
+  ---
+  duration_ms: 6.594167
+  type: 'test'
+  ...
+# Subtest: catalogue pending states and nested score diagnostics translate without rewriting identifiers
+ok 196 - catalogue pending states and nested score diagnostics translate without rewriting identifiers
+  ---
+  duration_ms: 2.55425
+  type: 'test'
+  ...
+# Subtest: score headers separate a centred title, catalogue reference and composer from musical directions
+ok 197 - score headers separate a centred title, catalogue reference and composer from musical directions
+  ---
+  duration_ms: 4.378583
+  type: 'test'
+  ...
+# Subtest: PDF words are grouped without joining opposite sides of the header
+ok 198 - PDF words are grouped without joining opposite sides of the header
+  ---
+  duration_ms: 0.255417
+  type: 'test'
+  ...
+# Subtest: explicit labels and cover-page names are accepted; credits, notes and low-confidence OCR are not
+ok 199 - explicit labels and cover-page names are accepted; credits, notes and low-confidence OCR are not
+  ---
+  duration_ms: 0.225666
+  type: 'test'
+  ...
+# Subtest: printed numeric tempo is suggested without inventing BPM for words, dates or catalogue numbers
+ok 200 - printed numeric tempo is suggested without inventing BPM for words, dates or catalogue numbers
+  ---
+  duration_ms: 0.335625
+  type: 'test'
+  ...
+# Subtest: the PDF metronome reads one unambiguous marking in its own range
+ok 201 - the PDF metronome reads one unambiguous marking in its own range
+  ---
+  duration_ms: 0.184125
+  type: 'test'
+  ...
+# Subtest: section snapping aligns edges and repeats dimensions with a screen-pixel tolerance
+ok 202 - section snapping aligns edges and repeats dimensions with a screen-pixel tolerance
+  ---
+  duration_ms: 1.124583
+  type: 'test'
+  ...
+# Subtest: score views keep valid page sections and reject malformed ones
+ok 203 - score views keep valid page sections and reject malformed ones
+  ---
+  duration_ms: 0.569666
+  type: 'test'
+  ...
+# Subtest: sections read top to bottom and left to right within a row
+ok 204 - sections read top to bottom and left to right within a row
+  ---
+  duration_ms: 1.605791
+  type: 'test'
+  ...
+# Subtest: a section fills the landscape frame and pads the rest
+ok 205 - a section fills the landscape frame and pads the rest
+  ---
+  duration_ms: 1.251083
+  type: 'test'
+  ...
+# Subtest: a map merges with other changes to the work and with a different study
+ok 206 - a map merges with other changes to the work and with a different study
+  ---
+  duration_ms: 2.422875
+  type: 'test'
+  ...
+# Subtest: independent block edits require one whole-map choice, even without a baseline
+ok 207 - independent block edits require one whole-map choice, even without a baseline
+  ---
+  duration_ms: 2.354584
+  type: 'test'
+  ...
+# Subtest: a parent range and a new child phrase cannot silently form an invalid hierarchy
+ok 208 - a parent range and a new child phrase cannot silently form an invalid hierarchy
+  ---
+  duration_ms: 0.984084
+  type: 'test'
+  ...
+# Subtest: removing a map and editing it need review, with either side eligible for removal
+ok 209 - removing a map and editing it need review, with either side eligible for removal
+  ---
+  duration_ms: 3.110333
+  type: 'test'
+  ...
+# Subtest: review names the work and changed block, but only the conflict fingerprint sees the entire map
+ok 210 - review names the work and changed block, but only the conflict fingerprint sees the entire map
+  ---
+  duration_ms: 1.349875
+  type: 'test'
+  ...
+# Subtest: Drive graph preserves both map choices and resolves only /record/studioMap
+ok 211 - Drive graph preserves both map choices and resolves only /record/studioMap
+  ---
+  duration_ms: 9.126208
+  type: 'test'
+  ...
+# Subtest: a Drive graph without a shared work ancestor does not combine unrelated maps
+ok 212 - a Drive graph without a shared work ancestor does not combine unrelated maps
+  ---
+  duration_ms: 0.195791
+  type: 'test'
+  ...
+# Subtest: a change beyond the displayed Studio preview invalidates an earlier conflict choice
+ok 213 - a change beyond the displayed Studio preview invalidates an earlier conflict choice
+  ---
+  duration_ms: 9.085709
+  type: 'test'
+  ...
+# Subtest: joining an older Drive notebook can add a local Studio map without duplicating its work
+ok 214 - joining an older Drive notebook can add a local Studio map without duplicating its work
+  ---
+  duration_ms: 39.913167
+  type: 'test'
+  ...
+# Subtest: Studio survives incremental Drive sync both ways, including clearing the last block before downloading a PDF
+ok 215 - Studio survives incremental Drive sync both ways, including clearing the last block before downloading a PDF
+  ---
+  duration_ms: 45.592209
+  type: 'test'
+  ...
+# Subtest: Studio edits change the daily backup fingerprint and survive organized JSON and complete ZIP round trips
+ok 216 - Studio edits change the daily backup fingerprint and survive organized JSON and complete ZIP round trips
+  ---
+  duration_ms: 8.255708
+  type: 'test'
+  ...
+# Subtest: an invalid Studio marker cannot replace the last valid incremental notebook
+ok 217 - an invalid Studio marker cannot replace the last valid incremental notebook
+  ---
+  duration_ms: 10.183917
+  type: 'test'
+  ...
+# Subtest: a complete ZIP with a valid checksum still rejects an invalid Studio map
+ok 218 - a complete ZIP with a valid checksum still rejects an invalid Studio map
+  ---
+  duration_ms: 3.064833
+  type: 'test'
+  ...
+# Subtest: a PDF without blocks can start a structure with optional links and no notebook identifiers
+ok 219 - a PDF without blocks can start a structure with optional links and no notebook identifiers
+  ---
+  duration_ms: 4.830166
+  type: 'test'
+  ...
+# Subtest: reject other PDFs, obsolete work maps, dangling links and malformed requests before saving
+ok 220 - reject other PDFs, obsolete work maps, dangling links and malformed requests before saving
+  ---
+  duration_ms: 2.544167
+  type: 'test'
+  ...
+# Subtest: analysis of one block excludes cues, notes and adjacent blocks and cannot cross its boundary
+ok 221 - analysis of one block excludes cues, notes and adjacent blocks and cannot cross its boundary
+  ---
+  duration_ms: 2.014084
+  type: 'test'
+  ...
+# Subtest: paired staves and barlines give ordered regions across page breaks
+ok 222 - paired staves and barlines give ordered regions across page breaks
+  ---
+  duration_ms: 14.330125
+  type: 'test'
+  ...
+# Subtest: musical parts survive selection and portable map validation
+ok 223 - musical parts survive selection and portable map validation
+  ---
+  duration_ms: 0.946542
+  type: 'test'
+  ...
+# Subtest: match the originating work even for older prompts and duplicate titles
+ok 224 - match the originating work even for older prompts and duplicate titles
+  ---
+  duration_ms: 4.821167
+  type: 'test'
+  ...
+# Subtest: reject chat links, oversized replies and malformed proposals before opening a review
+ok 225 - reject chat links, oversized replies and malformed proposals before opening a review
+  ---
+  duration_ms: 1.158167
+  type: 'test'
+  ...
+# Subtest: exclude trashed works and reject changed scores and revisions
+ok 226 - exclude trashed works and reject changed scores and revisions
+  ---
+  duration_ms: 1.136917
+  type: 'test'
+  ...
+# Subtest: compare current content and additions, escape text, preserve notes on apply
+ok 227 - compare current content and additions, escape text, preserve notes on apply
+  ---
+  duration_ms: 1.141542
+  type: 'test'
+  ...
+# Subtest: flag conflicts and duplicates without replacing existing phrases, passages or links
+ok 228 - flag conflicts and duplicates without replacing existing phrases, passages or links
+  ---
+  duration_ms: 0.136916
+  type: 'test'
+  ...
+# Subtest: a dark beam between staff lines does not hide the final system
+ok 229 - a dark beam between staff lines does not hide the final system
+  ---
+  duration_ms: 19.278
+  type: 'test'
+  ...
+# Subtest: a pickup needs two corroborating printed numbers at the left of the systems
+ok 230 - a pickup needs two corroborating printed numbers at the left of the systems
+  ---
+  duration_ms: 0.2255
+  type: 'test'
+  ...
+# Subtest: manual marks are portable, PDF-specific and cleared only if the start moves
+ok 231 - manual marks are portable, PDF-specific and cleared only if the start moves
+  ---
+  duration_ms: 0.7955
+  type: 'test'
+  ...
+# Subtest: navigation only jumps to the actual start, with manual marks taking precedence
+ok 232 - navigation only jumps to the actual start, with manual marks taking precedence
+  ---
+  duration_ms: 0.243333
+  type: 'test'
+  ...
+# Subtest: both endings keep their own cuts, share a number and survive a portable copy
+ok 233 - both endings keep their own cuts, share a number and survive a portable copy
+  ---
+  duration_ms: 0.652875
+  type: 'test'
+  ...
+# Subtest: an alternate must follow its first ending exactly once within its movement
+ok 234 - an alternate must follow its first ending exactly once within its movement
+  ---
+  duration_ms: 0.407417
+  type: 'test'
+  ...
+# Subtest: pickup, multiple movements, nested phrases and overlapping practice ranges preserve written order
+ok 235 - pickup, multiple movements, nested phrases and overlapping practice ranges preserve written order
+  ---
+  duration_ms: 1.466042
+  type: 'test'
+  ...
+# Subtest: a saved loop tempo belongs to its own block and survives a portable map copy
+ok 236 - a saved loop tempo belongs to its own block and survives a portable map copy
+  ---
+  duration_ms: 0.738667
+  type: 'test'
+  ...
+# Subtest: editing a name or note retains the latest loop tempo even if saved after opening
+ok 237 - editing a name or note retains the latest loop tempo even if saved after opening
+  ---
+  duration_ms: 1.093375
+  type: 'test'
+  ...
+# Subtest: formal ranges are inclusive, ordered and constrained to their parent and movement
+ok 238 - formal ranges are inclusive, ordered and constrained to their parent and movement
+  ---
+  duration_ms: 0.247834
+  type: 'test'
+  ...
+# Subtest: deletion and edits cannot strand phrases, break links or introduce cycles
+ok 239 - deletion and edits cannot strand phrases, break links or introduce cycles
+  ---
+  duration_ms: 0.142
+  type: 'test'
+  ...
+# Subtest: map files contain only known fields and never select a notebook, work or asset
+ok 240 - map files contain only known fields and never select a notebook, work or asset
+  ---
+  duration_ms: 0.185792
+  type: 'test'
+  ...
+# Subtest: Studio appears only in opted-in active work details in each supported language
+ok 241 - Studio appears only in opted-in active work details in each supported language
+  ---
+  duration_ms: 14.433125
+  type: 'test'
+  ...
+# Subtest: legacy grouping is reversible and does not change identities
+ok 242 - legacy grouping is reversible and does not change identities
+  ---
+  duration_ms: 0.398208
+  type: 'test'
+  ...
+1..242
+# tests 251
+# suites 0
+# pass 251
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10804.76675

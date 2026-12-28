@@ -1,4 +1,5 @@
 import { beatCount, groupBeats } from './pdf-pulse-map.js';
+import { pdfHeaderLines, suggestTempo } from './score-metadata.js';
 
 // A lone page number or fingering must not shift the score.
 function printedPickup(rows,labels) {
@@ -16,8 +17,7 @@ export function startsWithPickup(rows, labels) {
   return printedPickup(rows, labels) === true;
 }
 
-async function printedNumbers(page,viewport) {
-  const {items}=await page.getTextContent();
+function printedNumbers(items,viewport) {
   return items.flatMap(item=>{
     if (!/^\d{1,4}$/.test(item.str?.trim())) return [];
     const [x,y]=viewport.convertToViewportPoint(item.transform[4],item.transform[5]);
@@ -25,7 +25,7 @@ async function printedNumbers(page,viewport) {
   });
 }
 
-// Retain only derived geometry for recent pages, never the PDF, pixels or
+// Retain only derived numbers and geometry, never the PDF, text, pixels or
 // annotations. A replacement PDF with the same filename has a different hash.
 const recent = new Map();
 const maxPages = 32;
@@ -148,8 +148,12 @@ export async function* readScorePages(pdf, hash, {
       if (stopped()) return;
       if (result.rows.length || scale < target / width) break;
     }
-    if (page === 1 && result.rows.length >= 3) {
-      result.labels = await printedNumbers(source, size).catch(() => []);
+    if (page === 1) {
+      const { items } = await source.getTextContent().catch(() => ({ items: [] }));
+      if (result.rows.length >= 3) result.labels = printedNumbers(items, size);
+      const header = pdfHeaderLines(items, size);
+      result.tempo = suggestTempo(header, 240).bpm;
+      result.imageHeader = !header.some(line => line.y < result.firstStaff && /\p{L}{2}/u.test(line.text));
     }
     return result;
   }

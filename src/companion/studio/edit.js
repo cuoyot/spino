@@ -39,7 +39,12 @@ export function blockEditor({map, original, parent, t, esc, formEnd, showDialog,
     for (const key of ['movement','start','end']) next[key] = Number(next[key]);
     if (next.kind !== 'phrase') next.parent = '';
     if (!next.link) next.relation = '';
-    await commit(() => changeBlock(map, {...original,...next,id:block.id}), block.id);
+    // A practice tempo can finish saving while the form is open.
+    await commit((current = map) => {
+      const saved = current.blocks.find(b => b.id === block.id);
+      if (original && !saved) throw new Error('conflict');
+      return changeBlock(current, {...saved,...next,id:block.id});
+    }, block.id);
     dialog.close();
   });
   const fields = dialog.querySelector('form').elements;

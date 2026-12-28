@@ -1,3 +1,5 @@
+2026-12-28 · SCORE-01 / PRACTICE-05 · The [PDF tempo](captures/session/2026-12-28-pdf-tempo-02/README.md) follows the first legible numeric mark until edited. The [Studio loop](captures/session/2026-12-28-studio-loop-01/README.md) follows the selected bars across page turns. The last tempo played appears in both sets of block details and travels with the Studio map. The tests cover cancelled counts, a live tempo change, a separate second block, incomplete coverage and crop restoration.
+
 2026-12-27 · SCORE-01 / PRACTICE-05 · [PDF repeats](captures/session/2026-12-27-pdf-repeats-02/README.md). The 1867 print of Für Elise returned to the one-beat pickup after two beats of bar 8 and returned from 22 to 9 across pages. Physical timing remains open.
 
 2026-12-26 · SCORE-01 / PRACTICE-05 · [PDF toolbar spacing and curve](captures/session/2026-12-26-pdf-pulses-03/README.md). The responsive browser check covers phone and tablet rotation. Check touch and audio timing on a physical device next.

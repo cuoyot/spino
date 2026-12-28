@@ -367,7 +367,12 @@
 .pdf-study-sheet article :is(p,strong) { display: block; white-space: pre-wrap; line-height: 1.5; margin: 6px 0; }
 .pdf-study-sheet article button { margin-top: 8px; white-space: normal; }
 .pdf-study-sheet article > div, .pdf-study-editor footer { display: flex; flex-wrap: wrap; gap: 8px; }
-.pdf-study-sheet .pdf-study-add, .pdf-study-editor button[type=submit] { background: #08655f; color: white; }
+.pdf-viewer .pdf-study-sheet button:is(.pdf-study-add, [data-loop-block], [type=submit]) {
+  background: #08655f; color: white; border-color: transparent; font-weight: 600;
+}
+.pdf-study-sheet article > div > button { flex: 1 1 auto; margin: 0; }
+.pdf-study-sheet article > div > [data-loop-block]:first-child { flex-basis: 100%; }
+.pdf-study-sheet .pdf-study-tempo { font-size: 14px; }
 .pdf-study-sheet .pdf-study-add { width: 100%; margin-bottom: 12px; }
 .pdf-study-editor { max-height: 92dvh; }
 .pdf-study-editor h2 { font-size: 19px; }

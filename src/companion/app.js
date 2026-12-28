@@ -1190,7 +1190,7 @@ export async function bootCompanion(reader) {
       const assetId = sessionOptions().assetFor(studyWork);
       const pdf = !studyWork.libraryId || executionFor(library, studyWork.libraryId).framedPDF?.defaultFormat === 'pdf';
       studio.mount(root.querySelector('[data-studio]'), {
-        openStudy: assetId && pdf ? blockId => showScore(studyWork.id, {blockId, assetId}) : null,
+        openStudy: assetId && pdf ? (blockId, loop) => showScore(studyWork.id, {blockId, assetId, loop}) : null,
         work:studyWork, assetId, store, esc, showDialog, dialog, formEnd, back:navigateBack, toast, shared,
       });
     }
@@ -1372,9 +1372,11 @@ export async function bootCompanion(reader) {
       if (!asset || !e.selection?.length || segmentId && !segment) throw new Error(ui("Validate a score and select its piano parts before previewing.", "Valida la partitura y selecciona sus partes de piano antes de abrirla."));
       if (!session) pauseSession();
       const { openEditionScore } = await import('./edition-viewer.js');
+      const studyWork = session && data.works.find(w => w.id === currentBlock()?.workId && w.libraryId === id);
       let alreadyClosed = false;
       const controller = await openEditionScore({
         id, source: asset, segment, session, store, resolveAsset: ensureScoreAsset,
+        loadStudy: studyWork ? () => store.localStudy(studyWork) : null,
         getLibrary: () => library, setLibrary: next => { library = next; },
         recording: () => mediaCapture?.busy,
         title: data.works.find(work => work.libraryId === id)?.title ||
@@ -1644,7 +1646,9 @@ export async function bootCompanion(reader) {
       const { openScore } = await import('./pdf-viewer.js');
       let alreadyClosed = false;
       const controller = await openScore({ asset, title: w.title,
+        tempoMark: asset.id === w.assetId ? w.tempoMark : undefined,
         studyBlockId: study?.blockId,
+        loopStudy: study?.loop,
         loadStudy: study?.blockId || (inPractice && currentBlock().workId === w.id) ? () => store.localStudy(w) : null,
         save: annotations => store.saveAnnotations(asset.id, annotations),
         saveView: scoreView => store.saveScoreView(asset.id, scoreView),

@@ -44,7 +44,7 @@ function append(parent, tag, text, action) {
   return el;
 }
 
-export async function practiceLinks(modal, paper, load, asset, initialId, goToStart) {
+export async function practiceLinks(modal, paper, load, asset, initialId, goToStart, pulses, loopStudy) {
   const local = await load();
   if (!modal.isConnected) return;
   const t = entryCopy();
@@ -86,6 +86,7 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
   }
   function mark(b) {
     if (saving) return;
+    pulses.exitBlock();
     sheet.close();
     placing = b;
     tools.hidden = true;
@@ -94,28 +95,55 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
     append(prompt,'button',ui('Cancel','Cancelar'),cancelPlacement);
     prompt.hidden = false;
   }
-  async function saveBlock(next,id) {
+  async function saveBlock(next,id,refresh = true) {
     await local.save(next, revision);
     revision++;
     map = next;
-    const frame = previous;
-    previous = null;
-    if (frame) update(frame.page, frame.crop, !tools.hidden);
+    if (refresh && previous) {
+      const frame = previous;
+      previous = null;
+      update(frame.page, frame.crop, !tools.hidden);
+    }
     return map.blocks.find(b => b.id === id);
+  }
+  // Keep the map revision and block identity current even during rapid tempo changes.
+  let pending = Promise.resolve();
+  function startLoop(b) {
+    if (saving) return;
+    if (!mapped && !pinned(b) && (map.score || b.pdfStart)) {
+      show([b], null, t.loopUnavailable);
+      return;
+    }
+    sheet.close();
+    focusBlock(b.id);
+    pulses.loopBlock({
+      block: {...b, pdfStart: pinned(b) ? b.pdfStart : undefined},
+      score: mapped ? map.score : undefined,
+      t, range: bars(b),
+      saveTempo(lastTempo) {
+        const save = pending.then(async () => {
+          const blocks = map.blocks.map(block => block.id === b.id ? {...block,lastTempo} : block);
+          await saveBlock({...map,blocks},b.id,false);
+        });
+        pending = save.catch(() => {});
+        return save;
+      },
+    });
   }
   async function setStart(b,pdfStart) {
     if (saving) return;
+    pulses.exitBlock();
     saving = true;
     try {
       enabled = true;
       const saved = await saveBlock(changeBlock(map,{...b,pdfStart}),b.id);
       if (sheet.open) show([saved]);
     } catch (error) {
-      show([b]);
-      append(sheet,'p',Object.hasOwn(t,error.message) ? t[error.message] : t.failed).setAttribute('role','alert');
+      show([b], null, Object.hasOwn(t,error.message) ? t[error.message] : t.failed);
     } finally { saving = false; }
   }
   function edit(original, focusNote = false) {
+    pulses.exitBlock();
     blockEditor({
       map, original, t, esc, dialog:editor,
       formEnd: label => `<footer><p role="alert"></p><button type="button">${ui('Cancel','Cancelar')}</button><button type="submit">${label}</button></footer>`,
@@ -142,7 +170,7 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
         };
       },
       async commit(change, id) {
-        const saved = await saveBlock(change(),id);
+        const saved = await saveBlock(change(map),id);
         delete sheet.dataset.dock;
         show([saved]);
       }
@@ -151,7 +179,19 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
     editor.scrollTop = 0;
     if (focusNote) editor.querySelector('[name=note]').focus();
   }
-  function show(blocks, marker) {
+  function focusBlock(id) {
+    focusedId = id;
+    for (const button of layer.querySelectorAll('button[data-blocks]')) {
+      button.classList.toggle('pdf-study-current', button.dataset.blocks.split(' ').includes(focusedId));
+    }
+  }
+  async function show(blocks, marker, error) {
+    const all = blocks === map.blocks;
+    pulses.pause();
+    pulses.dismiss();
+    await pending;
+    if (!modal.isConnected) return;
+    blocks = all ? map.blocks : blocks.map(b => map.blocks.find(current => current.id === b.id));
     if (initialId && !marker && blocks.length === 1 && blocks !== map.blocks) {
       const point = blockStart(map,blocks[0],hash);
       sheet.dataset.dock = !point || point.y < .5 ? 'bottom' : 'top';
@@ -160,12 +200,7 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
       const rect = marker.getBoundingClientRect();
       sheet.dataset.dock = rect.top + rect.height / 2 < modal.clientHeight / 2 ? 'bottom' : 'top';
     } else if (blocks === map.blocks) delete sheet.dataset.dock;
-    if (initialId && blocks !== map.blocks && blocks.length === 1) {
-      focusedId = blocks[0].id;
-      for (const button of layer.querySelectorAll('button[data-blocks]')) {
-        button.classList.toggle('pdf-study-current', button.dataset.blocks.split(' ').includes(focusedId));
-      }
-    }
+    if (initialId && blocks !== map.blocks && blocks.length === 1) focusBlock(blocks[0].id);
     sheet.replaceChildren();
     const header = append(sheet, 'header', '');
     append(header, 'strong', t.title);
@@ -180,6 +215,7 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
       const item = append(sheet, 'article', '');
       append(item, 'small', t[b.kind] + ' · ' + t.movement + ' ' + b.movement + ' · ' + t.bars + ' ' + bars(b));
       append(item, 'h3', b.name);
+      if (b.lastTempo) append(item,'strong',t.lastTempo + ' · ' + b.lastTempo + ' BPM').className = 'pdf-study-tempo';
       if (b.cue) append(item, 'strong', b.cue);
       if (b.note) append(item, 'p', b.note);
       const actions = append(item, 'div', '');
@@ -189,11 +225,13 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
         append(actions,'button',t.markStart,()=>mark(b));
         if (pinned(b)) append(actions,'button',t.clearStart,()=>setStart(b,undefined));
       }
+      append(actions,'button',t.loopBlock,()=>startLoop(b)).dataset.loopBlock = b.id;
       append(actions, 'button', t.note, () => edit(b, true));
       append(actions, 'button', t.edit, () => edit(b));
       const linked = b.link && map.blocks.find(x => x.id === b.link);
       if (linked) append(item, 'button', t[b.relation] + ' → ' + linked.name, () => show([linked]));
     }
+    if (error) append(sheet,'p',error).setAttribute('role','alert');
     if (!sheet.open) sheet.showModal();
     sheet.scrollTop = 0;
     close.focus({preventScroll:true});
@@ -260,9 +298,13 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
       rail.style.width = (range.right - range.left) * 100 + '%';
     }
   }
-  if (initial) show([initial]);
+  if (initial) {
+    if (loopStudy) startLoop(initial);
+    else show([initial]);
+  }
   return {
     update, cancelPlacement,
+    flush: () => pending,
     place(page,point) {
       if (!placing) return false;
       const b = placing;

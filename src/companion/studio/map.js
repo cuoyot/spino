@@ -1,3 +1,5 @@
+import { validPulseTempo } from '../score-view.js';
+
 export const kinds = ['section', 'phrase', 'passage'];
 export const relations = ['repeat', 'variation', 'transposition', 'pattern', 'opening'];
 export const order = (a,b) => a.movement - b.movement || a.start - b.start || b.end - a.end;
@@ -74,6 +76,10 @@ export function readMap(value) {
     if (!bar(b.start) || !bar(b.end) || b.start > b.end || !bar(b.movement) || !b.movement) fail('range');
     const {id: key, kind, name, movement, start, end, parent, link, relation, cue, note} = b;
     const block = {id:key, kind, name:name.trim(), movement, start, end, parent, link, relation, cue, note};
+    if (b.lastTempo !== undefined) {
+      if (!validPulseTempo(b.lastTempo)) fail('invalid');
+      block.lastTempo = b.lastTempo;
+    }
     // A block marker is a single point, never a guess about surrounding bar widths.
     if (b.pdfStart !== undefined) {
       const p = b.pdfStart;

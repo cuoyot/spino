@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { numberScorePage } from '../src/companion/pdf-bar-reader.js';
 import { mapPulsePage, moveBeat } from '../src/companion/pdf-pulse-map.js';
-import { pulseRoute, loopBar } from '../src/companion/pdf-pulse-route.js';
+import { pulseRoute, loopBar, loopStudyBlock } from '../src/companion/pdf-pulse-route.js';
 import { systemBarNumbers } from '../src/companion/studio/map.js';
 import { firstEnding } from '../src/companion/pdf-volta.js';
 
@@ -82,6 +82,70 @@ test('a change of page between endings preserves the logical number, local corre
   assert.equal(second.beats.at(-1).number,6);
   assert.equal(mapPulsePage(a,null,'4/4').beats.length,16);
   assert.equal(mapPulsePage(a,null,'',[{bar:0,meter:'1/8'}]).beats[0].beat,2);
+});
+
+test('a Studio loop keeps both endings across a page turn, never jumping outside the block', () => {
+  const a = numberScorePage(printed([pickup, {}, {}, close]), 1);
+  const b = numberScorePage(printed([{}, {}, {}]), 2, a.nextStart, a);
+  const first = mapPulsePage(a), second = mapPulsePage(b, first, '', [{ bar: 1, meter: '2/8' }]);
+  second.systems = b.systems;
+  const frames = [{ page: 1 }, { page: 2 }], pages = [first, second];
+  const block = { movement: 1, start: 2, end: 4 };
+  const score = { systems: [...a.systems, ...b.systems] };
+  for (const map of [score, undefined]) {
+    const loop = loopStudyBlock(frames, pages, block, map, first.beats[0]);
+    assert.deepEqual(loop.map(e => [e.frame.page, e.point.number, e.point.beat]), [
+      [1,2,0], [1,2,1], [1,2,2], [1,3,0], [1,3,1],
+      [2,3,0], [2,3,1], [2,3,2], [2,4,0], [2,4,1],
+    ]);
+    const selected = second.beats[1];
+    const rotated = loopStudyBlock(frames, pages, block, map, selected);
+    assert.equal(rotated[0].point, selected);
+    assert.equal(rotated[0].frame, frames[1]);
+    assert.deepEqual(rotated, [...loop.slice(6), ...loop.slice(0,6)]);
+    const intro = loopStudyBlock(frames, pages, { ...block, start: 0, end: 0 }, map);
+    assert.deepEqual(intro, [{ frame: frames[0], point: first.beats[0] }]);
+    assert.equal(intro[0].point.beat, 2);
+    assert.deepEqual(loopStudyBlock(frames, [first], block, map), []);
+    assert.deepEqual(loopStudyBlock(frames, pages, { ...block, end: 6 }, map), []);
+    // The missing second ending has the same number as the first.
+    assert.deepEqual(loopStudyBlock(frames, [first], { ...block, end: 3 }, map), []);
+    const pinned = { ...block, start: 3, pdfStart: { page: 2, x: .05, y: .1 } };
+    assert.deepEqual(loopStudyBlock(frames, pages, pinned, map), loop.slice(5));
+  }
+});
+
+test('a Studio loop follows the mapped movement and refuses partial or ambiguous bar coverage', () => {
+  const scan = numberScorePage(printed(bars(3), bars(3)), 1);
+  const frames = [{ page: 1 }], page = mapPulsePage(scan);
+  const block = { movement: 2, start: 1, end: 2 };
+  const second = { ...scan.systems[1], movement: 2, start: 1 };
+  const score = { systems: [scan.systems[0], second] };
+  const loop = loopStudyBlock(frames, [page], block, score);
+  assert.deepEqual(loop.map(e => e.point), page.beats.slice(12, 20));
+  assert.deepEqual(loopStudyBlock(frames, [page], block), []);
+  assert.deepEqual(loopStudyBlock(frames, [page], block, { systems: scan.systems }), []);
+  const split = { systems: [{ ...second, cuts: [0, .05, .2, .3] }] };
+  assert.deepEqual(loopStudyBlock(frames, [page], block, split), []);
+  const missing = { beats: page.beats.filter(p => p.index !== 1) };
+  assert.deepEqual(loopStudyBlock(frames, [missing], { movement: 1, start: 1, end: 3 }), []);
+  const duplicate = { systems: [second, { ...second, start: 4 }] };
+  assert.deepEqual(loopStudyBlock(frames, [page], { ...block, end: 4 }, duplicate), []);
+});
+
+test('a manual start anchors the whole first bar while preserving the number of bars to practise', () => {
+  const scan = numberScorePage(printed(bars(4)), 1);
+  const frames = [{ page: 1 }], page = { ...mapPulsePage(scan), systems: scan.systems };
+  const pdfStart = { page: 1, x: .15, y: .1 };
+  const block = { movement: 1, start: 12, end: 13, pdfStart };
+  assert.deepEqual(loopStudyBlock(frames, [page], { ...block, movement: 2 }).map(e => e.point), page.beats.slice(4, 12));
+  for (const map of [{ systems: scan.systems }, undefined]) {
+    const loop = loopStudyBlock(frames, [page], block, map);
+    assert.deepEqual(loop.map(e => e.point), page.beats.slice(4, 12));
+    for (const pin of [{ page: 2 }, { x: .95 }, { y: .8 }, { x: .35 }]) {
+      assert.deepEqual(loopStudyBlock(frames, [page], { ...block, pdfStart: { ...pdfStart, ...pin } }, map), []);
+    }
+  }
 });
 
 test('a narrow full bar or a repeat starting later does not establish a pickup', () => {

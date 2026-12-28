@@ -121,6 +121,13 @@
 .pulse-summary, .pulse-tempo { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .pulse-summary { font-size: 14px; }
 .pulse-summary output { color: #b4eeee; text-align: right; font-size: 12px; }
+.pulse-block:not([hidden]) {
+  display: flex; align-items: center; grid-column: 1 / -1; gap: 8px; margin-top: 6px;
+  color: #96f3df; font-size: 13px; overflow-wrap: anywhere;
+}
+.pulse-block > div { flex: 1; }
+.pulse-block span { display: block; color: #c5d9f6; font-size: 12px; }
+.pdf-metronome .pulse-block button { font-size: 12px; padding: 4px 8px; max-width: 46%; min-height: 44px; }
 .pulse-tempo { margin: 10px 0; padding: 3px; background: #081426; border-radius: 12px; }
 .pdf-metronome .pulse-tempo button { border-color: transparent; font-size: 22px; padding: 0; }
 .pdf-metronome .pulse-tempo label { display: flex; flex-direction: row; align-items: center; gap: 5px; }
