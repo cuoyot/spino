@@ -1,3 +1,5 @@
+2026-12-28 · SCORE-01 / PRACTICE-05 · Miguel requested more contrast between the active passage and the rest of the page. The [browser preview](captures/session/2026-12-28-studio-contrast-01/README.md) increases the white overlay outside the passage from 40% to 55%. Miguel approved this level for the beta.
+
 2026-12-28 · PRACTICE-02–05 · Miguel requested [visible beat rectangles](captures/generated-practice/2026-12-28-beat-guide-01/README.md) across practice after seeing the red line jump in Technique. The browser build uses the PDF beat colors and keeps the current beat lit until the next click. Self-paced exercises advance on an accepted answer. Placement and physical-device timing await review.
 
 2026-12-28 · SCORE-01 / PRACTICE-05 · Miguel requested one card for the tapped block, an unambiguous active loop and [a rest setting for each block](captures/session/2026-12-28-block-rest-01/README.md). The browser version uses blue for Section and violet for Phrase. Only the active card offers Exit loop. The default rest is 10 seconds, followed by a four-beat count-in. Native review remains open.

@@ -1,0 +1,6 @@
+fa85fd22368d6ead50360b27180d8d1917282737f17f679800b4abfa11e553ac  src/companion/pdf-viewer.css
+3f0ca8002b5028bb88333af410af76904202ce6f63d69e51150f8c6958acbcd9  src/companion/studio/practice-links.js
+af48f423f3161fd00c2ccc1969534fbbf519df532712a3f8fef7c5f3c2a49e13  tests/studio-phrase-labels.browser.test.js
+ff7cc72ae2f44ddb53c2be4b65f9a107c28df20c9bf61e894e72cd1fdbe4a150  tests/studio-loop.browser.test.js
+a50335698639547d6efa637189598ff5f3e9d3d2599d7ba4e044b23bd81e6f08  tests/studio-pdf-links.test.js
+efd5bcfa861e226f10b1134cbe147789bf912b972e8c0bdae523688fb306280b  tests/pdf-rhythm-fixture.js

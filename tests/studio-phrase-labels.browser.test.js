@@ -189,9 +189,10 @@ test('PDF markers open just the chosen section or phrase and share one dialog wi
     await wait(marker);
     const overlays = await evaluate(`[...document.querySelectorAll('${fade}')].map(svg => ({
       visible: svg.checkVisibility({ opacityProperty: true, visibilityProperty: true }),
-      hidden: svg.getAttribute('aria-hidden'), pointerEvents: getComputedStyle(svg).pointerEvents
+      hidden: svg.getAttribute('aria-hidden'), pointerEvents: getComputedStyle(svg).pointerEvents,
+      opacity: Number(getComputedStyle(svg).opacity)
     }))`);
-    assert.deepEqual(overlays, [{ visible: true, hidden: 'true', pointerEvents: 'none' }], id);
+    assert.deepEqual(overlays, [{ visible: true, hidden: 'true', pointerEvents: 'none', opacity: .55 }], id);
     // Either the button or its parent rail can carry the dimming.
     const buttons = numbers[id] ? marker : rail + ' > button[data-section]';
     const rails = await evaluate(`[...document.querySelectorAll('${buttons}')].map(button => ({

@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: a dark beam between staff lines does not hide the final system
+ok 1 - a dark beam between staff lines does not hide the final system
+  ---
+  duration_ms: 21.030541
+  type: 'test'
+  ...
+# Subtest: a pickup needs two corroborating printed numbers at the left of the systems
+ok 2 - a pickup needs two corroborating printed numbers at the left of the systems
+  ---
+  duration_ms: 0.241333
+  type: 'test'
+  ...
+# Subtest: manual marks are portable, PDF-specific and cleared only if the start moves
+ok 3 - manual marks are portable, PDF-specific and cleared only if the start moves
+  ---
+  duration_ms: 0.851292
+  type: 'test'
+  ...
+# Subtest: navigation only jumps to the actual start, with manual marks taking precedence
+ok 4 - navigation only jumps to the actual start, with manual marks taking precedence
+  ---
+  duration_ms: 0.246625
+  type: 'test'
+  ...
+# Subtest: both endings keep their own cuts, share a number and survive a portable copy
+ok 5 - both endings keep their own cuts, share a number and survive a portable copy
+  ---
+  duration_ms: 0.663375
+  type: 'test'
+  ...
+# Subtest: an alternate must follow its first ending exactly once within its movement
+ok 6 - an alternate must follow its first ending exactly once within its movement
+  ---
+  duration_ms: 0.412916
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 149.024708

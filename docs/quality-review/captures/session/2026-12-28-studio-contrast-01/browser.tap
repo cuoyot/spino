@@ -1,0 +1,29 @@
+TAP version 13
+# Subtest: Studio rests between repeats across a page turn and remembers only the tempo actually practised
+    # Subtest: a new phrase follows its section bounds and loops only its own bars at its own tempo
+    ok 1 - a new phrase follows its section bounds and loops only its own bars at its own tempo
+      ---
+      duration_ms: 16225.159667
+      type: 'test'
+      ...
+    1..1
+ok 1 - Studio rests between repeats across a page turn and remembers only the tempo actually practised
+  ---
+  duration_ms: 39540.092375
+  type: 'test'
+  ...
+# Subtest: PDF markers open just the chosen section or phrase and share one dialog with the map and editor
+ok 2 - PDF markers open just the chosen section or phrase and share one dialog with the map and editor
+  ---
+  duration_ms: 8072.612416
+  type: 'test'
+  ...
+1..2
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39864.2045

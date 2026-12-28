@@ -165,7 +165,7 @@ In the 1867 edition of *Für Elise*, the first ending of bar 8 takes two eighth-
 
 Open **View PDF with study** to see the sections and bar ranges on the score. An outline marks the selected block. A bracket in the section color marks each phrase. The label shows its number, name and bars when space allows. Numbering starts again in each section and stays the same when a phrase continues on another line or page.
 
-Tap the colored section name to select the whole section, including its phrases. Tap the phrase number or name to select only that phrase. The selected bars stay clear while the rest of the page fades slightly.
+Tap the colored section name to select the whole section, including its phrases. Tap the phrase number or name to select only that phrase. The selected bars stay at full contrast while the rest of the page fades.
 
 Only the selected block’s card opens. A blue **Section** label or a violet **Phrase** label identifies the selection. Choose **Form map** to see all blocks. To keep reading, tap **×** or tap outside the card. The selection stays in place. Tap **Studio** to hide the labels and restore full contrast.
 

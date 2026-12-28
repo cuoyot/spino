@@ -302,7 +302,7 @@
 .pdf-study-tools[hidden], .pdf-study-tools button[hidden], .pdf-study-links[hidden] { display: none; }
 .pdf-study-tools button { background: var(--theme-floating,#23344d); border-radius: 22px; padding: 6px 13px; font-weight: 600; }
 .pdf-study-links { position: absolute; inset: 0; pointer-events: none; container-type: inline-size; }
-.pdf-study-fade { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: .4; }
+.pdf-study-fade { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: .55; }
 .pdf-study-links.is-placing .pdf-study-fade { display: none; }
 .pdf-study-links:not(.is-placing) > .pdf-study-fade ~ div:not(:has(.pdf-study-current), :focus-within),
 .pdf-study-links:not(.is-placing):has(.pdf-study-fade, .pdf-study-current) > .pdf-study-pin:not(.pdf-study-current, :focus-visible) {

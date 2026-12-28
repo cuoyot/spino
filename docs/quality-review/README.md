@@ -1,3 +1,5 @@
+2026-12-28 · SCORE-01 / PRACTICE-05 · Compare the [Studio contrast captures](captures/session/2026-12-28-studio-contrast-01/README.md) on a tablet. Check whether the neighboring bars remain readable on a dense printed score.
+
 2026-12-28 · PRACTICE-02–05 · Review [rectangular beats](captures/generated-practice/2026-12-28-beat-guide-01/README.md) in Technique and guided reading. Compare the orange beat with the click on the physical tablet using A natural minor at 60 BPM, first with the right hand and then with both hands. Responsive browser checks passed.
 
 2026-12-28 · SCORE-01 / PRACTICE-05 · Review [block details and rests between repeats](captures/session/2026-12-28-block-rest-01/README.md). The responsive browser check covers selecting a phrase and repeating it with a timed rest. Next check touch dismissal, skipping the rest and the four-beat count-in on a physical device.

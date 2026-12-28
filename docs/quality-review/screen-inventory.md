@@ -1,3 +1,5 @@
+2026-12-28 · SCORE-01 / PRACTICE-05 · Rechecked [Studio focus on the PDF](captures/session/2026-12-28-studio-contrast-01/README.md) on phones and tablets in both orientations. Browser checks cover sections, phrases, page turns and hiding Studio. Native review remains open.
+
 2026-12-28 · C-SCORE / PRACTICE-02–05 · Reopened generated scores, guided reading and the PDF metronome for [shared beat rectangles](captures/generated-practice/2026-12-28-beat-guide-01/README.md). Phone and tablet browser checks cover both orientations. Independent level checks keep the guide hidden. Native timing remains open.
 
 2026-12-28 · SCORE-01 / PRACTICE-05 · Reopened Studio details, the PDF study card and the shared metronome for [block selection and rests](captures/session/2026-12-28-block-rest-01/README.md). Responsive browser checks cover the active loop and rest controls. Native-device and two-device Drive checks remain open.
