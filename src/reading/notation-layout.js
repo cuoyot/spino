@@ -83,10 +83,13 @@ export function scoreLayout(study, { width, size = 12, wide = false, header = 70
   const fits = study.bars.map(bar => barLayout(bar, preset, wide, fullBar, available, study.meter === '6/8', phone));
   const usable = Math.max(available, ...fits.map(b => b.required));
   const bassMoves = grand && events.some(e => e.move && e.hand === 'L');
-  const staffGap = 98 + (hasDynamics ? 25 : 0) + (bassMoves ? 24 : 0);
   const staffTop = hasMoves || study.sign ? 53 : phone ? 28 : 32;
+  // Leave the beat strip below the upper staff's cues. On a grand staff it
+  // also needs clearance from ledger lines and left-hand movement prompts.
+  const beatY = staffTop + 87 + (hasDynamics ? 23 : 0);
+  const staffGap = beatY - staffTop + 21 + (bassMoves ? 24 : 0);
   const staffBottom = staffTop + (grand ? staffGap : 0) + 40;
-  const rowHeight = staffBottom + (hasDynamics && !grand ? 68 : 46);
+  const rowHeight = grand ? staffBottom + 46 : beatY + 10;
   // Choose whole systems together. A local "fit as many as possible"
   // decision can strand a landing on the next line, or leave a single
   // stretched bar at the end of an otherwise evenly spaced phrase.
@@ -133,36 +136,7 @@ export function scoreLayout(study, { width, size = 12, wide = false, header = 70
       beat += raw.beats;
     }
   }
-  return { scale, logicalWidth, left, phone, staffGap, staffTop, staffBottom, rowHeight, rows, bars, hands, fullBar, hasDynamics };
-}
-
-// The final slot in a bar must reach the next onset, including the space
-// on the far side of the barline. Only a system turn ends at the edge.
-export function cursorX(bars, bar, beat) {
-  const next = bars[bar.index + 1];
-  const last = bar.runs.at(-1);
-  const local = beat - bar.start;
-  if (local < last.at) return bar.xAt(local);
-  // Only half a slot remains at the end of a system. Reach the edge at
-  // playing speed, then hold there until the next system begins.
-  if (next?.row !== bar.row || next.number !== bar.number+1) return last.x + last.w * Math.min(.5, (local - last.at) / (last.end - last.at));
-  return last.x + (next.runs[0].x - last.x) * (local - last.at) / (last.end - last.at);
-}
-
-// Equal offsets on two different systems give a clean line break. Interpolating
-// between those positions would send the guide diagonally across the score.
-export function guidePath(rows) {
-  const first = rows[0].bars[0];
-  const points = [{ beat:-first.runs[0].end / 2, x:first.left, top:0 }];
-  for (const { bars, top } of rows) {
-    for (const bar of bars) {
-      for (const run of bar.runs) points.push({ beat:bar.start + run.at, x:run.x, top });
-    }
-    const last = bars.at(-1), run = last.runs.at(-1);
-    const x = last.left + last.width;
-    points.push({ beat:last.end - (run.end - run.at) / 2, x, top }, { beat:last.end, x, top });
-  }
-  return points;
+  return { scale, logicalWidth, left, phone, staffGap, staffTop, staffBottom, beatY, rowHeight, rows, bars, hands, fullBar, hasDynamics };
 }
 
 // Beat labels consume only sounding time. A quarter-note pickup in 4/4 is 4,
@@ -183,23 +157,35 @@ export function beatMarks(study, bar) {
   return marks;
 }
 
-// A return or skipped ending is a hard cut in the guide animation, even if
-// both bars share the same staff. Keep physical rows intact for pagination.
-export function performanceLayout(plan, route) {
-  if (!route) return { visits:plan.bars, lines:plan.rows };
-  const visits = [], lines = [];
+// Keep page turns and highlights on the same timeline. A repeat visits the
+// same printed cells again, even if the return crosses a page boundary.
+export function performanceLayout(plan, { route, meter, extraPulse }) {
+  const { scale, rows, beatY } = plan;
   let start = 0;
-  route.forEach((number, index) => {
+  const visits = route ? route.map((number, index) => {
     const printed = plan.bars[number-1];
-    const prior = visits.at(-1);
-    if (!prior || prior.row !== printed.row || prior.number+1 !== number) {
-      lines.push({ top:plan.rows[printed.row].top, bars:[] });
-    }
     const end = start + (printed.end-printed.start);
     const visit = { ...printed, index, written:printed.index, start, end };
-    visits.push(visit);
-    lines.at(-1).bars.push(visit);
     start = end;
-  });
-  return { visits, lines };
+    return visit;
+  }) : plan.bars;
+  // A cell spans every subdivision of its beat. The guided fermata holds
+  // its cell for the extra click, just as the printed beat label does.
+  const unit = meter === '6/8' ? 1.5 : 1;
+  const points = [];
+  for (const bar of visits) {
+    const beats = bar.runs.filter(run => run.at % unit === 0 && bar.start + run.at !== extraPulse);
+    for (const [i, run] of beats.entries()) {
+      const next = beats[i + 1];
+      const left = run.x - run.w / 2;
+      const right = next ? next.x - next.w / 2 : bar.left + bar.width;
+      const gap = Math.min(5, (right - left) * .14);
+      points.push({
+        at:bar.start + run.at, end:next ? bar.start + next.at : bar.end,
+        x:(left + right) * scale / 2, y:(rows[bar.row].top + beatY) * scale,
+        width:(right - left - gap) * scale, height:8 * scale, downbeat:bar.number !== 0 && i === 0,
+      });
+    }
+  }
+  return { visits, points };
 }

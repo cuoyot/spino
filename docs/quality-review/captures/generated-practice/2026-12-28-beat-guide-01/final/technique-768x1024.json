@@ -1,0 +1,51 @@
+{
+  "mode": "technique",
+  "width": 768,
+  "height": 1024,
+  "language": "es",
+  "build": {
+    "version": "7.1.1-beta.3",
+    "indexSha256": "3f363a45c3ce508b5d2398df16620114793b7c662796fa57992568e953716d38"
+  },
+  "metrics": {
+    "title": "Segundas · 1/4 · La menor natural",
+    "layout": "page",
+    "beat": 1.4059487270727093,
+    "bpm": 60,
+    "score": {
+      "x": 0,
+      "y": 0,
+      "width": 768,
+      "height": 1024,
+      "top": 0,
+      "right": 768,
+      "bottom": 1024,
+      "left": 0
+    },
+    "highlight": {
+      "x": 150.52398681640625,
+      "y": 245.88099670410156,
+      "width": 49.79600524902344,
+      "height": 15.438003540039062,
+      "top": 245.88099670410156,
+      "right": 200.3199920654297,
+      "bottom": 261.3190002441406,
+      "left": 150.52398681640625
+    },
+    "cellIndex": 1,
+    "cell": {
+      "x": 150.515625,
+      "y": 248.609375,
+      "width": 49.78125,
+      "height": 9.953125,
+      "top": 248.609375,
+      "right": 200.296875,
+      "bottom": 258.5625,
+      "left": 150.515625
+    },
+    "cells": 48,
+    "inView": true,
+    "overflow": false
+  },
+  "sha256": "cad843d67e70d91c2e2945783d6d45ada8975de92a661514bfd0da9d0e9c8b65"
+}

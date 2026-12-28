@@ -1,0 +1,77 @@
+TAP version 13
+# Subtest: Responsive browser review of beat guides
+    # Subtest: technique-390x844
+    ok 1 - technique-390x844
+      ---
+      duration_ms: 6752.425208
+      type: 'test'
+      ...
+    # Subtest: reading-390x844
+    ok 2 - reading-390x844
+      ---
+      duration_ms: 6601.374834
+      type: 'test'
+      ...
+    # Subtest: technique-844x390
+    ok 3 - technique-844x390
+      ---
+      duration_ms: 6993.411167
+      type: 'test'
+      ...
+    # Subtest: reading-844x390
+    ok 4 - reading-844x390
+      ---
+      duration_ms: 6939.389583
+      type: 'test'
+      ...
+    # Subtest: technique-768x1024
+    ok 5 - technique-768x1024
+      ---
+      duration_ms: 6677.577416
+      type: 'test'
+      ...
+    # Subtest: reading-768x1024
+    ok 6 - reading-768x1024
+      ---
+      duration_ms: 6609.119292
+      type: 'test'
+      ...
+    # Subtest: technique-1024x768
+    ok 7 - technique-1024x768
+      ---
+      duration_ms: 6813.751417
+      type: 'test'
+      ...
+    # Subtest: reading-1024x768
+    ok 8 - reading-1024x768
+      ---
+      duration_ms: 6621.953125
+      type: 'test'
+      ...
+    # Subtest: both-hands-1024x768
+    ok 9 - both-hands-1024x768
+      ---
+      duration_ms: 6522.41425
+      type: 'test'
+      ...
+    # Subtest: self-paced-390x844
+    ok 10 - self-paced-390x844
+      ---
+      duration_ms: 1168.02225
+      type: 'test'
+      ...
+    1..10
+ok 1 - Responsive browser review of beat guides
+  ---
+  duration_ms: 33446.709792
+  type: 'suite'
+  ...
+1..1
+# tests 10
+# suites 1
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33554.76975

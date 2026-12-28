@@ -1,0 +1,51 @@
+{
+  "mode": "reading",
+  "width": 844,
+  "height": 390,
+  "language": "es",
+  "build": {
+    "version": "7.1.1-beta.3",
+    "indexSha256": "3f363a45c3ce508b5d2398df16620114793b7c662796fa57992568e953716d38"
+  },
+  "metrics": {
+    "title": "El gato en la escalera",
+    "layout": "page",
+    "beat": 1.4005,
+    "bpm": 60,
+    "score": {
+      "x": 6,
+      "y": 76.671875,
+      "width": 832,
+      "height": 100,
+      "top": 76.671875,
+      "right": 838,
+      "bottom": 176.671875,
+      "left": 6
+    },
+    "highlight": {
+      "x": 146,
+      "y": 163.71188354492188,
+      "width": 94,
+      "height": 9.91998291015625,
+      "top": 163.71188354492188,
+      "right": 240,
+      "bottom": 173.63186645507812,
+      "left": 146
+    },
+    "cellIndex": 1,
+    "cell": {
+      "x": 146,
+      "y": 165.46875,
+      "width": 94,
+      "height": 6.390625,
+      "top": 165.46875,
+      "right": 240,
+      "bottom": 171.859375,
+      "left": 146
+    },
+    "cells": 8,
+    "inView": true,
+    "overflow": false
+  },
+  "sha256": "b7d0fa434197a417612a4e4cef9c12b2b8b750ec30c1ed5258b1591c1dd1cb78"
+}

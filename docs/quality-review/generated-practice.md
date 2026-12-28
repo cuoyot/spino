@@ -1,5 +1,9 @@
 # Generated practice with the on-screen keyboard
 
+## 28 December 2026 · [Rectangular beats](captures/generated-practice/2026-12-28-beat-guide-01/README.md)
+
+Self-paced practice advances one rectangle per accepted note or chord. The timed guide marks the beat across subdivisions. The new browser evidence covers the on-screen keyboard, both hands and page changes.
+
 ## 2026-10-20 — Hanon score density and bar-line clearance (D-068)
 
 The owner's tablet photograph shows four dense measures per system, with final eighth-note heads close to or beyond internal bar lines. The old page renderer added a fixed leading offset to every note but drew bar lines before that offset; when a rhythmic slot was narrower than the offset, the previous measure's final note could cross the line. Hanon pages also used a fixed two/four-bar width rule regardless of their actual rhythm.

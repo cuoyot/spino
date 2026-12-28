@@ -1,3 +1,5 @@
+2026-12-28 · PRACTICE-02–05 · Review [rectangular beats](captures/generated-practice/2026-12-28-beat-guide-01/README.md) in Technique and guided reading. Compare the orange beat with the click on the physical tablet using A natural minor at 60 BPM, first with the right hand and then with both hands. Responsive browser checks passed.
+
 2026-12-28 · SCORE-01 / PRACTICE-05 · Review [block details and rests between repeats](captures/session/2026-12-28-block-rest-01/README.md). The responsive browser check covers selecting a phrase and repeating it with a timed rest. Next check touch dismissal, skipping the rest and the four-beat count-in on a physical device.
 
 2026-12-28 · SCORE-01 / PRACTICE-05 · Review [selecting a section or a phrase](captures/session/2026-12-28-block-focus-01/README.md) on the score. Check the contrast and the two touch targets on a dense printed system.

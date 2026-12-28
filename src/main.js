@@ -9,8 +9,8 @@ import './keyboard-material.css';
 import './companion/print-controls.css';
 import './landscape-keyboard.css';
 import { KEYS, NAMINGS, generatePhrase, generateRandomBars, generateScaleBars, generateTwoHands, assignFingering, scaleNotes, pickKey, keyInfo, TIME_SIGS, allowedUnits, shortestUnit, noteLabel, keyboardNoteLabel, noteId, rangeFor, makeNote, samePitchClass, setNaming, namingForLocale, letterName, labelFromId, pitchName } from './music.js';
-import { renderScore, renderPage, pxPerBeatFor, setUserZoom } from './render.js';
-import { pageSystemCount, pageBarCount } from './page-layout.js';
+import { renderScore, renderPage, practiceGuide, pxPerBeatFor, setUserZoom } from './render.js';
+import { pageSystemCount, pageBarCount, systemHeight } from './page-layout.js';
 import { LANGUAGES, t, tError, setLanguage, languageForLocale, applyStatic } from './i18n.js';
 import { LEVELS, TEMPLATE_KEYS, levelIndex, isLevel, clone, exerciseOf, exportTemplate, importTemplate, DEFAULT_GOAL, prefersMidi } from './levels.js';
 import { loopTechniquePulse, outputClock } from './reading/transport.js';
@@ -169,8 +169,7 @@ function techniqueOptions() {
   return layouts[key];
 }
 function techniqueRowHeight() {
-  const hints = managed.aid !== 'none';
-  return clef()==='grand' ? (hints?240:210) : (hints?150:130);
+  return systemHeight(clef() === 'grand', managed.aid !== 'none');
 }
 function techniqueScale() {
   const scale = engravingScale(techniqueOptions().size, isPhone());
@@ -203,7 +202,6 @@ midi.on('noteOff', (e) => {
 // ---------- elements ----------
 const $ = (s) => document.querySelector(s);
 const staffEl = $('#staff');
-const playheadEl = $('#playhead');
 const readWinEl = $('#read-window');
 const feedbackEl = $('#feedback');
 const pianoEl = $('#piano');
@@ -230,8 +228,6 @@ let line = null; // note stream: { notes, onsets, states, key, melody, beats, ba
 let timedMetronome = null, timedMetronomeKey = null;
 let timed = null; // tempo clock, independent of answers
 let waiting = null; // self-paced reading has no musical clock
-let waitingGuideTransition = 'none';
-let waitingGuideUntil = 0;
 let layout = null;
 let pianoVis = null; // visible keyboard window { lo, hi, loMidi, hiMidi }
 let practiceKeyboardRange = null; // window used to prepare the current mobile exercise
@@ -371,7 +367,7 @@ const pageZoom = () => Math.max(0.6, Math.min(2.4, 1.0 * (settings.zoom || 1)));
 function systemsFit() {
   const h = staffEl.clientHeight || 400;
   if (technique()) return Math.max(1,Math.min(6,Math.floor((h-48)/(techniqueRowHeight()*techniqueScale()))));
-  return pageSystemCount(h,clef()==='grand',pageZoom()*1.08);
+  return pageSystemCount(h,clef()==='grand',pageZoom()*1.08,fingersShown());
 }
 const pageBeats = () => systemsFit() * barsPerSystem() * beatsPerBar();
 const pageEnd = () => (line.pageStart || 0) + pageBeats();
@@ -528,6 +524,7 @@ function setScroll(beat, animate) {
   layout.strip.style.transition = animate ? 'transform 0.3s cubic-bezier(0.25, 0.8, 0.3, 1)' : 'none';
   layout.strip.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
   scrollTo = beat;
+  syncPulse(beat);
 }
 
 function draw(animate = false) {
@@ -537,7 +534,7 @@ function draw(animate = false) {
   else $('#key-name').textContent = managed ? `${managedLabel()} · ${settings.timeSig}` : line.warmup ? t('warmupOn', { k: keyName(line.key) }) : `${keyName(line.key)} · ${settings.timeSig}`;
   $('#key-label').classList.toggle('warm', !!line.warmup);
   const target = readingBeat();
-  if (interactivePiano()) waitingGuideUntil = 0;
+  layout?.guide.clear();
   if (pageMode()) {
     line.pageStart ||= 0;
     // A shorter viewport may hide the active system: reframe without replacing notes.
@@ -550,6 +547,7 @@ function draw(animate = false) {
     ensureAhead(target);
 
     layout = renderPage(staffEl, { notes: line.notes, onsets: line.onsets, states: line.states, clef: clef(), key: line.key, beatsPerBar: beatsPerBar(), barsPerSystem: barsPerSystem(), systems: systemsFit(), startBeat: line.pageStart, zoomHint: technique() ? techniqueScale() : pageZoom() * 1.08, rowHeight: technique() ? techniqueRowHeight() : undefined, widthHint: technique() ? null : selfPaced() && barsPerSystem() === 2 ? 420 : 620, aid: managed?.aid, fingering: fingersShown() });
+    layout.guide = practiceGuide(staffEl, layout, line, beatsPerBar(), selfPaced());
     markScaleChanges();
     warmKeyboard();
     showGuides();
@@ -563,6 +561,7 @@ function draw(animate = false) {
   // Keep complete bars: trimming mid-bar changes accidentals, beams and stem directions.
   while (from > 0 && line.notes[from - 1].bar === line.notes[from]?.bar) from--;
   layout = renderScore(staffEl, { notes: line.notes, onsets: line.onsets, states: line.states, clef: clef(), key: line.key, beatsPerBar: beatsPerBar(), ppb: ppb(), from, to: line.notes.length, scrollBeat: target, aid: managed?.aid, fingering: fingersShown(), scale: technique() ? techniqueScale() : undefined, wide: technique() && techniqueOptions().wide });
+  layout.guide = practiceGuide(staffEl, layout, line, beatsPerBar(), selfPaced());
   markScaleChanges();
   warmKeyboard();
   if (animate && prev != null && !timed) {
@@ -741,8 +740,6 @@ function answerWaiting(a) {
   session.best = Math.max(session.best, session.streak);
   feedback('✓ ' + noteLabel(note), 'ok');
   const previousEnd = layout?.endBeat ?? pageEnd();
-  const previousBeat = readingBeat();
-  const previousSystem=layout?.page?layout.systemOf(previousBeat):0;
   advance();
   updateTechniqueHeading(readingBeat());
   if (line.idx === line.notes.length || line.onsets[line.idx] >= previousEnd) {
@@ -750,15 +747,6 @@ function answerWaiting(a) {
     if (!technique()) line.waitBars = responsiveBars();
     ensureAhead(previousEnd); setCurrentGroup(); draw();
   } else {
-    const distance = Math.abs(readingBeat() - previousBeat);
-    if(distance>0&&(!layout?.page||layout.systemOf(readingBeat())===previousSystem)&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const quick=interactivePiano();
-      const duration=quick ? Math.min(140,Math.max(45,elapsed*.45)) : Math.min(320,160+distance*35);
-      waitingGuideTransition=quick ? `transform ${duration}ms linear` : `left ${duration}ms cubic-bezier(0.42, 0, 0.58, 1)`;
-      waitingGuideUntil=performance.now()+duration;
-    } else {
-      waitingGuideTransition='none';waitingGuideUntil=0;
-    }
     refresh();
   }
   line.shownAt = performance.now();
@@ -777,10 +765,9 @@ function startWaiting() {
 }
 
 // ---------- timed mode ----------
-// The score scrolls continuously at tempo past a fixed playhead.
 const beatMs = () => 60000 / settings.bpm;
 
-// Keep grading, count-in and cursor on the audible timeline. Preserve the
+// Keep grading, count-in and visual pulse on the audible timeline. Preserve the
 // performance-time origin used by paused snapshots and by the other modes.
 function startTechniqueClock() {
   const context = ac();
@@ -840,8 +827,8 @@ function stopTimed() {
     cancelClicks();
   }
   timed = null;
+  layout?.guide.clear();
   waiting = null;
-  waitingGuideTransition = 'none';
   syncStartButton();
 }
 
@@ -858,25 +845,38 @@ function onTimeWindow() {
 function cancelClicks() {
   timedMetronome?.stop(); timedMetronome = null; timedMetronomeKey = null;
   timed?.clicks.forEach((c) => c.stop());
-  if (timed) timed.clicks = [];
+  if (timed) {
+    timed.clicks = [];
+    if (timed.suspendedAt != null) syncPulse(timedBeat());
+  }
 }
 
-// beat under the playhead; backgrounding the app freezes practice without losing notes
+// Keep the score still during the count-in and while suspended.
 function timedBeat() {
   if (!timed) return 0;
-  // During a count-in the focus waits just before the note that will start.
-  const beat = ((timed.suspendedAt ?? timedNow()) - timed.t0) / beatMs(), start = timed.countTo ?? 0;
-  return beat < start ? Math.max(start - 0.5, beat) : beat;
+  return Math.max(timed.countTo ?? 0, clockBeat());
+}
+function clockBeat() {
+  return ((timed.suspendedAt ?? timedNow()) - timed.t0) / beatMs();
+}
+function syncPulse(beat) {
+  if (!layout) return;
+  if (!timed || timed.suspendedAt != null) return layout.guide.show(beat);
+  const start = Math.max(layout.startBeat ?? Math.floor(line.onsets[layout.from]), timed.countTo ?? 0);
+  // Only the marker needs the unclamped count-in to schedule the downbeat.
+  layout.guide.show(beat <= start ? clockBeat() : beat, beatMs(), start);
 }
 function showCount(beat) {
   const left = timed && timed.suspendedAt == null && timed.countTo != null && beat < timed.countTo ? Math.ceil(timed.countTo - beat - 1e-6) : 0;
-  if (!left) { countEl.hidden = true; return; }
+  if (!left || left > beatsPerBar()) { countEl.hidden = true; return; }
   if (countEl.hidden || countEl.textContent !== String(left)) {
     countEl.textContent = String(left); countEl.hidden = false;
-    // Sit beside the focus line, above its system, so the notes about to be read stay visible.
-    const head = $('#playhead');
-    const x = technique() && layout?.page ? layout.xAtBeat(Math.max(layout.startBeat,timedBeat())) : head.offsetLeft;
-    countEl.style.left = `${x + 10}px`; countEl.style.top = `${Math.max(4, head.offsetTop - 50)}px`;
+    const at = timed.countTo;
+    const row = layout.page ? layout.rows[layout.systemOf(at)] : null;
+    const x = row ? row.xAt(at) : layout.readX;
+    const top = row ? row.top + row.staffTop : layout.top;
+    countEl.style.left = Math.min(staffEl.clientWidth - 48, x + 10) + 'px';
+    countEl.style.top = Math.max(4, top - 50) + 'px';
     countEl.classList.remove('tick'); void countEl.offsetWidth; countEl.classList.add('tick');
   }
 }
@@ -900,20 +900,13 @@ document.addEventListener('visibilitychange', () => {
 // The reading light: starts just behind the note to play, brightest right ahead of it and fading
 // to the right, with a soft vertical fall-off (the CSS mask) so it never ends in a hard edge.
 const LIGHT_BEHIND = 44; // px of light before the note, enough to hold the current head
-// Move both overlays together without laying out the score during a glide.
-function guidePosition(x) {
-  return interactivePiano()
-    ? {left:'0px', transform:`translate3d(${x}px,0,0)`}
-    : {left:`${x}px`, transform:'none'};
-}
-function lightAt(x, width, top, height, transition) {
+function lightAt(x, width, top, height) {
   // The mask is fully opaque from 22% to 78%. Centre that band on the same
-  // staff bounds as the cursor, keeping the fade outside the notation.
+  // staff bounds as the notation, keeping the fade outside the notation.
   const lightHeight = height / .56;
-  readWinEl.style.transition = transition;
   Object.assign(readWinEl.style, {
     display: 'block',
-    ...guidePosition(x - LIGHT_BEHIND),
+    left: (x - LIGHT_BEHIND) + 'px',
     width: `${width}px`,
     top: `${top - (lightHeight - height) / 2}px`,
     height: `${lightHeight}px`,
@@ -921,40 +914,27 @@ function lightAt(x, width, top, height, transition) {
   });
 }
 
-// The red line marks the note to play (in timed mode notes cross it at their exact time);
-// the reading window highlights the notes coming next, which is what you should be reading.
+// The reading light changes with the beat, never between cells.
 function showGuides(repaint = true) {
   if (!layout) return;
-  if (layout.page) {
-    // cursor at the current note (or the beat under the clock), light on the current system
-    const beat = Math.max(layout.startBeat, readingBeat());
-    const row = layout.rows[layout.systemOf(beat)];
-    const x = selfPaced() && interactivePiano() ? layout.xOfNote(line.idx) ?? layout.xAtBeat(beat) : layout.xAtBeat(beat);
-    // Timed reading follows its clock; self-paced answers briefly ease the guide.
-    const transition=selfPaced()&&performance.now()<waitingGuideUntil&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches?waitingGuideTransition:'none';
-    playheadEl.style.transition = transition;
-    Object.assign(playheadEl.style, { display: 'block', ...guidePosition(x), top: `${row.top + row.staffTop}px`, height: `${row.staffH}px` });
-    // bright part (up to 62% of the pool) covers at least a bar and a half ahead of the cursor
-    const bars = 1.5 * beatsPerBar();
-    const barPx = Math.abs(row.xAt(row.sysStart + bars) - row.xAt(row.sysStart));
-    lightAt(x, Math.max(220, (barPx + LIGHT_BEHIND) / 0.62), row.top + row.staffTop, row.staffH, transition);
-    if (repaint) paintStates();
-    else if (settings.guide === 'lights') drawLights();
-    return;
-  }
-  const top = `${layout.top}px`;
-  const height = `${layout.height}px`;
-  Object.assign(playheadEl.style, { display: 'block', left: `${layout.readX}px`, transform:'none', top, height, transition: 'none' });
-  // the light pool spans from the header to the right edge; its bright centre sits on the red line and
-  // its glow reaches ~60% of the look-ahead area, so the header (opaque paper) never cuts it
-  const cw = staffEl.clientWidth;
-  const ahead = cw - layout.readX;
-  // bright part (up to 62% of the pool) covers at least a bar and a half ahead of the red line
   const bars = 1.5 * beatsPerBar();
-  const barPx = layout.xOf(bars) - layout.xOf(0);
-  const w = Math.max(220, ahead * 0.7, (barPx + LIGHT_BEHIND) / 0.62);
-  lightAt(layout.readX, w, layout.top, layout.height, 'none');
-  paintStates();
+  if (layout.page) {
+    const beat = Math.max(layout.startBeat, readingBeat());
+    syncPulse(beat);
+    const at = selfPaced() ? beat : Math.floor(beat);
+    if (layout.litBeat !== at) {
+      layout.litBeat = at;
+      const row = layout.rows[layout.systemOf(at)];
+      const width = Math.max(220, (row.beatWidth * bars + LIGHT_BEHIND) / .62);
+      lightAt(row.xAt(at), width, row.top + row.staffTop, row.staffH);
+    }
+  } else {
+    const ahead = staffEl.clientWidth - layout.readX;
+    const width = Math.max(220, ahead * .7, (layout.beatWidth * bars + LIGHT_BEHIND) / .62);
+    lightAt(layout.readX, width, layout.top, layout.height);
+  }
+  if (repaint) paintStates();
+  else if (settings.guide === 'lights') drawLights();
 }
 
 // A warm-up set names the exercise being played ("Hanon No. 4 · 2/3").
@@ -1002,11 +982,17 @@ function tick() {
   }
 
   let changed = false;
-  while (line.idx < line.notes.length && now > line.onsets[line.idx] * bm + window_()) {
+  while (line.idx < line.notes.length) {
     const i = line.idx;
     if (managed?.context === 'piano') {
+      // With an acoustic piano, keep the note cue on the sounding group
+      // until the next attack. Only graded inputs need the tolerance window.
+      let next = i + 1;
+      while (line.onsets[next] === line.onsets[i]) next++;
+      if (now < (line.onsets[next] ?? line.beats) * bm) break;
       line.states[i] = 'played'; advance(); changed = true; continue;
     }
+    if (now <= line.onsets[i] * bm + window_()) break;
     record(line.notes[i], false, 0);
     noteResult(false);
     session.wrong++;
@@ -1037,7 +1023,7 @@ function tick() {
     refresh();
     updateHud();
   } else if (layout && layout.page) {
-    showGuides(!fixedTechnique); // cursor glides across the system
+    showGuides(!fixedTechnique);
   } else {
     setScroll(timedBeat(), false);
     if (!technique()) paintStates();
@@ -1081,7 +1067,7 @@ function answerTimed(a) {
 }
 
 // ---------- on-screen inputs ----------
-// The note the player should play right now (wait mode: cursor; timed mode: the highlighted note)
+// The note the player should play right now (wait mode: current group; timed mode: the highlighted note)
 function targetNote(midiNote, spelled) {
   if (!line || !line.notes[line.idx]) return null;
   const g = currentGroup().map((j) => line.notes[j]);

@@ -1,0 +1,101 @@
+TAP version 13
+# Subtest: Responsive browser review of beat guides
+    # Subtest: technique-390x844
+    ok 1 - technique-390x844
+      ---
+      duration_ms: 6767.342416
+      type: 'test'
+      ...
+    # Subtest: reading-390x844
+    ok 2 - reading-390x844
+      ---
+      duration_ms: 6691.3105
+      type: 'test'
+      ...
+    # Subtest: technique-844x390
+    ok 3 - technique-844x390
+      ---
+      duration_ms: 6982.318166
+      type: 'test'
+      ...
+    # Subtest: reading-844x390
+    ok 4 - reading-844x390
+      ---
+      duration_ms: 6632.932167
+      type: 'test'
+      ...
+    # Subtest: technique-768x1024
+    ok 5 - technique-768x1024
+      ---
+      duration_ms: 6639.146917
+      type: 'test'
+      ...
+    # Subtest: reading-768x1024
+    ok 6 - reading-768x1024
+      ---
+      duration_ms: 6498.606333
+      type: 'test'
+      ...
+    # Subtest: technique-1024x768
+    ok 7 - technique-1024x768
+      ---
+      duration_ms: 6522.186792
+      type: 'test'
+      ...
+    # Subtest: reading-1024x768
+    ok 8 - reading-1024x768
+      ---
+      duration_ms: 6655.326416
+      type: 'test'
+      ...
+    # Subtest: both-hands-1024x768
+    ok 9 - both-hands-1024x768
+      ---
+      duration_ms: 6718.060333
+      type: 'test'
+      ...
+    # Subtest: self-paced-390x844
+    ok 10 - self-paced-390x844
+      ---
+      duration_ms: 1307.343667
+      type: 'test'
+      ...
+    # Subtest: self-paced-844x390
+    ok 11 - self-paced-844x390
+      ---
+      duration_ms: 1268.258916
+      type: 'test'
+      ...
+    # Subtest: mobile-844x390
+    ok 12 - mobile-844x390
+      ---
+      duration_ms: 6655.179541
+      type: 'test'
+      ...
+    # Subtest: warmup-768x1024
+    ok 13 - warmup-768x1024
+      ---
+      duration_ms: 7003.27575
+      type: 'test'
+      ...
+    # Subtest: warmup-844x390
+    ok 14 - warmup-844x390
+      ---
+      duration_ms: 6569.531625
+      type: 'test'
+      ...
+    1..14
+ok 1 - Responsive browser review of beat guides
+  ---
+  duration_ms: 42633.962709
+  type: 'suite'
+  ...
+1..1
+# tests 14
+# suites 1
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42711.436417

@@ -1,0 +1,17 @@
+.beat-track, .beat-cell, .beat-highlight, .pdf-pulse-highlight {
+  position: absolute; top: 0; left: 0; pointer-events: none;
+}
+.beat-track, .pdf-pulse-highlight { mix-blend-mode: multiply; }
+.beat-cell, .pdf-pulses rect {
+  --beat-fill: #a6e2e4; --beat-edge: #387787;
+  opacity: .68;
+}
+.beat-cell[data-beat="1"], .pdf-pulses rect[data-beat="1"] { --beat-fill: #53b8c2; }
+.beat-cell {
+  background: var(--beat-fill); box-shadow: inset 0 0 0 1px var(--beat-edge); border-radius: 2px;
+}
+.beat-highlight, .pdf-pulse-highlight {
+  transform-origin: 0 0; box-sizing: border-box; border-radius: 2px;
+  background: #ff811a; box-shadow: inset 0 0 0 1px #903304, 0 0 3px #ffa318;
+}
+.beat-track[hidden], .beat-highlight[hidden] { display: none; }

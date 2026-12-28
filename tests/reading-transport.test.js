@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { clockFor } from '../src/reading/flow.js';
-import { cursorX, scoreLayout } from '../src/reading/notation-layout.js';
+import { performanceLayout, scoreLayout } from '../src/reading/notation-layout.js';
 import { outputClock, scheduleStudy } from '../src/reading/transport.js';
 
 const study = (meter, lengths) => ({
@@ -152,15 +152,15 @@ test('a stale output timestamp gives way to the render clock and recovers when o
   }
 });
 
-test('cursor crosses the barline at constant velocity between consecutive quarter notes',()=>{
-  const {bars}=scoreLayout(study('4/4',[4,4,4,4]),{width:800,size:14});
-  assert.equal(bars[0].row,bars[1].row);
-  assert.notEqual(bars[1].row,bars[2].row);
-  const stride=bars[0].runs[1].x-bars[0].runs[0].x;
-  for(let i=0;i<420;i++){
-    const beat=i/60;
-    const x=cursorX(bars,bars[Math.floor(beat/4)],beat);
-    assert.ok(Math.abs(x-bars[0].runs[0].x-stride*beat)<1e-8);
+test('printed pulses use the same duration and accents as the audible clock',()=>{
+  for(const sample of [study('4/4',[1,4,3]),study('3/4',[3,3]),study('6/8',[3,3])]){
+    const clock=clockFor(sample,77);
+    const {points}=performanceLayout(scoreLayout(sample,{width:800,size:14}),sample);
+    assert.equal(points.length,Math.round(clock.duration/clock.pulseMs));
+    for(const [i,p] of points.entries()){
+      assert.ok(Math.abs(p.at*clock.quarterMs-i*clock.pulseMs)<1e-6);
+      assert.equal(p.end-p.at,clock.unit);
+      assert.equal(p.downbeat,(i+clock.pickup)%clock.perBar===0);
+    }
   }
-  assert.equal(cursorX(bars,bars[1],8),bars[1].left+bars[1].width);
 });

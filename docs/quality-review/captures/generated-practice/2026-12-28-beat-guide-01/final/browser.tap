@@ -1,0 +1,305 @@
+TAP version 13
+# Subtest: dedicated free practice retains time and offers selectable visual metronome
+ok 1 - dedicated free practice retains time and offers selectable visual metronome
+  ---
+  duration_ms: 3194.461083
+  type: 'test'
+  ...
+# Subtest: Hanon notes and fingering clear every bar across exercises, rhythms, pages and rotation
+ok 2 - Hanon notes and fingering clear every bar across exercises, rhythms, pages and rotation
+  ---
+  duration_ms: 15920.894375
+  type: 'test'
+  ...
+# Subtest: PDF pulses scan locally, follow the audio clock, loop a tapped bar and stop on pause
+ok 3 - PDF pulses scan locally, follow the audio clock, loop a tapped bar and stop on pause
+  ---
+  duration_ms: 23069.459583
+  type: 'test'
+  ...
+# Subtest: a PDF uses the printed tempo, then reopens with its own manual tempo and beat edits
+ok 4 - a PDF uses the printed tempo, then reopens with its own manual tempo and beat edits
+  ---
+  duration_ms: 2958.540375
+  type: 'test'
+  ...
+# Subtest: a short tap sounds immediately while the piano sample is loading and never replays
+ok 5 - a short tap sounds immediately while the piano sample is loading and never replays
+  ---
+  duration_ms: 1102.088792
+  type: 'test'
+  ...
+# Subtest: quick practice follows overlapping taps, turns the page and saves the displayed score
+ok 6 - quick practice follows overlapping taps, turns the page and saves the displayed score
+  ---
+  duration_ms: 2497.230542
+  type: 'test'
+  ...
+# Subtest: quick practice respects mute, reduced motion and a paused exit
+ok 7 - quick practice respects mute, reduced motion and a paused exit
+  ---
+  duration_ms: 1217.515292
+  type: 'test'
+  ...
+# Subtest: a fast correction never awards the next note for an earlier wrong key
+ok 8 - a fast correction never awards the next note for an earlier wrong key
+  ---
+  duration_ms: 1494.182708
+  type: 'test'
+  ...
+# Subtest: quick practice opens an untimed single-hand reader directly and retains pending session
+ok 9 - quick practice opens an untimed single-hand reader directly and retains pending session
+  ---
+  duration_ms: 1461.340417
+  type: 'test'
+  ...
+# Subtest: quick score is shown, saved once at finish and retained after reload
+ok 10 - quick score is shown, saved once at finish and retained after reload
+  ---
+  duration_ms: 1603.677167
+  type: 'test'
+  ...
+# Subtest: Finish respects the timer, the next block and the last block of a mixed session
+ok 11 - Finish respects the timer, the next block and the last block of a mixed session
+  ---
+  duration_ms: 5716.687708
+  type: 'test'
+  ...
+# Subtest: Finish pauses an individual reading, lets the learner stay, saves for later or opens the practice summary
+ok 12 - Finish pauses an individual reading, lets the learner stay, saves for later or opens the practice summary
+  ---
+  duration_ms: 1818.166208
+  type: 'test'
+  ...
+# Subtest: a MIDI key starts a full count-in before the score and the guide survives delayed frames
+ok 13 - a MIDI key starts a full count-in before the score and the guide survives delayed frames
+  ---
+  duration_ms: 13589.998417
+  type: 'test'
+  ...
+# Subtest: the sustain pedal gives a count-in and the guide meets the first note on the downbeat
+ok 14 - the sustain pedal gives a count-in and the guide meets the first note on the downbeat
+  ---
+  duration_ms: 5012.685916
+  type: 'test'
+  ...
+# Subtest: the chosen visual aid survives page turns and reload without assisting a level check
+ok 15 - the chosen visual aid survives page turns and reload without assisting a level check
+  ---
+  duration_ms: 2310.136417
+  type: 'test'
+  ...
+# Subtest: The notebook opens directly on the score and every level is playable from the sidebar
+ok 16 - The notebook opens directly on the score and every level is playable from the sidebar
+  ---
+  duration_ms: 3048.528459
+  type: 'test'
+  ...
+# Subtest: a late MIDI connection enables automatic grading and the count-in survives blocked UI
+ok 17 - a late MIDI connection enables automatic grading and the count-in survives blocked UI
+  ---
+  duration_ms: 21097.772834
+  type: 'test'
+  ...
+# Subtest: piano input follows MIDI devices between takes and elapsed time ignores wall clock changes
+ok 18 - piano input follows MIDI devices between takes and elapsed time ignores wall clock changes
+  ---
+  duration_ms: 1977.493208
+  type: 'test'
+  ...
+# Subtest: Reading settings fit the available score area · es
+ok 19 - Reading settings fit the available score area · es
+  ---
+  duration_ms: 2330.766417
+  type: 'test'
+  ...
+# Subtest: Reading settings fit the available score area · ca
+ok 20 - Reading settings fit the available score area · ca
+  ---
+  duration_ms: 2249.790958
+  type: 'test'
+  ...
+# Subtest: Reading settings fit the available score area · en
+ok 21 - Reading settings fit the available score area · en
+  ---
+  duration_ms: 2346.260083
+  type: 'test'
+  ...
+# Subtest: Reading settings fit the available score area · de
+ok 22 - Reading settings fit the available score area · de
+  ---
+  duration_ms: 2341.16675
+  type: 'test'
+  ...
+# Subtest: Reading settings fit the available score area · hu
+ok 23 - Reading settings fit the available score area · hu
+  ---
+  duration_ms: 2338.383583
+  type: 'test'
+  ...
+# Subtest: Score settings follow page changes and keep note size, spacing and visual aids after reload
+ok 24 - Score settings follow page changes and keep note size, spacing and visual aids after reload
+  ---
+  duration_ms: 939.278417
+  type: 'test'
+  ...
+# Subtest: Session opens a real paused block and Continue restores the same piece and tempo
+ok 25 - Session opens a real paused block and Continue restores the same piece and tempo
+  ---
+  duration_ms: 869.913584
+  type: 'test'
+  ...
+# Subtest: the repeat lesson plays both passes and reviews a missed note in the written bar
+ok 26 - the repeat lesson plays both passes and reviews a missed note in the written bar
+  ---
+  duration_ms: 16962.152208
+  type: 'test'
+  ...
+# Subtest: delayed frames preserve the first beat of bar 5 · 820×1024
+ok 27 - delayed frames preserve the first beat of bar 5 · 820×1024
+  ---
+  duration_ms: 9422.644625
+  type: 'test'
+  ...
+# Subtest: delayed frames preserve the first beat of bar 5 · 844×390
+ok 28 - delayed frames preserve the first beat of bar 5 · 844×390
+  ---
+  duration_ms: 9446.119042
+  type: 'test'
+  ...
+# Subtest: reading stays on tempo and visually stable
+    # Subtest: correct, wrong and missed notes never reposition the staff
+    ok 1 - correct, wrong and missed notes never reposition the staff
+      ---
+      duration_ms: 381.938792
+      type: 'test'
+      ...
+    # Subtest: tempo changes preserve notes and the current beat
+    ok 2 - tempo changes preserve notes and the current beat
+      ---
+      duration_ms: 4.938
+      type: 'test'
+      ...
+    # Subtest: moving the keyboard keeps the current exercise running
+    ok 3 - moving the keyboard keeps the current exercise running
+      ---
+      duration_ms: 1.576333
+      type: 'test'
+      ...
+    # Subtest: backgrounding does not skip or penalize notes on return
+    ok 4 - backgrounding does not skip or penalize notes on return
+      ---
+      duration_ms: 1.443833
+      type: 'test'
+      ...
+    # Subtest: long practice redraws retain complete bars and clock alignment
+    ok 5 - long practice redraws retain complete bars and clock alignment
+      ---
+      duration_ms: 76.776375
+      type: 'test'
+      ...
+    # Subtest: unchanged notes do not get rewritten every frame
+    ok 6 - unchanged notes do not get rewritten every frame
+      ---
+      duration_ms: 1.555542
+      type: 'test'
+      ...
+    # Subtest: redrawing after stop preserves the frozen beat
+    ok 7 - redrawing after stop preserves the frozen beat
+      ---
+      duration_ms: 13.628958
+      type: 'test'
+      ...
+    # Subtest: rotating a stopped phone keeps the same notes and musical position
+    ok 8 - rotating a stopped phone keeps the same notes and musical position
+      ---
+      duration_ms: 109.125333
+      type: 'test'
+      ...
+    # Subtest: whole notes sustain their duration even after being answered
+    ok 9 - whole notes sustain their duration even after being answered
+      ---
+      duration_ms: 8.134167
+      type: 'test'
+      ...
+    1..9
+ok 29 - reading stays on tempo and visually stable
+  ---
+  duration_ms: 1016.504708
+  type: 'test'
+  ...
+# Subtest: beat rectangles clear the notes and the reading light follows each visible system
+ok 30 - beat rectangles clear the notes and the reading light follows each visible system
+  ---
+  duration_ms: 959.281042
+  type: 'test'
+  ...
+# Subtest: two-hand technique reflows a paused page, preserving position, BPM and orientation preferences
+ok 31 - two-hand technique reflows a paused page, preserving position, BPM and orientation preferences
+  ---
+  duration_ms: 1012.959167
+  type: 'test'
+  ...
+# Subtest: scrolling technique uses one continuous pulse and tracks audible time through a delayed frame
+ok 32 - scrolling technique uses one continuous pulse and tracks audible time through a delayed frame
+  ---
+  duration_ms: 3407.034084
+  type: 'test'
+  ...
+# Subtest: untimed technique plays the sampled piano and preserves the note during layout changes
+ok 33 - untimed technique plays the sampled piano and preserves the note during layout changes
+  ---
+  duration_ms: 1245.370125
+  type: 'test'
+  ...
+# Subtest: dark preparation and the in-practice reference use black on white and the engraved keyboard for the selected scale
+ok 34 - dark preparation and the in-practice reference use black on white and the engraved keyboard for the selected scale
+  ---
+  duration_ms: 818.864625
+  type: 'test'
+  ...
+# Subtest: changing aids keeps the current interval, answers and position on return
+ok 35 - changing aids keeps the current interval, answers and position on return
+  ---
+  duration_ms: 925.069875
+  type: 'test'
+  ...
+# Subtest: alternating patterns change the heading at the first note of each phrase, across page turns
+ok 36 - alternating patterns change the heading at the first note of each phrase, across page turns
+  ---
+  duration_ms: 942.336167
+  type: 'test'
+  ...
+# Subtest: MIDI grades both hands on the same beat and freezes while consulting the reference
+ok 37 - MIDI grades both hands on the same beat and freezes while consulting the reference
+  ---
+  duration_ms: 2982.653583
+  type: 'test'
+  ...
+# Subtest: timed score switches between page and scroll without restarting the automatic sequence
+ok 38 - timed score switches between page and scroll without restarting the automatic sequence
+  ---
+  duration_ms: 888.461833
+  type: 'test'
+  ...
+# Subtest: A natural minor at 60 BPM holds one rectangle per audible beat, including across delayed frames
+ok 39 - A natural minor at 60 BPM holds one rectangle per audible beat, including across delayed frames
+  ---
+  duration_ms: 9621.459958
+  type: 'test'
+  ...
+# Subtest: both Blender banks show the expected eight keys, with inlaid names and degrees, on every scale
+ok 40 - both Blender banks show the expected eight keys, with inlaid names and degrees, on every scale
+  ---
+  duration_ms: 1330.429792
+  type: 'test'
+  ...
+1..40
+# tests 49
+# suites 0
+# pass 49
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 100634.946583

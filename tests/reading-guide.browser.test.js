@@ -46,7 +46,9 @@ test('a MIDI key starts a full count-in before the score and the guide survives 
     const guide=document.querySelector('[data-paper] .reading-guide');
     const score=document.querySelector('[data-paper] svg');
     const x=()=>guide.getBoundingClientRect().left;
-    const first=x();
+    const cells=[...document.querySelectorAll('[data-paper] .beat-cell')];
+    const positions=cells.map(cell=>cell.getBoundingClientRect().left);
+    const accents=cells.map((cell,i)=>cell.dataset.beat==='1'?i:null).filter(i=>i!=null);
     const frame=window.requestAnimationFrame.bind(window);
     const next=()=>new Promise(frame);
     const midi=__sr.midi, trigger=performance.now();
@@ -57,7 +59,7 @@ test('a MIDI key starts a full count-in before the score and the guide survives 
     if(!motion)throw Error('The initiating note did not start the count-in');
     const track=motion.effect.getKeyframes().map(k=>({x:new DOMMatrix(k.transform).m41,t:k.computedOffset*motion.effect.getTiming().duration}));
     const count=[];
-    while(performance.now()<motion.startTime+track[1].t){
+    while(performance.now()<motion.startTime){
       const label=document.querySelector('.rp-beat').textContent;
       if(count.length<4 && /^[1-4]$/.test(label) && count.at(-1)!==label){
         count.push(label);
@@ -66,7 +68,7 @@ test('a MIDI key starts a full count-in before the score and the guide survives 
       }
       await next();
     }
-    const start=motion.startTime+track[1].t;
+    const start=motion.startTime;
     const times=[80,1000,2000,3000,4000,4450,5600,7000];
     [64,62,60,62,64,64,62,60].forEach((key,i)=>{
       const delay=start+times[i]-performance.now();
@@ -74,31 +76,35 @@ test('a MIDI key starts a full count-in before the score and the guide survives 
       setTimeout(()=>midi.simulateNote(key,false,start+times[i]+200),delay+205);
     });
     const samples=[];
-    // Keep sampling independently while the main playback loop misses updates.
-    const stopAt=performance.now()+650;
+    // Hold the player's frame callbacks across an entire pulse change. The
+    // compositor should stay on one cell, then switch directly to the next.
+    const stopAt=start+1350;
     window.requestAnimationFrame=fn=>frame(function hold(now){
       if(now<stopAt)frame(hold);
       else fn(now);
     });
     try {
-      do {await next();samples.push({t:document.timeline.currentTime,x:x()});}
+      do {await next();samples.push({t:motion.currentTime,x:x()});}
       while(performance.now()<stopAt-20);
     } finally {window.requestAnimationFrame=frame;}
     await next();
-    return {count,duration:start-trigger,first,track,samples,sameScore:score.isConnected,sameGuide:guide.isConnected,after:x()};
+    return {count,duration:start-trigger,positions,accents,track,samples,sameScore:score.isConnected,sameGuide:guide.isConnected};
   })()`);
   assert.ok(result.sameScore && result.sameGuide);
   assert.deepEqual(result.count,['1','2','3','4']);
   assert.ok(result.duration>3900 && result.duration<5500);
-  const notes=result.track.slice(1,9);
-  const stride=notes[1].x-notes[0].x;
-  for(const [i,note] of notes.entries()){
-    assert.ok(Math.abs(note.x-notes[0].x-i*stride)<.01);
-    assert.ok(Math.abs(note.t-notes[0].t-i*1000)<.01);
+  assert.equal(result.positions.length,8);
+  assert.deepEqual(result.accents,[0,4]);
+  assert.equal(result.track.length,9);
+  for(const [i,cell] of result.track.entries()){
+    assert.ok(Math.abs(cell.t-i*1000)<.01);
   }
-  const samples=result.samples, first=samples[0];
-  assert.ok(samples.length>3 && samples.at(-1).x-first.x>stride*.4);
-  for(const sample of samples)assert.ok(Math.abs(sample.x-first.x-(sample.t-first.t)*stride/1000)<2);
+  assert.ok(result.samples.length>3 && result.samples.some(s=>s.t<800) && result.samples.some(s=>s.t>1100));
+  for(const sample of result.samples){
+    if(sample.t<0 || Math.abs(sample.t-1000)<20)continue;
+    const i=Math.floor(sample.t/1000);
+    assert.ok(Math.abs(sample.x-result.positions[i])<1,JSON.stringify(sample));
+  }
   await wait('.rp-metrics');
   const summary=await evaluate("document.querySelector('.rp-page-result').innerText");
   assert.match(summary,/8\/8/);
@@ -127,16 +133,18 @@ test('the sustain pedal gives a count-in and the guide meets the first note on t
     const counter=document.querySelector('.rp-beat');
     while(counter.textContent!=='4' && performance.now()-start<5000)await next();
     const lastCount=counter.textContent;
-    const left=x();
-    while(motion.currentTime<250 && performance.now()-start<5500)await next();
-    const middle=x();
+    const trackVisible=!document.querySelector('[data-paper] .beat-track').hidden;
+    const countOpacity=getComputedStyle(guide).opacity;
     while(counter.textContent==='4' && performance.now()-start<5500)await next();
-    return {duration:performance.now()-start,first,left,middle,downbeat:x(),lastCount,beat:counter.textContent};
+    while(motion.currentTime<40 && performance.now()-start<5500)await next();
+    return {duration:performance.now()-start,first,trackVisible,countOpacity,
+      downbeat:x(),playingOpacity:getComputedStyle(guide).opacity,lastCount,beat:counter.textContent};
   })()`);
   assert.deepEqual([count.lastCount,count.beat],['4','1']);
   assert.ok(count.duration>3900 && count.duration<5500);
-  assert.ok(count.left<count.middle && count.middle<count.first);
-  assert.ok(Math.abs(count.downbeat-count.first)<6);
+  assert.ok(count.trackVisible);
+  assert.deepEqual([count.countOpacity,count.playingOpacity],['0','1']);
+  assert.ok(Math.abs(count.downbeat-count.first)<1);
   await click('[data-rp=play]');
   await wait('[data-rp=play]:not(.is-playing)');
   assert.equal(await evaluate("document.querySelector('.reading-guide').getAnimations().length"),0);
@@ -169,6 +177,6 @@ test('the chosen visual aid survives page turns and reload without assisting a l
   await wait('.cp-session [data-session-clock]');
   await click('[data-rp=prepare]');
   await wait('[data-rp=help]');
-  assert.equal(await evaluate("!!document.querySelector('[data-aid],.reading-guide:not([hidden])')"),false);
+  assert.equal(await evaluate("!!document.querySelector('[data-aid],.reading-guide:not([hidden]),[data-paper] .beat-track:not([hidden])')"),false);
   assert.deepEqual(errors,[]);
 });

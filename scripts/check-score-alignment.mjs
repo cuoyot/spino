@@ -3,9 +3,11 @@ import { execFileSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
-import { measureScoreGuides } from '../tests/score-geometry.js';
+import { alignmentCases, assertScoreGuides, measureScoreGuides } from '../tests/score-geometry.js';
 
-const adb = join(process.env.USERPROFILE, 'Android', 'sdk', 'platform-tools', 'adb.exe');
+const sdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT;
+const adb = process.env.ADB || (sdk ? join(sdk, 'platform-tools', 'adb') :
+  process.platform === 'win32' ? join(process.env.USERPROFILE, 'Android', 'sdk', 'platform-tools', 'adb.exe') : 'adb');
 const run = args => execFileSync(adb, args, { encoding: 'utf8', windowsHide: true }).trim();
 const pid = run(['shell', 'pidof', 'com.miguecoll.spino']);
 assert.match(pid, /^\d+$/);
@@ -37,27 +39,23 @@ try {
   await evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{if(window.__sr?.layout){clearInterval(timer);resolve(true);}else if(++n>200){clearInterval(timer);reject(Error('Reading did not open'));}},25);})`);
   await evaluate(`window.measureScoreGuides=${measureScoreGuides.toString()}`);
   await mkdir('artifacts/emulator', { recursive: true });
-  const results = [];
-  for (const mode of ['page', 'scroll']) for (const clef of ['treble', 'bass', 'grand']) for (const duration of ['w', 'q']) {
-    await evaluate(`Object.assign(__sr.settings,{layoutMode:'${mode}',pianoMode:${clef === 'grand'},clef:'${clef === 'grand' ? 'treble' : clef}',input:'names',soundMode:'off',metronome:false,figures:{w:${duration === 'w'},h:false,q:${duration === 'q'},e:false,s:false}});document.querySelector('#new-key').click();`);
-    await evaluate(`new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))`);
-    const result = await evaluate(`measureScoreGuides(0)`);
-    const label = `${mode} ${clef} ${duration}`;
-    const cursorError = Math.abs(result.playhead.cy - result.staffCentre);
-    const lightError = Math.abs(result.light.cy - result.staffCentre);
-    const headError = Math.max(...result.heads.map(head => Math.abs(head.cx - result.playhead.cx)));
-    assert.ok(cursorError < 1 && lightError < 1, `${label}: vertical guide errors ${cursorError}, ${lightError}`);
-    assert.ok(result.playhead.top < result.staffTop && result.playhead.bottom > result.staffBottom, `${label}: cursor covers the staves`);
-    assert.ok(headError < 1.2, `${label}: notehead error ${headError}`);
-    results.push({ mode, clef, duration, cursorError, lightError, headError });
-    if (duration === 'q') {
-      await evaluate(`__sr.layout.setState(0,'current')`);
-      await writeFile(`artifacts/emulator/alignment-${mode}-${clef}.png`, execFileSync(adb, ['exec-out', 'screencap', '-p'], { windowsHide: true }));
+  const cases = alignmentCases(...await evaluate('[innerWidth, innerHeight]'));
+  const rows = [];
+  for (const sample of cases) {
+    const result = await evaluate(`window.sample = measureScoreGuides(${JSON.stringify(sample)})`);
+    assertScoreGuides(sample, result);
+    rows.push(...result.rows);
+    if (sample.duration === 'q') {
+      await writeFile(`artifacts/emulator/alignment-${sample.mode}-${sample.clef}.png`, execFileSync(adb, ['exec-out', 'screencap', '-p'], { windowsHide: true }));
     }
   }
   assert.equal(await evaluate(`JSON.stringify({...localStorage})`), before, 'The diagnostic must preserve preferences and results');
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({ cases: results.length, maxCursorError: Math.max(...results.map(r => r.cursorError)), maxLightError: Math.max(...results.map(r => r.lightError)), maxHeadError: Math.max(...results.map(r => r.headError)), frontendErrors: errors }, null, 2));
+  console.log(JSON.stringify({
+    cases: cases.length, systems: rows.length, maxCellError: Math.max(...rows.map(r => r.cellError)),
+    maxLightError: Math.max(...rows.map(r => r.lightError)),
+    maxHeadError: Math.max(...rows.flatMap(r => r.heads.map(h => h.error))), frontendErrors: errors,
+  }, null, 2));
 } finally {
   if (inspecting && call && socket?.readyState === WebSocket.OPEN) await call('Page.navigate', { url: 'https://localhost/' }).catch(() => {});
   socket?.close(); run(['forward', '--remove', `tcp:${port}`]);

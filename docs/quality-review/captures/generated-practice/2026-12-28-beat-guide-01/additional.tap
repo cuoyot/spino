@@ -1,0 +1,41 @@
+TAP version 13
+# Subtest: Responsive browser review of beat guides
+    # Subtest: self-paced-844x390
+    ok 1 - self-paced-844x390
+      ---
+      duration_ms: 1263.262125
+      type: 'test'
+      ...
+    # Subtest: mobile-844x390
+    ok 2 - mobile-844x390
+      ---
+      duration_ms: 6672.631958
+      type: 'test'
+      ...
+    # Subtest: warmup-768x1024
+    ok 3 - warmup-768x1024
+      ---
+      duration_ms: 6376.140042
+      type: 'test'
+      ...
+    # Subtest: warmup-844x390
+    ok 4 - warmup-844x390
+      ---
+      duration_ms: 6342.783583
+      type: 'test'
+      ...
+    1..4
+ok 1 - Responsive browser review of beat guides
+  ---
+  duration_ms: 13018.221375
+  type: 'suite'
+  ...
+1..1
+# tests 4
+# suites 1
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13090.998917

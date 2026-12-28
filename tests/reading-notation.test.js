@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateStudy, variantsFor } from '../src/reading/studies.js';
-import { scoreLayout, writtenInterval, beatMarks, guidePath, cursorX } from '../src/reading/notation-layout.js';
+import { scoreLayout, writtenInterval, beatMarks, performanceLayout } from '../src/reading/notation-layout.js';
+import { signStudy } from '../src/reading/sign-studies.js';
 import { renderScore } from '../src/reading/notation.js';
 
 test('diatonic movement uses spelling, octave, direction and inclusive distance', () => {
@@ -79,7 +80,7 @@ test('counts preserve partial measures, subdivisions and compound pulse', () => 
 });
 
 // VexFlow draws into a detached SVG. This minimal tree checks the generated
-// notation, cue changes and cursor behaviour without needing a browser font.
+// notation, cue changes and beat highlights without needing a browser font.
 class SvgNode {
   constructor(nodeName) {
     this.nodeName = nodeName;
@@ -144,19 +145,27 @@ test('real engraving keeps the written score stable and retires movement hints',
   assert(draw(17,'barTie').nodes.some(n => n.attrs.class === 'vf-stavetie'));
   assert(draw(18,'groups').nodes.some(n => n.attrs.class === 'vf-beam'));
   const { control,nodes } = draw(20,'march');
-  const line = nodes.at(-1);
-  assert.equal(line.hidden,true);
+  const marker = nodes.find(n => n.className?.includes('reading-guide'));
+  const track = nodes.find(n => n.className === 'beat-track');
+  assert.ok(marker.hidden && track.hidden);
+  control.highlight(-1,500);
+  assert.ok(marker.hidden && !track.hidden);
   control.highlight(0);
-  assert.equal(line.hidden,false);
+  assert.equal(marker.hidden,false);
+  const first = marker.style.transform;
+  control.highlight(.99);
+  assert.equal(marker.style.transform,first);
+  control.highlight(1);
+  assert.notEqual(marker.style.transform,first);
   control.clear();
   control.follow(17);
   assert(host.scrollTop > 0);
-  assert.equal(line.hidden,true);
+  assert.ok(marker.hidden && track.hidden);
   control.showBar(0);
   assert.equal(host.scrollTop,0);
 });
 
-test('phone engraving reduces both clefs and the metre and keeps the key and cursor aligned',async t=>{
+test('phone engraving reduces both clefs and the metre and centres the first pulse on the score',async t=>{
   const prior=globalThis.document;
   t.after(()=>{if(prior===undefined)delete globalThis.document;else globalThis.document=prior;});
   const ctx={measureText:s=>({width:s.length*11,actualBoundingBoxAscent:12,actualBoundingBoxDescent:4})};
@@ -182,26 +191,34 @@ test('phone engraving reduces both clefs and the metre and keeps the key and cur
     assert.equal(control.rows[1].bars[0].left<control.rows[0].bars[0].left,mobile);
     assert.ok(control.rows[0].bars[0].left < (mobile ? 65 : 130));
     control.highlight(0);
-    const x=control.rows[0].bars[0].xAt(0);
-    assert.equal(all.at(-1).style.transform,'translate3d('+x*(mobile ? .8 : 1)+'px,0px,0)');
+    const marker=all.find(n=>n.className?.includes('reading-guide'));
+    const x=control.rows[0].bars[0].xAt(0)*(mobile ? .8 : 1);
+    const left=parseFloat(marker.style.transform.split('(')[1]);
+    assert.ok(left<=x && x<=left+parseFloat(marker.style.width));
   }
 });
 
-test('the guide approaches beat one, crosses bar lines evenly and changes lines without a diagonal',()=>{
-  const study={meter:'4/4',bars:Array.from({length:4},()=>({beats:4,events:[]}))};
-  const {rows,bars}=scoreLayout(study,{width:800,size:14});
-  const points=guidePath(rows);
-  const stride=bars[0].width/4;
-  assert.equal(points[0].beat,-.5);
-  assert.equal(points[0].x,bars[0].left);
-  for(let i=0;i<8;i++){
-    assert.equal(points[i+1].beat,i);
-    assert.ok(Math.abs(points[i+1].x-points[1].x-i*stride)<1e-6);
+test('beat cells span subdivisions and stay clear of cues, barlines and neighbouring systems',()=>{
+  for(const study of [generateStudy(10,11),generateStudy(18,9),generateStudy(20,314),signStudy(-9304)]){
+    const plan=scoreLayout(study,{width:380,size:14});
+    const {points}=performanceLayout(plan,study);
+    for(const bar of plan.bars){
+      for(const run of bar.runs){
+        const beat=bar.start+run.at;
+        const point=points.find(p=>p.at<=beat&&beat<p.end);
+        const left=point.x-point.width/2, right=point.x+point.width/2;
+        assert.ok(left>bar.left*plan.scale && right<(bar.left+bar.width)*plan.scale);
+        assert.ok(left<run.x*plan.scale && right>run.x*plan.scale);
+        const y=point.y/plan.scale-plan.rows[bar.row].top;
+        assert.ok(y-7>plan.staffTop+78+(plan.hasDynamics?23:0));
+        assert.ok(y+7<(plan.hands.length===2?plan.staffTop+plan.staffGap:plan.rowHeight));
+      }
+    }
   }
-  assert.ok(Math.abs(cursorX(bars,bars[1],7.25)-points[1].x-7.25*stride)<1e-6);
-  for(let i=1;i<points.length;i++){
-    const a=points[i-1], b=points[i];
-    if(a.top!==b.top)assert.equal(a.beat,b.beat);
-    else assert.ok(a.x<=b.x && a.beat<b.beat);
-  }
+});
+
+test('a fermata keeps the third cell lit for the extra click',()=>{
+  const study=signStudy(-9311);
+  const {points}=performanceLayout(scoreLayout(study,{width:760}),study);
+  assert.deepEqual(points.map(p=>[p.at,p.end]),[[0,1],[1,2],[2,4],[4,5]]);
 });

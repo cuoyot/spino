@@ -10,7 +10,9 @@ Scores use black notes and staff lines on white paper in both themes. Switching 
 
 SPino remembers your **Visual aids** choice on this device for the next guided exercises, even after you close the app. Independent level checks start without aids. A paused exercise keeps the settings you were using.
 
-After the one-bar count-in, the red line reaches the first beat of the exercise. After a MIDI take, a highlighted bar marks a spot to practise. Read the message below the score to see what happened. If you play every note of a melody in order, an early or late note still counts under **Correct notes**. Check **On time** separately. Choose **Practise this bar** to work on that passage.
+In Technique, warm-ups and guided reading, each turquoise rectangle marks one beat. A darker rectangle marks the first beat of each bar. After the count-in, the current beat turns orange and stays lit until the next beat. Both hands share one row of rectangles. In self-paced exercises, the orange rectangle waits for you to play the correct note or chord. Independent level checks hide the rectangles.
+
+After a MIDI take, a highlighted bar marks a spot to practise. Read the message below the score to see what happened. If you play every note of a melody in order, an early or late note still counts under **Correct notes**. Check **On time** separately. Choose **Practise this bar** to work on that passage.
 
 ## Prepare repertoire practice
 

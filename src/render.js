@@ -1,20 +1,25 @@
 import { Renderer, Stave, StaveNote, TickContext, ModifierContext, Accidental, Annotation, Beam, Dot, StaveConnector, BarlineType } from 'vexflow/bravura';
 import { clefOf, keyAccidentals, pitchName } from './music.js';
-import { pageRows, pageBeatGrid } from './page-layout.js';
+import { createBeatGuide } from './beat-guide.js';
+import { pageRows, pageBeatGrid, systemHeight } from './page-layout.js';
 
-const STAVE_GAP = 120; // logical px between treble and bass staves
+const STAVE_GAP = 130; // logical px between treble and bass staves
 const PAD = 24; // logical px before the first rendered beat
 
 const headCentre = note => (note.getNoteHeadBeginX() + note.getNoteHeadEndX()) / 2;
 
 // Stave.y includes headroom; it is not the top staff line. Read the drawn staff
 // bounds once per render so guides share its origin, spacing and pixel alignment.
-function staffGuide(staves, zoom) {
+function staffGuide(staves, zoom, clef) {
   const bounds = staves.map(stave => stave.getSVGElement().getBBox());
   const top = Math.min(...bounds.map(box => box.y));
   const bottom = Math.max(...bounds.map(box => box.y + box.height));
   const padding = 12;
-  return { staffTop: (top - padding) * zoom, staffH: (bottom - top + 2 * padding) * zoom };
+  // Use the space between hands, or the margin opposite the finger labels.
+  const upper = staves[0];
+  const below = clef !== 'bass';
+  const y = below ? upper.getYForLine(4) + 40 : upper.getYForLine(0) - 48;
+  return { pulseY:y * zoom, staffTop: (top - padding) * zoom, staffH: (bottom - top + 2 * padding) * zoom };
 }
 
 // Centre every head on its beat, including wider whole notes and displaced heads.
@@ -258,8 +263,8 @@ export function renderScore(container, { notes, onsets, states, clef, key, beats
   for (let i = from; i < to; i++) setState(i, states[i]);
 
   const xOf = (beat) => (X(beat) + headOffset) * zoom;
-  const guide = staffGuide(staves, zoom);
-  return { xOf, readX, zoom, ppb, top: guide.staffTop, height: guide.staffH, strip, headerW: headerW * zoom, from, to, setState, elementOf: (i) => groups[i - from] };
+  const guide = staffGuide(staves, zoom, clef);
+  return { xOf, readX, zoom, ppb, beatWidth:unit * zoom, inset:barOffset * zoom, pulseY:guide.pulseY, top: guide.staffTop, height: guide.staffH, strip, headerW: headerW * zoom, from, to, setState, elementOf: (i) => groups[i - from] };
 }
 
 /**
@@ -274,10 +279,9 @@ export function renderPage(container, { notes, onsets, states, clef, key, beatsP
   const cw = container.clientWidth;
   const ch = container.clientHeight;
   const clefs = grand ? ['treble', 'bass'] : [clef];
-  const GAP = 90; // treble-to-bass stave distance on the sheet: compact, like printed piano music
-  const logicalH = rowHeight ?? (grand ? 40 + GAP + 80 : 130); // per system, with room for ledger lines
+  const logicalH = rowHeight ?? systemHeight(grand,fingering); // per system, with room for ledger lines
   const zoom = Math.max(widthHint ? 0.6 : 0.45, Math.min(zoomHint, Math.max(1,ch-48) / (systems * logicalH), widthHint ? (cw / widthHint) * userZoom : Infinity));
-  const {rowHeight:rowH,offset}=pageRows(ch,systems,logicalH,rowHeight ? zoom/0.85 : zoom);
+  const {rowHeight:rowH,offset}=pageRows(ch,systems,logicalH,zoom,!grand && !rowHeight);
   const W = cw / zoom;
   const beatsPerSystem = barsPerSystem * beatsPerBar;
   const timeSig = `${beatsPerBar}/4`;
@@ -304,9 +308,10 @@ export function renderPage(container, { notes, onsets, states, clef, key, beatsP
     // Ledger lines and clef tails may extend beyond the nominal row, not the page.
     rowEl.querySelector('svg').style.overflow='visible';
     // VexFlow places the first staff line 40 logical pixels below Stave.y.
-    const top = (H - (grand ? GAP+40 : 40)) / 2 - 40;
+    const shift = grand ? 0 : clef === 'bass' ? 10 : -6;
+    const top = (H - (grand ? STAVE_GAP+40 : 40)) / 2 - 40 + shift;
     const staves = clefs.map((c, i) => {
-      const st = new Stave(8 + (grand ? 18 : 0), top + i * GAP, W - 16 - (grand ? 18 : 0));
+      const st = new Stave(8 + (grand ? 18 : 0), top + i * STAVE_GAP, W - 16 - (grand ? 18 : 0));
       st.addClef(c).addKeySignature(key);
       if (s === 0) st.addTimeSignature(timeSig);
       st.setEndBarType(s === systems - 1 ? BarlineType.END : BarlineType.SINGLE);
@@ -322,7 +327,7 @@ export function renderPage(container, { notes, onsets, states, clef, key, beatsP
     // A fixed inset can exceed the last slot in a dense bar and push that note across the bar line.
     const x0 = Math.max(...staves.map((st) => st.getNoteStartX())) + 4;
     const x1 = staves[0].getNoteEndX() - 6;
-    const {barWidth:barW,xAt} = pageBeatGrid(x0,x1,barsPerSystem,beatsPerBar,shortestBeat);
+    const {barWidth:barW,xAt} = pageBeatGrid(x0,x1,barsPerSystem,beatsPerBar,Math.min(1,shortestBeat));
     const xLocal = beat => xAt(beat-sysStart);
     // bar lines between bars
     for (let b = 1; b < barsPerSystem; b++) {
@@ -365,7 +370,7 @@ export function renderPage(container, { notes, onsets, states, clef, key, beatsP
       groups[d.i] = noteGroup(d.sn);
       posOf.set(d.i, headCentre(d.sn) * zoom);
     });
-    rows.push({ top: offset+s * rowH, height: rowH, sysStart, xAt: (beat) => xLocal(beat) * zoom, ...staffGuide(staves, zoom) });
+    rows.push({ top: offset+s * rowH, height: rowH, sysStart, beatWidth:barW * zoom / beatsPerBar, inset:(xLocal(sysStart) - x0) * zoom, xAt: (beat) => xLocal(beat) * zoom, ...staffGuide(staves, zoom, clef) });
   }
 
   const systemOf = (beat) => Math.max(0, Math.min(systems - 1, Math.floor((beat - startBeat) / beatsPerSystem)));
@@ -386,4 +391,26 @@ export function renderPage(container, { notes, onsets, states, clef, key, beatsP
     xAtBeat: (beat) => rows[systemOf(beat)].xAt(beat),
     setState, elementOf: (i) => groups[i],
   };
+}
+
+// A timed cell spans a whole beat, including any subdivisions. Without a
+// clock, each distinct attack gets a cell and both hands share the same one.
+export function practiceGuide(container, layout, line, meter, wait) {
+  const { zoom, from, to } = layout;
+  const start = layout.startBeat ?? Math.floor(line.onsets[from]);
+  const end = layout.endBeat ?? line.beats;
+  const attacks = wait ? [...new Set(line.onsets.slice(from,to))] : null;
+  const points = [];
+  for (let at = start, i = 0; at < end; i++) {
+    const row = layout.page ? layout.rows[layout.systemOf(at)] : layout;
+    const next = wait ? attacks[i+1] ?? end : at + 1;
+    const span = (next-at) * row.beatWidth;
+    const x = layout.page ? row.xAt(at) : layout.xOf(at);
+    const gap = Math.min(span * .16, zoom * 4.2);
+    points.push({ at, end:next, downbeat:at % meter === 0,
+      x:x - row.inset + span/2, y:row.pulseY + (layout.page ? row.top : 0),
+      width:span-gap, height:Math.max(5, zoom * 8.3) });
+    at = next;
+  }
+  return createBeatGuide(layout.strip ?? container, points);
 }

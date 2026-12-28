@@ -8,7 +8,7 @@ import { validReadingBlock } from '../src/reading/records.js';
 import { evaluatePerformance } from '../src/reading/assessment.js';
 import { signTitle, writtenScore } from '../src/reading/sign-studies.js';
 import { drillStudy } from '../src/reading/drill.js';
-import { scoreLayout, performanceLayout, guidePath } from '../src/reading/notation-layout.js';
+import { scoreLayout, performanceLayout } from '../src/reading/notation-layout.js';
 
 test('the book visits every concept and every piece in both directions without wrapping', () => {
   const course=readingCourse('en'), pages=course.flat();
@@ -179,18 +179,20 @@ test('every sign leads straight to new playable music using that sign, with dist
     assert.equal(written.bars.length,Math.max(...s.route));
     for(const width of [280,820,1280]){
       const plan=scoreLayout(written,{width,size:14,paged:true});
-      const {visits,lines}=performanceLayout(plan,s.route);
+      const {visits,points}=performanceLayout(plan,written);
       assert.deepEqual(visits.map(v=>v.number),s.route);
-      const points=guidePath(lines);
-      assert.equal(points.at(-1).beat,beat);
+      assert.equal(points.at(-1).end,beat);
+      assert.equal(points.length,beat);
+      assert.equal(new Set(points.map(p=>[p.x,p.y].join())).size,written.bars.length*written.bars[0].beats);
       for(const v of visits) {
         assert.deepEqual(s.bars[v.index],written.bars[v.written]);
         const drill=drillStudy(s,v.index);
         assert.equal(drill.firstBarNumber,v.number);
         assert.equal(drill.route,undefined);
-        const point=points.findLast(p=>p.beat===v.start);
-        assert.equal(point.x,plan.bars[v.written].runs[0].x);
-        assert.equal(point.top,plan.rows[v.row].top);
+        const point=points.find(p=>p.at===v.start);
+        assert.ok(point.downbeat);
+        assert.ok(Math.abs(point.x-plan.bars[v.written].runs[0].x*plan.scale)<1e-6);
+        assert.equal(point.y,(plan.rows[v.row].top+plan.beatY)*plan.scale);
       }
     }
   }

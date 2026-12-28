@@ -2,10 +2,8 @@
 .pdf-paper[aria-busy=true] .pdf-pulses, .pdf-pulses:empty,
 .pdf-metronome[hidden], .pdf-metronome [hidden] { display: none; }
 .pdf-pulses rect {
-  fill: #a6e2e4; stroke: #387787; stroke-width: .65px; vector-effect: non-scaling-stroke;
-  opacity: .68;
+  fill: var(--beat-fill); stroke: var(--beat-edge); stroke-width: .65px; vector-effect: non-scaling-stroke;
 }
-.pdf-pulses rect[data-beat="1"] { fill: #53b8c2; }
 .pdf-pulses:not(.has-highlight) rect.is-current {
   opacity: 1; fill: #ffba22; stroke: #813709; stroke-width: 1px;
   transform-origin: center; transform-box: fill-box; transform: scaleY(1.35);
@@ -13,11 +11,6 @@
 .pdf-pulses.is-playing:not(.has-highlight) rect.is-current {
   fill: #ff811a; stroke: #903304; transform: scaleY(1.55);
   filter: drop-shadow(0 0 2px #ffa318);
-}
-.pdf-pulse-highlight {
-  position: absolute; top: 0; left: 0; transform-origin: 0 0; pointer-events: none;
-  box-sizing: border-box; border-radius: 2px; background: #ff811a; mix-blend-mode: multiply;
-  box-shadow: inset 0 0 0 1px #903304, 0 0 3px #ffa318;
 }
 .pdf-paper[aria-busy=true] .pdf-pulse-highlight, .pdf-pulse-highlight[hidden] { display: none; }
 .pdf-editor:has(.pulse-bar) { --pulse-gap: 6px; }

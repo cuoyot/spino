@@ -1,0 +1,51 @@
+{
+  "mode": "warmup",
+  "width": 768,
+  "height": 1024,
+  "language": "es",
+  "build": {
+    "version": "7.1.1-beta.3",
+    "indexSha256": "3f363a45c3ce508b5d2398df16620114793b7c662796fa57992568e953716d38"
+  },
+  "metrics": {
+    "title": "Hanon n.º 1 · 1/2 · 4/4",
+    "layout": "page",
+    "beat": 1.403,
+    "bpm": 60,
+    "score": {
+      "x": 0,
+      "y": 0,
+      "width": 768,
+      "height": 1024,
+      "top": 0,
+      "right": 768,
+      "bottom": 1024,
+      "left": 0
+    },
+    "highlight": {
+      "x": 146.6849822998047,
+      "y": 292.4529113769531,
+      "width": 36.0281982421875,
+      "height": 13.894195556640625,
+      "top": 292.4529113769531,
+      "right": 182.7131805419922,
+      "bottom": 306.34710693359375,
+      "left": 146.6849822998047
+    },
+    "cellIndex": 1,
+    "cell": {
+      "x": 146.671875,
+      "y": 294.90625,
+      "width": 36.015625,
+      "height": 8.953125,
+      "top": 294.90625,
+      "right": 182.6875,
+      "bottom": 303.859375,
+      "left": 146.671875
+    },
+    "cells": 32,
+    "inView": true,
+    "overflow": false
+  },
+  "sha256": "da1edbe1d527100b9ac9b81b97a7a22c3d433767dd6184d82a46a2cd5de5298e"
+}

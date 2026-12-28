@@ -1,3 +1,5 @@
+import { animateBeats, syncBeatOrigin } from '../beat-guide.js';
+
 const sameFrame = (a, b) => a.page === b.page && a.section?.id === b.section?.id;
 
 // Animate one small layer over the static SVG. The PDF viewer sets the full
@@ -36,33 +38,17 @@ export function createPulseHighlight(paper) {
         while (end < queue.length && sameFrame(entry.frame, queue[end].frame)) end++;
         const count = end - first;
         const repeat = loop && count === queue.length;
-        const baseWidth = Math.max(1, Math.round(entry.point.w * width));
-        const baseHeight = Math.max(1, Math.round(entry.point.h * height * 1.55));
-        const frames = [];
-        for (let i = first; i < end; i++) {
-          const { left, y, w, h } = queue[i].point;
-          const size = h * height * 1.55;
-          const transform = `translate3d(${left * width}px,${y * height - size / 2}px,0) scale(${w * width / baseWidth},${size / baseHeight})`;
-          // Easing belongs to each beat, so even unequal strips jump in place.
-          frames.push({ offset: (i - first) / count, transform, easing: 'step-end' });
-        }
-        frames.push({ offset: 1, transform: frames.at(-1).transform });
-        marker.style.width = baseWidth + 'px';
-        marker.style.height = baseHeight + 'px';
+        const points = queue.slice(first,end).map(({point}, at) => ({
+          at, end:at+1, x:(point.left + point.w/2) * width, y:point.y * height,
+          width:point.w * width, height:point.h * height,
+        }));
         marker.hidden = false;
-        const motion = marker.animate(frames, { duration: count * periodMs, iterations: repeat ? Infinity : 1, fill: 'both' });
+        const motion = animateBeats(marker, points, periodMs, {repeat});
         run = { motion, queue, length: queue.length, first, end, periodMs, loop, repeat, width, height };
       }
 
-      // The audio clock sets the origin. Ignore frame noise, ease small latency
-      // changes and re-anchor immediately after seeking or resuming playback.
-      const target = now - (((run.repeat ? index : position) - run.first) * periodMs + elapsedMs);
-      const delta = target - run.origin;
-      if (run.origin == null || Math.abs(delta) > periodMs / 2) run.origin = run.motion.startTime = target;
-      else if (Math.abs(delta) > 20) {
-        run.origin += Math.sign(delta) * 3;
-        run.motion.startTime = run.origin;
-      }
+      const elapsed = ((run.repeat ? index : position) - run.first) * periodMs + elapsedMs;
+      syncBeatOrigin(run, now - elapsed, periodMs);
       return true;
     } catch {
       return stop();

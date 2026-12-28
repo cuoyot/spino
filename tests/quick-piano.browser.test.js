@@ -82,14 +82,14 @@ test('quick practice follows overlapping taps, turns the page and saves the disp
     const first=find('#staff svg');
     hit('pointerdown',1);
     const immediate=line.idx;
-    const transition=find('#playhead').style.transition;
+    const moving=find('#staff .beat-highlight').getAnimations().length;
     hit('pointerdown',2);
     const legato=line.idx;
     await until(()=>voices.length===2);
     hit('pointerup',1);
     hit('pointerup',2);
     await sleep(200);
-    const head=find('#playhead').getBoundingClientRect();
+    const head=find('#staff .beat-highlight').getBoundingClientRect();
     const error=head.left+head.width/2-find('#staff').getBoundingClientRect().left-layout.xOfNote(line.idx);
     const stable=first===find('#staff svg');
     let turns=0;
@@ -98,20 +98,20 @@ test('quick practice follows overlapping taps, turns the page and saves the disp
       await tap();
       if(line.idx!==index+1)throw Error('Skipped or delayed note '+index);
       if(layout!==__sr.layout || layout.systemOf(line.onsets[line.idx])!==row){
-        if(find('#playhead').style.transition!=='none')throw Error('Glide across systems');
+        if(find('#staff .beat-highlight').getAnimations().length)throw Error('Glide across systems');
         turns++;
       }
     }
     await sleep(190);
     const score=Number(find('#practice-quick-score').textContent);
-    return {immediate,legato,transition,error,stable,turns,score,
+    return {immediate,legato,moving,error,stable,turns,score,
       count:layout.to,answered:line.idx,page:line.pageStart,end:layout.endBeat,
       samples:voices.filter(v=>v.buffer?.duration>1 && v.buffer.getChannelData(0).some(x=>Math.abs(x)>.01)).length,
       heading:find('#practice-floating-heading').textContent};
   })()`);
   assert.equal(result.immediate,1);
   assert.equal(result.legato,2);
-  assert.match(result.transition,/transform.*linear/);
+  assert.equal(result.moving,0);
   assert.ok(Math.abs(result.error)<1);
   assert.ok(result.stable && result.turns>1);
   assert.equal(result.count,result.answered);
@@ -138,7 +138,7 @@ test('quick practice respects mute, reduced motion and a paused exit',async t=>{
   const {send,evaluate,click,errors}=await quick(t,844,390,{muted:true});
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   await evaluate('tap()');
-  assert.equal(await evaluate("find('#playhead').style.transition"),'none');
+  assert.equal(await evaluate("find('#staff .beat-highlight').getAnimations().length"),0);
   await evaluate(`(async()=>{
     const wrong=[...document.querySelectorAll('#piano .key[data-midi]')].find(k=>+k.dataset.midi!==__sr.line.notes[1].midi);
     hit('pointerdown',3,+wrong.dataset.midi);

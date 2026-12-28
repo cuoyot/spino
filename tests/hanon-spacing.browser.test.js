@@ -27,7 +27,8 @@ function scoreSpacing() {
     rightGap:edges[bar+1]-Math.max(box.right,label?.right??box.right),
     cursorDelta:Math.abs(layout.xAtBeat(line.onsets[i])-layout.xOfNote(i))});
   }
-  return {edges,notes};
+  const fingers=[...row.querySelectorAll('.vf-annotation text')].map(el=>el.getBoundingClientRect());
+  return {edges,notes,top:Math.min(...fingers.map(r=>r.top)),bottom:Math.max(...fingers.map(r=>r.bottom))};
  });
  return {bars,systems:rows.length,zoom:layout.zoom,startBeat:layout.startBeat,endBeat:layout.endBeat,rows,
   pageLabel:document.querySelector('#score-page-label').textContent,
@@ -42,15 +43,17 @@ const devices=[
 ];
 
 test('Hanon notes and fingering clear every bar across exercises, rhythms, pages and rotation',{timeout:120000},async t=>{
- const {send,evaluate,url,errors}=await openBrowser(t,{companion:true});
- const folder=process.env.HANON_SPACING_EVIDENCE,results=[],fixtures=[];
+ const folder=process.env.HANON_SPACING_EVIDENCE,results=[],fixtures=[],runtimeErrors=[];
  if(folder)await mkdir(folder,{recursive:false});
- await send('Page.addScriptToEvaluateOnNewDocument',{source:`window.scoreSpacing=${scoreSpacing.toString()};`});
- const wait=condition=>evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{if(${condition}){clearInterval(timer);resolve()}else if(++n>500){clearInterval(timer);reject(Error('Hanon spacing timeout'))}},20)})`);
- const settle=()=>evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
- const read=()=>evaluate(`new Promise(resolve=>{const q=indexedDB.open('cuaderno-piano');q.onsuccess=()=>{const db=q.result,r=db.transaction('state').objectStore('state').get('current');r.onsuccess=()=>{db.close();resolve(r.result)}}})`);
- await send('Page.navigate',{url});await wait(`document.querySelector('.cp-today')`);
- for(const exercise of HANON)for(const figures of exercise.number===5?['1','2','4']:['2']){
+ // Isolate each notebook so a pending save cannot replace the next exercise.
+ for(const exercise of HANON)for(const figures of exercise.number===5?['1','2','4']:['2'])
+ await t.test(`${exercise.id} rhythm ${figures}`,async t=>{
+  const {send,evaluate,url,errors}=await openBrowser(t,{companion:true});
+  await send('Page.addScriptToEvaluateOnNewDocument',{source:`window.scoreSpacing=${scoreSpacing.toString()};`});
+  const wait=condition=>evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{if(${condition}){clearInterval(timer);resolve()}else if(++n>500){clearInterval(timer);reject(Error('Hanon spacing timeout'))}},20)})`);
+  const settle=()=>evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
+  const read=()=>evaluate(`new Promise(resolve=>{const q=indexedDB.open('cuaderno-piano');q.onsuccess=()=>{const db=q.result,r=db.transaction('state').objectStore('state').get('current');r.onsuccess=()=>{db.close();resolve(r.result)}}})`);
+  await send('Page.navigate',{url});await wait(`document.querySelector('.cp-today')`);
   const fixture=emptyData();fixture.preferences.language='es';fixture.preferences.theme='light';
   fixture.active=beginSession({title:'Hanon score spacing review',context:'piano',blocks:[block('warmup',{
    id:`spacing-${exercise.id}-${figures}`,target:exercise.id,exercises:[exercise.id],minutes:3,bpm:60,figures,hand:'both',presentation:'page',
@@ -72,7 +75,11 @@ test('Hanon notes and fingering clear every bar across exercises, rhythms, pages
    do{
     const metrics=await evaluate('scoreSpacing()'),label=`${exercise.id} rhythm ${figures} ${device.id} page ${page+1}`;
     assert.equal(metrics.overflow,false,label+' page overflow');
-    for(const row of metrics.rows){
+    for(const [index,row] of metrics.rows.entries()){
+     if(index && row.top!=null && metrics.rows[index-1].bottom!=null) {
+      const gap=row.top-metrics.rows[index-1].bottom;
+      assert.ok(gap>=3,label+` finger labels between systems have ${gap}px clearance`);
+     }
      assert.equal(row.edges.length,metrics.bars+1,label+' bar boundaries');
      for(const note of row.notes){
       assert.ok(note.leftGap>=4,label+` note ${note.index} left margin ${note.leftGap}`);
@@ -112,11 +119,12 @@ test('Hanon notes and fingering clear every bar across exercises, rhythms, pages
   }
   const stored=await read();assert.equal(stored.active.id,fixture.active.id);assert.deepEqual(stored.sessions,[]);
   await evaluate(`document.querySelector('#practice-return').click()`);
- }
- assert.deepEqual(errors,[]);
+  runtimeErrors.push(...errors);
+  assert.deepEqual(errors,[]);
+ });
  if(folder){
   const hashes=Object.fromEntries(await Promise.all(['src/main.js','src/render.js','src/page-layout.js','dist/index.html'].map(async path=>[path,createHash('sha256').update(await readFile(path)).digest('hex')])));
   await writeFile(folder+'/fixtures.json',JSON.stringify(fixtures,null,2));
-  await writeFile(folder+'/verification.json',JSON.stringify({date:'2026-10-20',surface:'Responsive Chromium browser; disposable notebooks; not native-device acceptance',sources:hashes,results,runtimeErrors:errors},null,2));
+  await writeFile(folder+'/verification.json',JSON.stringify({date:'2026-10-20',surface:'Responsive Chromium browser; disposable notebooks; not native-device acceptance',sources:hashes,results,runtimeErrors},null,2));
  }
 });

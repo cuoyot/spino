@@ -18,17 +18,23 @@ async function observeTurn() {
   const bar = n => labels.find(el => Number(el.textContent) === n).getBoundingClientRect();
   function view() {
     const clip = paper.getBoundingClientRect();
-    const line = guide.getBoundingClientRect();
+    const marker = guide.getBoundingClientRect();
+    const staves = [...paper.querySelectorAll('.vf-stave')].map(s => s.getBoundingClientRect());
     const system = bar(3).top - bar(1).top || bar(5).top - bar(1).top;
     const visible = labels.map(el => Number(el.textContent)).filter(n => {
       const top = bar(n).top;
-      return top >= clip.top && top + line.height <= clip.bottom && top + line.height <= innerHeight;
+      const row = Math.round((top - bar(1).top) / system);
+      const bottom = staves[2*row+1].bottom;
+      return top >= clip.top && bottom <= clip.bottom && bottom <= innerHeight;
     });
-    const cursor = line.height > 0 && line.top >= clip.top && line.bottom <= clip.bottom &&
-      line.left >= clip.left && line.right <= clip.right && line.bottom <= innerHeight;
-    const fifth = bar(5);
-    return { visible, cursor, onFifth: cursor && line.left >= fifth.left && line.left < bar(6).left &&
-      line.top >= fifth.top && line.bottom <= fifth.top + system };
+    const beatVisible = marker.width > marker.height && marker.top >= clip.top && marker.bottom <= clip.bottom &&
+      marker.left >= clip.left && marker.right <= clip.right && marker.bottom <= innerHeight;
+    const current = [...paper.querySelectorAll('.beat-cell')].findIndex(cell => {
+      const r = cell.getBoundingClientRect();
+      return Math.abs(r.left-marker.left)<1 && Math.abs(r.right-marker.right)<1 &&
+        r.top>=marker.top && r.bottom<=marker.bottom;
+    });
+    return { visible, beatVisible, current };
   }
 
   const start = performance.now();
@@ -36,9 +42,8 @@ async function observeTurn() {
   while (!guide.getAnimations().length && performance.now() - start < 3000) await next();
   const motion = guide.getAnimations()[0];
   if (!motion) throw Error('The guided reading did not start');
-  const firstOnset = motion.effect.getKeyframes()[1].computedOffset * motion.effect.getTiming().duration;
   async function at(pulse) {
-    while (document.timeline.currentTime < motion.startTime + firstOnset + pulse * beat) await next();
+    while (document.timeline.currentTime < motion.startTime + pulse * beat) await next();
     return view();
   }
   const initial = await at(1);
@@ -46,7 +51,7 @@ async function observeTurn() {
   // callbacks miss the turn and the first two beats of the new system.
   await at(11.5);
   const original = window.requestAnimationFrame;
-  const resume = motion.startTime + firstOnset + 18.5 * beat;
+  const resume = motion.startTime + 18.5 * beat;
   window.requestAnimationFrame = fn => frame(function hold(now) {
     if (now < resume) frame(hold);
     else fn(now);
@@ -100,9 +105,10 @@ test('delayed frames preserve the first beat of bar 5 · ' + width + '×' + heig
   await click('[data-rp=done]');
   const { initial, before, downbeat, secondBeat } = await evaluate(`(${observeTurn})()`);
   assert.deepEqual(initial.visible, [1, 2, 3, 4]);
-  assert.ok(before.cursor && before.visible.includes(4) && (single || before.visible.includes(5)), JSON.stringify(before));
+  assert.ok(before.beatVisible && before.visible.includes(4) && (single || before.visible.includes(5)), JSON.stringify(before));
+  assert.deepEqual([before.current,downbeat.current,secondBeat.current],[15,16,17]);
   for (const sample of [downbeat, secondBeat]) {
-    assert.ok(sample.onFifth && sample.visible.includes(5), JSON.stringify(sample));
+    assert.ok(sample.beatVisible && sample.visible.includes(5), JSON.stringify(sample));
   }
   assert.ok(secondBeat.visible.includes(7), JSON.stringify(secondBeat));
 

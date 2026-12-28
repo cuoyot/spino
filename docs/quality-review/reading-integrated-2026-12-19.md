@@ -1,5 +1,9 @@
 # Integrated sight-reading · 19 December 2026
 
+## 28 December 2026 · [Rectangular beats](captures/generated-practice/2026-12-28-beat-guide-01/README.md)
+
+Guided playing and listening now use rectangular beats. Both passes of a repeat use the same printed rectangles. Independent checks continue to follow the page without a visible guide. Earlier observations about the moving line apply to the December 19 build.
+
 SPino 7.0.0-beta.3 (159), based on beta.2 (158). These checks used disposable synthetic notebooks in a responsive browser. They cover the change from two reading entries to one.
 
 | View | Observation |

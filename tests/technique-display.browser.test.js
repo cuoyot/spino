@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openBrowser } from './browser.js';
 
-async function startTechnique(t,{width=820,height=1180,mode='piano',wait=false,midi=false,target='C-major'}={}) {
+async function startTechnique(t,{width=820,height=1180,mode='piano',wait=false,midi=false,target='C-major',bpm=157,hand='both'}={}) {
   const {send,evaluate,url,errors}=await openBrowser(t,{companion:true,language:'es',manualPracticeMode:true});
   const size=(width,height)=>send('Emulation.setDeviceMetricsOverride',{width,height,mobile:true,deviceScaleFactor:1});
   await size(width,height);
@@ -47,8 +47,8 @@ async function startTechnique(t,{width=820,height=1180,mode='piano',wait=false,m
       getComputedStyle(staff.querySelector('ellipse')).fill,getComputedStyle(staff.querySelector('path')).stroke];
     if(find('#prepare-form [name^=scalePattern],.cp-technique-fields + .cp-details,#prepare-form [name=presentation-0],#prepare-form [name=passage-0],#prepare-form [name=level-0],#prepare-form [name=figures-0]'))throw Error('Unexpected technique option');
     if(${wait}) choose('timing-0','wait');
-    else choose('bpm-0','157');
-    if('${mode}'==='piano') choose('hand-0','both');
+    else choose('bpm-0','${bpm}');
+    if('${mode}'==='piano') choose('hand-0','${hand}');
     find('#prepare-form').requestSubmit();
     await until(()=>find('[data-action=open-reader]'));
   })()`);
@@ -141,7 +141,8 @@ test('untimed technique plays the sampled piano and preserves the note during la
     await click('[data-managed=options]');
     const note=line.notes[line.idx];
     setView('size:14');setView('wide:1');
-    const x=find('#playhead').getBoundingClientRect().left+1.5-find('#staff').getBoundingClientRect().left;
+    const marker=find('#staff .beat-highlight').getBoundingClientRect();
+    const x=marker.left+marker.width/2-find('#staff').getBoundingClientRect().left;
     return {idx:line.idx,same:note===__sr.line.notes[__sr.line.idx],paused:__sr.waiting.paused,
       delta:Math.abs(x-__sr.layout.xOfNote(line.idx)),samples:tracks.filter(t=>!t.source.loop&&t.source.buffer.duration>1).length,
       tempo:find('.managed-tempo').hidden};
@@ -281,5 +282,67 @@ test('timed score switches between page and scroll without restarting the automa
     return {views,pattern:!!find('[data-scale-setting=pattern]')};
   })()`);
   assert.deepEqual(check,{views:[[false,true,true],[true,true,true],[true,true,true]],pattern:false});
+  assert.deepEqual(errors,[]);
+});
+
+test('A natural minor at 60 BPM holds one rectangle per audible beat, including across delayed frames', async t=>{
+  const {evaluate,errors,click}=await startTechnique(t,{target:'A-natural',bpm:60,hand:'right'});
+  const data=await evaluate(`(async()=>{
+    const marker=find('#staff .beat-highlight');
+    const cells=[...document.querySelectorAll('#staff .beat-cell')];
+    const current=()=>{
+      const active=marker.getBoundingClientRect();
+      if(getComputedStyle(marker).opacity==='0')return -1;
+      return cells.findIndex(cell=>{
+        const r=cell.getBoundingClientRect();
+        return Math.abs(r.left-active.left)<1 && Math.abs(r.right-active.right)<1 &&
+          r.top>active.top && r.bottom<active.bottom;
+      });
+    };
+    const intro=current();
+    await until(()=>beat()>=.62);
+    const firstNote=__sr.line.idx;
+    const frame=requestAnimationFrame.bind(window);
+    const next=()=>new Promise(frame);
+    const samples=[];
+    // Keep measuring the painted score while withholding the app's callbacks.
+    const original=requestAnimationFrame;
+    window.requestAnimationFrame=fn=>frame(function hold(now){
+      if(beat()<2.3)frame(hold);
+      else fn(now);
+    });
+    try {
+      while(beat()<2.35) {
+        await next();
+        const pos=beat();
+        if(Math.abs(pos-Math.round(pos))>.09)samples.push([Math.floor(pos),current()]);
+      }
+    } finally {window.requestAnimationFrame=original}
+    const {layout}=__sr;
+    return {intro,firstNote,samples,beats:layout.endBeat-layout.startBeat,total:cells.length,
+      strong:cells.map((c,i)=>c.dataset.beat==='1'?i:null).filter(n=>n!=null)};
+  })()`);
+  assert.equal(data.intro,-1);
+  assert.equal(data.firstNote,0);
+  assert.equal(data.total,data.beats);
+  assert.deepEqual(data.strong,Array.from({length:data.beats/4},(_,i)=>4*i));
+  assert.deepEqual([...new Set(data.samples.map(([beat])=>beat))],[0,1,2]);
+  assert.ok(data.samples.every(([beat,index])=>beat===index),JSON.stringify(data.samples));
+  await click('[data-managed=options]');
+  const frozen=await evaluate(`(async()=>{
+    const marker=find('#staff .beat-highlight'), rect=marker.getBoundingClientRect();
+    await sleep(1150);
+    return !marker.getAnimations().length && marker.getBoundingClientRect().left===rect.left;
+  })()`);
+  assert.ok(frozen);
+  await click('[data-managed=faster]');
+  await click('[data-managed=timer]');
+  await evaluate("until(()=>beat()>3.15)");
+  assert.ok(await evaluate(`(()=>{
+    const marker=find('#staff .beat-highlight'), cells=document.querySelectorAll('#staff .beat-cell');
+    const active=marker.getBoundingClientRect();
+    return __sr.settings.bpm>60 && marker.getAnimations().length===1 &&
+      Math.abs(cells[Math.floor(beat())].getBoundingClientRect().left-active.left)<1;
+  })()`));
   assert.deepEqual(errors,[]);
 });

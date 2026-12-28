@@ -1,5 +1,9 @@
 # Generated practice with a physical piano
 
+## 28 December 2026 · [Rectangular beats](captures/generated-practice/2026-12-28-beat-guide-01/README.md)
+
+At 60 BPM the orange rectangle lasts a full second. With an acoustic piano, the blue ring stays on the current group until the next attack. MIDI grading retains its timing window. The physical tablet still needs a click and display comparison.
+
 Review ID: **PRACTICE-04**. Status: **baseline reviewed; objective and corrections proposed**. Started: 2026-10-05.
 
 The owner approved the presented on-screen practice controls and requested the next surface. Hanon remains parked. The previously deferred manual-piano timer visibility issue is now in scope. This initial pass covers manual piano practice; connected/disconnected MIDI is a separate state family within the same review.
