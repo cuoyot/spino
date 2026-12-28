@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  canTouch, clockFor, compactScores, guideFor, keyboardKeys, pickStudy, pitchLabel, sample, stageOrder,
+  canTouch, clockFor, fasterTempo, compactScores, guideFor, keyboardKeys, pickStudy, pitchLabel, sample, stageOrder,
 } from '../src/reading/flow.js';
 import { gradeManual, progressFor } from '../src/reading/assessment.js';
 import { readingAttempts, recordAttempt } from '../src/reading/records.js';
@@ -59,7 +59,7 @@ test('compound meter, pickup and triple meter count in and play with the written
   const pickup = sample(19, 'pickup');
   const lead = clockFor(pickup, 60);
   assert.equal(lead.pickup, 3);
-  assert.equal(lead.count, 3);
+  assert.equal(lead.count, 4);
   assert.equal(lead.perBar, 4);
   assert.equal(lead.duration, (pickup.bars.length - 1) * 4000);
   assert.equal(clockFor(sample(11), 80).count, 3);
@@ -126,5 +126,16 @@ test('new checks cover sixteen notes without changing saved two-bar recipes',asy
       assert.deepEqual(study,generateStudy(level,study.seed,{variant}));
       assert.equal(old.fingerprint,generateStudy(level,seed).fingerprint);
     }
+  }
+});
+
+test('a faster repeat is optional and available after a steady MIDI take or self-assessment',()=>{
+  const clean={correct:8,total:8,onTime:8,groups:8,extras:0,continuous:true,holdsCorrect:true,needsReview:false};
+  assert.equal(fasterTempo(60),64);
+  assert.equal(fasterTempo(60,clean),64);
+  assert.equal(fasterTempo(158,clean),160);
+  assert.equal(fasterTempo(160,clean),null);
+  for(const problem of [{extras:1},{correct:7},{onTime:7},{continuous:false},{holdsCorrect:false},{needsReview:true}]) {
+    assert.equal(fasterTempo(60,{...clean,...problem}),null);
   }
 });

@@ -40,6 +40,11 @@ export function drillStudy(study, bar) {
     barOffset:(study.barOffset ?? 0) + first,
     firstBarNumber:(study.firstBarNumber ?? (pickup ? 0 : 1)) + first,
   };
+  if (study.route) {
+    drill.firstBarNumber = study.route[first];
+    delete drill.route;
+    delete drill.sign;
+  }
   drill.fingerprint = studyFingerprint(drill);
   return drill;
 }

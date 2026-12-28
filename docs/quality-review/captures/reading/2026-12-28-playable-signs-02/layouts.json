@@ -1,0 +1,2178 @@
+[
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9002,
+    "title": "Fa, Sol y La con la izquierda",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 748,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9101,
+    "title": "Dinámica · p y f",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 747,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9301,
+    "title": "Eco suave, respuesta fuerte",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 747,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9005,
+    "title": "Una melodía entre dos claves",
+    "play": true,
+    "listen": true,
+    "count": 10,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 885,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9205,
+    "title": "Dos pulgares juntos",
+    "play": true,
+    "listen": true,
+    "count": 22,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 885,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -501,
+    "title": "Estrellita, ¿dónde estás?",
+    "play": true,
+    "listen": true,
+    "count": 20,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 885,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9102,
+    "title": "Repetición",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 716,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9302,
+    "title": "Vuelve sin parar",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 716,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9300,
+    "title": "Repetición con relevo de manos",
+    "play": true,
+    "listen": true,
+    "count": 20,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 878,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -8501,
+    "title": "Posiciones del teclado 5 · 1/3",
+    "play": true,
+    "listen": true,
+    "count": 40,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 1007,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9103,
+    "title": "Staccato",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 716,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9303,
+    "title": "Segundos pulsos cortos",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 716,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9007,
+    "title": "Mantener el Do con la izquierda",
+    "play": true,
+    "listen": true,
+    "count": 5,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 885,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9207,
+    "title": "Mantén el Do grave",
+    "play": true,
+    "listen": true,
+    "count": 10,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 885,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9104,
+    "title": "Crescendo",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 747,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9304,
+    "title": "Dos frases en crescendo",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 747,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9105,
+    "title": "Acento",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 688,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9305,
+    "title": "Destaca el tercer pulso",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 688,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9106,
+    "title": "Primera y segunda casilla",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 855,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9306,
+    "title": "Dos formas de acabar",
+    "play": true,
+    "listen": true,
+    "count": 12,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 855,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9107,
+    "title": "Ligadura de expresión",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 747,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9307,
+    "title": "Dos gestos ligados",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 747,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9108,
+    "title": "D.C. al Fine",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 855,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9308,
+    "title": "Vuelve a la primera frase",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 855,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9109,
+    "title": "D.S. al Fine",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 855,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9309,
+    "title": "Encuentra de nuevo el signo",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 855,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9110,
+    "title": "Pedal de resonancia",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 715,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9310,
+    "title": "Cambia el pedal entre compases",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 715,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9111,
+    "title": "Calderón",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 688,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9311,
+    "title": "Espera antes de volver",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 688,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9112,
+    "title": "Trémolo medido",
+    "play": true,
+    "listen": true,
+    "count": 9,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 713,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9312,
+    "title": "Repite la nueva tecla",
+    "play": true,
+    "listen": true,
+    "count": 9,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 713,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9113,
+    "title": "D.S. al Coda",
+    "play": true,
+    "listen": true,
+    "count": 6,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 855,
+    "cut": false
+  },
+  {
+    "w": 820,
+    "h": 1024,
+    "seed": -9313,
+    "title": "Busca el salto final",
+    "play": true,
+    "listen": true,
+    "count": 12,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 855,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9002,
+    "title": "Fa, Sol y La con la izquierda",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 694,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9101,
+    "title": "Dinámica · p y f",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 671,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9301,
+    "title": "Eco suave, respuesta fuerte",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 671,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9005,
+    "title": "Una melodía entre dos claves",
+    "play": true,
+    "listen": true,
+    "count": 10,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 805,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9205,
+    "title": "Dos pulgares juntos",
+    "play": true,
+    "listen": true,
+    "count": 22,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 807,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -501,
+    "title": "Estrellita, ¿dónde estás?",
+    "play": true,
+    "listen": true,
+    "count": 20,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 807,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9102,
+    "title": "Repetición",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 640,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9302,
+    "title": "Vuelve sin parar",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 640,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9300,
+    "title": "Repetición con relevo de manos",
+    "play": true,
+    "listen": true,
+    "count": 20,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 803,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -8501,
+    "title": "Posiciones del teclado 5 · 1/3",
+    "play": true,
+    "listen": true,
+    "count": 40,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 774,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9103,
+    "title": "Staccato",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 640,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9303,
+    "title": "Segundos pulsos cortos",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 640,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9007,
+    "title": "Mantener el Do con la izquierda",
+    "play": true,
+    "listen": true,
+    "count": 5,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 805,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9207,
+    "title": "Mantén el Do grave",
+    "play": true,
+    "listen": true,
+    "count": 10,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 807,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9104,
+    "title": "Crescendo",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 671,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9304,
+    "title": "Dos frases en crescendo",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 671,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9105,
+    "title": "Acento",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 612,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9305,
+    "title": "Destaca el tercer pulso",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 612,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9106,
+    "title": "Primera y segunda casilla",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 779,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9306,
+    "title": "Dos formas de acabar",
+    "play": true,
+    "listen": true,
+    "count": 12,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 779,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9107,
+    "title": "Ligadura de expresión",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 671,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9307,
+    "title": "Dos gestos ligados",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 671,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9108,
+    "title": "D.C. al Fine",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 779,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9308,
+    "title": "Vuelve a la primera frase",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 779,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9109,
+    "title": "D.S. al Fine",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 779,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9309,
+    "title": "Encuentra de nuevo el signo",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 779,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9110,
+    "title": "Pedal de resonancia",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 639,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9310,
+    "title": "Cambia el pedal entre compases",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 639,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9111,
+    "title": "Calderón",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 612,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9311,
+    "title": "Espera antes de volver",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 612,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9112,
+    "title": "Trémolo medido",
+    "play": true,
+    "listen": true,
+    "count": 9,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 638,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9312,
+    "title": "Repite la nueva tecla",
+    "play": true,
+    "listen": true,
+    "count": 9,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 638,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9113,
+    "title": "D.S. al Coda",
+    "play": true,
+    "listen": true,
+    "count": 6,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 779,
+    "cut": false
+  },
+  {
+    "w": 1180,
+    "h": 820,
+    "seed": -9313,
+    "title": "Busca el salto final",
+    "play": true,
+    "listen": true,
+    "count": 12,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 779,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9002,
+    "title": "Fa, Sol y La con la izquierda",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 733,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9101,
+    "title": "Dinámica · p y f",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 602,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9301,
+    "title": "Eco suave, respuesta fuerte",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 602,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9005,
+    "title": "Una melodía entre dos claves",
+    "play": true,
+    "listen": true,
+    "count": 10,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 797,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9205,
+    "title": "Dos pulgares juntos",
+    "play": true,
+    "listen": true,
+    "count": 22,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 797,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -501,
+    "title": "Estrellita, ¿dónde estás?",
+    "play": true,
+    "listen": true,
+    "count": 20,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 785,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9102,
+    "title": "Repetición",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 585,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9302,
+    "title": "Vuelve sin parar",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 585,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9300,
+    "title": "Repetición con relevo de manos",
+    "play": true,
+    "listen": true,
+    "count": 20,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 797,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -8501,
+    "title": "Posiciones del teclado 5 · 1/3",
+    "play": true,
+    "listen": true,
+    "count": 40,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 796,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9103,
+    "title": "Staccato",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 585,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9303,
+    "title": "Segundos pulsos cortos",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 585,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9007,
+    "title": "Mantener el Do con la izquierda",
+    "play": true,
+    "listen": true,
+    "count": 5,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 787,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9207,
+    "title": "Mantén el Do grave",
+    "play": true,
+    "listen": true,
+    "count": 10,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 797,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9104,
+    "title": "Crescendo",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 602,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9304,
+    "title": "Dos frases en crescendo",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 602,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9105,
+    "title": "Acento",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 585,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9305,
+    "title": "Destaca el tercer pulso",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 585,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9106,
+    "title": "Primera y segunda casilla",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 718,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9306,
+    "title": "Dos formas de acabar",
+    "play": true,
+    "listen": true,
+    "count": 12,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 718,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9107,
+    "title": "Ligadura de expresión",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 602,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9307,
+    "title": "Dos gestos ligados",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 602,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9108,
+    "title": "D.C. al Fine",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 718,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9308,
+    "title": "Vuelve a la primera frase",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 718,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9109,
+    "title": "D.S. al Fine",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 718,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9309,
+    "title": "Encuentra de nuevo el signo",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 718,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9110,
+    "title": "Pedal de resonancia",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 626,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9310,
+    "title": "Cambia el pedal entre compases",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 626,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9111,
+    "title": "Calderón",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 607,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9311,
+    "title": "Espera antes de volver",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 607,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9112,
+    "title": "Trémolo medido",
+    "play": true,
+    "listen": true,
+    "count": 9,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 609,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9312,
+    "title": "Repite la nueva tecla",
+    "play": true,
+    "listen": true,
+    "count": 9,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 609,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9113,
+    "title": "D.S. al Coda",
+    "play": true,
+    "listen": true,
+    "count": 6,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 797,
+    "cut": false
+  },
+  {
+    "w": 390,
+    "h": 844,
+    "seed": -9313,
+    "title": "Busca el salto final",
+    "play": true,
+    "listen": true,
+    "count": 12,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 797,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9002,
+    "title": "Fa, Sol y La con la izquierda",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 288,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9101,
+    "title": "Dinámica · p y f",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 308,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9301,
+    "title": "Eco suave, respuesta fuerte",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 308,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9005,
+    "title": "Una melodía entre dos claves",
+    "play": true,
+    "listen": true,
+    "count": 10,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 366,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9205,
+    "title": "Dos pulgares juntos",
+    "play": true,
+    "listen": true,
+    "count": 22,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 366,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -501,
+    "title": "Estrellita, ¿dónde estás?",
+    "play": true,
+    "listen": true,
+    "count": 20,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 366,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9102,
+    "title": "Repetición",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 291,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9302,
+    "title": "Vuelve sin parar",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 291,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9300,
+    "title": "Repetición con relevo de manos",
+    "play": true,
+    "listen": true,
+    "count": 20,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 386,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -8501,
+    "title": "Posiciones del teclado 5 · 1/3",
+    "play": true,
+    "listen": true,
+    "count": 40,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 366,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9103,
+    "title": "Staccato",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 308,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9303,
+    "title": "Segundos pulsos cortos",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 308,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9007,
+    "title": "Mantener el Do con la izquierda",
+    "play": true,
+    "listen": true,
+    "count": 5,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 366,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9207,
+    "title": "Mantén el Do grave",
+    "play": true,
+    "listen": true,
+    "count": 10,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 366,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9104,
+    "title": "Crescendo",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 308,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9304,
+    "title": "Dos frases en crescendo",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 308,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9105,
+    "title": "Acento",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 291,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9305,
+    "title": "Destaca el tercer pulso",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 291,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9106,
+    "title": "Primera y segunda casilla",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 308,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9306,
+    "title": "Dos formas de acabar",
+    "play": true,
+    "listen": true,
+    "count": 12,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 308,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9107,
+    "title": "Ligadura de expresión",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 325,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9307,
+    "title": "Dos gestos ligados",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 325,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9108,
+    "title": "D.C. al Fine",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 308,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9308,
+    "title": "Vuelve a la primera frase",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 308,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9109,
+    "title": "D.S. al Fine",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 308,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9309,
+    "title": "Encuentra de nuevo el signo",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 308,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9110,
+    "title": "Pedal de resonancia",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 325,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9310,
+    "title": "Cambia el pedal entre compases",
+    "play": true,
+    "listen": true,
+    "count": 8,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 325,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9111,
+    "title": "Calderón",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 308,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9311,
+    "title": "Espera antes de volver",
+    "play": true,
+    "listen": true,
+    "count": 4,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 308,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9112,
+    "title": "Trémolo medido",
+    "play": true,
+    "listen": true,
+    "count": 9,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 308,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9312,
+    "title": "Repite la nueva tecla",
+    "play": true,
+    "listen": true,
+    "count": 9,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 308,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9113,
+    "title": "D.S. al Coda",
+    "play": true,
+    "listen": true,
+    "count": 6,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 308,
+    "cut": false
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "seed": -9313,
+    "title": "Busca el salto final",
+    "play": true,
+    "listen": true,
+    "count": 12,
+    "overflow": [
+      0,
+      0
+    ],
+    "scoreOverflow": 0,
+    "startBottom": 308,
+    "cut": false
+  }
+]

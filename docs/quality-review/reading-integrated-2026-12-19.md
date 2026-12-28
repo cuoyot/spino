@@ -56,3 +56,7 @@ The Spanish portable build at 60 bpm produced 36/36 attacks at 44,100-frame inte
 ## 21 December 2026 · Piano and compact settings
 
 [Compact reading settings](captures/reading/2026-12-21-compact-06/README.md) records the responsive review for build 167. The 1180 × 820 landscape layout fits the controls on one row with the level index open. Check the same controls on the physical tablet.
+
+## 28 December 2026 · Guided examples and page turns
+
+[Playable reading signs](captures/reading/2026-12-28-playable-signs-02/README.md) supersedes the early key start and illustrated interludes. A MIDI key begins a full bar of counting. Recheck the score, guide and metronome together on the physical tablet.

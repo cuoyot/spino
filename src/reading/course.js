@@ -1,5 +1,8 @@
 import { harmonyVariants } from './harmony.js';
 import { conceptStudy } from './lessons-illustrations.js';
+import { signForSeed, signStudy, signPages } from './sign-studies.js';
+import { supplemental } from './lessons-terms.js';
+import { handStudy, handStudiesFor } from './hand-studies.js';
 import { concepts } from './lessons.js';
 import { pitchToMidi, studyFingerprint } from './studies.js';
 import { tunesFor, tuneStudy } from './tunes.js';
@@ -13,10 +16,11 @@ const variants = [
 ];
 const exampleSeed = level => -9000 - level;
 export function courseStudy(seed) {
-  const level = -9000 - seed;
-  if (!variants[level - 1]) return tuneStudy(seed);
-  const example = concepts().find(item => item.level === level);
-  const study = conceptStudy(example.id, level, level <= 2);
+  const sign = signForSeed(seed);
+  const level = sign ? supplemental[sign].level : -9000 - seed;
+  if (!variants[level - 1]) return handStudy(seed) ?? tuneStudy(seed);
+  const id = sign || concepts().find(item => item.level === level).id;
+  const study = sign ? signStudy(seed) : conceptStudy(id, level, level <= 2);
   const events = study.bars.flatMap(b => b.events);
   const windows = {};
   for (const hand of ['R', 'L']) {
@@ -24,7 +28,7 @@ export function courseStudy(seed) {
     if (notes.length) windows[hand] = [notes[0], notes.at(-1)];
   }
   const moves = [];
-  if (example.id === 'move') {
+  if (id === 'move') {
     windows.R = ['C4','G4'];
     const to = ['D4','A4'];
     events.find(e => e.move).to = to;
@@ -34,7 +38,6 @@ export function courseStudy(seed) {
 }
 
 // Page order is shared by the index, the music picker and the score margins.
-// An illustrated sign is a reading page, without a timed performance.
 export function readingCourse(lang) {
   const lessons = concepts(lang);
   return variants.map((variant, index) => {
@@ -44,8 +47,9 @@ export function readingCourse(lang) {
     pieces.sort((a,b) => a.bars - b.bars);
     const pages = [
       { seed:exampleSeed(level), title:intro.objective, variant, intro },
+      ...handStudiesFor(level, lang),
       ...pieces.slice(0,1),
-      ...signs.map(sign => ({ sign, title:sign.title })),
+      ...signs.flatMap(sign => signPages(sign, variant, lang)),
       ...pieces.slice(1),
     ];
     return pages.map((page, i) => ({...page, level, index:i, count:pages.length}));

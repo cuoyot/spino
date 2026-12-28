@@ -36,7 +36,7 @@ async function openBook(t) {
   return { send, evaluate, errors, wait, click, select, visit };
 }
 
-test('a live MIDI start keeps the score and the guide moves while frame callbacks are delayed', {timeout:30000}, async t=>{
+test('a MIDI key starts a full count-in before the score and the guide survives delayed frames', {timeout:30000}, async t=>{
   const { evaluate,errors,wait,click,select }=await openBook(t);
   await click('[data-rp=map]');
   await select('page','2');
@@ -49,18 +49,30 @@ test('a live MIDI start keeps the score and the guide moves while frame callback
     const first=x();
     const frame=window.requestAnimationFrame.bind(window);
     const next=()=>new Promise(frame);
-    const midi=__sr.midi, start=performance.now();
-    const times=[0,1000,2000,3000,4000,4450,5700,7000];
-    [64,62,60,62,64,64,62,60].forEach((key,i)=>{
-      if(i===0)midi.simulateNote(key,true,start);
-      else setTimeout(()=>midi.simulateNote(key,true,start+times[i]),times[i]+5);
-      setTimeout(()=>midi.simulateNote(key,false,start+times[i]+200),times[i]+205);
-    });
-    // The animation must be installed before the notebook write resolves.
+    const midi=__sr.midi, trigger=performance.now();
+    midi.simulateNote(48,true,trigger);
+    midi.simulateNote(48,false);
+    while(!guide.getAnimations().length && performance.now()-trigger<2000)await next();
     const motion=guide.getAnimations()[0];
-    if(!motion)throw Error('The initiating note did not start the guide');
-    await next();
+    if(!motion)throw Error('The initiating note did not start the count-in');
     const track=motion.effect.getKeyframes().map(k=>({x:new DOMMatrix(k.transform).m41,t:k.computedOffset*motion.effect.getTiming().duration}));
+    const count=[];
+    while(performance.now()<motion.startTime+track[1].t){
+      const label=document.querySelector('.rp-beat').textContent;
+      if(count.length<4 && /^[1-4]$/.test(label) && count.at(-1)!==label){
+        count.push(label);
+        midi.simulateNote(50);
+        midi.simulateNote(50,false);
+      }
+      await next();
+    }
+    const start=motion.startTime+track[1].t;
+    const times=[80,1000,2000,3000,4000,4450,5600,7000];
+    [64,62,60,62,64,64,62,60].forEach((key,i)=>{
+      const delay=start+times[i]-performance.now();
+      setTimeout(()=>midi.simulateNote(key,true,start+times[i]),delay+5);
+      setTimeout(()=>midi.simulateNote(key,false,start+times[i]+200),delay+205);
+    });
     const samples=[];
     // Keep sampling independently while the main playback loop misses updates.
     const stopAt=performance.now()+650;
@@ -73,9 +85,11 @@ test('a live MIDI start keeps the score and the guide moves while frame callback
       while(performance.now()<stopAt-20);
     } finally {window.requestAnimationFrame=frame;}
     await next();
-    return {first,track,samples,sameScore:score.isConnected,sameGuide:guide.isConnected,after:x()};
+    return {count,duration:start-trigger,first,track,samples,sameScore:score.isConnected,sameGuide:guide.isConnected,after:x()};
   })()`);
   assert.ok(result.sameScore && result.sameGuide);
+  assert.deepEqual(result.count,['1','2','3','4']);
+  assert.ok(result.duration>3900 && result.duration<5500);
   const notes=result.track.slice(1,9);
   const stride=notes[1].x-notes[0].x;
   for(const [i,note] of notes.entries()){

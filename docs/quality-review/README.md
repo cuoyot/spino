@@ -1,3 +1,5 @@
+2026-12-28 · PRACTICE-02/04 · [Playable reading signs](captures/reading/2026-12-28-playable-signs-02/README.md). Review the hand relay, four-beat lead and the turn into bar 5 of Keyboard positions 5 · 1/3 on the tablet with the CLP-845. The responsive browser check used synthetic MIDI.
+
 2026-12-27 · SCORE-01 / PRACTICE-05 · [PDF repeats](captures/session/2026-12-27-pdf-repeats-02/README.md). Check the two returns with Miguel’s edition and test the metronome on a physical tablet.
 
 2026-12-26 · SCORE-01 / PRACTICE-05 · [PDF toolbar spacing and curve](captures/session/2026-12-26-pdf-pulses-03/README.md). Review the updated leading corners with Miguel.

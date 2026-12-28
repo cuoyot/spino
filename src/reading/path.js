@@ -1,5 +1,6 @@
 import { engravingControls } from './engraving-controls.js';
 import { examplePrompt } from './example-prompts.js';
+import { openingKeys, positionPrompt } from './hand-position.js';
 import { tuneGuidance } from './harmony-lessons.js';
 import { recommendReading, studySettings } from './recommend.js';
 import { generateStudy, pitchToMidi, variantsFor } from './studies.js';
@@ -10,7 +11,7 @@ import { cueFor } from './lessons-terms.js';
 import { readingCopy } from './copy.js';
 import { readingAttempts, recordAttempt } from './records.js';
 import { evaluatePerformance, combinePerformances, gradeManual, progressFor, needsAnotherDay } from './assessment.js';
-import { guideFor, clockFor, pickStudy, compactScores, pitchLabel } from './flow.js';
+import { guideFor, clockFor, fasterTempo, pickStudy, compactScores, pitchLabel } from './flow.js';
 import { prepareGrand } from './grand-piano.js';
 import { createPlayer } from './player.js';
 import { preloadMetronome } from '../metronome.js';
@@ -231,10 +232,6 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
     target.scrollIntoView({block:'nearest'});
   }
   function paint(){
-    if(view==='sign'){
-      renderConcept($('.rp-illustration'),page.sign.id,{lang,help:showSigns});
-      return;
-    }
     const node=$('[data-paper]');
     if(!node?.clientWidth || !study)return;
     const anchor=study===lastStudy ? pages?.anchor??0 : 0;
@@ -264,7 +261,9 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
     const pager=$('.rp-pager');
     const browsing=['play','result'].includes(view)&&!editing&&page&&study.barOffset==null;
     const after=view==='result'?result.destination.target:browsing&&adjacentPage(course,page,1);
+    pages?.stop?.();
     pages=paginateScore(node,scoreView,height,pager,anchor,{
+      running:player.playing,
       preview, before:browsing&&!!adjacentPage(course,page,-1),
       after:!!after,
     });
@@ -336,11 +335,11 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
     placementStudy=placementLevel=null;
   }
   function keyDiagram(){
-    if(!study.example||level>2||guide==='none')return '';
-    const tones=level===1?['C4','D4','E4']:['F3','G3','A3'];
-    const notes=level===1?['A3','B3','C4','D4','E4','F4','G4']:['D3','E3','F3','G3','A3','B3','C4'];
-    return `<div class="rp-key-map" aria-hidden="true">${notes.map((n,i)=>
-      `<span class="${tones.includes(n)?'marked':''} ${i<6&&!['B','E'].includes(n[0])?'sharp':''}">${tones.includes(n)?esc(noteName(n)):''}</span>`).join('')}</div>`;
+    if(!page||page.sign||study.barOffset!=null||guide==='none')return '';
+    const keys=openingKeys(study);
+    if(!keys)return '';
+    return `<div class="rp-key-map" aria-hidden="true">${keys.map(({note,hand,finger},i)=>
+      `<span class="${hand?'marked hand-'+hand:''} ${i<keys.length-1&&!['B','E'].includes(note[0])?'sharp':''}">${hand?`<b>${esc(noteName(note))}</b>${finger}`:''}</span>`).join('')}</div>`;
   }
   function setup(){
     const independent=stage==='independent'&&!assisted;
@@ -388,9 +387,9 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
     const history=attempts().filter(a=>!a.discarded&&a.source===source&&a.level===level);
     const seen=new Set(history.map(a=>a.seed));
     const list=course[level-1];
-    const lastPage=list.find(item=>item.seed===history.at(-1)?.seed && !item.sign);
+    const lastPage=list.find(item=>item.seed===history.at(-1)?.seed);
     const next=lastPage&&list[lastPage.index+1];
-    const entry=next || list.find(item=>!item.sign&&!seen.has(item.seed)) || list[0];
+    const entry=next || list.find(item=>!seen.has(item.seed)) || list[0];
     openPage(entry);
   }
   function visit(target){
@@ -400,43 +399,19 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
     }
     openPage(course[target-1][0]);
   }
-  let showSigns=true;
-  function signSettings(){
-    return `<div class="rp-sign-settings" ${editing?'':'hidden'}>
-      ${button('signHelp',showSigns?t.hide:t.show)}
-      ${button('done',t.apply,'rp-primary')}
-    </div>`;
-  }
   function openPage(target,backwards=false){
     if(!target)return;
     if(!wide.matches)setDrawer(false);
     select(target.level,target.variant);
     page=target;bookmark=null;
     editing=false;
-    if(target.sign){
-      draft=true;view='sign';panel.dataset.screen=view;
-      study=null;pages=null;scoreView=null;evals=[];pieces=[];
-      output.replaceChildren();
-      concept=page.sign;
-      heading();
-      prepareButton();
-      cell.innerHTML=pageHeading(page.title,'')+`
-        ${signSettings()}
-        <div class="rp-intro"><p>${esc(page.sign.tip)}</p></div>
-        <div class="rp-illustration" data-turn></div>
-        <div class="rp-footer"><p>${esc(page.sign.goal)}</p>${pagerMarkup()}</div>`;
-      paint();
-      if(drawer)drawMenu();
-      book.scrollTop=0;
-      $('[data-rp=nextPage]').focus({preventScroll:true});
-      return;
-    }
+    if(target.sign||target.practice)concept=target.sign||target.practice;
     tune=target.seed;
     fresh('guided');
-    if(backwards)pages.showBar(study.bars.length-1);
+    if(backwards)pages.showBar((study.route?Math.max(...study.route):study.bars.length)-1);
   }
   function turnPage(delta){
-    if(player.playing||editing||leaving||book.inert||!['play','sign','result'].includes(view))return false;
+    if(player.playing||editing||leaving||book.inert||!['play','result'].includes(view))return false;
     if(pages?.turn(delta))return true;
     if(view==='result'&&delta>0)return continueReading();
     if(!page||study?.barOffset!=null)return false;
@@ -460,7 +435,7 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
     if(current?.readingResume){
       const state=current.readingResume, path=current.readingPath;
       const previous=state.seed<0?courseStudy(state.seed):generateStudy(path.level,state.seed,{variant:path.variant});
-      if(previous.fingerprint!==study.fingerprint || path.level!==level){
+      if(previous.seed!==study.seed || previous.fingerprint!==study.fingerprint || path.level!==level){
         archive(current,{discarded:true,phase:state.phase},[previous]);
       }
     }
@@ -485,7 +460,7 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
     const named=phase!=='independent' && tune!=null;
     if(phase==='independent'){
       tune=null;
-      for(const item of course[level-1])if(!item.sign)seen.add(courseStudy(item.seed).fingerprint);
+      for(const item of course[level-1])seen.add(courseStudy(item.seed).fingerprint);
     }
     if(!named&&page){
       const next=view==='result'&&result.destination.target?.level===level&&result.destination.target;
@@ -496,7 +471,7 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
     const pick=named ? {study:courseStudy(tune),fresh:true} : pickStudy(level,variant,seen,randomSeed(),phase==='independent');
     study=pick.study;stage=phase;beat=0;result=null;answers=[];
     previewed.add(study.fingerprint);
-    guide=phase==='guided'?practiceAid():phase==='reduced'?'start':'none';
+    guide=phase==='guided'?(study.sign&&!preferredAid?'focus':practiceAid()):phase==='reduced'?'start':'none';
     if(guide==='start')stage='reduced';
     assisted=phase!=='independent'||!pick.fresh;
     interrupted=pick.fresh?'':'freshUnavailable';
@@ -539,7 +514,12 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
   }
   function pageInstruction(){
     if(stage==='independent'&&!assisted)return t.test;
+    if(page?.sign||page?.practice){
+      if(study.barOffset!=null&&!study.sign)return t.drill;
+      return (page.sign||page.practice).tip;
+    }
     if(stage==='reduced')return t.reduce;
+    if(page?.instruction&&study.barOffset==null)return page.instruction;
     if(page?.intro)return page.intro.tip;
     if(page&&study.barOffset==null){
       const example=tuneGuidance(page.seed,lang);
@@ -574,8 +554,11 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
     const caption=interrupted?t[interrupted]:readyMessage();
     const name=study.barOffset!=null?t.drill:page?.title||variantTitle(level,lang,variant);
     const instruction=pageInstruction();
-    const prompt=page?.intro&&stage==='guided'&&study.barOffset==null&&examplePrompt(level,lang);
-    const bars=study.bars.length;
+    const sign=page?.sign||page?.practice;
+    const prompt=page&&study.barOffset==null&&(sign
+      ? [sign.goal,guide!=='none'&&study.route?.join(' → ')].filter(Boolean).join('  ')
+      : stage==='guided'&&(page.prompt||(page.intro?examplePrompt(level,lang):positionPrompt(study,lang))));
+    const bars=study.route?Math.max(...study.route):study.bars.length;
     const meta=`<span class="rp-exercise-info">${bars} ${esc((bars===1?t.bar:t.bars).toLowerCase())} · <span data-speed>${bpm} bpm</span></span>`;
     cell.innerHTML=`${pageHeading(name,meta)}
       ${editing?setup():`<div class="rp-intro"><div><p>${esc(instruction)}</p>${prompt?`<p class="rp-prompt">${esc(prompt)}</p>`:""}</div>${keyDiagram()}</div>`}
@@ -655,12 +638,14 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
     if (document.hidden) return endListen();
     if (!player.listen(study,bpm,voice)) return endListen('unavailable');
     updateButtons();
+    fitPages($('[data-paper]'),0);
+    focusFrame();
   }
   function startsOnBeat(){
     return study.bars[0].events.some(e=>e.at===0&&e.notes.length&&!e.tieIn);
   }
   function readyMessage(){
-    if(source==='midi')return startsOnBeat()?t.midiStart:t.midiCount;
+    if(source==='midi')return t.midiStart;
     return t.readyPlay.replace('{n}',clock().count);
   }
   let timing=false, lastInput='', inputBeat=0;
@@ -687,11 +672,13 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
     const expected=guidedPitch(pos);
     const detail=[expected&&t.playKey+' '+noteName(expected),expected&&Math.floor(inputBeat)===Math.floor(pos)&&lastInput].filter(Boolean).join(' · ');
     const node=$('.rp-cue span');
-    const text=detail||t.keepPlaying;
+    const route=study.route&&guide!=='none'?study.route.map((n,i)=>i===Math.floor(pos/study.bars[0].beats)?'['+n+']':n).join(' → '):'';
+    const text=[route,detail].filter(Boolean).join(' · ')||t.keepPlaying;
     if(node.textContent!==text)node.textContent=text;
   }
   function onBeat(pos,count,c){
     if(!panel.open||view!=='play')return;
+    pages?.follow?.(pos,c.quarterMs);
     const independent=stage==='independent'&&!assisted;
     if(pos<0){
       if(!independent)scoreView.highlight(pos,c.quarterMs);
@@ -711,7 +698,9 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
     if(beat===0 || Math.floor(pos*2)!==Math.floor(beat*2)){
       showCue(pos);
       const counter=$('.rp-beat');
-      const text=independent?study.meter:String(1+Math.floor(pos/c.unit+c.pickup)%c.perBar);
+      const pulse=pos/c.unit;
+      const written=pulse>=c.extraPulse?pulse-1:pulse;
+      const text=independent?study.meter:String(1+Math.floor(written+c.pickup)%c.perBar);
       if(pos<study.beats && counter.textContent!==text)counter.textContent=text;
     }
     beat=Math.min(pos,study.beats);
@@ -719,13 +708,10 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
     if(independent)scoreView.follow(beat);
     else scoreView.highlight(beat,c.quarterMs);
   }
-  async function run(firstKey, timestamp){
+  async function run(trigger){
     if(player.playing)return interrupt('paused',true);
     if(source!==pianoInput()||editing){editing=false;playScreen();}
-    // A direct first key is already sounding. Start moving before the first
-    // notebook write and let the audio clock maintain alignment from there.
     beat=0;scoreView.clear();scoreView.showBar(0);timing=false;
-    if(firstKey!=null && (assisted||stage!=='independent'))scoreView.highlight(0,clock().quarterMs);
     const beforeStart=midiDisconnects;
     if(draft && !await commitStudy())return;
     if(!panel.open || document.hidden || leaving)return;
@@ -749,10 +735,10 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
     $('.rp-cue').removeAttribute('role');
     $('.rp-cue').innerHTML=cue(t.countInPlay,t.countWait.replace('{n}',clock().count));
     checkpoint(true);
-    player.play(study,bpm,source,metronome,firstKey,timestamp);
+    player.play(study,bpm,source,metronome,trigger);
     updateButtons();
     // The controls may change the page height. Keep the existing engraving
-    // and its running guide when the first MIDI note starts the clock.
+    // and its running guide during the count-in.
     if(player.playing){
       fitPages($('[data-paper]'),0);
       focusFrame();
@@ -817,6 +803,7 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
     const {target,back}=destination;
     const next=back?t.backToBook:target&&target.level!==level?t.level+' '+target.level:t.nextPage;
     const status=stage==='independent'?msg:!target?t.endBook:'';
+    result.faster=page&&study.barOffset==null?fasterTempo(bpm,scores):null;
     const metrics=scores?[
       [scores.correct+'/'+scores.total,t.notes],[scores.onTime+'/'+scores.groups,t.timing],
       ...(scores.targets?[[scores.targetsHit+'/'+scores.targets,t.targets]]:[]),
@@ -824,8 +811,8 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
       ...(!scores.continuous?[[t.no,t.continuity]]:[]),
     ]:[];
     const issue=scores?.focusIssue;
-    const pulse=issue?.at==null?null:1+issue.at/unit+(bar===0?pickup:0);
-    const location=bar==null?'':t.reviewBar.replace('{n}',bar+first)+
+    const pulse=issue?.at==null?null:1+issue.at/unit+(bar===0?pickup:0)-(issue.at>focusStudy.extraPulse?1:0);
+    const location=bar==null?'':t.reviewBar.replace('{n}',focusStudy.route?.[bar]??bar+first)+
       (Number.isInteger(pulse)?' · '+t.reviewBeat.replace('{n}',pulse):'');
     const detail=issue?t[issue.reason].replace('{note}',issue.note?noteName(issue.note):''):'';
     showOutput('result',`<div class="rp-page-result">
@@ -835,6 +822,7 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
       <div class="rp-result-actions">
         ${bar!=null?button('drill',t.drill):''}
         ${page&&study.barOffset==null?button('next:'+stage,t.repeat,target?'':'rp-primary'):''}
+        ${result.faster?button('faster',t.repeatFaster.replace('{bpm}',result.faster)):''}
         ${target?button('continuePage',next+' ›','rp-primary'):''}
       </div></div>`);
     evals=[];pieces=[];
@@ -897,6 +885,7 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
     if(current)pause();
     if(!panel.open)return;
     stopClock();
+    pages?.stop?.();
     scoreView?.clear();
     $('.rp-leave')?.close();
     cancelAnimationFrame(resizeFrame);
@@ -971,17 +960,8 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
       case 'conceptPage':return openPage(course[concept.level-1].find(p=>(p.sign||p.intro)?.id===concept.id));
       case 'continuePage':return continueReading();
       case 'resume':if(!wide.matches)setDrawer(false);return restore();
-      case 'signHelp':
-        showSigns=!showSigns;
-        $('[data-rp=signHelp]').textContent=showSigns?t.hide:t.show;
-        return paint();
       case 'done':case 'prepare':
         editing=!editing;
-        if(view==='sign'){
-          prepareButton();
-          $('.rp-sign-settings').hidden=!editing;
-          return;
-        }
         playScreen();
         if(editing){book.scrollTop=0;$('.rp-size [aria-pressed=true]')?.focus({preventScroll:true});}
         else {book.scrollTop=cell.offsetTop; $('[data-rp=prepare]').focus({preventScroll:true});}
@@ -1009,6 +989,7 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
       }
       case 'grade':return finish(source==='manual'?gradeManual(answers.slice(0,3))&&answers.every(v=>v==='yes'):result.scores.passed&&answers.every(v=>v==='yes'));
       case 'next':return fresh(id);
+      case 'faster':return fresh(stage,false,result.faster);
       case 'checkLevel':return checkLevel();
       case 'drill':{
         const focus=example;
@@ -1020,16 +1001,12 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
       }
     }
   }
-  // Subscribe after the player so the starting key is recorded exactly once.
-  function midiAction(key,timestamp){
+  function midiAction({timestamp}){
     if(source!=='midi'||busy||leaving||player.playing||document.hidden||!panel.open||
        !connectedDevices().length||performance.now()<acceptAfter||book.inert||editing)return;
     if(view==='play'){
-      if(key!=null&&!startsOnBeat())return;
       busy=true;
-      const cancelStart=player.prepareMidiStart(key,timestamp);
-      void run(key,timestamp).catch(reportError).finally(()=>{
-        cancelStart();
+      void run({timestamp,received:performance.now()}).catch(reportError).finally(()=>{
         if(!player.playing)scoreView?.clear();
         busy=false;
         refreshInput();
@@ -1041,14 +1018,14 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
   }
 
 
-  const stopKeys=onMidi('note',e=>midiAction(e.midi,e.timestamp));
+  const stopKeys=onMidi('note',midiAction);
   let pedalDown=false;
   const stopPedal=onMidi('control',e=>{
     if(e.controller!==64)return;
     const pressed=e.value>=64;
     const rising=pressed&&!pedalDown;
     pedalDown=pressed;
-    if(rising)midiAction();
+    if(rising)midiAction(e);
   });
   function reportError(error){
     console.error(error);

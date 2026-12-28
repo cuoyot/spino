@@ -89,3 +89,20 @@ test('the three classical arrangements fit a portrait phone at the default staff
     }
   }
 });
+
+test('timed page turns retain the active system, including returns and a single visible row', async()=>{
+  const {playbackTurns}=await import('../src/reading/pages.js');
+  const visits=[0,0,1,1,2,2,3,3,0,0,1,1,3].map((row,i)=>({row,start:i*4}));
+  const single=playbackTurns(visits,4,1);
+  assert.deepEqual(single.map(turn=>[turn.beat,turn.first]),[[0,0],[8,1],[16,2],[24,3],[32,0],[40,1],[48,3]]);
+  const double=playbackTurns(visits,4,2);
+  assert.deepEqual(double.map(turn=>[turn.beat,turn.first]),[[0,0],[8,1],[16,2],[32,0],[40,1],[48,2]]);
+  for(const capacity of [1,2,3,4]){
+    const turns=playbackTurns(visits,4,capacity);
+    for(const {row,start} of visits){
+      const turn=turns.findLast(t=>t.beat<=start);
+      assert.ok(turn.first<=row && turn.first+capacity>row);
+      if(capacity>1&&row<3)assert.ok(turn.first+capacity>row+1);
+    }
+  }
+});

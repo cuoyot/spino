@@ -2,11 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { adjacentPage, afterReading, courseStudy, readingCourse } from '../src/reading/course.js';
 import { concepts } from '../src/reading/lessons.js';
-import { variantsFor, studyFingerprint } from '../src/reading/studies.js';
+import { variantsFor, studyFingerprint, pitchToMidi } from '../src/reading/studies.js';
 import { tunesFor } from '../src/reading/tunes.js';
 import { validReadingBlock } from '../src/reading/records.js';
 import { evaluatePerformance } from '../src/reading/assessment.js';
-import { scoreLayout } from '../src/reading/notation-layout.js';
+import { signTitle, writtenScore } from '../src/reading/sign-studies.js';
+import { drillStudy } from '../src/reading/drill.js';
+import { scoreLayout, performanceLayout, guidePath } from '../src/reading/notation-layout.js';
 
 test('the book visits every concept and every piece in both directions without wrapping', () => {
   const course=readingCourse('en'), pages=course.flat();
@@ -24,7 +26,7 @@ test('the book visits every concept and every piece in both directions without w
   }
   for(const [i,section] of course.entries()){
     assert.ok(section[0].intro);
-    const playable=section.filter(p=>!p.sign);
+    const playable=section.filter(p=>!p.sign&&!p.practice&&p.kind!=='preparation');
     const lengths=playable.map(p=>courseStudy(p.seed).bars.length);
     assert.deepEqual(lengths,lengths.slice().sort((a,b)=>a-b));
     assert.ok(lengths[0]<lengths.at(-1));
@@ -82,10 +84,8 @@ test('ordinary results follow the book and checks return to the bookmarked syste
     for(const page of chapter){
       const bookmark={page,anchor:4};
       assert.deepEqual(afterReading(course,{level,bookmark}),{target:page,back:true,anchor:4});
-      if(!page.sign){
-        assert.equal(afterReading(course,{page,level}).target,adjacentPage(course,page,1));
-        assert.deepEqual(afterReading(course,{page,level,drill:true}),{target:page,back:true});
-      }
+      assert.equal(afterReading(course,{page,level}).target,adjacentPage(course,page,1));
+      assert.deepEqual(afterReading(course,{page,level,drill:true}),{target:page,back:true});
       assert.equal(afterReading(course,{level,bookmark,confirmed:true}).target,course[level]?.[0]??page);
     }
     assert.equal(afterReading(course,{level}).target,chapter[0]);
@@ -139,4 +139,64 @@ test('dance phrases return where the annotations say and use a playable left han
     const f=study.bars.flatMap(b=>b.events.flatMap(e=>e.notes)).filter(n=>n.startsWith('F'));
     assert.ok(f.length&&f.every(n=>n.startsWith('F#')));
   }
+});
+
+test('every sign leads straight to new playable music using that sign, with distinct notebook IDs', () => {
+  const book=readingCourse('es').flat();
+  assert.equal(new Set(book.map(p => p.seed)).size,book.length);
+  for (const [i,page] of book.entries()) {
+    if (page.sign) {
+      assert.equal(book[i+1].practice.id,page.sign.id);
+      assert.notEqual(courseStudy(book[i+1].seed).fingerprint,courseStudy(page.seed).fingerprint);
+    }
+    const sign=page.practice||page.sign;
+    if (!sign) continue;
+    const { level,seed,variant }=page;
+    const s=courseStudy(seed);
+    assert.equal(s.sign,sign.id);
+    assert.equal(s.level,level);
+    assert.equal(s.variant,variant);
+    assert.equal(signTitle(seed,'es'),page.title);
+    assert.ok(validReadingBlock({ type:'reading',bpm:60,readingPath:{ level,variant,source:'midi' },
+      readingResume:{ seed,phase:'guided',aid:'focus',seen:true,started:true,assisted:true,beat:1 } }));
+    const events=[];
+    let beat=0;
+    for(const bar of s.bars){
+      for(const event of bar.events)for(const note of event.notes){
+        events.push({midi:pitchToMidi(note),time:(beat+event.at)*1000,duration:event.dur*1000});
+      }
+      beat+=bar.beats;
+    }
+    const result=evaluatePerformance(s,{bpm:60,events,completed:true,click:true});
+    assert.ok(result.total>=4);
+    assert.equal(result.correct,events.length);
+    assert.equal(result.focusBar,null,page.title);
+    assert.equal(result.onTime,result.groups);
+    assert.equal(beat,s.beats);
+    assert.equal(s.fingerprint,studyFingerprint(s));
+    if(!s.route)continue;
+    const written=writtenScore(s);
+    assert.equal(written.bars.length,Math.max(...s.route));
+    for(const width of [280,820,1280]){
+      const plan=scoreLayout(written,{width,size:14,paged:true});
+      const {visits,lines}=performanceLayout(plan,s.route);
+      assert.deepEqual(visits.map(v=>v.number),s.route);
+      const points=guidePath(lines);
+      assert.equal(points.at(-1).beat,beat);
+      for(const v of visits) {
+        assert.deepEqual(s.bars[v.index],written.bars[v.written]);
+        const drill=drillStudy(s,v.index);
+        assert.equal(drill.firstBarNumber,v.number);
+        assert.equal(drill.route,undefined);
+        const point=points.findLast(p=>p.beat===v.start);
+        assert.equal(point.x,plan.bars[v.written].runs[0].x);
+        assert.equal(point.top,plan.rows[v.row].top);
+      }
+    }
+  }
+  const relay=courseStudy(-9300);
+  assert.deepEqual(relay.bars.map(b=>b.events.find(e=>e.notes.length).hand),[...'RLRLRLRL']);
+  assert.deepEqual(relay.route,[1,2,3,4,1,2,3,4]);
+  assert.equal(writtenScore(courseStudy(-9112)).bars[0].events.length,4);
+  assert.equal(courseStudy(-9112).bars[0].events.length,5);
 });

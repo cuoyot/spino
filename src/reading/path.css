@@ -93,6 +93,7 @@ dialog.rp[open]{display:flex;flex-direction:column;overflow:hidden}
 .rp .rp-probe,.rp .rp-demo{display:grid;gap:10px;padding-block:6px}
 .rp .rp-fragment,.rp .rp-sample,.rp .rp-sheet{background:#fff;color:#000;color-scheme:light;overflow:auto;display:flex;flex-direction:column;min-width:0;scrollbar-width:thin}
 .rp .rp-fragment,.rp .rp-sample{border-radius:10px;max-height:42vh}
+.rp .rp-route{color:#174da6;font-weight:650;padding:4px 8px 10px}
 .rp .rp-fragment>*{margin:auto;flex-shrink:0}
 .rp .rp-notebook{display:block;flex:1;min-width:0;position:relative;padding:0;container-type:inline-size}
 .rp .rp-notebook>*{max-width:1440px;margin-inline:auto}
@@ -106,15 +107,13 @@ dialog.rp[open]{display:flex;flex-direction:column;overflow:hidden}
 .rp .rp-intro{padding:clamp(16px,3.8vh,44px) var(--pad) clamp(14px,2.7vh,32px);text-align:left}
 .rp .rp-intro p{max-width:76ch;color:var(--theme-text);font-size:clamp(16px,2cqw,20px);line-height:1.5;text-wrap:pretty}
 .rp .rp-intro .rp-prompt{margin-top:8px;color:var(--theme-link);font-size:clamp(15px,2cqw,18px)}
-.rp .rp-frame,.rp .rp-illustration,.rp .rp-cell>.rp-footer,.rp .rp-output{margin-inline:var(--pad)}
-.rp .rp-illustration{border-radius:14px;overflow:hidden;background:#fff;color:#000;color-scheme:light}
+.rp .rp-frame,.rp .rp-output{margin-inline:var(--pad)}
 .rp [data-turn]{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
 .rp .rp-footer{display:flex;align-items:center;gap:16px;justify-content:space-between;padding:8px 0 16px}
-.rp .rp-cell>.rp-footer{padding-top:18px}
 .rp .rp-footer .rp-hint{max-width:34ch;font-weight:500;line-height:1.35;text-align:center}
-.rp .rp-notebook.is-running .rp-hint,.rp .is-running .rp-pager button,.rp .rp-notebook.is-editing .rp-footer,
+.rp .rp-notebook.is-running .rp-intro,.rp .rp-notebook.is-running .rp-hint,.rp .is-running .rp-pager button,.rp .rp-notebook.is-editing .rp-footer,
 .rp .rp-notebook.is-editing .rp-strip,.rp:is([data-screen=questions],[data-screen=more]) .rp-frame,
-.rp:not([data-screen=play],[data-screen=sign]) :is(.rp-intro,.rp-hint,.rp-footer>small){display:none}
+.rp:not([data-screen=play]) :is(.rp-intro,.rp-hint,.rp-footer>small){display:none}
 .rp[data-screen=result] .rp-frame{margin-top:12px;gap:0}
 .rp[data-screen=result] .rp-footer{justify-content:center;padding:0}
 .rp[data-screen=result] .rp-footer:is(:has(.rp-pager[hidden]),:has(output[hidden])){display:none}
@@ -125,18 +124,18 @@ dialog.rp[open]{display:flex;flex-direction:column;overflow:hidden}
 .rp .rp-log details details{padding:0 12px 10px}
 .rp .rp-log details details summary{color:var(--muted)}
 .rp .rp-tip span{color:var(--theme-text);font-size:16px;line-height:1.42}
-.rp .rp-sign-settings{display:flex;gap:8px;justify-content:flex-end;margin:12px var(--pad)}
-.rp .rp-intro:has(.rp-key-map){display:flex;align-items:center;gap:clamp(16px,5cqw,60px);padding-block:clamp(24px,6vh,68px)}
+.rp .rp-intro:has(.rp-key-map){display:flex;align-items:center;gap:clamp(12px,4cqw,48px);padding-block:clamp(16px,3.8vh,44px)}
 .rp .rp-key-map{flex:none;display:flex;justify-content:center;isolation:isolate;border-radius:6px;overflow:hidden;border:1px solid #8794ab}
-.rp .rp-key-map span{position:relative;display:grid;align-items:end;justify-content:center;background:white;width:clamp(33px,4.6cqw,48px);height:clamp(96px,12cqw,136px);padding-bottom:8px;font-size:14px;font-weight:650}
+.rp .rp-key-map span{position:relative;display:grid;align-content:end;justify-items:center;line-height:1.1;background:white;width:clamp(36px,4.6cqw,48px);height:clamp(96px,12cqw,136px);padding-bottom:6px;font-size:clamp(13px,1.6cqw,14px);font-weight:650}
+.rp .rp-key-map b{font-weight:650}
 .rp .rp-key-map span+span{border-left:1px solid #8692a4}
 .rp .rp-key-map .marked{background:#dbe9ff;color:#174da6}
+.rp .rp-key-map .hand-L{background:#d3f4ed;color:#085851}
 .rp .rp-key-map .sharp::after{content:'';position:absolute;top:0;left:71%;width:58%;height:58%;z-index:1;background:#181e29;border-radius:0 0 3px 3px}
 .rp .rp-paper.has-overflow{touch-action:auto}
 .rp .rp-paper{padding-block:var(--paper-pad,0);background:#fff;cursor:pointer}
 .rp .rp-strip{background:var(--theme-panel)}
 .rp .is-running .rp-paper,.rp .is-editing .rp-paper{cursor:default}
-.rp .rp-illustration{cursor:pointer}
 .rp .rp-page-result{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding:6px 0}
 .rp .rp-page-result .rp-result-actions{gap:10px;margin-left:auto}
 .rp .rp-page-result [role=status]{font-size:18px}
@@ -283,7 +282,6 @@ dialog.rp[open]{display:flex;flex-direction:column;overflow:hidden}
  .rp .rp-intro,.rp .rp-intro:has(.rp-key-map){padding-block:7px;gap:8px}
  .rp .rp-intro p,.rp .rp-intro .rp-prompt{font-size:14px;line-height:1.32}
  .rp .rp-intro .rp-prompt{margin-top:4px}
- .rp .rp-key-map span{height:60px;font-size:12px;padding-bottom:4px}
  .rp .rp-footer{padding-block:4px}
  .rp .rp-footer .rp-hint{margin-top:0;font-size:12px}
  .rp .rp-controls button{padding-inline:5px;font-size:13px}
@@ -295,6 +293,17 @@ dialog.rp[open]{display:flex;flex-direction:column;overflow:hidden}
  .rp .rp-intro p{display:inline}
  .rp .rp-intro .rp-prompt{margin-left:.35em}
 }
+@media(max-width:430px) and (max-height:770px), (min-height:600px) and (max-height:690px) and (orientation:landscape){
+ .rp .rp-intro:has(.rp-key-map){padding-block:7px;gap:8px}
+ .rp .rp-intro:has(.rp-key-map) p{font-size:14px;line-height:1.32;display:inline}
+ .rp .rp-intro:has(.rp-key-map) .rp-prompt{margin-left:.35em}
+ .rp .rp-intro:has(.rp-key-map)>div{font-size:14px;line-height:1.32}
+ .rp .rp-key-map span{height:74px;font-size:12px;padding-bottom:3px}
+ .rp .rp-cell:has(.rp-key-map) .rp-controls button{padding-inline:5px;font-size:13px}
+}
+@media(max-height:610px) and (orientation:portrait), (max-height:690px) and (orientation:landscape){
+ .rp .rp-key-map:has(.hand-L):has(.hand-R){display:none}
+}
 @media(max-height:500px) and (orientation:landscape){
  .rp .rp-notebook{--pad:10px}
  .rp .rp-footer .rp-hint{max-width:none;font-size:12px}
@@ -304,17 +313,16 @@ dialog.rp[open]{display:flex;flex-direction:column;overflow:hidden}
  .rp .rp-intro>div{font-size:14px;line-height:1.24}
  .rp .rp-intro p{max-width:none;line-height:1.24;display:inline}
  .rp .rp-intro .rp-prompt{font-size:14px;margin:0 0 0 .4em}
- .rp .is-running .rp-intro{display:none}
  .rp .rp-key-map{display:none}
  :root[data-device=phone] dialog.rp .rp-page-head{padding-block:3px}
  .rp .rp-page-head h2{font-size:18px}
  .rp .rp-intro p,.rp .rp-footer small{font-size:14px}
  .rp .rp-footer{padding-block:2px;gap:6px}
- .rp .rp-cell>.rp-footer{padding-top:4px}
  .rp .rp-frame{gap:4px}
  .rp .rp-controls button{padding:4px 7px;font-size:14px}
  .rp .rp-controls [data-rp=play]{min-width:120px}
  .rp .rp-strip{min-height:44px}
+ .rp .rp-notebook:not(.is-running) .rp-strip{min-height:26px}
  .rp .rp-cue .rp-tip span{font-size:13px}
  .rp .rp-output{gap:6px}
  .rp article{padding:9px;gap:7px}
@@ -357,4 +365,16 @@ dialog.rp[open]{display:flex;flex-direction:column;overflow:hidden}
  .rp .rp-page-head h2{font-size:16px}
  .rp .rp-intro,.rp .rp-intro:has(.rp-key-map){padding-block:3px}
  .rp .rp-frame{gap:2px}
+}
+
+/* Use the wide header and controls when a short landscape phone has
+   room for them beside the two-hand instructions. */
+@media(min-width:620px) and (max-width:659px) and (max-height:500px) {
+ .rp .rp-cell:has(.rp-key-map) .rp-page-head>div{flex-direction:row}
+ .rp .rp-cell:has(.rp-key-map) .rp-footer{flex-wrap:nowrap}
+ .rp .rp-cell:has(.rp-key-map) .rp-hint{order:0;width:38%;margin-top:0}
+ .rp .rp-cell:has(.rp-key-map) .rp-controls{flex:none}
+ .rp .rp-cell:has(.rp-key-map) .rp-cue .rp-tip span{padding-block:2px}
+ .rp .rp-intro:has(.rp-key-map) p{letter-spacing:-.03em}
+ .rp:has(.rp-key-map) .rp-trail span,.rp:has(.rp-key-map) .rp-trail b{display:inline}
 }

@@ -75,35 +75,31 @@ test('the continuous track has every attack on the absolute grid, including frac
   }
 });
 
-test('muting preserves the count-in and live MIDI keeps its original time grid',()=>{
-  const clock=clockFor(study('4/4',[4,4]),60);
-  const c=device(48000,10);
-  const muted=scheduleStudy(c,clock,false);
-  assert.equal(c.sources[0].time,10.08);
-  assert.equal(c.sources[0].frames,3.08*48000);
-  assert.equal(muted.start,14.08);
-  muted.stop();
-  const silent=scheduleStudy(c,clock,false,9.98);
-  assert.equal(silent.start,9.98);
-  assert.equal(c.sources.length,1);
-  const live=scheduleStudy(c,clock,true,9.98);
-  assert.equal(live.start,9.98);
-  assert.deepEqual(c.sources.slice(1).map(s=>s.time),[10,10.98]);
-  live.stop();
-  assert.ok(c.sources.every(s=>s.stopped && s.disconnected));
+test('muting preserves exactly one audible count-in bar at the exercise tempo',()=>{
+  for (const [meter,bars,beats] of [['4/4',[4,4],4],['4/4',[1,4,3],4],['3/4',[3,3],3],['6/8',[3,3],2]]) {
+    const clock=clockFor(study(meter,bars),60);
+    const c=device(48000,10);
+    const muted=scheduleStudy(c,clock,false);
+    assert.equal(c.sources.length,1);
+    assert.equal(c.sources[0].time,10.08);
+    assert.equal(c.sources[0].frames,(beats-1+.08)*48000);
+    assert.equal(muted.start,10.08+beats);
+    muted.stop();
+    assert.ok(c.sources[0].stopped && c.sources[0].disconnected);
+  }
 });
 
-test('a late live start or allocation failure cleans up already scheduled audio',()=>{
+test('a late audio start or allocation failure leaves no scheduled audio',()=>{
   const clock=clockFor(study('4/4',[4]),60);
   const c=device(48000,10);
-  assert.throws(()=>scheduleStudy(c,clock,true,8),/Missed audio start/);
-  const allocate=c.createBuffer;
-  c.createBuffer=(channels,length,rate)=>{
-    if(length>rate)throw Error('device unavailable');
-    return allocate(channels,length,rate);
-  };
-  assert.throws(()=>scheduleStudy(c,clock,true,10),/device unavailable/);
-  assert.equal(c.sources.length,2);
+  const source=c.createBufferSource();
+  const start=source.start;
+  source.start=function(...args){ start.call(this,...args); c.currentTime+=.2; };
+  c.createBufferSource=()=>source;
+  assert.throws(()=>scheduleStudy(c,clock,true),/Missed audio start/);
+  c.createBuffer=()=>{throw Error('device unavailable');};
+  assert.throws(()=>scheduleStudy(c,clock,true),/device unavailable/);
+  assert.equal(c.sources.length,1);
   assert.ok(c.sources.every(s=>s.stopped && s.disconnected));
 });
 

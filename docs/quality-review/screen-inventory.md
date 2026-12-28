@@ -1,3 +1,5 @@
+2026-12-28 · PRACTICE-02/04 · [Playable reading signs](captures/reading/2026-12-28-playable-signs-02/README.md). Reopens the 21 December book, MIDI timing and settings evidence for the shared course, score, guide, player, result and session return. The browser review covers exercises for 13 signs, two hand preparations, repeated visits, tempo and turns with delayed frames. Physical MIDI remains open.
+
 2026-12-27 · SCORE-01 / PRACTICE-05 · [PDF repeats](captures/session/2026-12-27-pdf-repeats-02/README.md). Responsive browser checks cover both ending labels, playback across a page turn and the Studio excerpt.
 
 2026-12-26 · SCORE-01 / PRACTICE-05 · [PDF toolbar spacing and curve](captures/session/2026-12-26-pdf-pulses-03/README.md). Rechecked PDF reading, practice with Record, and the dragged toolbar.

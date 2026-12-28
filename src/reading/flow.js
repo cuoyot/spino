@@ -12,8 +12,15 @@ export function clockFor(study, bpm) {
   const start = study.bars[0].beats / unit;
   const pickup = start < perBar ? perBar - start : 0;
   const pulseMs = 60000 / bpm;
-  return { unit, perBar, pickup, count: pickup || perBar, pulseMs, quarterMs:pulseMs/unit, duration:study.beats*pulseMs/unit };
+  return { unit, perBar, pickup, count:perBar, extraPulse:study.extraPulse, pulseMs, quarterMs:pulseMs/unit, duration:study.beats*pulseMs/unit };
 }
+// A higher tempo is always optional. Without MIDI the player judges the take.
+export function fasterTempo(bpm, scores) {
+  if (bpm >= 160 || (scores && (scores.correct !== scores.total || scores.onTime !== scores.groups ||
+    scores.extras || !scores.continuous || !scores.holdsCorrect || scores.needsReview))) return null;
+  return Math.min(160, bpm + 4);
+}
+
 export function guideFor(level) {
   if (level <= 2) return 'names';
   if ([3,6].includes(level)) return 'intervals';

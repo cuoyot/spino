@@ -1,9 +1,11 @@
+import { writtenScore } from './sign-studies.js';
+import { drawDirections } from './sign-notation.js';
 import { triadLabel } from './harmony.js';
 import {
-  Renderer, Stave, StaveConnector, TimeSignature, StaveNote, StaveTie, BarlineType, Beam, Accidental,
+  Renderer, Stave, StaveConnector, TimeSignature, StaveNote, StaveTie, Barline, BarlineType, Beam, Accidental,
   Articulation, Modifier, Dot, ModifierContext, TickContext,
 } from 'vexflow/bravura';
-import { beatMarks, cursorX, guidePath, phoneScore, scoreLayout, writtenInterval } from './notation-layout.js';
+import { beatMarks, cursorX, guidePath, phoneScore, scoreLayout, writtenInterval, performanceLayout } from './notation-layout.js';
 
 const GUIDE = '#174da6';
 const CLEFS = { R:'treble', L:'bass' };
@@ -50,11 +52,13 @@ function stave(study,hand,first,phone,x = 0,y = 0,w = 400) {
 
 function drawStaves(ctx, study, plan, row) {
   const last = row.index === plan.rows.length - 1;
+  const repeat = study.sign === 'repeat' ? plan.bars.length : study.sign === 'endings' ? 3 : 0;
+  const endRepeat = row.bars.at(-1).number === repeat && repeat > 0;
   const staves = {};
   plan.hands.forEach((hand,i) => {
     const y = row.top + plan.staffTop + i * plan.staffGap - 40;
     const staff = stave(study, hand, !row.index, plan.phone, plan.left, y, plan.logicalWidth - plan.left - 7);
-    staff.setEndBarType(last ? BarlineType.END : BarlineType.SINGLE);
+    staff.setEndBarType(endRepeat ? BarlineType.REPEAT_END : last ? BarlineType.END : BarlineType.SINGLE);
     staff.setContext(ctx).draw();
     if (plan.phone && !row.index) {
       // Scale only the digits about the middle line. Accidentals retain
@@ -76,6 +80,10 @@ function drawStaves(ctx, study, plan, row) {
     }
   }
   for (const bar of row.bars.slice(1)) {
+    if (repeat && bar.number === repeat+1) {
+      new Barline(BarlineType.REPEAT_END).setStave(staves.R).setX(bar.left).setContext(ctx).draw();
+      continue;
+    }
     ctx.beginPath();
     ctx.moveTo(bar.left, row.top + plan.staffTop);
     ctx.lineTo(bar.left, row.top + plan.staffBottom);
@@ -138,7 +146,7 @@ function drawVoice(ctx, voice, pulse, tied, hand) {
 }
 
 function cueMode(study, requested) {
-  if (requested !== 'focus') return requested;
+  if (requested !== 'focus' || study.sign) return requested;
   if (study.variant === 'unmarked') return 'none';
   if (study.level === 1) return 'names';
   if ([3,6].includes(study.level)) return 'intervals';
@@ -191,7 +199,8 @@ function drawEvent({ ctx, study, plan, bar, staff, event, previous, first, mode,
   const x = wholeRest ? bar.left + bar.width / 2 : bar.xAt(event.at);
   const text = cueFor(study, mode, event, previous?.event, first, noteName);
   const focus = !!text && (mode === 'focus' || mode === 'start');
-  const sn = noteAt(ctx,study.key,staff,event,x,state);
+  const written = event.writtenDuration ? { ...event, dur:event.writtenDuration } : event;
+  const sn = noteAt(ctx,study.key,staff,written,x,state);
   const current = { sn, event, x, top, bar };
   if (event.dynamic) {
     shape(overlay, 'text', {
@@ -235,6 +244,7 @@ function paint(ctx,svg,study,plan,{ aid,mark,lang,noteName = p => p }) {
         });
       }
       if (bar.number) label(overlay,bar.left + 8,row.top + 16,bar.number,{ color:'#000',size:plan.phone?11:10 });
+      if (study.sign) drawDirections(overlay,study,bar,row.top+plan.staffTop,mode,lang,shape,label);
       description.push(copy[0] + ' ' + bar.number);
       for (const hand of plan.hands) {
         const events = raw.events.filter(e => e.hand === hand).sort((a,b) => a.at - b.at);
@@ -269,8 +279,9 @@ function paint(ctx,svg,study,plan,{ aid,mark,lang,noteName = p => p }) {
   svg.setAttribute('aria-label',description.join(', '));
 }
 
-function tracking(container,sheet,plan,{paged,onBar}) {
-  const { bars,rows,rowHeight,staffTop,staffBottom,scale } = plan;
+function tracking(container,sheet,plan,{paged,onBar},route) {
+  const { rows,rowHeight,staffTop,staffBottom,scale } = plan;
+  const { visits:bars, lines } = performanceLayout(plan,route);
   // Keep the moving line independent of the engraved SVG. Only its transform
   // changes, so the browser can play the whole motion between audio samples.
   const cursor = document.createElement('div');
@@ -296,7 +307,7 @@ function tracking(container,sheet,plan,{paged,onBar}) {
     const height = paged ? 0 : container.clientHeight;
     const top = rows[bar.row].top * scale;
     const bottom = top + rowHeight * scale;
-    if (paged) onBar(index);
+    if (paged) onBar(bar.written ?? index);
     if (!paged && height && (top < container.scrollTop - 1 || bottom > container.scrollTop + height + 1)) {
       // Retain a little of the preceding line and room to see the next one.
       container.scrollTop = Math.max(0, top - Math.max(0,(height - rowHeight * scale) * .18));
@@ -344,7 +355,7 @@ function tracking(container,sheet,plan,{paged,onBar}) {
     // document's last painted time after a main-thread stall.
     const target = performance.now() - beat * quarterMs;
     if (!motion) {
-      const path = guidePath(rows);
+      const path = guidePath(lines);
       const lead = -path[0].beat;
       const duration = path.at(-1).beat + lead;
       const frames = path.map(p => ({ offset:(p.beat+lead)/duration, transform:translate(p.x,p.top) }));
@@ -357,7 +368,7 @@ function tracking(container,sheet,plan,{paged,onBar}) {
       motion.startTime += correction;
     }
   }
-  return { highlight,clear,showBar,follow,rows,rowHeight:rowHeight*scale };
+  return { highlight,clear,showBar,follow,rows,visits:bars,rowHeight:rowHeight*scale };
 }
 
 export function renderScore(container, study, options = {}) {
@@ -368,6 +379,8 @@ export function renderScore(container, study, options = {}) {
     container.replaceChildren();
     return empty;
   }
+  study = writtenScore(study);
+  if (study.route && options.mark != null) options = { ...options, mark:study.route[options.mark]-1 };
   const view = container.ownerDocument?.defaultView;
   const phone = options.phone ?? (view ? phoneScore(view.innerWidth,view.innerHeight) : false);
   const meterWidth = phone ? 4 + Math.ceil(new TimeSignature(study.meter).getWidth()*meterScale) : 0;
@@ -383,5 +396,5 @@ export function renderScore(container, study, options = {}) {
   svg.style.cssText = 'display:block;width:' + widthPx + ';height:' + heightPx + ';max-width:none';
   paint(renderer.getContext(),svg,study,plan,{ aid:'none', ...options });
   container.replaceChildren(sheet);
-  return tracking(container,sheet,plan,options);
+  return tracking(container,sheet,plan,options,study.route);
 }

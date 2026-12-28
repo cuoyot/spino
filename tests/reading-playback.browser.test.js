@@ -48,8 +48,14 @@ test('a late MIDI connection enables automatic grading and the count-in survives
     play.click();
     for(let i=0;i<100 && !tracks.length;i++)await new Promise(r=>setTimeout(r,10));
     const track=tracks[0];
+    // Simulate the player hearing the downbeat. The render clock can be
+    // ahead of audible output, when MIDI input would still be ignored.
+    const stamp=audio.getOutputTimestamp();
+    const audible=stamp.performanceTime>0
+      ? stamp.contextTime+(performance.now()-stamp.performanceTime)/1000
+      : audio.currentTime-audio.baseLatency-(audio.outputLatency||0);
     notes.forEach((key,i)=>{
-      const delay=(track.at+4+i-audio.currentTime)*1000;
+      const delay=(track.at+4+i-audible)*1000+80;
       setTimeout(()=>__sr.midi.simulateNote(key),delay);
       setTimeout(()=>__sr.midi.simulateNote(key,false),delay+400);
     });

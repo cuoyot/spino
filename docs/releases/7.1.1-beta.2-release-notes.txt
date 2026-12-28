@@ -1,0 +1,15 @@
+<es-ES>
+En Lectura a primera vista ya puedes tocar 13 ejemplos y practicar con 16 ejercicios nuevos. Aprende dónde colocar cada mano y cómo tocar el bajo. Una tecla o el pedal inician un compás de cuenta previa. Si mantienes el pulso, puedes repetir 4 bpm más rápido. La partitura cambia de página al ritmo de la música.
+</es-ES>
+<en-US>
+In Sight-reading, play 13 examples and try 16 new exercises. Learn where to place each hand and how to play the bass line. Press a key or the pedal for a full bar of count-in. Once you can keep a steady beat, try the same exercise 4 bpm faster. Page turns now follow the beat.
+</en-US>
+<ca>
+A Lectura a primera vista ja pots tocar 13 exemples i practicar amb 16 exercicis nous. Aprèn on posar cada mà i com tocar el baix. Una tecla o el pedal inicien un compàs de compte previ. Si mantens la pulsació, pots repetir 4 bpm més de pressa. La partitura canvia de pàgina al ritme de la música.
+</ca>
+<de-DE>
+Beim Blattspiel kannst du jetzt 13 Beispiele spielen und mit 16 neuen Übungen weiterüben. Lerne, wie du beide Hände auf die Tasten legst und die Bassstimme spielst. Drücke eine Taste oder das Pedal, um einen ganzen Takt einzuzählen. Wenn du im Takt bleibst, kannst du die Übung 4 bpm schneller wiederholen. Die Seiten wechseln im Takt.
+</de-DE>
+<hu-HU>
+A lapról olvasásban már 13 példát játszhatsz el, és 16 új feladattal gyakorolhatsz. Megtanulhatod, hová tedd a két kezed, és hogyan játszd a basszust. Egy billentyű vagy a pedál lenyomásával egy teljes ütemnyi beszámolás indul. Ha tartod a tempót, percenként 4 ütéssel gyorsabban ismételhetsz. A kotta az ütemhez igazodva lapoz.
+</hu-HU>

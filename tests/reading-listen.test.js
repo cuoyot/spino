@@ -48,18 +48,23 @@ function setup(t, { nativeMidi = false } = {}) {
   t.mock.method(performance,'now',()=>now);
   globalThis.requestAnimationFrame=fn=>{tick=fn;return 1;};
   globalThis.cancelAnimationFrame=()=>{tick=null;};
-  t.after(()=>{delete globalThis.requestAnimationFrame;delete globalThis.cancelAnimationFrame;});
   t.mock.method(globalThis,'setTimeout',()=>0); // Safety releases in holdNote.
-  const beats=[], ended=[], takes=[];
+  const beats=[], ended=[], takes=[], inputs=[];
   const player=createPlayer({
     nativeMidi,
     onBeat:(beat,count)=>beats.push([beat,count]),
     onEnd:events=>takes.push(events),
+    onInput:(midi,pos)=>inputs.push([midi,pos]),
     onInterrupt:()=>assert.fail('Preview triggered an assessment interruption'),
     onListenEnd:reason=>ended.push(reason),
   });
-  t.after(()=>{player.destroy();delete globalThis.window;});
-  return {player,beats,ended,takes,advance:ms=>{now+=ms;tick?.();}};
+  t.after(()=>{
+    player.destroy();
+    delete globalThis.window;
+    delete globalThis.requestAnimationFrame;
+    delete globalThis.cancelAnimationFrame;
+  });
+  return {player,beats,ended,takes,inputs,advance:ms=>{now+=ms;tick?.();}};
 }
 
 test('listen uses compound pulses, both hands, chords, rests and ties without accepting input', t=>{
@@ -166,88 +171,128 @@ test('a late frame during MIDI practice preserves the clock and the take', t=>{
   assert.equal(player.playing,false);
 });
 
-test('a MIDI key can start the clock and counts once, including a chord at zero', t=>{
-  const {player,advance,takes}=setup(t);
-  const study={meter:'4/4',beats:4,bars:[{beats:4}]};
-  player.play(study,60,'midi',false,60);
+const openingBar={meter:'4/4',beats:4,bars:[{beats:4}]};
+test('a MIDI start counts a full bar and ignores all keys until the first performed chord', t=>{
+  const {player,advance,takes,inputs,beats}=setup(t);
+  player.play(openingBar,60,'midi',false,{timestamp:0,received:0});
+  simulateNote(64);
+  advance(80);
+  advance(1000);
+  simulateNote(64,false);
+  advance(1000);
+  simulateNote(67);
+  advance(1000);
+  advance(999);
+  simulateNote(62);
+  assert.deepEqual(inputs,[]);
+  assert.deepEqual(beats.slice(1,5),[[-4,1],[-3,2],[-2,3],[-1,4]]);
+  advance(1);
+  simulateNote(60);
   simulateNote(64);
   advance(500);
   simulateNote(60,false);
   advance(500);
   simulateNote(62);
   advance(3100);
+  assert.deepEqual(inputs,[[60,0],[64,0],[62,1]]);
   assert.deepEqual(takes[0].map(e=>[e.midi,e.time]),[[60,0],[64,0],[62,1000]]);
   assert.equal(takes[0][0].duration,500);
 });
 
-const openingBar={meter:'4/4',beats:4,bars:[{beats:4}]};
-test('a direct MIDI chord survives the notebook save and audio resume on its original clock', async t=>{
+test('a pickup counts one whole bar in phase before entering on beat four',t=>{
+  const {player,advance,beats}=setup(t);
+  player.play({meter:'4/4',beats:5,bars:[{beats:1},{beats:4}]},60,'manual',true);
+  advance(80);
+  for(let i=0;i<4;i++)advance(1000);
+  assert.deepEqual(beats.slice(1),[[-4,4],[-3,1],[-2,2],[-1,3],[0,0]]);
+});
+
+test('notebook save and audio resume delays do not eat into the count-in', async t=>{
   const {player,advance,takes,beats}=setup(t);
   const context=ac(false);
   let resume;
   context.state='suspended';
   context.resume=()=>new Promise(resolve=>{resume=()=>{context.state='running';resolve();};});
   t.after(()=>{context.state='running';delete context.resume;});
-  advance(130);
-  const cancel=player.prepareMidiStart(60,100);
-  advance(40);
+  advance(170);
   simulateNote(64,true,120);
-  simulateNote(60,false,145);
-  const start=player.play(openingBar,60,'midi',true,60,100);
-  cancel();
+  const start=player.play(openingBar,60,'midi',true,{timestamp:100,received:130});
   advance(130);
   simulateNote(67,true,210);
   simulateNote(64,false,260);
   resume();
   await start;
-  assert.equal(beats[0][0],.2);
-  advance(900);
-  simulateNote(62,true,1100);
-  advance(3000);
-  assert.deepEqual(takes[0],[
-    {midi:60,time:0,duration:45}, {midi:64,time:20,duration:140},
-    {midi:67,time:110}, {midi:62,time:1000},
-  ]);
+  advance(80);
+  assert.deepEqual(beats.at(-1),[-4,1]);
+  advance(4030);
+  simulateNote(62,true,4370); // Delayed receipt of an early press.
+  simulateNote(60,true,4380);
+  advance(4100);
+  assert.deepEqual(takes[0],[{midi:60,time:0}]);
 });
 
-test('a cancelled opening cannot leak a key, release or timing anchor into a retry', t=>{
-  const {player,advance}=setup(t);
-  const cancel=player.prepareMidiStart(60,0);
+test('a cancelled count-in cannot leak a key or shorten a retry', t=>{
+  const {player,advance,beats}=setup(t);
+  player.play(openingBar,60,'midi',false);
   simulateNote(64);
+  advance(3050);
+  assert.deepEqual(player.stop(),[]);
   advance(50);
-  simulateNote(60,false);
-  cancel();
-  simulateNote(67);
-  advance(50);
-  player.play(openingBar,60,'midi',false,60,100);
+  player.play(openingBar,60,'midi',false);
+  advance(80);
+  assert.deepEqual(beats.at(-1),[-4,1]);
+  advance(4000);
+  simulateNote(60);
   assert.deepEqual(player.stop(),[{midi:60,time:0}]);
 });
 
-test('direct MIDI uses Android timestamp deltas and falls back on a clock reset or missing timestamps', t=>{
+test('Android timestamp deltas survive the count-in and fall back on reset or missing timestamps', t=>{
   const {player,advance}=setup(t,{nativeMidi:true});
   const epoch=87654321;
   advance(1000);
-  const cancel=player.prepareMidiStart(64,epoch);
+  const trigger={timestamp:epoch, received:1000};
   advance(200);
-  simulateNote(67,true,epoch+15);
-  simulateNote(64,false,epoch+120);
-  player.play(openingBar,60,'midi',false,64,epoch);
-  cancel();
+  player.play(openingBar,60,'midi',false,trigger);
+  advance(4100);
+  simulateNote(67,true,epoch+4270);
+  simulateNote(64,true,epoch+4280);
   advance(900);
-  simulateNote(67,false,epoch+900);
-  simulateNote(62,true,epoch+1000);
+  simulateNote(64,false,epoch+5180);
   advance(200);
-  simulateNote(62,false,epoch+700);
+  simulateNote(62,true,epoch+5100);
   advance(700);
   simulateNote(60,true,Date.now());
   assert.deepEqual(player.stop(),[
-    {midi:64,time:0,duration:120}, {midi:67,time:15,duration:885},
-    {midi:62,time:1000,duration:300}, {midi:60,time:2000},
+    {midi:64,time:0,duration:900}, {midi:62,time:1120}, {midi:60,time:1820},
   ]);
-  player.prepareMidiStart(60);
+  player.play(openingBar,60,'midi',false);
+  advance(4080);
+  simulateNote(60,true,null);
   advance(100);
   simulateNote(60,false,null);
-  advance(100);
-  player.play(openingBar,60,'midi',false,60);
   assert.deepEqual(player.stop(),[{midi:60,time:0,duration:100}]);
+});
+
+test('sign examples demonstrate expression, held notes, measured tremolo and actual return visits', async t=>{
+  const {courseStudy}=await import('../src/reading/course.js');
+  const {player}=setup(t);
+  const play=seed=>{
+    const cues=[];
+    assert.ok(player.listen(courseStudy(seed),60,(key,gain,duration,start)=>{
+      cues.push({key,gain,duration,at:Math.round((start-.08)*1000)});
+      return {stop(){}};
+    }));
+    player.stop();
+    return cues;
+  };
+  const dynamics=play(-9101);
+  assert.ok(dynamics[0].gain<dynamics[4].gain);
+  assert.deepEqual(play(-9102).map(c=>c.key),[64,65,67,64,67,65,64,64,64,65,67,64,67,65,64,64]);
+  assert.ok(play(-9103)[1].duration<1);
+  assert.deepEqual(play(-9104).map(c=>c.gain),[.12,.18,.24,.30]);
+  assert.ok(play(-9105)[2].gain>play(-9105)[3].gain);
+  assert.ok(play(-9107)[0].duration>1);
+  assert.deepEqual(play(-9110).map(c=>c.duration),[4,3,2,1]);
+  assert.deepEqual(play(-9111).map(c=>c.at),[0,1000,2000,4000]);
+  assert.deepEqual(play(-9112).map(c=>c.at),[0,500,1000,2000,3000,4000,4500,5000,6000,7000]);
 });

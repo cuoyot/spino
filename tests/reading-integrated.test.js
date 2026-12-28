@@ -83,7 +83,8 @@ test('capacity uses elapsed score time across voices, compound metre and pickups
   assert.equal(clockFor(compound,60).duration,compound.beats*1000/1.5);
   const pickup=tunesFor(19).map(t=>tuneStudy(t.seed)).find(s=>s.bars[0].beats<4);
   assert.equal(clockFor(pickup,60).duration,pickup.bars.reduce((sum,b)=>sum+b.beats,0)*1000);
-  assert.equal(clockFor(pickup,60).count,4-pickup.bars[0].beats);
+  assert.equal(clockFor(pickup,60).count,4);
+  assert.equal(clockFor(pickup,60).pickup,4-pickup.bars[0].beats);
 });
 
 test('saved cards and progress agree on a short reading, including compact summaries', async()=>{

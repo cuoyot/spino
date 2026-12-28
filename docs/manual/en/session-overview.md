@@ -10,7 +10,7 @@ Scores use black notes and staff lines on white paper in both themes. Switching 
 
 SPino remembers your **Visual aids** choice on this device for the next guided exercises, even after you close the app. Independent level checks start without aids. A paused exercise keeps the settings you were using.
 
-With a count-in, the red line reaches the start of the music on the opening beat. After a MIDI take, a highlighted bar marks a spot to practise. Read the message below the score to see what happened. If you play every note of a melody in order, an early or late note still counts under **Correct notes**. Check **On time** separately. Choose **Practise this bar** to work on that passage.
+After the one-bar count-in, the red line reaches the first beat of the exercise. After a MIDI take, a highlighted bar marks a spot to practise. Read the message below the score to see what happened. If you play every note of a melody in order, an early or late note still counts under **Correct notes**. Check **On time** separately. Choose **Practise this bar** to work on that passage.
 
 ## Prepare repertoire practice
 
@@ -88,7 +88,7 @@ In a MusicXML score, **Follow** turns on MIDI follow mode. A cursor waits on eac
 
 In **Sight-reading**, play at your piano. SPino automatically uses a connected MIDI instrument. Look for **MIDI connected** and the device name beside the keyboard icon. Without a MIDI connection, play along at your own piano and answer the self-assessment questions after a level check.
 
-Play the first note on your MIDI piano to start immediately. That note counts once. For a count-in, press the sustain pedal or tap **Start reading**. Use the count-in if the piece begins with a rest. With **Note names** selected, compare the suggested note with the key you played. Keep going through mistakes.
+Press any MIDI key, press the sustain pedal or tap **Start reading**. Each starts a full bar of counting, even with **Metronome** off. Release the starting key and play the first written note after the count. SPino ignores keys played during the count. If the score begins with a rest, count that rest before you play. With **Note names** selected, compare the suggested note with the key you played. Keep going through mistakes.
 
 On the result screen, a key or the sustain pedal activates the highlighted action. During playback the pedal keeps its normal role. If MIDI disconnects during a reading, the take stops. Reconnect your piano or tap **Start again** to practise without MIDI. An interrupted check counts as practice.
 
@@ -214,7 +214,7 @@ Review the recorded time and activities, then select a face if you wish and tap 
 
 Choose **Practice → Sight-reading** and play at your piano. The header shows your level, **Levels**, **Settings**, the reading block timer and **Finish**. The row below shows the current book page. Playable scores also show the number of bars and the tempo.
 
-Open **Levels** to choose a chapter and level. The page menu lists the first example, pieces and illustrated pages. A count such as **2×** shows how many times you have played a page. For a fresh guided exercise, choose a pattern under **New score** at the bottom of the same menu. Large landscape tablets can keep the index beside the score. **Find my level** is available before starting a session.
+Open **Levels** to choose a chapter and level. The page menu lists examples, pieces and exercises for each sign. A count such as **2×** shows how many times you have played a page. For a fresh guided exercise, choose a pattern under **New score** at the bottom of the same menu. Large landscape tablets can keep the index beside the score. **Find my level** is available before starting a session.
 
 Tap the gear in the header to open the compact **Settings** panel above the score.
 
@@ -226,15 +226,19 @@ On phones, the notes, clefs and time signature are smaller by default. A vertica
 
 The book has 28 levels. Each starts with a short score and a task to try at the piano. In the first example, play C–D–E with fingers 1–2–3 and find where the melody changes direction.
 
+At level 5, put your left thumb on B3 and your right thumb on middle C for the first hand relay. In **Two thumbs side by side**, move both thumbs one white key to the right. Play the first bar with just the left thumb. At level 7, **A steady low C** starts with the left little finger on C3, one octave below middle C. Keep the low note sounding as the right hand joins in.
+
+On **Repeat**, read the two printed bars twice, in the order 1, 2, 1, 2. The guide returns to bar 1 and MIDI checks all 16 attacks. The next two exercises change the melody and then alternate the hands. Each sign has a playable example and a related exercise. **Listen** demonstrates the expression marks. Judge changes in loudness, articulation and pedal by ear. The MIDI results show notes and timing.
+
 Levels 21–24 introduce three-note chords, inversions and left-hand accompaniment. With the key points visible, **Dm** means D minor. In **C/E**, E is the lowest note of the C major chord. Play the three notes together, then listen for the same notes spread over several beats in the broken-chord lesson.
 
 Levels 25–28 put those patterns into minuets and waltzes. Try the waltz bass alone first. Play a low note on beat one and a lighter pair of notes on beats two and three. Add the melody while keeping the left hand steady. The last waltz, *Vals de la bahía*, has four groups of eight bars. Listen for the opening to return in bar 17.
 
 Use **Levels** and the page picker to try three classical arrangements. Level 23 has six bars of Chopin’s E minor Prelude with sustained left-hand chords. Level 24 spreads the first four bars of Bach’s C major Prelude, BWV 846, over eight bars of eighth notes. Level 27 has both halves of the Minuet in G attributed to Christian Petzold, played once each without ornaments. These pieces count as guided practice.
 
-1. Start with **First example**. Tap **Listen** to hear the sampled grand piano or **Start reading** to play after the count-in. The first two levels show a diagram of the starting keys. Find those keys on your piano. On illustrated pages, use **Settings** to show or hide hints about signs such as repeats and dynamics.
-2. Tap the left or right edge of the music, swipe horizontally, or use the arrow buttons to turn pages. The small counter between the arrows refers to the current score. At its end, turn again to reach the next piece or level. During playback the score turns automatically in complete systems. Browsing pages does not award progress.
-3. After playing a book page, choose **Repeat**, tap the right edge of the last system or use **Next page**. At a level boundary the button names the next level. Open **Levels → Earlier in this practice** to review previous results from this visit.
+1. Start with **First example**. Tap **Listen** to hear the sampled grand piano or **Start reading** to play after the count-in. Use the starting keys and finger numbers shown on early pages to find your position. On short screens, follow the written directions. In **Settings**, choose **No markings** to hide visual hints while keeping printed signs.
+2. Tap the left or right edge of the music, swipe horizontally, or use the arrow buttons to turn pages. The small counter between the arrows refers to the current score. At its end, turn again to reach the next piece or level. During playback the score moves automatically. When two or more lines of music fit, the next line comes into view while you play the current one. When only one fits, the line changes on the beat. Browsing pages does not award progress.
+3. After playing a book page, choose **Repeat**, tap the right edge of the last system or use **Next page**. If the pulse felt steady, you can also repeat the same score up to 4 bpm faster, to a maximum of 160 bpm. With MIDI, this option appears after a continuous take with correct notes and timing, no extras and no outstanding hold checks. On an acoustic piano, decide for yourself when to speed up. At a level boundary the button names the next level. Open **Levels → Earlier in this practice** to review previous results from this visit.
 4. Choose **Levels → Check level** for an unfamiliar score without hints. Only an independent check can confirm a level. Choosing **Settings → Get a hint** or interrupting the take turns it into practice. SPino tracks self-assessment and MIDI progress separately. Expand the progress row in **Levels** for the requirements. After a check, choose **Back to the book** to return to your page or continue to the next level when offered.
 5. Tap the timer to pause or resume the reading block. Pausing interrupts a take. Restart it from the beginning when ready. **Levels → Session** shows the paused block and total session time. **Continue exercise** reopens the score at the tempo you played.
 6. Tap **Finish** to pause the timer. In a mixed session choose **Return to session** or **Next block** with the name of the following activity. The last block offers **Finish and review**. A standalone reading also offers **Continue later**. Close the dialog with **×** to return to the same score. A previously paused clock stays paused.

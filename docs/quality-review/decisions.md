@@ -1,3 +1,5 @@
+2026-12-28 · PRACTICE-02/04 · [Playable reading signs](captures/reading/2026-12-28-playable-signs-02/README.md). Miguel requested playable examples, related exercises, preparation for the other hand and a full bar before every reading, including a key start. This supersedes the 21 December immediate key start and the illustration-only pages. He also reported late turns and raised tempo progression. The local implementation offers an optional 4 bpm step and keeps two consecutive systems in view when space permits. The step size, layout and physical timing await review.
+
 2026-12-27 · SCORE-01 / PRACTICE-05 · [PDF repeats](captures/session/2026-12-27-pdf-repeats-02/README.md). A one-bar second ending shares its number with the first. The local repeat control loops only the selected ending.
 
 2026-12-26 · SCORE-01 / PRACTICE-05 · [PDF toolbar spacing and curve](captures/session/2026-12-26-pdf-pulses-03/README.md). Miguel requested separation and a leading button shape that follows the toolbar. The revised corners await visual acceptance.

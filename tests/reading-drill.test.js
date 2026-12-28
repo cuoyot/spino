@@ -58,7 +58,8 @@ test('pickups, shortened endings and ties keep their original pulse', () => {
   for (const index of [0, 1]) {
     const review = drillStudy(pickup, index);
     assert.equal(review.firstBarNumber, 0);
-    assert.equal(clockFor(review, 60).count, 3);
+    assert.equal(clockFor(review, 60).count, 4);
+    assert.equal(clockFor(review, 60).pickup, 3);
     assert.equal(clockFor(review, 60).duration, 5000);
   }
   const last = drillStudy(pickup, pickup.bars.length - 1);

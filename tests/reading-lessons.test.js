@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DOMImplementation } from '@xmldom/xmldom';
 import { lesson, concepts, renderConcept, variantTitle } from '../src/reading/lessons.js';
 import { chapters, lessons } from '../src/reading/lessons-copy.js';
 import { variants, supplemental } from '../src/reading/lessons-terms.js';
-import { conceptStudy, routes } from '../src/reading/lessons-illustrations.js';
+import { conceptStudy } from '../src/reading/lessons-illustrations.js';
+import { routes } from '../src/reading/sign-studies.js';
 import { variantsFor } from '../src/reading/studies.js';
 import { scoreLayout, beatMarks } from '../src/reading/notation-layout.js';
 
@@ -67,7 +67,7 @@ test('Original score samples fill each staff, preserve ties and isolate the posi
         }
         assert.ok(Object.values(end).every(length => length === bar.beats), id);
       }
-      assert.ok(Object.values(ties).every(value => value === undefined));
+      assert.ok(Object.values(ties).every(value => value === undefined), id);
       assert.equal(changes, !compact && level === 12 ? 1 : 0);
       assert.equal(score.beats, score.bars.reduce((sum, b) => sum + b.beats, 0));
       for (const width of [280, 768]) {
@@ -79,40 +79,79 @@ test('Original score samples fill each staff, preserve ties and isolate the posi
   }
 });
 
-test('Removing cues keeps all printed score symbols, geometry and written directions', () => {
-  const xml = new DOMImplementation().createDocument(null, 'div', null);
-  const old = globalThis.document;
+// VexFlow needs both a detached SVG tree and a canvas for measuring glyphs.
+class PreviewNode {
+  constructor(nodeName) {
+    this.nodeName = nodeName;
+    this.attrs = {};
+    this.style = {};
+    this.children = [];
+  }
+  get firstElementChild() { return this.children[0]; }
+  setAttributeNS(_, key, value) { this.setAttribute(key, value); }
+  setAttribute(key, value) { this.attrs[key] = String(value); }
+  getAttribute(key) { return this.attrs[key]; }
+  appendChild(node) {
+    this.children = this.children.filter(child => child !== node);
+    this.children.push(node);
+  }
+  replaceChildren(...nodes) { this.children = nodes; }
+  flat() { return [this, ...this.children.flatMap(n => n.flat())]; }
+  querySelector(name) { return this.flat().find(n => n.nodeName === name); }
+}
+
+test('Removing cues keeps all printed score symbols, geometry and written directions', t => {
+  const prior = globalThis.document;
+  t.after(() => {
+    if (prior === undefined) delete globalThis.document;
+    else globalThis.document = prior;
+  });
+  const ctx = { measureText:s => ({ width:s.length * 11, actualBoundingBoxAscent:12, actualBoundingBoxDescent:4 }) };
   globalThis.document = {
-    createElement() { return { style: {}, appendChild(node) { this.node = node; } }; },
-    createElementNS: xml.createElementNS.bind(xml),
+    createElementNS:(_, name) => new PreviewNode(name),
+    createElement:name => name === 'canvas' ? { getContext:() => ctx } : new PreviewNode(name),
   };
-  try {
-    for (const id of Object.keys(supplemental)) {
-      for (const width of [280, 360, 760]) {
-        const container = { clientWidth: width, replaceChildren(host) { this.svg = host.node; } };
-        for (const lang of locales) {
-          renderConcept(container, id, {lang, help:true});
-          const guided = container.svg;
-          const name = guided.getAttribute('aria-label');
-          assert.ok(name.includes(concepts(lang).find(c => c.id === id).tip));
-          assert.ok(guided.lastChild.textContent.trim());
-          if (routes[id]) assert.ok(guided.lastChild.textContent.includes(routes[id].join('  →  ')));
-          renderConcept(container, id, {lang, help:false});
-          const plain = container.svg;
-          assert.equal(plain.getAttribute('viewBox'), guided.getAttribute('viewBox'));
-          assert.equal(plain.lastChild.textContent, '');
-          assert.equal(plain.firstChild.toString(), guided.firstChild.toString());
-          assert.ok(!plain.toString().includes('NaN'));
-          if (id === 'coda') assert.match(plain.textContent,/To Coda.*D\.S\. al Coda/);
-          if (id === 'tremolo') assert.ok(plain.textContent.includes('\ue220'));
-          if (id === 'dynamics') assert.match(plain.textContent,/\ue520.*\ue522/);
-        }
+
+  function draw(host, id, lang, help) {
+    renderConcept(host, id, {lang, help});
+    const svg = host.querySelector('svg');
+    const route = host.children.find(n => n.className === 'rp-route')?.textContent;
+    const captions = [], ink = [];
+    for (const {nodeName, attrs, textContent, style} of svg.flat()) {
+      if (nodeName === 'text' && attrs.fill === '#174da6') captions.push(textContent);
+      else {
+        // VexFlow increments its generated element IDs on every render.
+        const {id, 'aria-label':description, ...geometry} = attrs;
+        ink.push({ nodeName, geometry, style, textContent });
       }
     }
-    assert.deepEqual(routes.coda, [1,2,3,4,5,2,3,6]);
-    assert.deepEqual(routes.endings, [1,2,3,1,2,4]);
-  } finally {
-    if (old === undefined) delete globalThis.document;
-    else globalThis.document = old;
+    assert.ok(ink.some(n => n.geometry.class === 'vf-stavenote'));
+    assert.doesNotMatch(JSON.stringify(ink), /NaN|Infinity/);
+    return { ink, captions, route, text:ink.map(node => node.textContent).join(''), name:svg.getAttribute('aria-label') };
   }
+  for (const id of Object.keys(supplemental)) {
+    for (const width of [280, 360, 760]) {
+      const host = Object.assign(new PreviewNode('div'), {
+        clientWidth:width, ownerDocument:{ defaultView:{ innerWidth:width, innerHeight:920 } },
+      });
+      for (const lang of locales) {
+        const label = [id, width, lang].join(' ');
+        const guided = draw(host, id, lang, true);
+        const plain = draw(host, id, lang, false);
+        assert.deepEqual(plain.ink, guided.ink, label);
+        assert.deepEqual(plain.captions, [], label);
+        assert.equal(plain.route, undefined, label);
+        if (routes[id]) assert.equal(guided.route, routes[id].join(' → '), label);
+        else assert.ok(guided.captions.some(c => c.trim()), label);
+        if (id === 'coda') assert.match(plain.text,/To Coda.*D\.S\. al Coda/);
+        if (id === 'tremolo') assert.ok(plain.text.includes('\ue220'));
+        if (id === 'dynamics') assert.match(plain.text,/\ue520.*\ue522/);
+        const tip = concepts(lang).find(c => c.id === id).tip;
+        assert.ok(guided.name.includes(tip), label);
+        assert.ok(!plain.name.includes(tip), label);
+      }
+    }
+  }
+  assert.deepEqual(routes.coda, [1,2,3,4,5,2,3,6]);
+  assert.deepEqual(routes.endings, [1,2,3,1,2,4]);
 });

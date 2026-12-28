@@ -72,7 +72,7 @@ export function scoreLayout(study, { width, size = 12, wide = false, header = 70
   const events = study.bars.flatMap(bar => bar.events);
   const hands = ['R', 'L'].filter(hand => events.some(e => e.hand === hand));
   const hasMoves = events.some(e => e.move);
-  const hasDynamics = events.some(e => e.dynamic);
+  const hasDynamics = events.some(e => e.dynamic) || ['pedal','crescendo','slur'].includes(study.sign);
   const grand = hands.length === 2;
   const left = phone ? 5 : grand ? 24 : 9;
   const leading = left + header;
@@ -84,7 +84,7 @@ export function scoreLayout(study, { width, size = 12, wide = false, header = 70
   const usable = Math.max(available, ...fits.map(b => b.required));
   const bassMoves = grand && events.some(e => e.move && e.hand === 'L');
   const staffGap = 98 + (hasDynamics ? 25 : 0) + (bassMoves ? 24 : 0);
-  const staffTop = hasMoves ? 53 : phone ? 28 : 32;
+  const staffTop = hasMoves || study.sign ? 53 : phone ? 28 : 32;
   const staffBottom = staffTop + (grand ? staffGap : 0) + 40;
   const rowHeight = staffBottom + (hasDynamics && !grand ? 68 : 46);
   // Choose whole systems together. A local "fit as many as possible"
@@ -145,7 +145,7 @@ export function cursorX(bars, bar, beat) {
   if (local < last.at) return bar.xAt(local);
   // Only half a slot remains at the end of a system. Reach the edge at
   // playing speed, then hold there until the next system begins.
-  if (next?.row !== bar.row) return last.x + last.w * Math.min(.5, (local - last.at) / (last.end - last.at));
+  if (next?.row !== bar.row || next.number !== bar.number+1) return last.x + last.w * Math.min(.5, (local - last.at) / (last.end - last.at));
   return last.x + (next.runs[0].x - last.x) * (local - last.at) / (last.end - last.at);
 }
 
@@ -173,11 +173,33 @@ export function beatMarks(study, bar) {
   const subdivision = compound || raw.events.some(e => e.dur % 1 || e.at % 1);
   const marks = [];
   for (let at = 0; at < raw.beats; at += subdivision ? .5 : 1) {
-    const phase = at + (!bar.number ? (study.meter === '4/4' ? 4 : 3) - raw.beats : 0);
+    if (at === study.extraPulse) continue;
+    const phase = (at > study.extraPulse ? at - 1 : at) + (!bar.number ? (study.meter === '4/4' ? 4 : 3) - raw.beats : 0);
     const beat = phase / (compound ? 1.5 : 1);
     if (!Number.isInteger(beat) && !compound && !raw.events.some(e => e.at === at)) continue;
     const label = Number.isInteger(beat) ? String(beat + 1) : compound ? '·' : '+';
     marks.push({ at, label });
   }
   return marks;
+}
+
+// A return or skipped ending is a hard cut in the guide animation, even if
+// both bars share the same staff. Keep physical rows intact for pagination.
+export function performanceLayout(plan, route) {
+  if (!route) return { visits:plan.bars, lines:plan.rows };
+  const visits = [], lines = [];
+  let start = 0;
+  route.forEach((number, index) => {
+    const printed = plan.bars[number-1];
+    const prior = visits.at(-1);
+    if (!prior || prior.row !== printed.row || prior.number+1 !== number) {
+      lines.push({ top:plan.rows[printed.row].top, bars:[] });
+    }
+    const end = start + (printed.end-printed.start);
+    const visit = { ...printed, index, written:printed.index, start, end };
+    visits.push(visit);
+    lines.at(-1).bars.push(visit);
+    start = end;
+  });
+  return { visits, lines };
 }
