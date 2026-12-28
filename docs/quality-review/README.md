@@ -1,3 +1,5 @@
+2026-12-28 · SCORE-01 / PRACTICE-05 · The [phrase labels and Studio editor](captures/session/2026-12-28-phrase-labels-01/README.md) are ready for browser review. Try an adjacent phrase, then cancel an edit and check your place in the list.
+
 2026-12-28 · SCORE-01 / PRACTICE-05 · [Phrase defaults](captures/session/2026-12-28-phrase-defaults-01/README.md) are ready for review in both Studio and the PDF. Check changing the parent section on a touch device.
 
 2026-12-28 · SCORE-01 / PRACTICE-05 · The [PDF tempo](captures/session/2026-12-28-pdf-tempo-02/README.md) and [Studio block loop](captures/session/2026-12-28-studio-loop-01/README.md) are ready for responsive browser review. Next check a printed tempo, loop a block across pages, then reopen its details. Physical audio and two-device Drive acceptance remain open.

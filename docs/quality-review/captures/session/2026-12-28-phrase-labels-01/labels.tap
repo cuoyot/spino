@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: PDF phrases keep their numbers across systems and share one Studio dialog with the editor
+ok 1 - PDF phrases keep their numbers across systems and share one Studio dialog with the editor
+  ---
+  duration_ms: 5424.146834
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5681.536958

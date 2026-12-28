@@ -1,3 +1,5 @@
+2026-12-28 · SCORE-01 / PRACTICE-05 · Miguel requested [distinct phrases on the score and one Studio window](captures/session/2026-12-28-phrase-labels-01/README.md). The browser version uses a bracket and a number within each section. The form replaces the contents of the same window. Visual and native acceptance remain open.
+
 2026-12-28 · SCORE-01 / PRACTICE-05 · Miguel requested that a new phrase start within its section. The [shared editor](captures/session/2026-12-28-phrase-defaults-01/README.md) uses the selected movement and section bounds, continuing after existing phrases or offering an earlier gap.
 
 2026-12-28 · SCORE-01 / PRACTICE-05 · Miguel requested the printed PDF tempo by default, a synced manual choice, a loop for the selected Studio block and its last practiced tempo in the details. The [browser implementation](captures/session/2026-12-28-studio-loop-01/README.md) saves a block tempo when its first beat runs after the count and leaves the PDF value independent. The layout and native behavior await review.

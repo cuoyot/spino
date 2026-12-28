@@ -14,7 +14,8 @@ function phraseRange(section, blocks) {
   return next <= end ? {movement, start:next, end} : gap ?? {movement, start, end};
 }
 
-export function blockEditor({map, original, parent, selected, t, esc, formEnd, showDialog, dialog, commit}) {
+export function blockEditor({map, original, parent, selected, t, esc, formEnd, showDialog, dialog, commit,
+  onSaved = () => dialog.close()}) {
   const others = map.blocks.filter(b => b !== original);
   const sections = others.filter(b => b.kind === 'section');
   const multiple = others.some(b => b.movement !== 1);
@@ -52,12 +53,12 @@ export function blockEditor({map, original, parent, selected, t, esc, formEnd, s
     if (next.kind !== 'phrase') next.parent = '';
     if (!next.link) next.relation = '';
     // A practice tempo can finish saving while the form is open.
-    await commit((current = map) => {
+    const savedBlock = await commit((current = map) => {
       const saved = current.blocks.find(b => b.id === block.id);
       if (original && !saved) throw new Error('conflict');
       return changeBlock(current, {...saved,...next,id:block.id});
     }, block.id);
-    dialog.close();
+    await onSaved(savedBlock);
   });
   const fields = dialog.querySelector('form').elements;
   const drafts = new Map();

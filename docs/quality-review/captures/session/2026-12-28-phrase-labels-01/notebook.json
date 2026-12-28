@@ -1,0 +1,239 @@
+{
+  "data": {
+    "schemaVersion": 1,
+    "preferences": {
+      "name": "",
+      "context": "mobile",
+      "weeklyMinutes": 90,
+      "notificationsEnabled": false,
+      "practiceSuggestions": false,
+      "wifiOnly": true,
+      "theme": "system",
+      "language": "es"
+    },
+    "works": [
+      {
+        "id": "phrase-study",
+        "title": "Pulse study",
+        "composer": "",
+        "stage": "En estudio",
+        "notes": "",
+        "passage": "",
+        "bpm": 72,
+        "target": null,
+        "assetId": "phrase-pdf",
+        "onStand": true
+      }
+    ],
+    "downloads": [],
+    "downloadJobs": [],
+    "routines": [],
+    "plans": [],
+    "events": [],
+    "sessions": [],
+    "active": null,
+    "lastBackup": null
+  },
+  "generation": "phrase-review",
+  "snapshot": {
+    "revision": 1,
+    "map": {
+      "format": "spino-studio-map",
+      "version": 1,
+      "blocks": [
+        {
+          "id": "c",
+          "kind": "section",
+          "name": "Sección C",
+          "movement": 1,
+          "start": 1,
+          "end": 12,
+          "parent": "",
+          "link": "",
+          "relation": "",
+          "cue": "",
+          "note": ""
+        },
+        {
+          "id": "question",
+          "kind": "phrase",
+          "name": "Pregunta",
+          "movement": 1,
+          "start": 1,
+          "end": 1,
+          "parent": "c",
+          "link": "",
+          "relation": "",
+          "cue": "",
+          "note": ""
+        },
+        {
+          "id": "answer",
+          "kind": "phrase",
+          "name": "Respuesta",
+          "movement": 1,
+          "start": 2,
+          "end": 2,
+          "parent": "c",
+          "link": "",
+          "relation": "",
+          "cue": "",
+          "note": ""
+        },
+        {
+          "id": "development",
+          "kind": "phrase",
+          "name": "Desarrollo",
+          "movement": 1,
+          "start": 3,
+          "end": 6,
+          "parent": "c",
+          "link": "",
+          "relation": "",
+          "cue": "",
+          "note": ""
+        },
+        {
+          "id": "bridge",
+          "kind": "phrase",
+          "name": "Enlace",
+          "movement": 1,
+          "start": 8,
+          "end": 9,
+          "parent": "c",
+          "link": "",
+          "relation": "",
+          "cue": "",
+          "note": ""
+        },
+        {
+          "id": "cadence",
+          "kind": "phrase",
+          "name": "Cadencia",
+          "movement": 1,
+          "start": 11,
+          "end": 12,
+          "parent": "c",
+          "link": "",
+          "relation": "",
+          "cue": "",
+          "note": ""
+        },
+        {
+          "id": "d",
+          "kind": "section",
+          "name": "Sección D",
+          "movement": 1,
+          "start": 13,
+          "end": 16,
+          "parent": "",
+          "link": "",
+          "relation": "",
+          "cue": "",
+          "note": ""
+        }
+      ],
+      "score": {
+        "sha256": "b3eeddc5a6ecbb5afcb2d93661e2171b593e816d0ea4c883ba30aea00656bf62",
+        "systems": [
+          {
+            "movement": 1,
+            "page": 1,
+            "start": 1,
+            "top": 0.18717948717948718,
+            "bottom": 0.37948717948717947,
+            "cuts": [
+              0.06666666666666667,
+              0.4633333333333333,
+              0.9333333333333333
+            ]
+          },
+          {
+            "movement": 1,
+            "page": 1,
+            "start": 3,
+            "top": 0.382051282051282,
+            "bottom": 0.5743589743589743,
+            "cuts": [
+              0.06666666666666667,
+              0.4633333333333333,
+              0.9333333333333333
+            ]
+          },
+          {
+            "movement": 1,
+            "page": 1,
+            "start": 5,
+            "top": 0.5769230769230769,
+            "bottom": 0.7692307692307693,
+            "cuts": [
+              0.06666666666666667,
+              0.4633333333333333,
+              0.9333333333333333
+            ]
+          },
+          {
+            "movement": 1,
+            "page": 1,
+            "start": 7,
+            "top": 0.7717948717948718,
+            "bottom": 0.9641025641025641,
+            "cuts": [
+              0.06666666666666667,
+              0.4633333333333333,
+              0.9333333333333333
+            ]
+          },
+          {
+            "movement": 1,
+            "page": 2,
+            "start": 9,
+            "top": 0.18717948717948718,
+            "bottom": 0.29743589743589743,
+            "cuts": [
+              0.06666666666666667,
+              0.4633333333333333,
+              0.9333333333333333
+            ]
+          },
+          {
+            "movement": 1,
+            "page": 2,
+            "start": 11,
+            "top": 0.382051282051282,
+            "bottom": 0.49230769230769234,
+            "cuts": [
+              0.06666666666666667,
+              0.4633333333333333,
+              0.9333333333333333
+            ]
+          },
+          {
+            "movement": 1,
+            "page": 2,
+            "start": 13,
+            "top": 0.5769230769230769,
+            "bottom": 0.6871794871794872,
+            "cuts": [
+              0.06666666666666667,
+              0.4633333333333333,
+              0.9333333333333333
+            ]
+          },
+          {
+            "movement": 1,
+            "page": 2,
+            "start": 15,
+            "top": 0.7717948717948718,
+            "bottom": 0.882051282051282,
+            "cuts": [
+              0.06666666666666667,
+              0.4633333333333333,
+              0.9333333333333333
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

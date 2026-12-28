@@ -36,6 +36,18 @@ export function practiceRanges(map, page, crop) {
 
 const bars = b => b.start === b.end ? String(b.start) : b.start + '–' + b.end;
 const rangeLabel = range => range.blocks.find(b => b.kind === 'section') ?? range.blocks[0];
+// Number the whole, ordered map so a phrase keeps its label across line and page breaks.
+export function phraseNumbers(blocks) {
+  const counts = new Map(), numbers = new Map();
+  for (const b of blocks) {
+    if (b.kind !== 'phrase') continue;
+    const number = (counts.get(b.parent) ?? 0) + 1;
+    counts.set(b.parent, number);
+    numbers.set(b.id, number);
+  }
+  return numbers;
+}
+
 function append(parent, tag, text, action) {
   const el = document.createElement(tag);
   el.textContent = text;
@@ -66,13 +78,23 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
   const sheet = append(modal, 'dialog', '');
   sheet.className = 'pdf-study-sheet';
   sheet.setAttribute('aria-label', t.title);
-  sheet.oncancel = event => event.stopPropagation();
-  const editor = append(modal, 'dialog', '');
-  editor.className = 'pdf-study-sheet pdf-study-editor';
-  let saving = false;
-  editor.oncancel = event => {
+  let saving = false, cancelEdit = null;
+  function closeSheet() {
+    if (saving) return;
+    if (cancelEdit) cancelEdit();
+    else sheet.close();
+  }
+  // Escape can dismiss both the sheet and the PDF in a single non-cancelable event.
+  sheet.onkeydown = event => {
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    event.preventDefault();
     event.stopPropagation();
-    if (saving) event.preventDefault();
+    if (!event.repeat) closeSheet();
+  };
+  sheet.oncancel = event => {
+    event.stopPropagation();
+    if (saving || cancelEdit) event.preventDefault();
+    if (!saving) cancelEdit?.();
   };
   let placing = null;
   const prompt = append(modal,'div','');
@@ -142,16 +164,35 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
       show([b], null, Object.hasOwn(t,error.message) ? t[error.message] : t.failed);
     } finally { saving = false; }
   }
+  function finishEdit() {
+    cancelEdit = null;
+    sheet.classList.remove('pdf-study-editor');
+    sheet.setAttribute('aria-label', t.title);
+  }
   function edit(original, focusNote = false) {
+    if (saving || cancelEdit) return;
     pulses.exitBlock();
+    // Keep the original controls and scroll position for Cancel, Escape and device Back.
+    const contents = [...sheet.children], focus = document.activeElement;
+    const {scrollTop} = sheet, {dock} = sheet.dataset;
+    cancelEdit = () => {
+      if (saving) return;
+      finishEdit();
+      if (dock) sheet.dataset.dock = dock;
+      sheet.replaceChildren(...contents);
+      sheet.scrollTop = scrollTop;
+      if (sheet.contains(focus)) focus.focus({preventScroll:true});
+    };
+    delete sheet.dataset.dock;
+    sheet.classList.add('pdf-study-editor');
     blockEditor({
-      map, original, t, esc, dialog:editor, selected: map.blocks.find(b => b.id === focusedId),
+      map, original, t, esc, dialog:sheet, selected: map.blocks.find(b => b.id === focusedId),
       formEnd: label => `<footer><p role="alert"></p><button type="button">${ui('Cancel','Cancelar')}</button><button type="submit">${label}</button></footer>`,
       showDialog(title, body, submit) {
-        editor.setAttribute('aria-label', title);
-        editor.innerHTML = `<h2>${esc(title)}</h2>${body}`;
-        const form = editor.querySelector('form');
-        form.querySelector('button[type=button]').onclick = () => editor.close();
+        sheet.setAttribute('aria-label', title);
+        sheet.innerHTML = `<h2>${esc(title)}</h2>${body}`;
+        const form = sheet.querySelector('form');
+        form.querySelector('button[type=button]').onclick = cancelEdit;
         form.onsubmit = async event => {
           event.preventDefault();
           if (saving) return;
@@ -169,15 +210,14 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
           }
         };
       },
-      async commit(change, id) {
-        const saved = await saveBlock(change(map),id);
-        delete sheet.dataset.dock;
-        show([saved]);
+      commit: (change, id) => saveBlock(change(map),id),
+      onSaved(saved) {
+        finishEdit();
+        return show([saved]);
       }
     });
-    editor.showModal();
-    editor.scrollTop = 0;
-    if (focusNote) editor.querySelector('[name=note]').focus();
+    sheet.scrollTop = 0;
+    sheet.querySelector(focusNote ? '[name=note]' : '[name=name]').focus();
   }
   function focusBlock(id) {
     focusedId = id;
@@ -200,7 +240,7 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
       const rect = marker.getBoundingClientRect();
       sheet.dataset.dock = rect.top + rect.height / 2 < modal.clientHeight / 2 ? 'bottom' : 'top';
     } else if (blocks === map.blocks) delete sheet.dataset.dock;
-    if (initialId && blocks !== map.blocks && blocks.length === 1) focusBlock(blocks[0].id);
+    if (!all && ((initialId && blocks.length === 1) || marker?.dataset.phrase)) focusBlock(blocks[0].id);
     sheet.replaceChildren();
     const header = append(sheet, 'header', '');
     append(header, 'strong', t.title);
@@ -248,7 +288,6 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
   index.setAttribute('aria-label', t.map);
   layer.hidden = true;
   function markCurrent(button,blocks) {
-    if (!initialId) return;
     button.dataset.blocks=blocks.map(b=>b.id).join(' ');
     button.classList.toggle('pdf-study-current',blocks.some(b=>b.id===focusedId));
   }
@@ -261,22 +300,27 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
     previous = {page, crop};
     layer.replaceChildren();
     const tones = blockTones(map.blocks);
+    const numbers = phraseNumbers(map.blocks);
+    const shortPhrase = b => t.phrase[0] + numbers.get(b.id);
+    const phraseLabel = b => t.phrase + ' ' + numbers.get(b.id) + ' · ' + b.name;
     const ranges = mapped ? practiceRanges(map, page, crop) : [];
-    const visibleBlocks = new Set(ranges.map(rangeLabel));
+    const visibleBlocks = new Set(ranges.flatMap(range => [rangeLabel(range), ...range.blocks.filter(b=>b.kind==='phrase')]));
     for (const block of map.blocks.filter(pinned)) {
       const {x,y,page:p} = block.pdfStart;
       if (p !== page || (crop && (x<crop.x || x>crop.x+crop.w || y<crop.y || y>crop.y+crop.h))) continue;
-      const pin = append(layer,'button',String(block.start),()=>show([block],pin));
+      const phrase = block.kind === 'phrase';
+      const pin = append(layer,'button',phrase ? shortPhrase(block) : String(block.start),()=>show([block],pin));
       pin.className = 'pdf-study-pin';
+      if (phrase) pin.dataset.phrase = block.id;
       pin.dataset.tone = tones.get(block.id);
       markCurrent(pin,[block]);
       pin.style.left = x*100+'%';
       pin.style.top = y*100+'%';
-      pin.setAttribute('aria-label',block.name + ' · ' + t.bars + ' ' + bars(block));
+      pin.setAttribute('aria-label',(phrase ? phraseLabel(block) : block.name) + ' · ' + t.bars + ' ' + bars(block));
       pin.title = pin.getAttribute('aria-label');
       // Keep the tap point fixed. Only add a caption if no rail already names this block.
       if (!visibleBlocks.has(block)) {
-        const caption = append(pin, 'span', block.name);
+        const caption = append(pin, 'span', phrase ? block.name + ' · ' + bars(block) : block.name);
         const left = crop?.x ?? 0, right = left + (crop?.w ?? 1);
         caption.style[x - left > right - x ? 'right' : 'left'] = '100%';
         caption.style.maxWidth = `min(160px, ${Math.max(x-left, right-x)*100}cqw - 26px)`;
@@ -284,14 +328,23 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
     }
     for (const range of ranges) {
       const section = rangeLabel(range);
+      const phrase = range.blocks.find(b => b.kind === 'phrase');
+      const blocks = phrase ? [phrase, ...range.blocks.filter(b => b !== phrase)] : range.blocks;
       const rail = append(layer, 'div', '');
       rail.dataset.tone = tones.get(section.id);
-      const marker = append(rail, 'button', '', () => show(range.blocks, marker));
+      const marker = append(rail, 'button', '', () => show(blocks, marker));
       append(marker, 'span', section.name).className = 'pdf-study-name';
+      if (phrase) {
+        rail.className = 'pdf-study-phrase';
+        marker.dataset.phrase = phrase.id;
+        append(marker, 'span', shortPhrase(phrase)).className = 'pdf-study-phrase-id';
+        append(marker, 'span', phrase.name).className = 'pdf-study-phrase-name';
+      }
       append(marker, 'span', ' · ').className = 'pdf-study-divider';
-      append(marker, 'span', bars(range));
+      append(marker, 'span', bars(range)).className = 'pdf-study-bars';
       markCurrent(marker,range.blocks);
-      marker.setAttribute('aria-label', t.bars + ' ' + bars(range) + ' · ' + range.blocks.map(b => b.name).join(', '));
+      const names = blocks.map(b => b === phrase ? phraseLabel(b) : b.name);
+      marker.setAttribute('aria-label', t.bars + ' ' + bars(range) + ' · ' + names.join(', '));
       marker.title = marker.getAttribute('aria-label');
       rail.style.left = range.left * 100 + '%';
       rail.style.top = range.top * 100 + '%';
@@ -314,12 +367,10 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
     },
     close() {
       if (placing) { cancelPlacement(); return true; }
-      if (saving) return true;
-      if (editor.open) { editor.close(); return true; }
-      if (!sheet.open) return false;
-      sheet.close();
+      if (!sheet.open) return saving;
+      closeSheet();
       return true;
     },
-    get open() { return sheet.open || editor.open; }
+    get open() { return sheet.open; }
   };
 }

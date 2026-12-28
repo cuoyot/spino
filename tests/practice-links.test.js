@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {practiceRanges} from '../src/companion/studio/practice-links.js';
+import {phraseNumbers, practiceRanges} from '../src/companion/studio/practice-links.js';
 import {blockTones} from '../src/companion/studio/tones.js';
 
 const system = {page:1,movement:1,start:1,top:.2,bottom:.4,cuts:[.1,.3,.5,.7,.9]};
@@ -10,6 +10,20 @@ const map = {
   score:{systems:[system,{...system,page:2,start:5}]},
   blocks:[section,passage,{...passage,movement:2}]
 };
+
+test('phrase numbers are local to the section and stable across passages, crops and page breaks', () => {
+  const parent = {...section, kind:'section', id:'parent'};
+  const first = {...parent, kind:'phrase', id:'first', parent:parent.id, end:2};
+  const second = {...first, id:'second', start:3, end:6};
+  const blocks = [parent,first,{...passage,kind:'passage'},second,
+    {...parent,id:'repeat',start:7,end:12}, {...first,id:'third',parent:'repeat',start:7,end:8}];
+  const numbers = phraseNumbers(blocks);
+  assert.deepEqual([...numbers], [['first',1],['second',2],['third',1]]);
+  const visible = (page,crop) => practiceRanges({...map,blocks},page,crop)
+    .map(range => numbers.get(range.blocks.find(b => b.kind === 'phrase').id));
+  assert.deepEqual(visible(1),[1,1,2,2]);
+  assert.deepEqual(visible(2,{x:.1,y:.15,w:.4,h:.3}),[2]);
+});
 
 test('Studio and PDF tones follow sections across pages, groups and linked returns', () => {
   const section = (id, fields = {}) => ({kind:'section', movement:1, id, ...fields});
