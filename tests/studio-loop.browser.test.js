@@ -176,7 +176,7 @@ test('Studio loops bars across a page turn and remembers only the tempo actually
   await wait(`${query('.pulse-panel p')}.textContent.includes('Revisa') && ${play}.disabled`);
   assert.deepEqual(await savedStudy(), after);
 
-  await t.test('a new phrase in the PDF editor follows its section and keeps manual bars when linking', async () => {
+  await t.test('a new phrase follows its section bounds and loops only its own bars at its own tempo', async () => {
     await click('.pdf-study-tools button:last-child');
     await click('.pdf-study-sheet[open] .pdf-study-add');
     const form = query('.pdf-study-editor[open] form.studio-editor');
@@ -202,8 +202,35 @@ test('Studio loops bars across a page turn and remembers only the tempo actually
     assert.deepEqual(await range(), { section: 'ending', movement: 1, bars: [10, 10], limits: ['10','10','10','10'] });
     await change('kind', 'passage');
     assert.deepEqual((await range()).limits, ['0','9999','0','9999']);
-    await click('.pdf-study-editor[open] footer button[type=button]');
     assert.deepEqual(await savedStudy(), after);
+    await change('kind', 'phrase');
+    await change('parent', 'opening');
+    assert.deepEqual((await range()).bars, [9, 9]);
+    await change('name', 'Second half');
+    await evaluate(`${form}.requestSubmit()`);
+    await wait(`${query('.pdf-study-sheet[open] article h3')}?.textContent === 'Second half'`);
+    await click('.pdf-study-sheet[open] [data-loop-block]');
+    await wait(`${beat}?.dataset.bar === '9' && !${play}.disabled && ${query('.pdf-paper[aria-busy=false]')}`);
+    await evaluate(`{ const bpm = ${tempo}; bpm.value = '150'; bpm.dispatchEvent(new Event('input')); }`);
+    await tapPlay();
+    for (const pulse of [1,2,3,1]) {
+      await wait(`${playing} && ${beat}?.dataset.beat === '${pulse}'`);
+      assert.equal(await evaluate(beat + '.dataset.bar'), '9');
+    }
+    await tapPlay();
+    await wait('!' + playing);
+    await click('.pdf-study-tools button:last-child');
+    const saved = await savedStudy();
+    const phrase = saved.map.blocks.find(b => b.kind === 'phrase');
+    assert.equal(phrase.parent, 'opening');
+    assert.equal(phrase.lastTempo, 150);
+    assert.deepEqual(saved.map.blocks.filter(b => b.id !== phrase.id), after.map.blocks);
+    assert.deepEqual(await notebook("const result = assets.get('tempo-pdf');"), asset);
+    const button = '.pdf-study-sheet[open] [data-loop-block="' + phrase.id + '"]';
+    await wait(query(button));
+    assert.match(await evaluate(query(button) + ".closest('article').innerText"), /150 BPM/);
+    await click(button);
+    assert.equal(await evaluate(tempo + '.valueAsNumber'), 150);
   });
   assert.deepEqual(errors, []);
 });
