@@ -1,4 +1,5 @@
 @import './tones.css';
+@import './rest-control.css';
 
 #app-shell [data-studio] {
   --studio-edge:var(--theme-line);

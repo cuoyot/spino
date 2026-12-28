@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {emptyMap, changeBlock, readMap, removeBlock, parseCopy} from '../src/companion/studio/map.js';
+import {emptyMap, changeBlock, readMap, removeBlock, parseCopy, defaultRestSeconds, maxRestSeconds} from '../src/companion/studio/map.js';
 import {blockEditor} from '../src/companion/studio/edit.js';
 import {entryCopy} from '../src/companion/studio/copy.js';
 import {APP_LANGUAGES, setAppLanguage} from '../src/companion/locale.js';
@@ -33,9 +33,21 @@ test('a saved loop tempo belongs to its own block and survives a portable map co
   }
 });
 
-test('editing a name or note retains the latest loop tempo even if saved after opening', async () => {
-  const map = documentWith({...a,lastTempo:80}, phrase);
-  const current = changeBlock(map, {...a,lastTempo:92});
+test('block rests preserve zero, explicit durations and the absence of a setting in older maps', () => {
+  const passage = {...a,kind:'passage',id:'join',start:4,end:10};
+  const map = documentWith({...a,restSeconds:0}, {...phrase,restSeconds:15}, {...passage,restSeconds:300}, repeat);
+  const restored = parseCopy(JSON.stringify(map));
+  assert.equal(maxRestSeconds,300);
+  assert.deepEqual(restored.blocks.map(b=>b.restSeconds ?? defaultRestSeconds), [0,15,300,10]);
+  assert.deepEqual(restored.blocks[3], repeat);
+  for (const restSeconds of [null,-1,301,3.5,'20',false,{},NaN,Infinity]) {
+    assert.throws(() => documentWith({...a,restSeconds}), /invalid/);
+  }
+});
+
+test('editing a name or note retains the latest loop settings even if saved after opening', async () => {
+  const map = documentWith({...a,lastTempo:80,restSeconds:25}, phrase);
+  const current = changeBlock(map, {...a,lastTempo:92,restSeconds:0});
   let submit, edited;
   const elements = {kind:{value:'section'}, parent:{closest:()=>({})}, movement:{}, start:{}, end:{}, link:{}, relation:{}};
   blockEditor({
@@ -46,7 +58,7 @@ test('editing a name or note retains the latest loop tempo even if saved after o
   });
   const values = {...a,name:'Opening',note:'Relax the wrist'};
   await submit(Object.entries(values));
-  assert.deepEqual(edited.blocks, [{...values,lastTempo:92},phrase]);
+  assert.deepEqual(edited.blocks, [{...values,lastTempo:92,restSeconds:0},phrase]);
 });
 
 test('formal ranges are inclusive, ordered and constrained to their parent and movement', () => {

@@ -1,3 +1,5 @@
+2026-12-28 · SCORE-01 / PRACTICE-05 · Reopened Studio details, the PDF study card and the shared metronome for [block selection and rests](captures/session/2026-12-28-block-rest-01/README.md). Responsive browser checks cover the active loop and rest controls. Native-device and two-device Drive checks remain open.
+
 2026-12-28 · SCORE-01 / PRACTICE-05 · Reopened the [Studio map, PDF links and loop](captures/session/2026-12-28-block-focus-01/README.md) for focus by bar range. Responsive browser evidence covers both orientations on phone and tablet.
 
 2026-12-28 · SCORE-01 / PRACTICE-05 · Reopened the [Studio marks, details and block editor](captures/session/2026-12-28-phrase-labels-01/README.md) on the shared PDF viewer. Responsive browser evidence covers both orientations on phone and tablet. Native checks remain open.

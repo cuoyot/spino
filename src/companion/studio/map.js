@@ -5,6 +5,8 @@ export const relations = ['repeat', 'variation', 'transposition', 'pattern', 'op
 export const order = (a,b) => a.movement - b.movement || a.start - b.start || b.end - a.end;
 export const emptyMap = () => ({ format: 'spino-studio-map', version: 1, blocks: [] });
 export const maxCopyBytes = 20000000;
+export const defaultRestSeconds = 10;
+export const maxRestSeconds = 300;
 const validText = (s, max) => typeof s === 'string' && s.length <= max;
 const bar = n => Number.isInteger(n) && n >= 0 && n <= 9999;
 const id = s => validText(s, 100) && /^[a-zA-Z0-9_-]+$/.test(s);
@@ -79,6 +81,11 @@ export function readMap(value) {
     if (b.lastTempo !== undefined) {
       if (!validPulseTempo(b.lastTempo)) fail('invalid');
       block.lastTempo = b.lastTempo;
+    }
+    // Keep older maps unchanged. Zero explicitly skips the rest between repetitions.
+    if (b.restSeconds !== undefined) {
+      if (!Number.isInteger(b.restSeconds) || b.restSeconds < 0 || b.restSeconds > maxRestSeconds) fail('invalid');
+      block.restSeconds = b.restSeconds;
     }
     // A block marker is a single point, never a guess about surrounding bar widths.
     if (b.pdfStart !== undefined) {

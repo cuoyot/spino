@@ -9,6 +9,8 @@ import { pulseRoute, loopBar, loopStudyBlock } from './pdf-pulse-route.js';
 import { beatUnit, mapPulsePage, frameBeats, moveBeat } from './pdf-pulse-map.js';
 import { pulseMeters, validPulseTempo } from './score-view.js';
 import { suggestTempo } from './score-metadata.js';
+import { defaultRestSeconds } from './studio/map.js';
+import { blockRestControl } from './studio/rest-control.js';
 import './pdf-pulses.css';
 
 const labels = {
@@ -127,6 +129,14 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
   const scans = [], pages = [];
   const editor = controls.querySelector('details');
   const blockRow = controls.querySelector('.pulse-block');
+  const rest = document.createElement('button');
+  rest.type = 'button';
+  rest.dataset.pulse = 'rest';
+  rest.hidden = true;
+  rest.innerHTML = '<b></b><span><strong></strong><small></small></span>' + appIcon('loop');
+  controls.prepend(rest);
+  const remainingTime = rest.querySelector('b');
+  let restTimer, restStarted, restControl;
   controls.addEventListener('keydown', event => event.stopPropagation());
   let saving = false;
   let enabled = false, cancel, error = '', track, visible = [], selected, replay = false, activeRect;
@@ -141,6 +151,7 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
 
   function dismiss() {
     if (panel.hidden) return false;
+    if (rest.parentElement === panel) controls.prepend(rest);
     panel.hidden = true;
     toggle.setAttribute('aria-expanded', 'false');
     if (controls.contains(document.activeElement)) toggle.focus({ preventScroll: true });
@@ -189,12 +200,13 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
 
   function updatePlay() {
     const remaining = track?.countIn;
-    const action = track ? ui('Stop metronome', 'Detener metrónomo') : ui('Start metronome', 'Iniciar metrónomo');
+    const active = !!track || !rest.hidden;
+    const action = active ? ui('Stop metronome', 'Detener metrónomo') : ui('Start metronome', 'Iniciar metrónomo');
     play.ariaLabel = remaining ? action + ' · ' + remaining : action;
     play.title = action + ' · ' + holdHint;
     if (remaining) play.textContent = remaining;
-    else play.innerHTML = scoreIcon(track ? 'pause' : 'play');
-    buttons.dataset.playing = String(!!track);
+    else play.innerHTML = scoreIcon(active ? 'pause' : 'play');
+    buttons.dataset.playing = String(active);
   }
   function updateTempoMark() {
     const unit = beatUnit(selected?.signature || find('meter').value || '4/4');
@@ -229,7 +241,7 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
     const label = selected ? bar + ' ' + number + ' · ' + (selected.estimated ? assumed + ' ' : '') + selected.signature : '';
     const output = controls.querySelector('output');
     if (output.textContent !== label) output.textContent = label;
-    editor.hidden = !selected || !!track || !pages[current().page - 1]?.beats.includes(selected);
+    editor.hidden = !selected || !!track || !rest.hidden || !pages[current().page - 1]?.beats.includes(selected);
     if (editor.hidden) return;
     const page = current().page;
     const local = edits.find(e => e.page === page && e.bar === selected.editIndex);
@@ -299,6 +311,8 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
     stopPlayback();
   }
   function stopPlayback() {
+    clearTimeout(restTimer);
+    rest.hidden = true;
     track?.clock.stop();
     highlight.stop();
     track = null;
@@ -379,7 +393,12 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
       updatePlay();
       return;
     }
-    if (ended) { stopPlayback(); select(visible[0]); return; }
+    if (ended) {
+      stopPlayback();
+      if (blockLoop) beginRest();
+      else select(visible[0]);
+      return;
+    }
     if (track.countIn) {
       track.countIn = 0;
       updatePlay();
@@ -401,8 +420,9 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
   function start(countIn = 0) {
     if (!playable()) return;
     editor.open = false;
-    const loop = !!blockLoop || find('loop').checked;
-    const route = loop ? null : pulseRoute(frames(), selected, replay);
+    // A block is a finite pass. Never queue clicks from the next pass into its rest.
+    const loop = !blockLoop && find('loop').checked;
+    const route = loop || blockLoop ? null : pulseRoute(frames(), selected, replay);
     route?.extend(pages);
     const queue = blockLoop ? loopStudyBlock(frames(), pages, blockLoop.block, blockLoop.score, selected)
       : loop ? loopBar(current(), visible, selected) : route.queue;
@@ -418,6 +438,7 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
     pause();
     error = '';
     try {
+      blockLoop?.onPlay();
       const clock = createPdfPulseClock(ac(), onTick, onFrame);
       track = { clock, queue, route, countIn };
       clock.configure({ pattern, loop, countIn, ...settings() });
@@ -449,6 +470,45 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
     navigate(frame, point);
     selected = point;
   }
+  function beginRest() {
+    dismiss();
+    focusStart();
+    restStarted = performance.now();
+    rest.hidden = false;
+    draw();
+    refreshRest();
+  }
+  function resumeBlock() {
+    if (rest.hidden || !blockLoop) return;
+    if (document.hidden || !modal.isConnected) { pause(); return; }
+    if (document.activeElement === rest) play.focus({ preventScroll: true });
+    dismiss();
+    start(countInBeats);
+  }
+  rest.onclick = resumeBlock;
+  function refreshRest() {
+    clearTimeout(restTimer);
+    if (rest.hidden || !blockLoop) return;
+    const total = blockLoop.block.restSeconds ?? defaultRestSeconds;
+    const ms = restStarted + total * 1000 - performance.now();
+    if (ms <= 0) { resumeBlock(); return; }
+    const seconds = Math.ceil(ms / 1000);
+    remainingTime.textContent = seconds + ' s';
+    rest.style.setProperty('--remaining', seconds / total * 100 + '%');
+    // Resynchronize to the original deadline after a page render or a tempo edit.
+    restTimer = setTimeout(refreshRest, Math.ceil(ms - (seconds - 1) * 1000));
+  }
+  function mountRestControl() {
+    restControl?.remove();
+    const loop = blockLoop;
+    restControl = blockRestControl(loop.block, loop.t, async seconds => {
+      await loop.saveRest(seconds);
+      if (blockLoop !== loop) return;
+      loop.block.restSeconds = seconds;
+      refreshRest();
+    });
+    panel.querySelector('.pulse-tempo').after(restControl);
+  }
   function loopBlock(config) {
     pause();
     enabled = true;
@@ -460,7 +520,10 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
     toggle.firstElementChild.outerHTML = appIcon('loop');
     blockRow.hidden = false;
     blockRow.querySelector('strong').textContent = '↻ ' + block.name;
-    blockRow.querySelector('span').textContent = t.bars + ' ' + range;
+    blockRow.querySelector('span').textContent = config.kind + ' · ' + t.bars + ' ' + range;
+    rest.querySelector('strong').textContent = t.rest;
+    rest.querySelector('small').textContent = t.skipRest;
+    mountRestControl();
     find('exit-block').textContent = t.exitLoop;
     find('loop').parentElement.hidden = true;
     find('loop').checked = false;
@@ -476,6 +539,7 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
     if (!blockLoop) return;
     pause();
     blockLoop = null;
+    restControl?.remove();
     toggle.firstElementChild.outerHTML = icon;
     blockRow.hidden = true;
     find('loop').parentElement.hidden = false;
@@ -528,6 +592,10 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
   }
   toggle.onclick = () => {
     if (dismiss()) return;
+    if (!rest.hidden) {
+      panel.prepend(rest);
+      panel.scrollTop = 0;
+    }
     panel.hidden = false;
     if (!enabled) {
       enabled = true;
@@ -597,7 +665,7 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
   };
   play.onclick = event => {
     if (suppressClick && event.detail !== 0) return;
-    if (track) pause();
+    if (track || !rest.hidden) pause();
     else { dismiss(); start(countInBeats); }
   };
   find('slower').onclick = () => adjust(activeTempo() - 1);
@@ -623,6 +691,13 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
 
   return {
     dismiss, flushTempo, loopBlock, exitBlock,
+    get loopBlockId() { return blockLoop?.block.id; },
+    setRestSeconds(id, seconds) {
+      if (blockLoop?.block.id !== id) return;
+      blockLoop.block.restSeconds = seconds;
+      mountRestControl();
+      refreshRest();
+    },
     sync(ready, editing, pending) {
       saving = pending;
       play.disabled = !playable() || saving;
@@ -645,12 +720,14 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
         if (dx + dy < best) { best = dx + dy; target = p; }
       }
       if (!target) { dismiss(); return false; }
+      if (!rest.hidden) pause();
       select(target);
       if (track) start();
       return true;
     },
     pause,
     destroy() {
+      clearTimeout(restTimer);
       clearTimeout(tempoTimer);
       cancelPress();
       highlight.destroy();

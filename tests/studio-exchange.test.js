@@ -29,27 +29,31 @@ test('reject other PDFs, obsolete work maps, dangling links and malformed reques
   for (const change of [{studyKey:'another'},{sourceHash:'replacement'},{revision:1}]) {
     await assert.rejects(reviewResponse(raw,{...context,...change}),/stale/);
   }
-  for(const p of [{start:4},{like:2},{type:'delete'},{end:3},{movement:0},{html:'link'},{lastTempo:120}]) {
+  for(const p of [{start:4},{like:2},{type:'delete'},{end:3},{movement:0},{html:'link'},{lastTempo:120},{restSeconds:5}]) {
     await assert.rejects(reviewResponse(await response([section,{...second,...p}]),context));
   }
 });
 test('analysis of one block excludes cues, notes and adjacent blocks and cannot cross its boundary',async()=>{
   const map=acceptResponse(context.map,await reviewResponse(await response([section,second]),context),[0,1]);
   map.blocks[0].lastTempo=96;
+  map.blocks[0].restSeconds=15;
   const ctx={...context,map,revision:1};
-  assert.doesNotMatch(prompt(await makeRequest(ctx,'b1'),'en'),/A′|Bass|Change in register|lastTempo/);
+  assert.doesNotMatch(prompt(await makeRequest(ctx,'b1'),'en'),/A′|Bass|Change in register|lastTempo|restSeconds/);
   const phase={type:'phrase',target:'b1',start:1,end:2,name:'Start',reason:'Entry'};
   for (const change of [{target:'b2'},{end:5}]) {
     await assert.rejects(reviewResponse(await response([{...phase,...change}],ctx,'b1'),ctx),/badReply/);
   }
   const cue={type:'cue',target:'b1',text:'Turn',reason:'Transition'};
   await assert.rejects(reviewResponse(await response([{...cue,lastTempo:120}],ctx,'b1'),ctx),/badReply/);
+  await assert.rejects(reviewResponse(await response([{...cue,restSeconds:0}],ctx,'b1'),ctx),/badReply/);
   const review=await reviewResponse(await response([phase,cue],ctx,'b1'),ctx);
   const next=acceptResponse(map,review,[0,1]);
   assert.equal(next.blocks[1].parent,map.blocks[0].id);
   assert.equal(next.blocks[0].cue,'Bass\nTurn');
   assert.equal(next.blocks[0].lastTempo,96);
   assert.equal(next.blocks[1].lastTempo,undefined);
+  assert.equal(next.blocks[0].restSeconds,15);
+  assert.equal(next.blocks[1].restSeconds,undefined);
 });
 test('paired staves and barlines give ordered regions across page breaks',()=>{
   const width=400,height=180,data=new Uint8ClampedArray(width*height*4).fill(255);

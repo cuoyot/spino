@@ -99,10 +99,10 @@ test('a Studio loop keeps both endings across a page turn, never jumping outside
       [2,3,0], [2,3,1], [2,3,2], [2,4,0], [2,4,1],
     ]);
     const selected = second.beats[1];
-    const rotated = loopStudyBlock(frames, pages, block, map, selected);
-    assert.equal(rotated[0].point, selected);
-    assert.equal(rotated[0].frame, frames[1]);
-    assert.deepEqual(rotated, [...loop.slice(6), ...loop.slice(0,6)]);
+    const remaining = loopStudyBlock(frames, pages, block, map, selected);
+    assert.equal(remaining[0].point, selected);
+    assert.equal(remaining[0].frame, frames[1]);
+    assert.deepEqual(remaining, loop.slice(6));
     const intro = loopStudyBlock(frames, pages, { ...block, start: 0, end: 0 }, map);
     assert.deepEqual(intro, [{ frame: frames[0], point: first.beats[0] }]);
     assert.equal(intro[0].point.beat, 2);

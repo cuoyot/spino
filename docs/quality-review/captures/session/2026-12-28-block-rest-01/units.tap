@@ -1,0 +1,514 @@
+TAP version 13
+# Subtest: PDF 3/8 at 136 BPM, subdivision 1 and 44100 Hz stays in phase across buffers
+ok 1 - PDF 3/8 at 136 BPM, subdivision 1 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 159.267708
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 136 BPM, subdivision 2 and 44100 Hz stays in phase across buffers
+ok 2 - PDF 3/8 at 136 BPM, subdivision 2 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 75.752333
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 136 BPM, subdivision 8 and 44100 Hz stays in phase across buffers
+ok 3 - PDF 3/8 at 136 BPM, subdivision 8 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 45.993875
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 138 BPM, subdivision 1 and 44100 Hz stays in phase across buffers
+ok 4 - PDF 3/8 at 138 BPM, subdivision 1 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 28.022583
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 138 BPM, subdivision 2 and 44100 Hz stays in phase across buffers
+ok 5 - PDF 3/8 at 138 BPM, subdivision 2 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 36.644583
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 138 BPM, subdivision 8 and 44100 Hz stays in phase across buffers
+ok 6 - PDF 3/8 at 138 BPM, subdivision 8 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 29.338375
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 136 BPM, subdivision 1 and 48000 Hz stays in phase across buffers
+ok 7 - PDF 3/8 at 136 BPM, subdivision 1 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 30.63325
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 136 BPM, subdivision 2 and 48000 Hz stays in phase across buffers
+ok 8 - PDF 3/8 at 136 BPM, subdivision 2 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 22.599334
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 136 BPM, subdivision 8 and 48000 Hz stays in phase across buffers
+ok 9 - PDF 3/8 at 136 BPM, subdivision 8 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 33.549875
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 138 BPM, subdivision 1 and 48000 Hz stays in phase across buffers
+ok 10 - PDF 3/8 at 138 BPM, subdivision 1 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 27.332458
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 138 BPM, subdivision 2 and 48000 Hz stays in phase across buffers
+ok 11 - PDF 3/8 at 138 BPM, subdivision 2 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 34.28975
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 138 BPM, subdivision 8 and 48000 Hz stays in phase across buffers
+ok 12 - PDF 3/8 at 138 BPM, subdivision 8 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 23.903959
+  type: 'test'
+  ...
+# Subtest: a stalled animation skips stale highlights and rejoins the audio grid without replaying missed clicks
+ok 13 - a stalled animation skips stale highlights and rejoins the audio grid without replaying missed clicks
+  ---
+  duration_ms: 33.873667
+  type: 'test'
+  ...
+# Subtest: muting preserves the visual count and unmuting uses the existing beat grid
+ok 14 - muting preserves the visual count and unmuting uses the existing beat grid
+  ---
+  duration_ms: 15.022
+  type: 'test'
+  ...
+# Subtest: tempo and subdivision changes during the count preserve the next beat and appended page
+ok 15 - tempo and subdivision changes during the count preserve the next beat and appended page
+  ---
+  duration_ms: 21.343125
+  type: 'test'
+  ...
+# Subtest: a second tempo change just before a queued transition cannot extend a previous buffer
+ok 16 - a second tempo change just before a queued transition cannot extend a previous buffer
+  ---
+  duration_ms: 9.919
+  type: 'test'
+  ...
+# Subtest: selecting another bar during the count changes the loop accent without repeating the count
+ok 17 - selecting another bar during the count changes the loop accent without repeating the count
+  ---
+  duration_ms: 4.521375
+  type: 'test'
+  ...
+# Subtest: one stepping transform holds each unequal beat and stays locked after a long loop
+ok 18 - one stepping transform holds each unequal beat and stays locked after a long loop
+  ---
+  duration_ms: 3.034
+  type: 'test'
+  ...
+# Subtest: a later page leaves current motion intact and resize, section or tempo rebuild it
+ok 19 - a later page leaves current motion intact and resize, section or tempo rebuild it
+  ---
+  duration_ms: 7.69975
+  type: 'test'
+  ...
+# Subtest: missing animations, a rejected animation and the end of the queue restore SVG highlighting
+ok 20 - missing animations, a rejected animation and the end of the queue restore SVG highlighting
+  ---
+  duration_ms: 0.179208
+  type: 'test'
+  ...
+# Subtest: tempo marks use the same pulse unit as the guide in every supported meter
+ok 21 - tempo marks use the same pulse unit as the guide in every supported meter
+  ---
+  duration_ms: 2.309125
+  type: 'test'
+  ...
+# Subtest: bar widths, silent spans and first events determine positions independently
+ok 22 - bar widths, silent spans and first events determine positions independently
+  ---
+  duration_ms: 0.766958
+  type: 'test'
+  ...
+# Subtest: one quarter for eight 32nd notes, including mixed densities and duplicate beam starts
+ok 23 - one quarter for eight 32nd notes, including mixed densities and duplicate beam starts
+  ---
+  duration_ms: 0.258625
+  type: 'test'
+  ...
+# Subtest: a continuous two-beat beam keeps its own internal pulses despite extra offbeats
+ok 24 - a continuous two-beat beam keeps its own internal pulses despite extra offbeats
+  ---
+  duration_ms: 0.345084
+  type: 'test'
+  ...
+# Subtest: meter carries across pages, honors a manual override and groups compound beats
+ok 25 - meter carries across pages, honors a manual override and groups compound beats
+  ---
+  duration_ms: 0.361
+  type: 'test'
+  ...
+# Subtest: a blank scan has no markers or synthetic measures
+ok 26 - a blank scan has no markers or synthetic measures
+  ---
+  duration_ms: 10.412958
+  type: 'test'
+  ...
+# Subtest: a saved pickup and moved beats affect just one bar and cannot cross a barline or neighbour
+ok 27 - a saved pickup and moved beats affect just one bar and cannot cross a barline or neighbour
+  ---
+  duration_ms: 2.802875
+  type: 'test'
+  ...
+# Subtest: wide bars have connected strips with a small consistent gutter even across a 32nd-note run
+ok 28 - wide bars have connected strips with a small consistent gutter even across a 32nd-note run
+  ---
+  duration_ms: 0.534375
+  type: 'test'
+  ...
+# Subtest: recovering a written bar preserves the saved correction on the following bar
+ok 29 - recovering a written bar preserves the saved correction on the following bar
+  ---
+  duration_ms: 0.513875
+  type: 'test'
+  ...
+# Subtest: two implicit returns include a weak pickup, skip each first ending and keep printed numbers across pages
+ok 30 - two implicit returns include a weak pickup, skip each first ending and keep printed numbers across pages
+  ---
+  duration_ms: 2.8535
+  type: 'test'
+  ...
+# Subtest: returning from a selected beat in a later frame still reaches the opening sign
+ok 31 - returning from a selected beat in a later frame still reaches the opening sign
+  ---
+  duration_ms: 3.4325
+  type: 'test'
+  ...
+# Subtest: a change of page between endings preserves the logical number, local corrections and loop identity
+ok 32 - a change of page between endings preserves the logical number, local corrections and loop identity
+  ---
+  duration_ms: 1.186292
+  type: 'test'
+  ...
+# Subtest: a Studio loop keeps both endings across a page turn, never jumping outside the block
+ok 33 - a Studio loop keeps both endings across a page turn, never jumping outside the block
+  ---
+  duration_ms: 1.1015
+  type: 'test'
+  ...
+# Subtest: a Studio loop follows the mapped movement and refuses partial or ambiguous bar coverage
+ok 34 - a Studio loop follows the mapped movement and refuses partial or ambiguous bar coverage
+  ---
+  duration_ms: 0.364
+  type: 'test'
+  ...
+# Subtest: a manual start anchors the whole first bar while preserving the number of bars to practise
+ok 35 - a manual start anchors the whole first bar while preserving the number of bars to practise
+  ---
+  duration_ms: 0.233166
+  type: 'test'
+  ...
+# Subtest: a narrow full bar or a repeat starting later does not establish a pickup
+ok 36 - a narrow full bar or a repeat starting later does not establish a pickup
+  ---
+  duration_ms: 0.181666
+  type: 'test'
+  ...
+# Subtest: a single beamed pickup can join a repeat on a later page without shortening its second ending
+ok 37 - a single beamed pickup can join a repeat on a later page without shortening its second ending
+  ---
+  duration_ms: 0.123084
+  type: 'test'
+  ...
+# Subtest: a historical arch needs a detached numeral and an ordinary beam is not a volta
+ok 38 - a historical arch needs a detached numeral and an ordinary beam is not a volta
+  ---
+  duration_ms: 6.613
+  type: 'test'
+  ...
+# Subtest: focus follows a whole section or only the selected bars across systems, pages and crops
+ok 39 - focus follows a whole section or only the selected bars across systems, pages and crops
+  ---
+  duration_ms: 1.42225
+  type: 'test'
+  ...
+# Subtest: a pinned start follows the printed bar and skips a first ending only for a pin on the second
+ok 40 - a pinned start follows the printed bar and skips a first ending only for a pin on the second
+  ---
+  duration_ms: 0.291917
+  type: 'test'
+  ...
+# Subtest: phrase numbers are local to the section and stable across passages, crops and page breaks
+ok 41 - phrase numbers are local to the section and stable across passages, crops and page breaks
+  ---
+  duration_ms: 0.374584
+  type: 'test'
+  ...
+# Subtest: Studio and PDF tones follow sections across pages, groups and linked returns
+ok 42 - Studio and PDF tones follow sections across pages, groups and linked returns
+  ---
+  duration_ms: 0.191625
+  type: 'test'
+  ...
+# Subtest: a passage and its section share one marker per continuous range
+ok 43 - a passage and its section share one marker per continuous range
+  ---
+  duration_ms: 0.24625
+  type: 'test'
+  ...
+# Subtest: links follow the page and never bridge missing bars
+ok 44 - links follow the page and never bridge missing bars
+  ---
+  duration_ms: 0.095375
+  type: 'test'
+  ...
+# Subtest: landscape crops only expose visible bars and keep markers inside the crop
+ok 45 - landscape crops only expose visible bars and keep markers inside the crop
+  ---
+  duration_ms: 0.130333
+  type: 'test'
+  ...
+# Subtest: a practice block covers both endings on one line or across a page turn
+ok 46 - a practice block covers both endings on one line or across a page turn
+  ---
+  duration_ms: 0.344
+  type: 'test'
+  ...
+# Subtest: a map merges with other changes to the work and with a different study
+ok 47 - a map merges with other changes to the work and with a different study
+  ---
+  duration_ms: 3.387542
+  type: 'test'
+  ...
+# Subtest: independent block edits require one whole-map choice, even without a baseline
+ok 48 - independent block edits require one whole-map choice, even without a baseline
+  ---
+  duration_ms: 2.946666
+  type: 'test'
+  ...
+# Subtest: a parent range and a new child phrase cannot silently form an invalid hierarchy
+ok 49 - a parent range and a new child phrase cannot silently form an invalid hierarchy
+  ---
+  duration_ms: 1.296334
+  type: 'test'
+  ...
+# Subtest: removing a map and editing it need review, with either side eligible for removal
+ok 50 - removing a map and editing it need review, with either side eligible for removal
+  ---
+  duration_ms: 3.223625
+  type: 'test'
+  ...
+# Subtest: review names the work and changed block, but only the conflict fingerprint sees the entire map
+ok 51 - review names the work and changed block, but only the conflict fingerprint sees the entire map
+  ---
+  duration_ms: 2.447334
+  type: 'test'
+  ...
+# Subtest: Drive graph preserves both map choices and resolves only /record/studioMap
+ok 52 - Drive graph preserves both map choices and resolves only /record/studioMap
+  ---
+  duration_ms: 9.501167
+  type: 'test'
+  ...
+# Subtest: a Drive graph without a shared work ancestor does not combine unrelated maps
+ok 53 - a Drive graph without a shared work ancestor does not combine unrelated maps
+  ---
+  duration_ms: 0.267334
+  type: 'test'
+  ...
+# Subtest: a change beyond the displayed Studio preview invalidates an earlier conflict choice
+ok 54 - a change beyond the displayed Studio preview invalidates an earlier conflict choice
+  ---
+  duration_ms: 14.163625
+  type: 'test'
+  ...
+# Subtest: joining an older Drive notebook can add a local Studio map without duplicating its work
+ok 55 - joining an older Drive notebook can add a local Studio map without duplicating its work
+  ---
+  duration_ms: 58.59325
+  type: 'test'
+  ...
+# Subtest: Studio survives incremental Drive sync both ways, including clearing the last block before downloading a PDF
+ok 56 - Studio survives incremental Drive sync both ways, including clearing the last block before downloading a PDF
+  ---
+  duration_ms: 85.127375
+  type: 'test'
+  ...
+# Subtest: Studio edits change the daily backup fingerprint and survive organized JSON and complete ZIP round trips
+ok 57 - Studio edits change the daily backup fingerprint and survive organized JSON and complete ZIP round trips
+  ---
+  duration_ms: 8.790708
+  type: 'test'
+  ...
+# Subtest: an invalid Studio marker cannot replace the last valid incremental notebook
+ok 58 - an invalid Studio marker cannot replace the last valid incremental notebook
+  ---
+  duration_ms: 20.309375
+  type: 'test'
+  ...
+# Subtest: a complete ZIP with a valid checksum still rejects an invalid Studio map
+ok 59 - a complete ZIP with a valid checksum still rejects an invalid Studio map
+  ---
+  duration_ms: 6.1335
+  type: 'test'
+  ...
+# Subtest: a PDF without blocks can start a structure with optional links and no notebook identifiers
+ok 60 - a PDF without blocks can start a structure with optional links and no notebook identifiers
+  ---
+  duration_ms: 8.470083
+  type: 'test'
+  ...
+# Subtest: reject other PDFs, obsolete work maps, dangling links and malformed requests before saving
+ok 61 - reject other PDFs, obsolete work maps, dangling links and malformed requests before saving
+  ---
+  duration_ms: 5.213291
+  type: 'test'
+  ...
+# Subtest: analysis of one block excludes cues, notes and adjacent blocks and cannot cross its boundary
+ok 62 - analysis of one block excludes cues, notes and adjacent blocks and cannot cross its boundary
+  ---
+  duration_ms: 5.04925
+  type: 'test'
+  ...
+# Subtest: paired staves and barlines give ordered regions across page breaks
+ok 63 - paired staves and barlines give ordered regions across page breaks
+  ---
+  duration_ms: 19.884916
+  type: 'test'
+  ...
+# Subtest: musical parts survive selection and portable map validation
+ok 64 - musical parts survive selection and portable map validation
+  ---
+  duration_ms: 2.491375
+  type: 'test'
+  ...
+# Subtest: match the originating work even for older prompts and duplicate titles
+ok 65 - match the originating work even for older prompts and duplicate titles
+  ---
+  duration_ms: 7.73575
+  type: 'test'
+  ...
+# Subtest: reject chat links, oversized replies and malformed proposals before opening a review
+ok 66 - reject chat links, oversized replies and malformed proposals before opening a review
+  ---
+  duration_ms: 4.032708
+  type: 'test'
+  ...
+# Subtest: exclude trashed works and reject changed scores and revisions
+ok 67 - exclude trashed works and reject changed scores and revisions
+  ---
+  duration_ms: 1.404708
+  type: 'test'
+  ...
+# Subtest: compare current content and additions, escape text, preserve notes on apply
+ok 68 - compare current content and additions, escape text, preserve notes on apply
+  ---
+  duration_ms: 2.447333
+  type: 'test'
+  ...
+# Subtest: flag conflicts and duplicates without replacing existing phrases, passages or links
+ok 69 - flag conflicts and duplicates without replacing existing phrases, passages or links
+  ---
+  duration_ms: 0.19175
+  type: 'test'
+  ...
+# Subtest: a dark beam between staff lines does not hide the final system
+ok 70 - a dark beam between staff lines does not hide the final system
+  ---
+  duration_ms: 26.753125
+  type: 'test'
+  ...
+# Subtest: a pickup needs two corroborating printed numbers at the left of the systems
+ok 71 - a pickup needs two corroborating printed numbers at the left of the systems
+  ---
+  duration_ms: 0.479667
+  type: 'test'
+  ...
+# Subtest: manual marks are portable, PDF-specific and cleared only if the start moves
+ok 72 - manual marks are portable, PDF-specific and cleared only if the start moves
+  ---
+  duration_ms: 1.892625
+  type: 'test'
+  ...
+# Subtest: navigation only jumps to the actual start, with manual marks taking precedence
+ok 73 - navigation only jumps to the actual start, with manual marks taking precedence
+  ---
+  duration_ms: 0.470625
+  type: 'test'
+  ...
+# Subtest: both endings keep their own cuts, share a number and survive a portable copy
+ok 74 - both endings keep their own cuts, share a number and survive a portable copy
+  ---
+  duration_ms: 0.822416
+  type: 'test'
+  ...
+# Subtest: an alternate must follow its first ending exactly once within its movement
+ok 75 - an alternate must follow its first ending exactly once within its movement
+  ---
+  duration_ms: 0.462625
+  type: 'test'
+  ...
+# Subtest: pickup, multiple movements, nested phrases and overlapping practice ranges preserve written order
+ok 76 - pickup, multiple movements, nested phrases and overlapping practice ranges preserve written order
+  ---
+  duration_ms: 2.336708
+  type: 'test'
+  ...
+# Subtest: a saved loop tempo belongs to its own block and survives a portable map copy
+ok 77 - a saved loop tempo belongs to its own block and survives a portable map copy
+  ---
+  duration_ms: 2.072459
+  type: 'test'
+  ...
+# Subtest: block rests preserve zero, explicit durations and the absence of a setting in older maps
+ok 78 - block rests preserve zero, explicit durations and the absence of a setting in older maps
+  ---
+  duration_ms: 0.354958
+  type: 'test'
+  ...
+# Subtest: editing a name or note retains the latest loop settings even if saved after opening
+ok 79 - editing a name or note retains the latest loop settings even if saved after opening
+  ---
+  duration_ms: 0.828042
+  type: 'test'
+  ...
+# Subtest: formal ranges are inclusive, ordered and constrained to their parent and movement
+ok 80 - formal ranges are inclusive, ordered and constrained to their parent and movement
+  ---
+  duration_ms: 0.309208
+  type: 'test'
+  ...
+# Subtest: deletion and edits cannot strand phrases, break links or introduce cycles
+ok 81 - deletion and edits cannot strand phrases, break links or introduce cycles
+  ---
+  duration_ms: 0.148708
+  type: 'test'
+  ...
+# Subtest: map files contain only known fields and never select a notebook, work or asset
+ok 82 - map files contain only known fields and never select a notebook, work or asset
+  ---
+  duration_ms: 0.304
+  type: 'test'
+  ...
+# Subtest: Studio appears only in opted-in active work details in each supported language
+ok 83 - Studio appears only in opted-in active work details in each supported language
+  ---
+  duration_ms: 36.257584
+  type: 'test'
+  ...
+# Subtest: legacy grouping is reversible and does not change identities
+ok 84 - legacy grouping is reversible and does not change identities
+  ---
+  duration_ms: 1.172167
+  type: 'test'
+  ...
+1..84
+# tests 84
+# suites 0
+# pass 84
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 977.579083

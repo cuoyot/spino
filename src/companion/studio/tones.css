@@ -4,3 +4,8 @@
 [data-tone="3"] { --tone:#df9051; }
 [data-tone="4"] { --tone:#ce6481; }
 [data-tone="5"] { --tone:#8995ae; }
+.st-kind[data-kind] {
+  display: inline-block; background: #c4deff; color: #123d77; padding: 5px 9px;
+  border-radius: 7px; font-size: 14px; font-weight: 750; line-height: 1.2;
+}
+.st-kind[data-kind=phrase] { background: #e8d7ff; color: #552086; }

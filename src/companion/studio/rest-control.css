@@ -1,0 +1,23 @@
+.st-rest-control {
+  display: grid; grid-template-columns: minmax(0, 1fr) max-content; align-items: center;
+  column-gap: 8px; margin: 8px 0 12px; min-width: 0;
+}
+.st-rest-control label { color: inherit; font-size: 13px; line-height: 1.25; }
+.st-rest-stepper {
+  display: flex; align-items: center; background: var(--theme-control, #203651);
+  border: 1px solid var(--theme-border, #526077); border-radius: 11px; font-size: 13px;
+}
+.st-rest-stepper > span { margin-right: 4px; }
+.pdf-viewer .st-rest-stepper button, #app-shell [data-studio] .st-rest-stepper button {
+  min-width: 44px; min-height: 44px; margin: 0; padding: 0; font-size: 20px;
+  color: inherit; border: 0; background: transparent; box-shadow: none;
+}
+.pdf-viewer .st-rest-stepper input, #app-shell .st-rest-stepper input {
+  width: 3.5ch; min-width: 0; height: 40px; padding: 0; border: 0;
+  color: inherit; background: transparent; text-align: center; font: 700 16px/1 system-ui;
+  font-variant-numeric: tabular-nums; appearance: textfield;
+}
+.st-rest-stepper input::-webkit-inner-spin-button { appearance: none; }
+.st-rest-stepper button:disabled { opacity: .4; }
+.st-rest-stepper button:not(:disabled):active { background: #68a4e52b; }
+.st-rest-control [role=alert]:not(:empty) { grid-column: 1 / -1; margin-top: 6px; }

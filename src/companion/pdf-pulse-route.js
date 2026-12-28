@@ -108,5 +108,6 @@ export function loopStudyBlock(frames, pages, block, score, selected) {
   }
   if (next !== range.end + 1 || queue.at(-1)?.point.ending === 1) return [];
   const pivot = queue.findIndex(entry => entry.point === selected);
-  return pivot > 0 ? queue.slice(pivot).concat(queue.slice(0, pivot)) : queue;
+  // Starting in the middle shortens only this pass. Rest at the printed end.
+  return pivot > 0 ? queue.slice(pivot) : queue;
 }

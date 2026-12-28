@@ -137,17 +137,23 @@ Select a section and choose **Add phrase**, or choose **New block → Phrase** i
 
 ### Practice a Studio block in a loop
 
-Select a section, phrase or passage in **Studio** and choose **Loop block**. During PDF practice you can also open the Studio menu on the score and choose **Loop block** on the block’s card.
+Select a section, phrase or passage in **Studio** and choose **Loop block**. During PDF practice, tap the block’s label or find it in **Form map**, then choose **Loop block** on its card.
 
-Set the tempo and tap **Play**. After four clicks, the guide follows the selected bars across page turns. It returns to the start of the block without a new count. Inside the block it visits each printed bar once per pass, including both endings. To return to the whole score and its tempo, open the metronome and choose **Exit loop**.
+Set the tempo and tap **Play**. The first pass starts with a four-beat count-in and no rest. The guide follows the selected bars across page turns and visits each printed bar once per pass, including both endings.
+
+After each pass, the guide returns to the start of the block. SPino waits **10 seconds** by default, then counts four beats before you play again. Tap **Rest** to skip the remaining wait and start the count-in.
+
+Adjust **Rest between repeats** in Studio, on the block’s PDF card or in the metronome. Tap **−** or **+** for five-second steps, or type a whole number from **0 to 300** seconds. Choose **0** to keep just the four-beat count-in. **Repeat bar** still repeats a single measure continuously.
 
 The first time, the loop uses the PDF tempo. After you play, **Last practice tempo** appears in the block details and becomes the starting tempo for that block. Changing the number while stopped or cancelling the count leaves the previous practice tempo in place.
+
+Opening another block’s details pauses playback. Only the active block’s card shows **Exit loop**. Choose it there or in the metronome to return to the whole score and its tempo.
 
 If the guide cannot find the whole block, check the bar numbers and the block’s location in **Studio**. Play stays unavailable for an incomplete range.
 
 ### Keep a Studio map with its work
 
-Studio saves edits to the notebook even when offline. With notebook sync enabled, the next sync sends the map to the other devices linked to that notebook. You can also use **Save a copy** to keep a separate JSON file for one piece. **Restore map** replaces only that piece’s map after you confirm.
+Studio saves edits to the notebook even when offline. With notebook sync enabled, the next sync sends the map, including each block’s rest duration and last practice tempo, to the other devices linked to that notebook. You can also use **Save a copy** to keep a separate JSON file for one piece. **Restore map** replaces only that piece’s map after you confirm.
 
 ### Use the same bar numbers in Studio and the PDF metronome
 
@@ -159,7 +165,9 @@ In the 1867 edition of *Für Elise*, the first ending of bar 8 takes two eighth-
 
 Open **View PDF with study** to see the sections and bar ranges on the score. An outline marks the selected block. A bracket in the section color marks each phrase. The label shows its number, name and bars when space allows. Numbering starts again in each section and stays the same when a phrase continues on another line or page.
 
-Tap the colored section name to select the whole section, including its phrases. Tap the phrase number or name to select only that phrase. The selected bars stay clear while the rest of the page fades slightly. Close the details to keep reading, or choose **Loop block** on the first card to practice the selection. Tap **Studio** to hide the labels and restore full contrast.
+Tap the colored section name to select the whole section, including its phrases. Tap the phrase number or name to select only that phrase. The selected bars stay clear while the rest of the page fades slightly.
+
+Only the selected block’s card opens. A blue **Section** label or a violet **Phrase** label identifies the selection. Choose **Form map** to see all blocks. To keep reading, tap **×** or tap outside the card. The selection stays in place. Tap **Studio** to hide the labels and restore full contrast.
 
 **New block**, **Edit block** and **Study notes** open in the same window. **Cancel** returns you to your place in the list or block details. **Save** shows the updated block.
 

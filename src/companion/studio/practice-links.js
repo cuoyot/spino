@@ -1,7 +1,9 @@
 import {blockEditor} from './edit.js';
+import {blockRestControl} from './rest-control.js';
 import {escapeHTML as esc} from '../views.js';
 import {readMap, emptyMap, changeBlock, blockStart, scoreRows, systemBarNumbers} from './map.js';
 import {pinnedRange} from '../pdf-pulse-route.js';
+import {TAP_SLOP} from '../score-gestures.js';
 import {entryCopy} from './copy.js';
 import {blockTones} from './tones.js';
 import {digest} from '../library.js';
@@ -102,6 +104,9 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
   const local = await load();
   if (!modal.isConnected) return;
   const t = entryCopy();
+  const kindLabel = (block, numbers) => block.kind === 'phrase' ? t.phrase + ' ' + numbers.get(block.id) : t[block.kind];
+  const blockLabel = (block, numbers) => (block.kind === 'phrase' ? kindLabel(block, numbers) + ' · ' : '') +
+    block.name + ' · ' + t.bars + ' ' + bars(block);
   let map = local.snapshot ? readMap(local.snapshot.map) : emptyMap();
   let revision = local.snapshot?.revision ?? 0;
   // A different PDF disables the overlay without discarding the saved coordinates.
@@ -126,6 +131,30 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
     if (cancelEdit) cancelEdit();
     else sheet.close();
   }
+  // The dialog receives events for both its padding and its backdrop. Wait
+  // for the click so the closing tap cannot activate a marker underneath.
+  function onBackdrop(event) {
+    if (event.target !== sheet) return false;
+    const r = sheet.getBoundingClientRect();
+    return event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom;
+  }
+  let backdropPress;
+  sheet.onpointerdown = event => {
+    backdropPress = !saving && !cancelEdit && event.isPrimary && event.button === 0 && onBackdrop(event) ? event : null;
+  };
+  sheet.onpointermove = sheet.onpointerup = event => {
+    if (backdropPress && (event.pointerId !== backdropPress.pointerId || !onBackdrop(event) ||
+        Math.hypot(event.clientX - backdropPress.clientX, event.clientY - backdropPress.clientY) > TAP_SLOP)) backdropPress = null;
+  };
+  sheet.onpointercancel = () => { backdropPress = null; };
+  sheet.onclick = event => {
+    const dismiss = backdropPress && !cancelEdit && onBackdrop(event);
+    backdropPress = null;
+    if (!dismiss) return;
+    event.preventDefault();
+    event.stopPropagation();
+    closeSheet();
+  };
   // Escape can dismiss both the sheet and the PDF in a single non-cancelable event.
   sheet.onkeydown = event => {
     if (event.key !== 'Escape' || event.defaultPrevented) return;
@@ -161,23 +190,37 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
     append(prompt,'button',ui('Cancel','Cancelar'),cancelPlacement);
     prompt.hidden = false;
   }
-  async function saveBlock(next,id,refresh = true) {
-    await local.save(next, revision);
-    revision++;
-    map = next;
-    if (refresh && previous) {
-      const frame = previous;
-      previous = null;
-      update(frame.page, frame.crop, !tools.hidden);
-    }
-    return map.blocks.find(b => b.id === id);
-  }
-  // Keep the map revision and block identity current even during rapid tempo changes.
+  // Apply every change to the latest revision. A tempo or rest can finish
+  // saving while a card is open, including while its form is being edited.
   let pending = Promise.resolve();
-  function startLoop(b) {
-    if (saving) return;
+  function saveBlock(change, id, refresh = true) {
+    const save = pending.then(async () => {
+      const next = change(map);
+      await local.save(next, revision);
+      revision++;
+      map = next;
+      if (refresh && previous) {
+        const frame = previous;
+        previous = null;
+        update(frame.page, frame.crop, !tools.hidden);
+      }
+      return map.blocks.find(b => b.id === id);
+    });
+    pending = save.catch(() => {});
+    return save;
+  }
+  function saveSettings(id, fields) {
+    return saveBlock(current => ({
+      ...current, blocks: current.blocks.map(b => b.id === id ? {...b, ...fields} : b)
+    }), id, false);
+  }
+  async function startLoop(id) {
+    await pending;
+    if (!modal.isConnected || saving || cancelEdit) return;
+    const b = map.blocks.find(block => block.id === id);
+    if (!b) return;
     if (!mapped && !pinned(b) && (map.score || b.pdfStart)) {
-      show([b], null, t.loopUnavailable);
+      show(b, null, t.loopUnavailable);
       return;
     }
     sheet.close();
@@ -186,16 +229,26 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
     pulses.loopBlock({
       block: {...b, pdfStart: pinned(b) ? b.pdfStart : undefined},
       score: mapped ? map.score : undefined,
-      t, range: bars(b),
-      saveTempo(lastTempo) {
-        const save = pending.then(async () => {
-          const blocks = map.blocks.map(block => block.id === b.id ? {...block,lastTempo} : block);
-          await saveBlock({...map,blocks},b.id,false);
-        });
-        pending = save.catch(() => {});
-        return save;
-      },
+      t, range: bars(b), kind: kindLabel(b, phraseNumbers(map.blocks)),
+      onPlay: () => focusBlock(b.id),
+      saveTempo: lastTempo => saveSettings(b.id, {lastTempo}),
+      saveRest: restSeconds => saveSettings(b.id, {restSeconds}),
     });
+  }
+  function loopButton(actions, block) {
+    const button = append(actions, 'button', '', () => {
+      if (saving) return;
+      if (pulses.loopBlockId !== block.id) return startLoop(block.id);
+      pulses.exitBlock();
+      updateButton();
+    });
+    button.dataset.loopBlock = block.id;
+    function updateButton() {
+      const active = pulses.loopBlockId === block.id;
+      button.setAttribute('aria-pressed', String(active));
+      button.textContent = active ? t.exitLoop : t.loopBlock;
+    }
+    updateButton();
   }
   async function setStart(b,pdfStart) {
     if (saving) return;
@@ -203,26 +256,30 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
     saving = true;
     try {
       enabled = true;
-      const saved = await saveBlock(changeBlock(map,{...b,pdfStart}),b.id);
-      if (sheet.open) show([saved]);
+      const saved = await saveBlock(current => changeBlock(current, {
+        ...current.blocks.find(block => block.id === b.id), pdfStart
+      }), b.id);
+      if (sheet.open) show(saved);
     } catch (error) {
-      show([b], null, Object.hasOwn(t,error.message) ? t[error.message] : t.failed);
+      show(b, null, Object.hasOwn(t,error.message) ? t[error.message] : t.failed);
     } finally { saving = false; }
   }
   function finishEdit() {
     cancelEdit = null;
     sheet.classList.remove('pdf-study-editor');
-    sheet.setAttribute('aria-label', t.title);
   }
   function edit(original, focusNote = false) {
     if (saving || cancelEdit) return;
-    pulses.exitBlock();
+    // Saving a rest replaces this block in the map without rebuilding the card.
+    if (original) original = map.blocks.find(b => b.id === original.id);
     // Keep the original controls and scroll position for Cancel, Escape and device Back.
     const contents = [...sheet.children], focus = document.activeElement;
+    const label = sheet.getAttribute('aria-label');
     const {scrollTop} = sheet, {dock} = sheet.dataset;
     cancelEdit = () => {
       if (saving) return;
       finishEdit();
+      sheet.setAttribute('aria-label', label);
       if (dock) sheet.dataset.dock = dock;
       sheet.replaceChildren(...contents);
       sheet.scrollTop = scrollTop;
@@ -255,10 +312,12 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
           }
         };
       },
-      commit: (change, id) => saveBlock(change(map),id),
+      commit: saveBlock,
       onSaved(saved) {
+        if (pulses.loopBlockId === saved.id &&
+            ['name','movement','start','end'].some(key => original[key] !== saved[key])) pulses.exitBlock();
         finishEdit();
-        return show([saved]);
+        return show(saved);
       }
     });
     sheet.scrollTop = 0;
@@ -280,54 +339,62 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
     const areas = focusAreas(map.score, block, previous.page, previous.crop);
     if (areas.length) layer.prepend(scoreFade(areas));
   }
-  async function show(blocks, marker, error) {
-    const all = blocks === map.blocks;
+  // Only the map lists multiple blocks. A split marker opens the specific
+  // section or phrase that was tapped, even if several blocks share a bar.
+  async function show(block, marker, error) {
     pulses.pause();
     pulses.dismiss();
     await pending;
     if (!modal.isConnected) return;
-    blocks = all ? map.blocks : blocks.map(b => map.blocks.find(current => current.id === b.id));
-    if (initialId && !marker && blocks.length === 1 && blocks !== map.blocks) {
-      const point = blockStart(map,blocks[0],hash);
+    if (block) block = map.blocks.find(current => current.id === block.id);
+    if (initialId && !marker && block) {
+      const point = blockStart(map,block,hash);
       sheet.dataset.dock = !point || point.y < .5 ? 'bottom' : 'top';
       if (point) goToStart(point);
     } else if (marker) {
       const rect = marker.getBoundingClientRect();
       sheet.dataset.dock = rect.top + rect.height / 2 < modal.clientHeight / 2 ? 'bottom' : 'top';
-    } else if (blocks === map.blocks) delete sheet.dataset.dock;
-    if (!all && !error) {
-      if (focusedId !== blocks[0].id) pulses.exitBlock();
-      focusBlock(blocks[0].id);
-    }
+    } else if (!block) delete sheet.dataset.dock;
+    if (block && !error) focusBlock(block.id);
+    const numbers = phraseNumbers(map.blocks);
     sheet.replaceChildren();
+    sheet.setAttribute('aria-label', block ? blockLabel(block, numbers) : t.title);
     const header = append(sheet, 'header', '');
-    append(header, 'strong', t.title);
-    if (blocks !== map.blocks) append(header, 'button', t.map, () => show(map.blocks));
-    const close = append(header, 'button', '×', () => sheet.close());
-    close.setAttribute('aria-label', ui('Close','Cerrar'));
-    if (blocks === map.blocks) {
-      append(sheet, 'button', '+ ' + t.new, () => edit(null)).className = 'pdf-study-add';
-      if (!initialId && !hasLinks() && blocks.length) append(sheet, 'p', map.score ? t.unavailable : t.unmapped);
+    const heading = append(header, 'strong', block ? kindLabel(block, numbers) : t.title);
+    if (block) {
+      heading.className = 'st-kind';
+      heading.dataset.kind = block.kind;
     }
-    for (const b of blocks) {
+    if (block) append(header, 'button', t.map, () => show());
+    const close = append(header, 'button', '×', closeSheet);
+    close.setAttribute('aria-label', ui('Close','Cerrar'));
+    if (!block) {
+      append(sheet, 'button', '+ ' + t.new, () => edit(null)).className = 'pdf-study-add';
+      if (!initialId && !hasLinks() && map.blocks.length) append(sheet, 'p', map.score ? t.unavailable : t.unmapped);
+    }
+    for (const b of block ? [block] : map.blocks) {
       const item = append(sheet, 'article', '');
-      append(item, 'small', t[b.kind] + ' · ' + t.movement + ' ' + b.movement + ' · ' + t.bars + ' ' + bars(b));
+      append(item, 'small', (block ? '' : t[b.kind] + ' · ') + t.movement + ' ' + b.movement + ' · ' + t.bars + ' ' + bars(b));
       append(item, 'h3', b.name);
       if (b.lastTempo) append(item,'strong',t.lastTempo + ' · ' + b.lastTempo + ' BPM').className = 'pdf-study-tempo';
+      item.append(blockRestControl(b, t, async restSeconds => {
+        await saveSettings(b.id, {restSeconds});
+        if (pulses.loopBlockId === b.id) pulses.setRestSeconds(b.id, restSeconds);
+      }));
       if (b.cue) append(item, 'strong', b.cue);
       if (b.note) append(item, 'p', b.note);
       const actions = append(item, 'div', '');
       if (initialId) {
         const point = blockStart(map,b,hash);
-        if (blocks === map.blocks && point) append(actions,'button',t.page + ' ' + point.page,()=>show([b]));
+        if (!block && point) append(actions,'button',t.page + ' ' + point.page,()=>show(b));
         append(actions,'button',t.markStart,()=>mark(b));
         if (pinned(b)) append(actions,'button',t.clearStart,()=>setStart(b,undefined));
       }
-      append(actions,'button',t.loopBlock,()=>startLoop(b)).dataset.loopBlock = b.id;
+      loopButton(actions, b);
       append(actions, 'button', t.note, () => edit(b, true));
       append(actions, 'button', t.edit, () => edit(b));
       const linked = b.link && map.blocks.find(x => x.id === b.link);
-      if (linked) append(item, 'button', t[b.relation] + ' → ' + linked.name, () => show([linked]));
+      if (linked) append(item, 'button', t[b.relation] + ' → ' + linked.name, () => show(linked));
     }
     if (error) append(sheet,'p',error).setAttribute('role','alert');
     if (!sheet.open) sheet.showModal();
@@ -341,17 +408,13 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
     layer.hidden = !enabled;
   }
   const toggle = append(tools, 'button', t.title, () => {
-    if (!hasLinks()) return show(map.blocks);
+    if (!hasLinks()) return show();
     setEnabled(!enabled);
   });
 
-  const index = append(tools, 'button', '☰', () => show(map.blocks));
+  const index = append(tools, 'button', '☰', () => show());
   index.setAttribute('aria-label', t.map);
   layer.hidden = true;
-  function markTarget(button,block,blocks) {
-    button.dataset.blocks = blocks.map(b => b.id).join(' ');
-    button.dataset[block.kind] = block.id;
-  }
   function update(page, crop, visible) {
     tools.hidden = !visible || !!placing;
     if (hasLinks()) toggle.setAttribute('aria-pressed',String(enabled));
@@ -363,21 +426,25 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
     const tones = blockTones(map.blocks);
     const numbers = phraseNumbers(map.blocks);
     const shortPhrase = b => t.phrase[0] + numbers.get(b.id);
-    const phraseLabel = b => t.phrase + ' ' + numbers.get(b.id) + ' · ' + b.name;
+    function target(parent, block, blocks, text = '') {
+      const button = append(parent, 'button', text, () => show(block, button));
+      button.dataset.blocks = blocks.map(b => b.id).join(' ');
+      button.dataset[block.kind] = block.id;
+      button.title = blockLabel(block, numbers);
+      button.setAttribute('aria-label', button.title);
+      return button;
+    }
     const ranges = mapped ? practiceRanges(map, page, crop) : [];
     const visibleBlocks = new Set(ranges.flatMap(range => [rangeLabel(range), ...range.blocks.filter(b=>b.kind==='phrase')]));
     for (const block of map.blocks.filter(pinned)) {
       const {x,y,page:p} = block.pdfStart;
       if (p !== page || (crop && (x<crop.x || x>crop.x+crop.w || y<crop.y || y>crop.y+crop.h))) continue;
       const phrase = block.kind === 'phrase';
-      const pin = append(layer,'button',phrase ? shortPhrase(block) : String(block.start),()=>show([block],pin));
+      const pin = target(layer, block, [block], phrase ? shortPhrase(block) : String(block.start));
       pin.className = 'pdf-study-pin';
       pin.dataset.tone = tones.get(block.id);
-      markTarget(pin,block,[block]);
       pin.style.left = x*100+'%';
       pin.style.top = y*100+'%';
-      pin.setAttribute('aria-label',(phrase ? phraseLabel(block) : block.name) + ' · ' + t.bars + ' ' + bars(block));
-      pin.title = pin.getAttribute('aria-label');
       // Keep the tap point fixed. Only add a caption if no rail already names this block.
       if (!visibleBlocks.has(block)) {
         const caption = append(pin, 'span', phrase ? block.name + ' · ' + bars(block) : block.name);
@@ -391,21 +458,9 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
       const phrase = range.blocks.find(b => b.kind === 'phrase');
       const rail = append(layer, 'div', '');
       rail.dataset.tone = tones.get(section.id);
-      function target(block) {
-        const blocks = [block, ...range.blocks.filter(b => b !== block)];
-        const button = append(rail, 'button', '', () => show(blocks, button));
-        markTarget(button,block,range.blocks);
-        const names = blocks.map(b => b === phrase ? phraseLabel(b) : b.name);
-        const label = phrase && block === section
-          ? section.name + ' · ' + t.bars + ' ' + bars(section)
-          : t.bars + ' ' + bars(range) + ' · ' + names.join(', ');
-        button.setAttribute('aria-label', label);
-        button.title = label;
-        return button;
-      }
-      const parent = target(section);
+      const parent = target(rail, section, range.blocks);
       append(parent, 'span', section.name).className = 'pdf-study-name';
-      const marker = phrase ? target(phrase) : parent;
+      const marker = phrase ? target(rail, phrase, range.blocks) : parent;
       if (phrase) {
         rail.className = 'pdf-study-phrase';
         const short = section.name.startsWith(t.section + ' ') ? section.name.slice(t.section.length + 1) : section.name;
@@ -422,8 +477,8 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
     focusBlock(focusedId);
   }
   if (initial) {
-    if (loopStudy) startLoop(initial);
-    else show([initial]);
+    if (loopStudy) startLoop(initial.id);
+    else show(initial);
   }
   return {
     update, cancelPlacement,

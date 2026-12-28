@@ -1,6 +1,7 @@
 import { suggestedBlocks } from '../christmas-studies.js';
 import {entryCopy} from './copy.js';
-import {groupRuns, emptyMap, maxCopyBytes, parseCopy, readMap, removeBlock} from './map.js';
+import {groupRuns, emptyMap, maxCopyBytes, parseCopy, readMap, changeBlock, removeBlock} from './map.js';
+import {blockRestControl} from './rest-control.js';
 import {blockEditor} from './edit.js';
 import {studyScore} from './score.js';
 import {locateBars} from './systems.js';
@@ -43,6 +44,7 @@ export async function mount(root, options) {
   let locating = false, locationMessage = '';
   const expanded = new Set();
   const past = [], future = [], folded = new Set();
+  let pendingRest = Promise.resolve();
   const find = id => map.blocks.find(b => b.id === id);
   const current = () => find(selected) || map.blocks[0];
   const movement = b => b.movement !== 1 || map.blocks.some(other => other.movement !== 1) ? `${t.movement} ${b.movement} · ` : '';
@@ -50,7 +52,7 @@ export async function mount(root, options) {
   const secondary = (key,text, disabled) => btn(key, text, 'quiet',disabled ? 'disabled' : '');
 
   function details(b) {
-    return `<div class="st-caption">${movement(b)}${t[b.kind]} · ${t.bars} ${bars(b)}</div>
+    return `<div class="st-caption"><span class="st-kind" data-kind="${b.kind}">${t[b.kind]}</span> · ${movement(b)}${t.bars} ${bars(b)}</div>
       <h3>${esc(b.name)}</h3>
       ${b.lastTempo ? `<div class="st-tempo">${t.lastTempo} <b>${b.lastTempo} BPM</b></div>` : ''}
       ${options.openStudy ? `<div class="st-score-actions" role="group" aria-label="${reference(b)}">
@@ -155,11 +157,20 @@ export async function mount(root, options) {
         draw(`[data-first="${key}"] summary`);
       };
     }
+    for (const actions of root.querySelectorAll('.st-score-actions')) {
+      const {id} = actions.querySelector('[data-study=loop]').dataset;
+      actions.before(blockRestControl(find(id), t, restSeconds => {
+        const save = pendingRest.then(() => commit(
+          () => changeBlock(map, {...find(id), restSeconds}), selected, 'rest'));
+        pendingRest = save.catch(() => {});
+        return save;
+      }));
+    }
     score.paint(root,map);
     if (focus) root.querySelector(focus)?.focus({preventScroll:true});
   }
   async function commit(change, nextId, direction = 'edit') {
-    if (saving) return;
+    if (saving) throw new Error(t.failed);
     saving = true;
     try {
       const next = change();
@@ -167,11 +178,17 @@ export async function mount(root, options) {
       revision++;
       if (direction === 'undo') past.pop();
       if (direction === 'redo') future.pop();
-      if (direction === 'edit') future.length = 0;
+      if (direction === 'edit' || direction === 'rest') future.length = 0;
       const stack = direction === 'undo' ? future : past;
       stack.push({map,selected});
       if (stack.length > 40) stack.shift();
       map = next;
+      // Keep the focused stepper and the comparison layout intact between taps.
+      if (direction === 'rest') {
+        root.querySelector('[data-study=undo]').disabled = false;
+        root.querySelector('[data-study=redo]').disabled = true;
+        return;
+      }
       selected = nextId;
       comparing = false;
       folded.delete(current()?.parent);
@@ -202,7 +219,9 @@ export async function mount(root, options) {
   }
   root.onclick = async event => {
     const control = event.target.closest('[data-study]');
-    if (!control || saving) return;
+    if (!control) return;
+    await pendingRest;
+    if (saving || !control.isConnected) return;
     const {study,id} = control.dataset;
     const b = current();
     try {

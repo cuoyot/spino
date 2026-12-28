@@ -1,3 +1,5 @@
+2026-12-28 · SCORE-01 / PRACTICE-05 · Miguel requested one card for the tapped block, an unambiguous active loop and [a rest setting for each block](captures/session/2026-12-28-block-rest-01/README.md). The browser version uses blue for Section and violet for Phrase. Only the active card offers Exit loop. The default rest is 10 seconds, followed by a four-beat count-in. Native review remains open.
+
 2026-12-28 · SCORE-01 / PRACTICE-05 · Miguel requested that the rest of the score fade when a block is selected. [Separate section and phrase targets](captures/session/2026-12-28-block-focus-01/README.md) keep all bars in the selected section clear or isolate one phrase. Contrast and native touch acceptance remain open.
 
 2026-12-28 · SCORE-01 / PRACTICE-05 · Miguel requested [distinct phrases on the score and one Studio window](captures/session/2026-12-28-phrase-labels-01/README.md). The browser version uses a bracket and a number within each section. The form replaces the contents of the same window. Visual and native acceptance remain open.

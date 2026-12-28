@@ -32,7 +32,7 @@ function fixture(source) {
   return { data, generation: 'phrase-review', snapshot };
 }
 
-test('PDF phrases keep their numbers and focus across systems and share one Studio dialog with the editor', { timeout: 60000 }, async t => {
+test('PDF markers open just the chosen section or phrase and share one dialog with the map and editor', { timeout: 60000 }, async t => {
   const { send, evaluate, url, errors } = await openBrowser(t, { companion: true });
   const source = await rhythmPDF(true);
   const seed = fixture(source);
@@ -102,6 +102,7 @@ test('PDF phrases keep their numbers and focus across systems and share one Stud
   await click('[data-study=pdf][data-id=c]');
   const sheet = '.pdf-study-sheet[open]';
   const editor = sheet + '.pdf-study-editor';
+  const cardRest = query(sheet + ' article [data-rest-seconds]');
   await wait(sheet + ' article');
   await send('Emulation.setDeviceMetricsOverride', { width: 454, height: 837, deviceScaleFactor: 1, mobile: true });
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
@@ -133,6 +134,7 @@ test('PDF phrases keep their numbers and focus across systems and share one Stud
   await wait(sheet + ' .pdf-study-add');
   await evaluate('reviewSheet.scrollTop = 32');
   const mapView = await details();
+  assert.deepEqual(mapView.titles, snapshot.map.blocks.map(block => block.name));
   assert.ok(mapView.top > 0);
   await click(sheet + ' .pdf-study-add');
   await checkSheet(true);
@@ -158,16 +160,30 @@ test('PDF phrases keep their numbers and focus across systems and share one Stud
   ];
   const name = id => snapshot.map.blocks.find(b => b.id === id).name;
   const numbers = { question: 1, answer: 2, development: 3, bridge: 4, cadence: 5 };
+  const fullRange = { c: '1–12', question: '1', answer: '2', development: '3–6', bridge: '8–9', cadence: '11–12', d: '13–16' };
+  const label = id => (numbers[id] ? 'Frase ' + numbers[id] + ' · ' : '') + name(id) + ' · Compases ' + fullRange[id];
   const fade = '.pdf-study-links svg.pdf-study-fade';
-  async function tapBlock(id, selector = marker + '[data-blocks~=' + id + ']') {
-    const point = await evaluate(`(() => {
-      const r = ${query(selector)}.getBoundingClientRect();
-      return { x: r.x + r.width / 2, y: r.y + r.height / 2, id: 1 };
-    })()`);
+  const center = selector => evaluate(`(() => {
+    const r = ${query(selector)}.getBoundingClientRect();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2, id: 1 };
+  })()`);
+  async function touch(point, dragTo) {
     await send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[point] });
+    if (dragTo) await send('Input.dispatchTouchEvent', { type:'touchMove', touchPoints:[dragTo] });
     await send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] });
+  }
+  async function tapBlock(id, selector = marker + '[data-blocks~=' + id + ']') {
+    await touch(await center(selector));
     await checkSheet();
-    assert.equal((await details()).titles[0], name(id));
+    const card = await details();
+    assert.deepEqual(card.titles, [name(id)]);
+    assert.equal(card.label, label(id));
+    assert.equal(await evaluate("reviewSheet.querySelector('header strong').textContent"),
+      numbers[id] ? 'Frase ' + numbers[id] : 'Sección');
+    assert.equal(await evaluate("reviewSheet.querySelector('article small').textContent"),
+      'Movimiento 1 · Compases ' + fullRange[id]);
+    assert.deepEqual(await evaluate(`[...reviewSheet.querySelectorAll('[data-loop-block]')].map(button =>
+      [button.dataset.loopBlock, button.getAttribute('aria-pressed'), button.textContent])`), [[id,'false','Repetir bloque']]);
   }
   async function checkFocus(id, count) {
     await wait(marker);
@@ -216,6 +232,7 @@ test('PDF phrases keep their numbers and focus across systems and share one Stud
         return {
           id: button.dataset.phrase || null, blocks: button.dataset.blocks.split(' ').sort(),
           parent: section?.dataset.section, section: section?.querySelector('.pdf-study-name')?.textContent,
+          sectionLabel: section?.getAttribute('aria-label'), visibleRange: button.querySelector('.pdf-study-bars').textContent,
           phrase: button.querySelector('.pdf-study-phrase-name')?.textContent || null,
           code: code?.textContent || null, label: button.getAttribute('aria-label'),
           fits: fits(button) && section && fits(section) && (!code || code.getBoundingClientRect().width > 0),
@@ -229,11 +246,10 @@ test('PDF phrases keep their numbers and focus across systems and share one Stud
         assert.equal(item.section, name(parent));
         assert.equal(item.phrase, id && name(id));
         assert.equal(item.code, id && 'F' + numbers[id]);
-        if (id) assert.ok(item.label.includes('Frase ' + numbers[id]), item.label);
+        assert.equal(item.visibleRange, bars);
+        assert.equal(item.sectionLabel, label(parent));
+        assert.equal(item.label, label(id || parent));
         assert.deepEqual(item.blocks, (id ? [parent, id] : [parent]).sort());
-        for (const part of [item.section, item.phrase, 'Compases', bars].filter(Boolean)) {
-          assert.ok(item.label.includes(part), item.label + ' must include ' + part);
-        }
         assert.ok(item.fits, size + ' ' + item.label);
       }
       await capture('page-' + (page + 1) + '-' + size);
@@ -248,24 +264,29 @@ test('PDF phrases keep their numbers and focus across systems and share one Stud
         await capture('with-beats-' + size);
       }
       await tapBlock('answer');
-      const articles = await evaluate(`[...document.querySelectorAll('${sheet} article')].map(a =>
-        [a.querySelector('h3').textContent, a.querySelector('[data-loop-block]').dataset.loopBlock])`);
-      assert.deepEqual(articles, [['Respuesta','answer'], ['Sección C','c']]);
       await capture('phrase-' + size);
       await evaluate('reviewSheet.scrollTop = 40');
       const before = await details();
       await editAnswer('Editar bloque');
       await capture('editor-' + size);
       await evaluate(query(editor + ' [name=name]') + ".value = 'Draft'");
+      if (width === 390) {
+        await touch({ x: 4, y: 4, id: 1 });
+        await checkSheet(true);
+        assert.equal(await evaluate(query(editor + ' [name=name]') + '.value'), 'Draft');
+      }
       await click(editor + ' footer button[type=button]');
       await checkSheet();
       assert.deepEqual(await details(), before);
       if (width === 844 || width === 1024) {
+        if (width === 1024) {
+          // A note submitted while the rest is saving must retain the new duration.
+          await evaluate(`{ const rest = ${cardRest}; rest.value = '12'; rest.dispatchEvent(new Event('change')); }`);
+        }
         await editAnswer('Notas de estudio');
         assert.equal(await evaluate('document.activeElement.name'), 'note');
         await evaluate(query(editor + ' [name=note]') + ".value = 'Tocar más suave'");
         if (width === 844) {
-          assert.ok(before.top > 0);
           await escape();
           await checkSheet();
           assert.deepEqual(await details(), before);
@@ -275,14 +296,27 @@ test('PDF phrases keep their numbers and focus across systems and share one Stud
           await checkSheet();
           assert.equal(await evaluate(query(sheet + ' article h3') + '.textContent'), 'Respuesta');
           assert.equal(await evaluate(query(sheet + ' article p') + '.textContent'), 'Tocar más suave');
+          assert.equal(await evaluate(cardRest + '.valueAsNumber'), 12);
         }
       }
-      await click(sheet + ' header button:last-child');
+      if (width === 390) {
+        const bounds = await evaluate('reviewSheet.getBoundingClientRect().toJSON()');
+        const behind = await center(marker + '[data-phrase=question]');
+        assert.ok(behind.y < bounds.top);
+        await touch({ x: bounds.left + 8, y: bounds.top + bounds.height / 2, id: 1 });
+        await checkSheet();
+        await touch(behind, { ...behind, x: behind.x + 45 });
+        await checkSheet();
+        // The tap over another phrase must only dismiss the card.
+        await touch(behind);
+        await wait('.pdf-study-sheet:not([open])');
+      } else await click(sheet + ' header button:last-child');
       await checkFocus('answer', 1);
       await capture('focus-' + size);
       // Touch the other half of the same label to return to the whole section.
       await tapBlock('c', rail + '.pdf-study-phrase:has([data-phrase=answer]) > button[data-section=c]');
-      assert.equal(await evaluate(query(sheet + ' [data-loop-block]') + '.dataset.loopBlock'), 'c');
+      assert.equal(await evaluate(cardRest + '.valueAsNumber'), 10);
+      await capture('section-' + size);
       await click(sheet + ' header button:last-child');
       await checkFocus('c', expected.length);
     }
@@ -301,7 +335,14 @@ test('PDF phrases keep their numbers and focus across systems and share one Stud
   await capture('focus-section-1024x768');
   await click('[data-pdf=prev]');
   await wait(marker + '[data-phrase=answer]');
+  await wait('.pdf-paper[aria-busy=false]');
   assert.equal(await evaluate(`document.querySelectorAll('${fade}').length`), 0);
   await capture('off-page-1024x768');
+  await tapBlock('answer');
+  await click(sheet + ' [data-loop-block=answer]');
+  await wait('.pulse-panel [data-rest-seconds]');
+  assert.equal(await evaluate(query('.pulse-panel [data-rest-seconds]') + '.valueAsNumber'), 12);
+  await wait('.pdf-pulses rect.is-current[data-bar="2"]');
+  assert.deepEqual(await evaluate(`[...new Set([...document.querySelectorAll('.pdf-pulses rect')].map(r => r.dataset.bar))]`), ['2']);
   assert.deepEqual(errors, []);
 });

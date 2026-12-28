@@ -1,6 +1,8 @@
+2026-12-28 · SCORE-01 / PRACTICE-05 · The [responsive browser review](captures/session/2026-12-28-block-rest-01/README.md) covers a single card for the tapped block and dismissal by tapping outside. The first count starts immediately. After each pass, tapping Rest skips to the next four-beat count. Studio, the PDF card and the metronome share the block’s 0–300 second setting. Zero skips the wait. Repeat bar stays continuous. Native touch and audio timing remain open.
+
 2026-12-28 · SCORE-01 / PRACTICE-05 · The [selection review](captures/session/2026-12-28-block-focus-01/README.md) covers a section with five phrases, a phrase on two systems, a page turn, a page outside the selection and hiding Studio. The selection survives closing the details.
 
-2026-12-28 · SCORE-01 / PRACTICE-05 · The [PDF study review](captures/session/2026-12-28-phrase-labels-01/README.md) covers adjacent phrases, a line break and a page turn. The tapped phrase opens above its section. Cancel and Escape restore the previous view and scroll position. Saving shows the updated block.
+2026-12-28 · SCORE-01 / PRACTICE-05 · The [PDF study review](captures/session/2026-12-28-phrase-labels-01/README.md) covers adjacent phrases, a line break and a page turn. In this earlier layout the tapped phrase opened above its section. Cancel and Escape restore the previous view and scroll position. Saving shows the updated block.
 
 2026-12-28 · SCORE-01 / PRACTICE-05 · [New block → Phrase](captures/session/2026-12-28-phrase-defaults-01/README.md) now uses the selected section. The browser check saved bars 59–67 under section B, whose limits were 59–81.
 
