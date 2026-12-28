@@ -122,14 +122,18 @@ test('the sustain pedal gives a count-in and the guide meets the first note on t
     const next=()=>new Promise(requestAnimationFrame);
     while(!guide.getAnimations().length && performance.now()-start<2000)await next();
     const motion=guide.getAnimations()[0];
-    const downbeat=motion.startTime+500;
-    while(document.timeline.currentTime<downbeat-850)await next();
+    // The animation start can move as the audio output latency settles.
+    // Sample the actual transition from the last count to the first playing beat.
+    const counter=document.querySelector('.rp-beat');
+    while(counter.textContent!=='4' && performance.now()-start<5000)await next();
+    const lastCount=counter.textContent;
     const left=x();
-    while(document.timeline.currentTime<downbeat-250)await next();
+    while(motion.currentTime<250 && performance.now()-start<5500)await next();
     const middle=x();
-    while(document.timeline.currentTime<downbeat)await next();
-    return {duration:downbeat-start,first,left,middle,downbeat:x()};
+    while(counter.textContent==='4' && performance.now()-start<5500)await next();
+    return {duration:performance.now()-start,first,left,middle,downbeat:x(),lastCount,beat:counter.textContent};
   })()`);
+  assert.deepEqual([count.lastCount,count.beat],['4','1']);
   assert.ok(count.duration>3900 && count.duration<5500);
   assert.ok(count.left<count.middle && count.middle<count.first);
   assert.ok(Math.abs(count.downbeat-count.first)<6);
