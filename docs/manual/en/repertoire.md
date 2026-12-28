@@ -159,6 +159,8 @@ In the 1867 edition of *Für Elise*, the first ending of bar 8 takes two eighth-
 
 Open **View PDF with study** to see the sections and bar ranges on the score. An outline marks the selected block. A bracket in the section color marks each phrase. The label shows its number, name and bars when space allows. Numbering starts again in each section and stays the same when a phrase continues on another line or page.
 
-Tap a phrase label to see its full name and choose **Loop block**. The parent section and any overlapping passages appear below the phrase. **New block**, **Edit block** and **Study notes** open in the same window. **Cancel** returns you to your place in the list or block details. **Save** shows the updated block.
+Tap the colored section name to select the whole section, including its phrases. Tap the phrase number or name to select only that phrase. The selected bars stay clear while the rest of the page fades slightly. Close the details to keep reading, or choose **Loop block** on the first card to practice the selection. Tap **Studio** to hide the labels and restore full contrast.
+
+**New block**, **Edit block** and **Study notes** open in the same window. **Cancel** returns you to your place in the list or block details. **Save** shows the updated block.
 
 For an existing study, choose **Locate bars** to refresh the saved map. **Undo** restores the previous map. If a page cannot be read, the previous map stays in place. Automatic location in Studio supports up to 16 pages. Use **View PDF with study → Mark start** to place a block yourself. A manual start moves that block’s link. **Adjust bar** in the metronome changes the meter or beat positions within a bar. Both kinds of edits stay with their respective tools.

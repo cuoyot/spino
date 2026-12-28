@@ -1,6 +1,7 @@
 import {blockEditor} from './edit.js';
 import {escapeHTML as esc} from '../views.js';
-import {readMap, emptyMap, changeBlock, blockStart, systemBarNumbers} from './map.js';
+import {readMap, emptyMap, changeBlock, blockStart, scoreRows, systemBarNumbers} from './map.js';
+import {pinnedRange} from '../pdf-pulse-route.js';
 import {entryCopy} from './copy.js';
 import {blockTones} from './tones.js';
 import {digest} from '../library.js';
@@ -32,6 +33,47 @@ export function practiceRanges(map, page, crop) {
     }
   }
   return ranges;
+}
+
+// Use the same printed bar boundaries as the loop, independent of how many
+// phrase labels or overlapping passages split a system into separate links.
+export function focusAreas(score, block, page, crop) {
+  const pin = block.pdfStart?.sha256 === score.sha256 && block.pdfStart;
+  const range = pin ? pinnedRange(block, score.systems, block.movement) : block;
+  if (!range) return [];
+  const areas = [];
+  for (const row of scoreRows(score, range)) {
+    if (row.page !== page) continue;
+    let left = row.cuts[0];
+    const right = row.cuts.at(-1), {top, bottom} = row;
+    // Both endings can share the same bar number. A pin on the second
+    // excludes the first, even if they are printed on different pages.
+    if (range.second && row.start === range.start) {
+      if (page !== pin.page || pin.y < top || pin.y > bottom || pin.x < left || pin.x >= right) continue;
+      left = row.cuts.findLast(cut => cut <= pin.x);
+    }
+    if (crop && (right <= crop.x || left >= crop.x + crop.w ||
+        bottom <= crop.y || top >= crop.y + crop.h)) continue;
+    areas.push({left, right, top, bottom});
+  }
+  return areas;
+}
+
+// A single translucent layer leaves the PDF, annotations and touch targets intact.
+// The mask combines overlapping margins of consecutive systems without seams.
+function scoreFade(areas) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.classList.add('pdf-study-fade');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('viewBox', '0 0 1 1');
+  svg.setAttribute('preserveAspectRatio', 'none');
+  const id = 'study-' + crypto.randomUUID();
+  const holes = areas.map(({left,right,top,bottom}) =>
+    `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" fill="black"/>`).join('');
+  svg.innerHTML = `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="1" height="1">
+    <rect width="1" height="1" fill="white"/>${holes}</mask>
+    <rect width="1" height="1" fill="white" mask="url(#${id})"/>`;
+  return svg;
 }
 
 const bars = b => b.start === b.end ? String(b.start) : b.start + '–' + b.end;
@@ -103,6 +145,7 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
   function cancelPlacement() {
     if (!placing) return;
     placing = null;
+    layer.classList.remove('is-placing');
     tools.hidden = false;
     prompt.hidden = true;
   }
@@ -111,6 +154,7 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
     pulses.exitBlock();
     sheet.close();
     placing = b;
+    layer.classList.add('is-placing');
     tools.hidden = true;
     prompt.replaceChildren();
     append(prompt,'strong',t.tapStart + ' · ' + b.name + ' (' + b.start + ')');
@@ -137,6 +181,7 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
       return;
     }
     sheet.close();
+    if (hasLinks()) setEnabled(true);
     focusBlock(b.id);
     pulses.loopBlock({
       block: {...b, pdfStart: pinned(b) ? b.pdfStart : undefined},
@@ -221,9 +266,19 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
   }
   function focusBlock(id) {
     focusedId = id;
+    const block = map.blocks.find(b => b.id === id);
     for (const button of layer.querySelectorAll('button[data-blocks]')) {
-      button.classList.toggle('pdf-study-current', button.dataset.blocks.split(' ').includes(focusedId));
+      // Passages may share the same strip as a named section and phrase.
+      const selected = !!block && (button.dataset[block.kind] === id ||
+        (block.kind === 'passage' && !button.dataset.phrase && button.dataset.blocks.split(' ').includes(id)));
+      button.classList.toggle('pdf-study-current', selected);
+      if (selected) button.setAttribute('aria-current','true');
+      else button.removeAttribute('aria-current');
     }
+    layer.querySelector('.pdf-study-fade')?.remove();
+    if (!block || !mapped || !previous) return;
+    const areas = focusAreas(map.score, block, previous.page, previous.crop);
+    if (areas.length) layer.prepend(scoreFade(areas));
   }
   async function show(blocks, marker, error) {
     const all = blocks === map.blocks;
@@ -240,7 +295,10 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
       const rect = marker.getBoundingClientRect();
       sheet.dataset.dock = rect.top + rect.height / 2 < modal.clientHeight / 2 ? 'bottom' : 'top';
     } else if (blocks === map.blocks) delete sheet.dataset.dock;
-    if (!all && ((initialId && blocks.length === 1) || marker?.dataset.phrase)) focusBlock(blocks[0].id);
+    if (!all && !error) {
+      if (focusedId !== blocks[0].id) pulses.exitBlock();
+      focusBlock(blocks[0].id);
+    }
     sheet.replaceChildren();
     const header = append(sheet, 'header', '');
     append(header, 'strong', t.title);
@@ -277,19 +335,22 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
     close.focus({preventScroll:true});
   }
   let enabled = !!initialId, previous;
-  const toggle = append(tools, 'button', t.title, () => {
-    if (!hasLinks()) return show(map.blocks);
-    enabled = !enabled;
+  function setEnabled(value) {
+    enabled = value;
     toggle.setAttribute('aria-pressed', String(enabled));
     layer.hidden = !enabled;
+  }
+  const toggle = append(tools, 'button', t.title, () => {
+    if (!hasLinks()) return show(map.blocks);
+    setEnabled(!enabled);
   });
 
   const index = append(tools, 'button', '☰', () => show(map.blocks));
   index.setAttribute('aria-label', t.map);
   layer.hidden = true;
-  function markCurrent(button,blocks) {
-    button.dataset.blocks=blocks.map(b=>b.id).join(' ');
-    button.classList.toggle('pdf-study-current',blocks.some(b=>b.id===focusedId));
+  function markTarget(button,block,blocks) {
+    button.dataset.blocks = blocks.map(b => b.id).join(' ');
+    button.dataset[block.kind] = block.id;
   }
   function update(page, crop, visible) {
     tools.hidden = !visible || !!placing;
@@ -311,9 +372,8 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
       const phrase = block.kind === 'phrase';
       const pin = append(layer,'button',phrase ? shortPhrase(block) : String(block.start),()=>show([block],pin));
       pin.className = 'pdf-study-pin';
-      if (phrase) pin.dataset.phrase = block.id;
       pin.dataset.tone = tones.get(block.id);
-      markCurrent(pin,[block]);
+      markTarget(pin,block,[block]);
       pin.style.left = x*100+'%';
       pin.style.top = y*100+'%';
       pin.setAttribute('aria-label',(phrase ? phraseLabel(block) : block.name) + ' · ' + t.bars + ' ' + bars(block));
@@ -329,27 +389,37 @@ export async function practiceLinks(modal, paper, load, asset, initialId, goToSt
     for (const range of ranges) {
       const section = rangeLabel(range);
       const phrase = range.blocks.find(b => b.kind === 'phrase');
-      const blocks = phrase ? [phrase, ...range.blocks.filter(b => b !== phrase)] : range.blocks;
       const rail = append(layer, 'div', '');
       rail.dataset.tone = tones.get(section.id);
-      const marker = append(rail, 'button', '', () => show(blocks, marker));
-      append(marker, 'span', section.name).className = 'pdf-study-name';
+      function target(block) {
+        const blocks = [block, ...range.blocks.filter(b => b !== block)];
+        const button = append(rail, 'button', '', () => show(blocks, button));
+        markTarget(button,block,range.blocks);
+        const names = blocks.map(b => b === phrase ? phraseLabel(b) : b.name);
+        const label = phrase && block === section
+          ? section.name + ' · ' + t.bars + ' ' + bars(section)
+          : t.bars + ' ' + bars(range) + ' · ' + names.join(', ');
+        button.setAttribute('aria-label', label);
+        button.title = label;
+        return button;
+      }
+      const parent = target(section);
+      append(parent, 'span', section.name).className = 'pdf-study-name';
+      const marker = phrase ? target(phrase) : parent;
       if (phrase) {
         rail.className = 'pdf-study-phrase';
-        marker.dataset.phrase = phrase.id;
+        const short = section.name.startsWith(t.section + ' ') ? section.name.slice(t.section.length + 1) : section.name;
+        append(parent, 'span', short).className = 'pdf-study-short';
         append(marker, 'span', shortPhrase(phrase)).className = 'pdf-study-phrase-id';
         append(marker, 'span', phrase.name).className = 'pdf-study-phrase-name';
       }
       append(marker, 'span', ' · ').className = 'pdf-study-divider';
       append(marker, 'span', bars(range)).className = 'pdf-study-bars';
-      markCurrent(marker,range.blocks);
-      const names = blocks.map(b => b === phrase ? phraseLabel(b) : b.name);
-      marker.setAttribute('aria-label', t.bars + ' ' + bars(range) + ' · ' + names.join(', '));
-      marker.title = marker.getAttribute('aria-label');
       rail.style.left = range.left * 100 + '%';
       rail.style.top = range.top * 100 + '%';
       rail.style.width = (range.right - range.left) * 100 + '%';
     }
+    focusBlock(focusedId);
   }
   if (initial) {
     if (loopStudy) startLoop(initial);

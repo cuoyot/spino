@@ -1,3 +1,5 @@
+2026-12-28 · SCORE-01 / PRACTICE-05 · Reopened the [Studio map, PDF links and loop](captures/session/2026-12-28-block-focus-01/README.md) for focus by bar range. Responsive browser evidence covers both orientations on phone and tablet.
+
 2026-12-28 · SCORE-01 / PRACTICE-05 · Reopened the [Studio marks, details and block editor](captures/session/2026-12-28-phrase-labels-01/README.md) on the shared PDF viewer. Responsive browser evidence covers both orientations on phone and tablet. Native checks remain open.
 
 2026-12-28 · SCORE-01 / PRACTICE-05 · Reopened Studio and the PDF study editor for [section-bound phrase defaults](captures/session/2026-12-28-phrase-defaults-01/README.md). Responsive browser checks cover both orientations on phone and tablet.

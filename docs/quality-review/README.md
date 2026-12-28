@@ -1,3 +1,5 @@
+2026-12-28 · SCORE-01 / PRACTICE-05 · Review [selecting a section or a phrase](captures/session/2026-12-28-block-focus-01/README.md) on the score. Check the contrast and the two touch targets on a dense printed system.
+
 2026-12-28 · SCORE-01 / PRACTICE-05 · The [phrase labels and Studio editor](captures/session/2026-12-28-phrase-labels-01/README.md) are ready for browser review. Try an adjacent phrase, then cancel an edit and check your place in the list.
 
 2026-12-28 · SCORE-01 / PRACTICE-05 · [Phrase defaults](captures/session/2026-12-28-phrase-defaults-01/README.md) are ready for review in both Studio and the PDF. Check changing the parent section on a touch device.

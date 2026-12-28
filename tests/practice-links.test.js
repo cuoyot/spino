@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {phraseNumbers, practiceRanges} from '../src/companion/studio/practice-links.js';
+import {focusAreas, phraseNumbers, practiceRanges} from '../src/companion/studio/practice-links.js';
 import {blockTones} from '../src/companion/studio/tones.js';
 
 const system = {page:1,movement:1,start:1,top:.2,bottom:.4,cuts:[.1,.3,.5,.7,.9]};
@@ -10,6 +10,40 @@ const map = {
   score:{systems:[system,{...system,page:2,start:5}]},
   blocks:[section,passage,{...passage,movement:2}]
 };
+
+test('focus follows a whole section or only the selected bars across systems, pages and crops', () => {
+  const second = {...system, start:5, top:.45, bottom:.65};
+  const score = {systems:[system,second,{...system,page:2,start:9}]};
+  const parent = {...section, kind:'section', end:10};
+  const phrase = {...section, kind:'phrase', start:4};
+  assert.deepEqual(focusAreas(score, parent, 1), [
+    {left:.1,right:.9,top:.2,bottom:.4}, {left:.1,right:.9,top:.45,bottom:.65},
+  ]);
+  assert.deepEqual(focusAreas(score, phrase, 1), [
+    {left:.7,right:.9,top:.2,bottom:.4}, {left:.1,right:.5,top:.45,bottom:.65},
+  ]);
+  assert.deepEqual(focusAreas(score, parent, 2), [{left:.1,right:.5,top:.2,bottom:.4}]);
+  assert.deepEqual(focusAreas(score, phrase, 2), []);
+  assert.deepEqual(focusAreas(score, phrase, 1, {x:0,y:.15,w:.6,h:.25}), []);
+  assert.deepEqual(focusAreas(score, passage, 1, {x:.45,y:0,w:.5,h:.6}),
+    [{left:.3,right:.7,top:.2,bottom:.4}]);
+  assert.deepEqual(focusAreas(score, {...phrase,movement:2}, 1), []);
+});
+
+test('a pinned start follows the printed bar and skips a first ending only for a pin on the second', () => {
+  const score = {sha256:'score', systems:[{...system, alternates:[2]}]};
+  const block = {movement:1,start:2,end:2};
+  const pin = {sha256:'score',page:1,x:.6,y:.3};
+  assert.deepEqual(focusAreas(score, block, 1), [{left:.3,right:.7,top:.2,bottom:.4}]);
+  assert.deepEqual(focusAreas(score, {...block, pdfStart:pin}, 1), [{left:.5,right:.7,top:.2,bottom:.4}]);
+  assert.deepEqual(focusAreas(score, {...block, pdfStart:{...pin,y:.7}}, 1), []);
+  assert.deepEqual(focusAreas(score, {...block, pdfStart:{...pin,sha256:'other'}}, 1),
+    [{left:.3,right:.7,top:.2,bottom:.4}]);
+  const split = {sha256:'score',systems:[system,{...system,page:2,start:4,alternates:[0]}]};
+  const anchored = {...block, pdfStart:{...pin, page:2, x:.2}};
+  assert.deepEqual(focusAreas(split, anchored, 1), []);
+  assert.deepEqual(focusAreas(split, anchored, 2), [{left:.1,right:.3,top:.2,bottom:.4}]);
+});
 
 test('phrase numbers are local to the section and stable across passages, crops and page breaks', () => {
   const parent = {...section, kind:'section', id:'parent'};

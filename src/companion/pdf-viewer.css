@@ -301,8 +301,14 @@
 .pdf-study-tools[hidden], .pdf-study-tools button[hidden], .pdf-study-links[hidden] { display: none; }
 .pdf-study-tools button { background: var(--theme-floating,#23344d); border-radius: 22px; padding: 6px 13px; font-weight: 600; }
 .pdf-study-links { position: absolute; inset: 0; pointer-events: none; container-type: inline-size; }
+.pdf-study-fade { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: .4; }
+.pdf-study-links.is-placing .pdf-study-fade { display: none; }
+.pdf-study-links:not(.is-placing) > .pdf-study-fade ~ div:not(:has(.pdf-study-current), :focus-within),
+.pdf-study-links:not(.is-placing):has(.pdf-study-fade, .pdf-study-current) > .pdf-study-pin:not(.pdf-study-current, :focus-visible) {
+  opacity: .64;
+}
 .pdf-study-links > div {
-  position: absolute; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center;
+  position: absolute; display: flex; justify-content: center;
   transform: translateY(calc(-50% + clamp(0px, 2.4cqw - 8px, 6px))); container-type: inline-size;
   --study-tag-height: 22px;
 }
@@ -341,35 +347,41 @@
 @container (width < 350px) {
   .pdf-study-links > div { --study-tag-height: 14px; }
 }
-/* A bracket and a split label distinguish a phrase without adding a row over the staff. */
+/* Keep both touch targets on one line, even when only their short names fit. */
 .pdf-study-links > .pdf-study-phrase::before {
   height: 5px; background: none; border: 2px solid var(--tone); border-bottom: 0; border-radius: 4px 4px 0 0;
 }
-.pdf-study-phrase button[data-phrase] { padding: 0 8px 0 0; font-variant-numeric: tabular-nums; justify-content: flex-start; }
+.pdf-study-phrase button[data-section] {
+  min-width: min(40px, 40%); max-width: min(40%, 110px); padding: 0 7px;
+}
+.pdf-study-phrase button[data-section]::after { border-radius: 6px 0 0 6px; }
+.pdf-study-phrase button[data-phrase] {
+  flex: 0 1 auto; max-width: 180px; padding: 0 7px 0 0; font-variant-numeric: tabular-nums;
+}
 .pdf-study-phrase button[data-phrase]::after, .pdf-study-links .pdf-study-pin[data-phrase]::after {
   border: 1.5px solid var(--tone); border-radius: 6px; background: white;
   background: color-mix(in srgb, var(--tone) 10%, white);
 }
-.pdf-study-phrase .pdf-study-name {
-  flex: none; max-width: min(38cqw, 108px); padding: 0 7px; line-height: var(--study-tag-height);
-  border-radius: 6px 0 0 6px; background: var(--tone);
-}
+.pdf-study-phrase button[data-phrase]::after { border-radius: 0 6px 6px 0; }
+.pdf-study-short { display: none; overflow: hidden; text-overflow: ellipsis; }
 .pdf-study-phrase-id { flex: none; padding-inline: 7px; font-weight: 850; }
 .pdf-study-phrase-name, .pdf-study-phrase .pdf-study-bars { overflow: hidden; text-overflow: ellipsis; }
 .pdf-study-phrase .pdf-study-bars { flex: none; max-width: 45%; font-weight: 600; }
-@container (width < 216px) {
+@container (width < 200px) {
   .pdf-study-phrase .pdf-study-name { display: none; }
-  .pdf-study-phrase-id { background: var(--tone); margin-right: 6px; padding-inline: 5px; border-radius: 6px 0 0 6px; line-height: var(--study-tag-height); }
+  .pdf-study-short { display: block; }
+  .pdf-study-phrase-id { padding-inline: 5px; }
 }
-@container (width < 100px) {
+@container (width < 140px) {
   .pdf-study-phrase-name { display: none; }
 }
-@container (width < 72px) {
+@container (width < 100px) {
   .pdf-study-phrase .pdf-study-bars { display: none; }
-  .pdf-study-phrase button[data-phrase] { width: auto; padding: 0; max-width: 100%; font-size: 11px; }
-  .pdf-study-phrase button[data-phrase]::before { content: none; }
-  .pdf-study-phrase-id { max-width: 100%; overflow: hidden; margin: 0; padding-inline: 3px; border-radius: 5px; }
+  .pdf-study-phrase button:is([data-section],[data-phrase]) { width: 40px; padding: 0; font-size: 11px; }
+  .pdf-study-phrase button:is([data-section],[data-phrase])::before { content: none; }
+  .pdf-study-phrase-id { max-width: 100%; overflow: hidden; padding: 0; }
 }
+.pdf-study-links button.pdf-study-current { z-index: 1; }
 .pdf-study-links button.pdf-study-current::after { box-shadow: 0 0 0 1px white, 0 0 0 2px #17243b; }
 .pdf-study-links button.pdf-study-pin {
   position:absolute; width:44px; padding:0; transform:translate(-50%,-75%); font-size:12px;

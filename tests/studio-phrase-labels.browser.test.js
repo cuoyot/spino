@@ -32,7 +32,7 @@ function fixture(source) {
   return { data, generation: 'phrase-review', snapshot };
 }
 
-test('PDF phrases keep their numbers across systems and share one Studio dialog with the editor', { timeout: 60000 }, async t => {
+test('PDF phrases keep their numbers and focus across systems and share one Studio dialog with the editor', { timeout: 60000 }, async t => {
   const { send, evaluate, url, errors } = await openBrowser(t, { companion: true });
   const source = await rhythmPDF(true);
   const seed = fixture(source);
@@ -83,6 +83,22 @@ test('PDF phrases keep their numbers across systems and share one Studio dialog 
   await click('.cp-nav [data-action=piano]');
   await click('[data-action=work-detail][data-id=phrase-study]');
   await click('[data-action=open-studio]');
+  const mapOpacity = () => evaluate(`[...document.querySelectorAll('.st-list [data-study=pick]')]
+    .map(button => [button.dataset.id, +getComputedStyle(button).opacity])`);
+  await click('button.st-node[data-id=c]');
+  assert.deepEqual((await mapOpacity()).filter(([,opacity]) => opacity < 1).map(([id]) => id), ['d']);
+  await click('button.st-child[data-id=answer]');
+  assert.deepEqual((await mapOpacity()).filter(([,opacity]) => opacity === 1).map(([id]) => id), ['answer']);
+  if (dir) {
+    for (const [width,height] of [[390,844],[844,390],[768,1024],[1024,768]]) {
+      await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
+      await wait('.st-score canvas:not([hidden])');
+      await evaluate(`${query('button.st-child[data-id=answer]')}.scrollIntoView({block:'center'})`);
+      await delay(250);
+      await capture('map-' + width + 'x' + height);
+    }
+  }
+  await click('button.st-node[data-id=c]');
   await click('[data-study=pdf][data-id=c]');
   const sheet = '.pdf-study-sheet[open]';
   const editor = sheet + '.pdf-study-editor';
@@ -134,13 +150,51 @@ test('PDF phrases keep their numbers across systems and share one Studio dialog 
   assert.deepEqual(await details(), mapView);
   await click(sheet + ' header button:last-child');
   await send('Emulation.setEmulatedMedia', { features: [] });
-  const marker = '.pdf-study-links:not([hidden]) > div > button';
+  const rail = '.pdf-study-links:not([hidden]) > div';
+  const marker = rail + ' > button:is([data-phrase], :only-of-type)';
   const cases = [
     [['question','1'], ['answer','2'], ['development','3–4'], ['development','5–6'], [null,'7'], ['bridge','8']],
     [['bridge','9'], [null,'10'], ['cadence','11–12'], [null,'13–14','d'], [null,'15–16','d']],
   ];
   const name = id => snapshot.map.blocks.find(b => b.id === id).name;
   const numbers = { question: 1, answer: 2, development: 3, bridge: 4, cadence: 5 };
+  const fade = '.pdf-study-links svg.pdf-study-fade';
+  async function tapBlock(id, selector = marker + '[data-blocks~=' + id + ']') {
+    const point = await evaluate(`(() => {
+      const r = ${query(selector)}.getBoundingClientRect();
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2, id: 1 };
+    })()`);
+    await send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[point] });
+    await send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] });
+    await checkSheet();
+    assert.equal((await details()).titles[0], name(id));
+  }
+  async function checkFocus(id, count) {
+    await wait(marker);
+    const overlays = await evaluate(`[...document.querySelectorAll('${fade}')].map(svg => ({
+      visible: svg.checkVisibility({ opacityProperty: true, visibilityProperty: true }),
+      hidden: svg.getAttribute('aria-hidden'), pointerEvents: getComputedStyle(svg).pointerEvents
+    }))`);
+    assert.deepEqual(overlays, [{ visible: true, hidden: 'true', pointerEvents: 'none' }], id);
+    // Either the button or its parent rail can carry the dimming.
+    const buttons = numbers[id] ? marker : rail + ' > button[data-section]';
+    const rails = await evaluate(`[...document.querySelectorAll('${buttons}')].map(button => ({
+      selected: (button.dataset.phrase || button.dataset.section) === '${id}',
+      current: button.classList.contains('pdf-study-current'),
+      opacity: getComputedStyle(button).opacity * getComputedStyle(button.parentElement).opacity
+    }))`);
+    const active = rails.filter(r => r.selected).map(r => r.opacity);
+    const other = rails.filter(r => !r.selected).map(r => r.opacity);
+    assert.equal(active.length, count, id);
+    assert.ok(rails.every(r => r.selected === r.current), id + ' ' + JSON.stringify(rails));
+    assert.ok(other.every(opacity => opacity > 0 && opacity < Math.min(...active)),
+      id + ' ' + JSON.stringify(rails));
+  }
+  async function selectBlock(id, count) {
+    await tapBlock(id);
+    await click(sheet + ' header button:last-child');
+    await checkFocus(id, count);
+  }
   for (const [page, expected] of cases.entries()) {
     if (page) await click('[data-pdf=next]');
     await wait(marker + (page ? '[data-phrase=cadence]' : '[data-phrase=answer]'));
@@ -151,21 +205,27 @@ test('PDF phrases keep their numbers across systems and share one Studio dialog 
       await wait(marker);
       const size = width + 'x' + height;
       const labels = await evaluate(`[...document.querySelectorAll('${marker}')].map(button => {
-        const rail = button.parentElement.getBoundingClientRect(), box = button.getBoundingClientRect();
+        const rail = button.parentElement.getBoundingClientRect();
+        const section = button.parentElement.querySelector('button[data-section]');
         const code = button.querySelector('.pdf-study-phrase-id');
+        const fits = element => {
+          const box = element.getBoundingClientRect();
+          return box.width > 0 && box.left >= rail.left - 1 && box.right <= rail.right + 1 &&
+            element.scrollWidth <= element.clientWidth + 1;
+        };
         return {
           id: button.dataset.phrase || null, blocks: button.dataset.blocks.split(' ').sort(),
-          section: button.querySelector('.pdf-study-name')?.textContent,
+          parent: section?.dataset.section, section: section?.querySelector('.pdf-study-name')?.textContent,
           phrase: button.querySelector('.pdf-study-phrase-name')?.textContent || null,
           code: code?.textContent || null, label: button.getAttribute('aria-label'),
-          fits: box.width > 0 && box.left >= rail.left - 1 && box.right <= rail.right + 1 &&
-            button.scrollWidth <= button.clientWidth + 1 && (!code || code.getBoundingClientRect().width > 0),
+          fits: fits(button) && section && fits(section) && (!code || code.getBoundingClientRect().width > 0),
         };
       })`);
       assert.equal(labels.length, expected.length, size);
       for (const [i, [id, bars, parent = 'c']] of expected.entries()) {
         const item = labels[i];
         assert.equal(item.id, id);
+        assert.equal(item.parent, parent);
         assert.equal(item.section, name(parent));
         assert.equal(item.phrase, id && name(id));
         assert.equal(item.code, id && 'F' + numbers[id]);
@@ -177,20 +237,17 @@ test('PDF phrases keep their numbers across systems and share one Studio dialog 
         assert.ok(item.fits, size + ' ' + item.label);
       }
       await capture('page-' + (page + 1) + '-' + size);
-      if (page) continue;
+      if (page) {
+        await checkFocus('bridge', 1);
+        continue;
+      }
       if (width === 768) {
         await click('[data-pulse=toggle]:enabled');
         await wait('.pdf-pulses rect.is-current');
         await click('[data-pulse=toggle]');
         await capture('with-beats-' + size);
       }
-      const point = await evaluate(`(() => {
-        const r = ${query(marker + '[data-phrase=answer]')}.getBoundingClientRect();
-        return { x: r.x + r.width / 2, y: r.y + r.height / 2, id: 1 };
-      })()`);
-      await send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[point] });
-      await send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] });
-      await checkSheet();
+      await tapBlock('answer');
       const articles = await evaluate(`[...document.querySelectorAll('${sheet} article')].map(a =>
         [a.querySelector('h3').textContent, a.querySelector('[data-loop-block]').dataset.loopBlock])`);
       assert.deepEqual(articles, [['Respuesta','answer'], ['Sección C','c']]);
@@ -221,7 +278,30 @@ test('PDF phrases keep their numbers across systems and share one Studio dialog 
         }
       }
       await click(sheet + ' header button:last-child');
+      await checkFocus('answer', 1);
+      await capture('focus-' + size);
+      // Touch the other half of the same label to return to the whole section.
+      await tapBlock('c', rail + '.pdf-study-phrase:has([data-phrase=answer]) > button[data-section=c]');
+      assert.equal(await evaluate(query(sheet + ' [data-loop-block]') + '.dataset.loopBlock'), 'c');
+      await click(sheet + ' header button:last-child');
+      await checkFocus('c', expected.length);
+    }
+    if (!page) {
+      await selectBlock('development', 2);
+      await capture('focus-development-1024x768');
+      await click('.pdf-study-tools button[aria-pressed=true]');
+      assert.equal(await evaluate(`!!${query(fade)}?.checkVisibility()`), false);
+      await click('.pdf-study-tools button[aria-pressed=false]');
+      await checkFocus('development', 2);
+      await selectBlock('bridge', 1);
+      await capture('focus-bridge-1024x768');
     }
   }
+  await selectBlock('d', 2);
+  await capture('focus-section-1024x768');
+  await click('[data-pdf=prev]');
+  await wait(marker + '[data-phrase=answer]');
+  assert.equal(await evaluate(`document.querySelectorAll('${fade}').length`), 0);
+  await capture('off-page-1024x768');
   assert.deepEqual(errors, []);
 });

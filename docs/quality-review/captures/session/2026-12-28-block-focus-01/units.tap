@@ -1,0 +1,334 @@
+TAP version 13
+# Subtest: two implicit returns include a weak pickup, skip each first ending and keep printed numbers across pages
+ok 1 - two implicit returns include a weak pickup, skip each first ending and keep printed numbers across pages
+  ---
+  duration_ms: 3.161875
+  type: 'test'
+  ...
+# Subtest: returning from a selected beat in a later frame still reaches the opening sign
+ok 2 - returning from a selected beat in a later frame still reaches the opening sign
+  ---
+  duration_ms: 1.178041
+  type: 'test'
+  ...
+# Subtest: a change of page between endings preserves the logical number, local corrections and loop identity
+ok 3 - a change of page between endings preserves the logical number, local corrections and loop identity
+  ---
+  duration_ms: 0.615166
+  type: 'test'
+  ...
+# Subtest: a Studio loop keeps both endings across a page turn, never jumping outside the block
+ok 4 - a Studio loop keeps both endings across a page turn, never jumping outside the block
+  ---
+  duration_ms: 1.106417
+  type: 'test'
+  ...
+# Subtest: a Studio loop follows the mapped movement and refuses partial or ambiguous bar coverage
+ok 5 - a Studio loop follows the mapped movement and refuses partial or ambiguous bar coverage
+  ---
+  duration_ms: 0.331917
+  type: 'test'
+  ...
+# Subtest: a manual start anchors the whole first bar while preserving the number of bars to practise
+ok 6 - a manual start anchors the whole first bar while preserving the number of bars to practise
+  ---
+  duration_ms: 0.260708
+  type: 'test'
+  ...
+# Subtest: a narrow full bar or a repeat starting later does not establish a pickup
+ok 7 - a narrow full bar or a repeat starting later does not establish a pickup
+  ---
+  duration_ms: 0.205958
+  type: 'test'
+  ...
+# Subtest: a single beamed pickup can join a repeat on a later page without shortening its second ending
+ok 8 - a single beamed pickup can join a repeat on a later page without shortening its second ending
+  ---
+  duration_ms: 0.12275
+  type: 'test'
+  ...
+# Subtest: a historical arch needs a detached numeral and an ordinary beam is not a volta
+ok 9 - a historical arch needs a detached numeral and an ordinary beam is not a volta
+  ---
+  duration_ms: 2.744209
+  type: 'test'
+  ...
+# Subtest: focus follows a whole section or only the selected bars across systems, pages and crops
+ok 10 - focus follows a whole section or only the selected bars across systems, pages and crops
+  ---
+  duration_ms: 1.398375
+  type: 'test'
+  ...
+# Subtest: a pinned start follows the printed bar and skips a first ending only for a pin on the second
+ok 11 - a pinned start follows the printed bar and skips a first ending only for a pin on the second
+  ---
+  duration_ms: 0.276292
+  type: 'test'
+  ...
+# Subtest: phrase numbers are local to the section and stable across passages, crops and page breaks
+ok 12 - phrase numbers are local to the section and stable across passages, crops and page breaks
+  ---
+  duration_ms: 0.369459
+  type: 'test'
+  ...
+# Subtest: Studio and PDF tones follow sections across pages, groups and linked returns
+ok 13 - Studio and PDF tones follow sections across pages, groups and linked returns
+  ---
+  duration_ms: 0.178708
+  type: 'test'
+  ...
+# Subtest: a passage and its section share one marker per continuous range
+ok 14 - a passage and its section share one marker per continuous range
+  ---
+  duration_ms: 0.237041
+  type: 'test'
+  ...
+# Subtest: links follow the page and never bridge missing bars
+ok 15 - links follow the page and never bridge missing bars
+  ---
+  duration_ms: 0.085166
+  type: 'test'
+  ...
+# Subtest: landscape crops only expose visible bars and keep markers inside the crop
+ok 16 - landscape crops only expose visible bars and keep markers inside the crop
+  ---
+  duration_ms: 0.127292
+  type: 'test'
+  ...
+# Subtest: a practice block covers both endings on one line or across a page turn
+ok 17 - a practice block covers both endings on one line or across a page turn
+  ---
+  duration_ms: 0.096
+  type: 'test'
+  ...
+# Subtest: a map merges with other changes to the work and with a different study
+ok 18 - a map merges with other changes to the work and with a different study
+  ---
+  duration_ms: 2.539625
+  type: 'test'
+  ...
+# Subtest: independent block edits require one whole-map choice, even without a baseline
+ok 19 - independent block edits require one whole-map choice, even without a baseline
+  ---
+  duration_ms: 2.733417
+  type: 'test'
+  ...
+# Subtest: a parent range and a new child phrase cannot silently form an invalid hierarchy
+ok 20 - a parent range and a new child phrase cannot silently form an invalid hierarchy
+  ---
+  duration_ms: 1.168875
+  type: 'test'
+  ...
+# Subtest: removing a map and editing it need review, with either side eligible for removal
+ok 21 - removing a map and editing it need review, with either side eligible for removal
+  ---
+  duration_ms: 2.801583
+  type: 'test'
+  ...
+# Subtest: review names the work and changed block, but only the conflict fingerprint sees the entire map
+ok 22 - review names the work and changed block, but only the conflict fingerprint sees the entire map
+  ---
+  duration_ms: 1.111083
+  type: 'test'
+  ...
+# Subtest: Drive graph preserves both map choices and resolves only /record/studioMap
+ok 23 - Drive graph preserves both map choices and resolves only /record/studioMap
+  ---
+  duration_ms: 11.56275
+  type: 'test'
+  ...
+# Subtest: a Drive graph without a shared work ancestor does not combine unrelated maps
+ok 24 - a Drive graph without a shared work ancestor does not combine unrelated maps
+  ---
+  duration_ms: 0.235875
+  type: 'test'
+  ...
+# Subtest: a change beyond the displayed Studio preview invalidates an earlier conflict choice
+ok 25 - a change beyond the displayed Studio preview invalidates an earlier conflict choice
+  ---
+  duration_ms: 10.658375
+  type: 'test'
+  ...
+# Subtest: joining an older Drive notebook can add a local Studio map without duplicating its work
+ok 26 - joining an older Drive notebook can add a local Studio map without duplicating its work
+  ---
+  duration_ms: 50.408667
+  type: 'test'
+  ...
+# Subtest: Studio survives incremental Drive sync both ways, including clearing the last block before downloading a PDF
+ok 27 - Studio survives incremental Drive sync both ways, including clearing the last block before downloading a PDF
+  ---
+  duration_ms: 57.847917
+  type: 'test'
+  ...
+# Subtest: Studio edits change the daily backup fingerprint and survive organized JSON and complete ZIP round trips
+ok 28 - Studio edits change the daily backup fingerprint and survive organized JSON and complete ZIP round trips
+  ---
+  duration_ms: 10.318042
+  type: 'test'
+  ...
+# Subtest: an invalid Studio marker cannot replace the last valid incremental notebook
+ok 29 - an invalid Studio marker cannot replace the last valid incremental notebook
+  ---
+  duration_ms: 23.375125
+  type: 'test'
+  ...
+# Subtest: a complete ZIP with a valid checksum still rejects an invalid Studio map
+ok 30 - a complete ZIP with a valid checksum still rejects an invalid Studio map
+  ---
+  duration_ms: 4.745958
+  type: 'test'
+  ...
+# Subtest: a PDF without blocks can start a structure with optional links and no notebook identifiers
+ok 31 - a PDF without blocks can start a structure with optional links and no notebook identifiers
+  ---
+  duration_ms: 5.685667
+  type: 'test'
+  ...
+# Subtest: reject other PDFs, obsolete work maps, dangling links and malformed requests before saving
+ok 32 - reject other PDFs, obsolete work maps, dangling links and malformed requests before saving
+  ---
+  duration_ms: 3.609792
+  type: 'test'
+  ...
+# Subtest: analysis of one block excludes cues, notes and adjacent blocks and cannot cross its boundary
+ok 33 - analysis of one block excludes cues, notes and adjacent blocks and cannot cross its boundary
+  ---
+  duration_ms: 2.645875
+  type: 'test'
+  ...
+# Subtest: paired staves and barlines give ordered regions across page breaks
+ok 34 - paired staves and barlines give ordered regions across page breaks
+  ---
+  duration_ms: 17.987917
+  type: 'test'
+  ...
+# Subtest: musical parts survive selection and portable map validation
+ok 35 - musical parts survive selection and portable map validation
+  ---
+  duration_ms: 1.207084
+  type: 'test'
+  ...
+# Subtest: match the originating work even for older prompts and duplicate titles
+ok 36 - match the originating work even for older prompts and duplicate titles
+  ---
+  duration_ms: 8.191875
+  type: 'test'
+  ...
+# Subtest: reject chat links, oversized replies and malformed proposals before opening a review
+ok 37 - reject chat links, oversized replies and malformed proposals before opening a review
+  ---
+  duration_ms: 1.885916
+  type: 'test'
+  ...
+# Subtest: exclude trashed works and reject changed scores and revisions
+ok 38 - exclude trashed works and reject changed scores and revisions
+  ---
+  duration_ms: 2.211541
+  type: 'test'
+  ...
+# Subtest: compare current content and additions, escape text, preserve notes on apply
+ok 39 - compare current content and additions, escape text, preserve notes on apply
+  ---
+  duration_ms: 1.130291
+  type: 'test'
+  ...
+# Subtest: flag conflicts and duplicates without replacing existing phrases, passages or links
+ok 40 - flag conflicts and duplicates without replacing existing phrases, passages or links
+  ---
+  duration_ms: 0.143584
+  type: 'test'
+  ...
+# Subtest: a dark beam between staff lines does not hide the final system
+ok 41 - a dark beam between staff lines does not hide the final system
+  ---
+  duration_ms: 21.240917
+  type: 'test'
+  ...
+# Subtest: a pickup needs two corroborating printed numbers at the left of the systems
+ok 42 - a pickup needs two corroborating printed numbers at the left of the systems
+  ---
+  duration_ms: 0.284375
+  type: 'test'
+  ...
+# Subtest: manual marks are portable, PDF-specific and cleared only if the start moves
+ok 43 - manual marks are portable, PDF-specific and cleared only if the start moves
+  ---
+  duration_ms: 0.957792
+  type: 'test'
+  ...
+# Subtest: navigation only jumps to the actual start, with manual marks taking precedence
+ok 44 - navigation only jumps to the actual start, with manual marks taking precedence
+  ---
+  duration_ms: 0.305708
+  type: 'test'
+  ...
+# Subtest: both endings keep their own cuts, share a number and survive a portable copy
+ok 45 - both endings keep their own cuts, share a number and survive a portable copy
+  ---
+  duration_ms: 0.817583
+  type: 'test'
+  ...
+# Subtest: an alternate must follow its first ending exactly once within its movement
+ok 46 - an alternate must follow its first ending exactly once within its movement
+  ---
+  duration_ms: 0.746792
+  type: 'test'
+  ...
+# Subtest: pickup, multiple movements, nested phrases and overlapping practice ranges preserve written order
+ok 47 - pickup, multiple movements, nested phrases and overlapping practice ranges preserve written order
+  ---
+  duration_ms: 1.325875
+  type: 'test'
+  ...
+# Subtest: a saved loop tempo belongs to its own block and survives a portable map copy
+ok 48 - a saved loop tempo belongs to its own block and survives a portable map copy
+  ---
+  duration_ms: 0.727334
+  type: 'test'
+  ...
+# Subtest: editing a name or note retains the latest loop tempo even if saved after opening
+ok 49 - editing a name or note retains the latest loop tempo even if saved after opening
+  ---
+  duration_ms: 1.386042
+  type: 'test'
+  ...
+# Subtest: formal ranges are inclusive, ordered and constrained to their parent and movement
+ok 50 - formal ranges are inclusive, ordered and constrained to their parent and movement
+  ---
+  duration_ms: 0.249833
+  type: 'test'
+  ...
+# Subtest: deletion and edits cannot strand phrases, break links or introduce cycles
+ok 51 - deletion and edits cannot strand phrases, break links or introduce cycles
+  ---
+  duration_ms: 0.152917
+  type: 'test'
+  ...
+# Subtest: map files contain only known fields and never select a notebook, work or asset
+ok 52 - map files contain only known fields and never select a notebook, work or asset
+  ---
+  duration_ms: 0.197416
+  type: 'test'
+  ...
+# Subtest: Studio appears only in opted-in active work details in each supported language
+ok 53 - Studio appears only in opted-in active work details in each supported language
+  ---
+  duration_ms: 12.78325
+  type: 'test'
+  ...
+# Subtest: legacy grouping is reversible and does not change identities
+ok 54 - legacy grouping is reversible and does not change identities
+  ---
+  duration_ms: 0.451
+  type: 'test'
+  ...
+1..54
+# tests 54
+# suites 0
+# pass 54
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 553.00525

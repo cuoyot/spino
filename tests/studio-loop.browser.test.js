@@ -77,8 +77,10 @@ test('Studio loops bars across a page turn and remembers only the tempo actually
 
   const play = query('[data-pulse=play]'), tempo = query('.pulse-tempo input');
   const playing = query('.pdf-pulses.is-playing'), beat = query('.pdf-pulses rect.is-current');
+  const fade = query('.pdf-study-links:not([hidden]) .pdf-study-fade');
   async function ready(bpm) {
     await wait(`${query('.pdf-paper[aria-busy=false]')} && ${beat}?.dataset.bar === '8' && !${play}.disabled`);
+    await wait(fade);
     assert.equal(await evaluate(tempo + '.dataset.unit'), 'eighth');
     assert.equal(await evaluate(tempo + '.valueAsNumber'), bpm);
     assert.ok(await evaluate(`!${playing} && ${play}.textContent.trim() === ''`));
@@ -165,6 +167,7 @@ test('Studio loops bars across a page turn and remembers only the tempo actually
   await capture('metronome');
   await click('[data-pulse=exit-block]');
   await wait(`${query('.pdf-paper')}.style.clipPath !== ''`);
+  assert.equal(await evaluate('!!' + fade), false, 'The saved crop does not contain the selected section');
   await click('.pdf-study-tools button:last-child');
   await click('.pdf-study-sheet[open] [data-loop-block=ending]');
   await wait(`${beat}?.dataset.bar === '10' && !${play}.disabled`);
@@ -211,6 +214,9 @@ test('Studio loops bars across a page turn and remembers only the tempo actually
     await wait(`${query('.pdf-study-sheet[open] article h3')}?.textContent === 'Second half'`);
     await click('.pdf-study-sheet[open] [data-loop-block]');
     await wait(`${beat}?.dataset.bar === '9' && !${play}.disabled && ${query('.pdf-paper[aria-busy=false]')}`);
+    await wait(fade);
+    assert.ok(await evaluate('!!' + query('.pdf-study-current[data-phrase]')));
+    assert.ok(!await evaluate('!!' + query('.pdf-study-current[data-section]')));
     await evaluate(`{ const bpm = ${tempo}; bpm.value = '150'; bpm.dispatchEvent(new Event('input')); }`);
     await tapPlay();
     for (const pulse of [1,2,3,1]) {

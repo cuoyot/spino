@@ -1,3 +1,5 @@
+2026-12-28 · SCORE-01 / PRACTICE-05 · Miguel requested that the rest of the score fade when a block is selected. [Separate section and phrase targets](captures/session/2026-12-28-block-focus-01/README.md) keep all bars in the selected section clear or isolate one phrase. Contrast and native touch acceptance remain open.
+
 2026-12-28 · SCORE-01 / PRACTICE-05 · Miguel requested [distinct phrases on the score and one Studio window](captures/session/2026-12-28-phrase-labels-01/README.md). The browser version uses a bracket and a number within each section. The form replaces the contents of the same window. Visual and native acceptance remain open.
 
 2026-12-28 · SCORE-01 / PRACTICE-05 · Miguel requested that a new phrase start within its section. The [shared editor](captures/session/2026-12-28-phrase-defaults-01/README.md) uses the selected movement and section bounds, continuing after existing phrases or offering an earlier gap.

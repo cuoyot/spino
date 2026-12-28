@@ -39,7 +39,7 @@ export function loopBar(frame, visible, selected) {
 
 // A manual start identifies a printed bar, never a partial beat or an
 // estimated bar width. Refuse a pin between systems or outside their cuts.
-function pinnedRange(block, systems, movement) {
+export function pinnedRange(block, systems, movement) {
   const { page, x, y } = block.pdfStart;
   const hits = [];
   for (const row of systems || []) {
