@@ -1,0 +1,15 @@
+<es-ES>
+En Estudio, al seleccionar una frase o sección, el resto de la partitura se atenúa un poco más. Las notas y los pulsos del pasaje que practicas mantienen todo su contraste.
+</es-ES>
+<en-US>
+In Studio, the rest of the score fades a little more when you select a phrase or section. The notes and beat markers in the passage you’re practicing stay at full contrast.
+</en-US>
+<ca>
+A Estudi, quan selecciones una frase o una secció, la resta de la partitura s’atenua una mica més. Les notes i les pulsacions del passatge que practiques mantenen tot el contrast.
+</ca>
+<de-DE>
+Wenn du in Studio eine Phrase oder einen Abschnitt auswählst, wird der Rest der Partitur etwas stärker ausgeblendet. Die Noten und die Schlagmarkierungen der Passage, die du übst, behalten ihren vollen Kontrast.
+</de-DE>
+<hu-HU>
+A Stúdióban egy frázis vagy szakasz kijelölésekor a kotta többi része most egy kicsit jobban elhalványul. A gyakorolt rész hangjegyei és ütemjelzései továbbra is teljes kontraszttal láthatók.
+</hu-HU>

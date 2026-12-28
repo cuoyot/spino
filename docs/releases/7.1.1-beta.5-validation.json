@@ -1,0 +1,71 @@
+{
+  "version": "7.1.1-beta.5",
+  "build": 191,
+  "date": "2026-12-28",
+  "appCommit": "4249f0186eb86ec347fef6f323e8d28082941e38",
+  "androidBuildCommit": "4249f0186eb86ec347fef6f323e8d28082941e38",
+  "distribution": "website-beta and Google Play open testing",
+  "nativeEvidence": {
+    "package": "com.miguecoll.spino.beta",
+    "versionCode": 191,
+    "physicalDeviceAcceptance": false,
+    "apkSHA256": "281fd449b0ec87503427cede968a8a5c4a6fd5ca941b08be6df09a338ee8e359",
+    "targetSdk": 36,
+    "playPackage": "com.miguecoll.spino",
+    "bundleSHA256": "a7f0bcdcb48239d90f2228fb82ee0a70159076f08bccba5d9086a9731ac3aead",
+    "emulator": {
+      "version": "7.1.1-beta.5",
+      "build": 191,
+      "upgradeFrom": 190,
+      "retainedFiles": 25,
+      "replacementInstall": true,
+      "foreground": true,
+      "launchMode": "storage-check",
+      "applicationStorageCleared": false,
+      "allOriginalIndexedDBFilesUnchangedBeforeLaunch": true
+    }
+  },
+  "tests": {
+    "packagedFilesVerified": 900,
+    "debugUnit": {
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "releaseUnit": {
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "locales": {
+      "es-ES": 172,
+      "en-US": 172,
+      "ca": 179,
+      "de-DE": 211,
+      "hu-HU": 191
+    },
+    "units": {
+      "tests": 132,
+      "pass": 132,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "browser": {
+      "tests": 23,
+      "pass": 23,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "settings-release": {
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    }
+  }
+}

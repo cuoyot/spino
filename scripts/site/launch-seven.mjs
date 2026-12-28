@@ -7,7 +7,7 @@ const copy = {
     reading: 'Read at your own pace', levels: 'Explore 28 levels and check notes and rhythm separately with MIDI.',
     technique: 'See the scale before you play', scales: 'Follow the notes on the staff and the 3D keyboard, then try them in thirds.',
     detail: 'Look back at your session', time: 'See how much time you spent on each piece and exercise.',
-    beta: 'SPino Beta has its own notebook. In Technique, guided reading and warm-ups, an orange rectangle marks each beat. When you practise at your own pace, it waits for the correct note.'
+    beta: 'SPino Beta has its own notebook. Select a phrase or section in Studio and the rest of the score fades a little more. The notes and beat markers in your selection stay fully visible.'
   },
   es: {
     more: 'Descubre la 7', label: 'Novedades de SPino 7', title: 'Tu semana al piano, hecha póster.',
@@ -17,7 +17,7 @@ const copy = {
     reading: 'Lee a tu ritmo', levels: 'Explora 28 niveles y revisa por separado las notas y el ritmo con MIDI.',
     technique: 'Visualiza la escala antes de tocar', scales: 'Sigue las notas en el pentagrama y el teclado 3D. Después, prueba a tocar en terceras.',
     detail: 'Repasa tu sesión', time: 'Descubre cuánto tiempo has dedicado a cada obra y ejercicio.',
-    beta: 'SPino Beta tiene su propio cuaderno. En Técnica, lectura guiada y calentamientos, un rectángulo naranja marca cada pulso. Si practicas sin tempo, espera a que aciertes la nota.'
+    beta: 'SPino Beta tiene su propio cuaderno. Al elegir una frase o sección en Estudio, el resto de la partitura se atenúa un poco más. Las notas y los pulsos de la selección siguen viéndose con claridad.'
   },
   ca: {
     more: 'Descobreix la 7', label: 'Novetats de SPino 7', title: 'La teva setmana al piano, feta pòster.',
@@ -27,7 +27,7 @@ const copy = {
     reading: 'Llegeix al teu ritme', levels: 'Explora 28 nivells i revisa per separat les notes i el ritme amb MIDI.',
     technique: 'Visualitza l’escala abans de tocar', scales: 'Segueix les notes al pentagrama i al teclat 3D. Després, prova de tocar en terceres.',
     detail: 'Repassa la sessió', time: 'Descobreix quant de temps has dedicat a cada obra i exercici.',
-    beta: 'SPino Beta té un quadern propi. A Tècnica, lectura guiada i escalfaments, un rectangle taronja marca cada pulsació. Si practiques sense tempo, espera que encertis la nota.'
+    beta: 'SPino Beta té un quadern propi. Quan tries una frase o secció a Estudi, la resta de la partitura s’atenua una mica més. Les notes i les pulsacions de la selecció es continuen veient amb claredat.'
   },
   de: {
     more: 'SPino 7 entdecken', label: 'Neu in SPino 7', title: 'Deine Woche am Klavier als Poster.',
@@ -37,7 +37,7 @@ const copy = {
     reading: 'Lies in deinem Tempo', levels: 'Entdecke 28 Stufen und überprüfe mit MIDI Töne und Rhythmus getrennt.',
     technique: 'Schau dir die Tonleiter vor dem Spielen an', scales: 'Folge den Noten im Notenbild und auf der 3D-Klaviatur. Probiere dann Terzen aus.',
     detail: 'Blicke auf deine Übungszeit zurück', time: 'Sieh nach, wie viel Zeit du jedem Stück und jeder Übung gewidmet hast.',
-    beta: 'SPino Beta hat ein eigenes Notizbuch. Bei Technikübungen, beim geführten Blattspiel und beim Aufwärmen markiert ein orangefarbenes Rechteck jeden Schlag. Ohne festes Tempo wartet es auf den richtigen Ton.'
+    beta: 'SPino Beta hat ein eigenes Notizbuch. Wenn du im Studio eine Phrase oder einen Abschnitt auswählst, verblasst der Rest der Partitur etwas stärker. Die Noten und die Markierungen für die Zählzeiten in deiner Auswahl bleiben gut sichtbar.'
   },
   hu: {
     more: 'Fedezd fel a SPino 7-et', label: 'A SPino 7 újdonságai', title: 'Egy hét a zongoránál, egy plakáton.',
@@ -47,7 +47,7 @@ const copy = {
     reading: 'Olvass kottát a saját tempódban', levels: 'Fedezz fel 28 szintet, és MIDI-vel ellenőrizd külön a hangokat és a ritmust.',
     technique: 'Nézd meg a skálát játék előtt', scales: 'Kövesd a hangokat a kottában és a 3D-s billentyűzeten, majd próbálj meg tercekben játszani.',
     detail: 'Tekints vissza a gyakorlásodra', time: 'Nézd meg, mennyi időt szántál egy-egy darabra és gyakorlatra.',
-    beta: 'A SPino Beta saját füzetet használ. A technikai gyakorlatok, az irányított lapról olvasás és a bemelegítés során narancssárga téglalap jelzi az ütem minden ütését. Ha saját tempódban gyakorolsz, a jelzés megvárja a helyes hangot.'
+    beta: 'A SPino Beta saját füzetet használ. Ha a Stúdióban kijelölsz egy frázist vagy szakaszt, a kotta többi része egy kicsit halványabb lesz. A kijelölt rész hangjai és az ütések jelölései továbbra is jól láthatók.'
   }
 };
 
