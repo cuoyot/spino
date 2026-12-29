@@ -1,0 +1,86 @@
+{
+  "version": "7.1.1-beta.6",
+  "build": 192,
+  "date": "2026-12-29",
+  "appCommit": "ad166f2d1caf1e1eb2e2fd31c9969e8837746727",
+  "androidBuildCommit": "ad166f2d1caf1e1eb2e2fd31c9969e8837746727",
+  "distribution": "website-beta and Google Play open testing",
+  "nativeEvidence": {
+    "package": "com.miguecoll.spino.beta",
+    "versionCode": 192,
+    "physicalDeviceAcceptance": false,
+    "apkSHA256": "a67934d22093d0b59ddcb11c79b1b8545a0ee8c13743e1489d55f1edb0f6ef44",
+    "targetSdk": 36,
+    "playPackage": "com.miguecoll.spino",
+    "bundleSHA256": "f90fd88381f3144a773380e4de01a9cc73af605d09f7f6d54921ce5ce3952701",
+    "emulator": {
+      "version": "7.1.1-beta.6",
+      "build": 192,
+      "upgradeFrom": 191,
+      "retainedFiles": 25,
+      "replacementInstall": true,
+      "foreground": true,
+      "launchMode": "storage-check",
+      "applicationStorageCleared": false,
+      "allOriginalIndexedDBFilesUnchangedBeforeLaunch": true
+    }
+  },
+  "knownTestLimitation": "The legacy practice-toolbar.browser.test.js times out on the original 191 APK and on 192. It expects a header that is hidden in floating mode. The current controls were verified separately in tablet portrait and landscape.",
+  "tests": {
+    "packagedFilesVerified": 900,
+    "debugUnit": {
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "releaseUnit": {
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "locales": {
+      "es-ES": 266,
+      "en-US": 269,
+      "ca": 273,
+      "de-DE": 285,
+      "hu-HU": 308
+    },
+    "units": {
+      "tests": 284,
+      "pass": 284,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "practice": {
+      "tests": 41,
+      "pass": 41,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "settings-and-notice": {
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "widget": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "warmup-controls": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    }
+  }
+}
