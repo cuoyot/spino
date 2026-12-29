@@ -130,7 +130,7 @@ export function createPlayer({ onBeat, onEnd, onInterrupt, onInput, onListenEnd,
     const elapsed = current.read(now) - current.origin;
     if (current.preview) {
       if (elapsed + 500 / context.sampleRate >= clock.duration) return interrupt();
-      if (elapsed >= 0) onBeat(elapsed / clock.quarterMs, 0, clock);
+      if (elapsed >= 0) onBeat(elapsed / clock.quarterMs, 0, clock, now);
       current.frame = requestAnimationFrame(() => tick(current));
       return;
     }
@@ -138,7 +138,7 @@ export function createPlayer({ onBeat, onEnd, onInterrupt, onInput, onListenEnd,
     // that beat, keeping the visible numbers aligned with the audio accents.
     const lead = clock.count + Math.floor(elapsed / clock.pulseMs);
     const count = elapsed < 0 && lead >= 0 ? (lead + clock.pickup) % clock.perBar + 1 : 0;
-    onBeat(elapsed / clock.quarterMs, count, clock);
+    onBeat(elapsed / clock.quarterMs, count, clock, now);
     // Allow late releases without scheduling a click beyond the last bar.
     if (elapsed >= clock.duration + 90) return onEnd(stop());
     current.frame = requestAnimationFrame(() => tick(current));

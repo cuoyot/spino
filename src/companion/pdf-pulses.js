@@ -57,7 +57,7 @@ const restartHint = {
   hu: 'Tartsd nyomva a ▶ gombot az elejétől való indításhoz.',
 };
 
-export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navigate, setBlockMode, startTiming, edits = [], savedTempo, tempoMark, savePulses }) {
+export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navigate, preparePage, setBlockMode, startTiming, edits = [], savedTempo, tempoMark, savePulses }) {
   const [scanning, empty, failed, hint, repeat, meter, sound, clicks, hide, bar, assumed, unavailable] = labels[getAppLanguage()];
   const [all, edit, beatLabel, leftLabel, rightLabel, resetLabel, saveFailed] = correctionLabels[getAppLanguage()];
   const options = '<option value="">Auto</option>' + pulseMeters.map(m => '<option>' + m + '</option>').join('');
@@ -314,6 +314,7 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
     clearTimeout(restTimer);
     rest.hidden = true;
     track?.clock.stop();
+    preparePage(null);
     highlight.stop();
     track = null;
     layer.classList.remove('is-playing', 'has-highlight');
@@ -387,7 +388,27 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
   }
   const settings = () => ({ bpm: activeTempo(), subdivision: Number(find('subdivision').value),
     volume: find('sound').checked ? 1 : 0 });
-  function onTick({ index, ended, countIn }) {
+  function prepareTurn(index) {
+    const here = track.queue[index]?.frame;
+    if (!here) return;
+    // Keep at most the next turn ready, even on a long or repeated score.
+    for (let i = index + 1; i < Math.min(track.queue.length, index + 5); i++) {
+      const target = track.queue[i].frame;
+      if (!sameFrame(here, target)) return preparePage(target);
+    }
+  }
+  function onTick({ index, ended, countIn, restart }) {
+    if (restart) {
+      track.queue = blockLoop.queue;
+      highlight.stop();
+      layer.classList.remove('is-playing', 'has-highlight');
+      track.countIn = countInBeats;
+      if (countIn) {
+        focusStart();
+        draw();
+        prepareTurn(0);
+      }
+    }
     if (countIn) {
       track.countIn = countIn;
       updatePlay();
@@ -412,15 +433,20 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
       draw();
     }
     select(entry.point, entry.replay);
+    prepareTurn(index % track.queue.length);
   }
   function onFrame(index, periodMs, elapsedMs, loop) {
     const active = highlight.sync({ queue: track.queue, index, periodMs, elapsedMs, loop });
     layer.classList.toggle('has-highlight', active);
   }
+  function repeatPass() {
+    if (blockLoop?.block.restSeconds !== 0) return null;
+    return { countIn: countInBeats, pattern: blockLoop.queue.map(entry => entry.point.beat) };
+  }
   function start(countIn = 0) {
     if (!playable()) return;
     editor.open = false;
-    // A block is a finite pass. Never queue clicks from the next pass into its rest.
+    // A timed rest needs silence. Without a rest, queue the next count-in now.
     const loop = !blockLoop && find('loop').checked;
     const route = loop || blockLoop ? null : pulseRoute(frames(), selected, replay);
     route?.extend(pages);
@@ -433,6 +459,7 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
       track.queue = queue;
       track.route = route;
       track.clock.adjust({ ...settings(), pattern, loop });
+      prepareTurn(0);
       return;
     }
     pause();
@@ -441,7 +468,8 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
       blockLoop?.onPlay();
       const clock = createPdfPulseClock(ac(), onTick, onFrame);
       track = { clock, queue, route, countIn };
-      clock.configure({ pattern, loop, countIn, ...settings() });
+      clock.configure({ pattern, loop, countIn, repeat: repeatPass(), ...settings() });
+      prepareTurn(0);
       if (!countIn) layer.classList.add('is-playing');
       update();
     } catch { soundError(); }
@@ -505,6 +533,7 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
       await loop.saveRest(seconds);
       if (blockLoop !== loop) return;
       loop.block.restSeconds = seconds;
+      track?.clock.setRepeat(repeatPass());
       refreshRest();
     });
     panel.querySelector('.pulse-tempo').after(restControl);
@@ -695,6 +724,7 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
     setRestSeconds(id, seconds) {
       if (blockLoop?.block.id !== id) return;
       blockLoop.block.restSeconds = seconds;
+      track?.clock.setRepeat(repeatPass());
       mountRestControl();
       refreshRest();
     },
@@ -737,6 +767,7 @@ export function pdfPulses({ modal, paper, getPDF, getHash, current, frames, navi
       document.removeEventListener('visibilitychange', suspend);
       cancel?.();
       track?.clock.stop();
+      preparePage(null);
     },
   };
 }

@@ -6,11 +6,13 @@ Long companion dialogs keep **Close** in their title bar while the content scrol
 
 ## Reading in light and dark themes
 
-Scores use black notes and staff lines on white paper in both themes. Switching themes changes the surrounding controls and keeps the music in place. In the reading path, open **Settings** and choose **No markings** from the visual aids menu to hide the blue hints. The exercise generator highlights the upcoming passage and uses colored rings to mark notes. Imported PDFs keep their original colors and annotations.
+Scores use black notes and staff lines on white paper in both themes. Switching themes changes the surrounding controls and keeps the music in place. In the reading path, open **Settings** and choose **No markings** from the visual aids menu to hide the blue hints. In timed generated exercises, the orange beat is the only moving guide on the score. Colored rings still show graded answers. Imported PDFs keep their original colors and annotations.
 
 SPino remembers your **Visual aids** choice on this device for the next guided exercises, even after you close the app. Independent level checks start without aids. A paused exercise keeps the settings you were using.
 
 In Technique, warm-ups and guided reading, each turquoise rectangle marks one beat. A darker rectangle marks the first beat of each bar. After the count-in, the current beat turns orange and stays lit until the next beat. Both hands share one row of rectangles. In self-paced exercises, the orange rectangle waits for you to play the correct note or chord. Independent level checks hide the rectangles.
+
+In timed Technique, generated reading and warm-ups, open **Options** to pause and adjust the metronome. Turn off **Sound** to keep the visual count and beat rectangles without clicks. Turn off **Metronome** to hide the rectangles and skip the count-in, including at page turns. Tap the timer to continue from your current note. The score still advances at the selected tempo. SPino remembers these settings on this device.
 
 After a MIDI take, a highlighted bar marks a spot to practise. Read the message below the score to see what happened. If you play every note of a melody in order, an early or late note still counts under **Correct notes**. Check **On time** separately. Choose **Practise this bar** to work on that passage.
 
@@ -98,7 +100,7 @@ On the result screen, a key or the sustain pedal activates the highlighted actio
 
 In fixed-page practice, Next/Previous pauses playback and moves to the selected page without recording skipped notes as errors. While paused, tap a note to move the starting focus there, then use the play button to resume. Rotating the screen preserves the selected note.
 
-Practice settings describes whether you are using manual piano tracking or automatic MIDI evaluation. Screen-keyboard sizing is available only with on-screen piano keys. Manual piano tracking hides reveal-after-errors and weakest-note statistics; MIDI retains those evaluation options. Score size, sound, fingering and reading light remain available.
+Practice settings describes whether you are using manual piano tracking or automatic MIDI evaluation. Screen-keyboard sizing is available only with on-screen piano keys. Manual piano tracking hides reveal-after-errors and weakest-note statistics. MIDI retains those evaluation options. Score size, sound and fingering remain available. Self-paced exercises keep the reading light and the blue ring on the next note.
 
 If you set the exercise generator or a technique session to use MIDI, you need an available MIDI input. When disconnected, choose **Connect instrument**. You can choose **Use manual tracking** instead. The small MIDI indicator also opens instrument settings.
 

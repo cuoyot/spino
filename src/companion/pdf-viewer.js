@@ -102,9 +102,9 @@ export async function openScore({ asset, title, tempoMark, formats, loadStudy, s
     return list;
   }
   const framePosition = list => list.findIndex(([p, i]) => p === page && i === (activeSection() ? sectionIndex : 0));
-  let scoreHash;
+  let scoreHash, prepared;
   const pulses = pdfPulses({
-    modal, paper, getPDF: () => pdf,
+    modal, paper, preparePage, getPDF: () => pdf,
     getHash: () => scoreHash ??= digest(Uint8Array.from(atob(asset.base64), c => c.charCodeAt(0))),
     edits: views.pulseEdits, savedTempo: views.pulseTempo, tempoMark, savePulses: saveViewChange,
     current: () => ({ page, section: activeSection() }),
@@ -397,26 +397,63 @@ export async function openScore({ asset, title, tempoMark, formats, loadStudy, s
     viewport.scrollLeft = paper.offsetLeft + paper.offsetWidth * frame.centerX - viewport.clientWidth / 2;
     viewport.scrollTop = paper.offsetTop + paper.offsetHeight * frame.centerY - viewport.clientHeight / 2;
   }
+  function pageBuffer(pdfPage, section, scale) {
+    const base = pdfPage.getViewport({ scale: 1 });
+    const area = section ? section.w * section.h : 1;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(8000000 / (base.width * base.height * area * scale * scale)));
+    const full = pdfPage.getViewport({ scale: scale * ratio });
+    // Sections render only their crop so short excerpts stay sharp when enlarged.
+    const view = section ? pdfPage.getViewport({ scale: scale * ratio, offsetX: -section.x * full.width, offsetY: -section.y * full.height }) : full;
+    const buffer = document.createElement('canvas');
+    buffer.width = Math.ceil(section ? section.w * full.width : view.width);
+    buffer.height = Math.ceil(section ? section.h * full.height : view.height);
+    const task = pdfPage.render({ canvasContext: buffer.getContext('2d'), viewport: view });
+    return { task, buffer };
+  }
+  // Only pre-render the paper. Annotations, focus, crops and player controls
+  // must still reflect the live state at the instant of the page turn.
+  async function preparePage(target) {
+    if (prepared && target && prepared.page === target.page && prepared.section === target.section) return;
+    prepared?.task?.cancel();
+    prepared = null;
+    if (!target || closed || !pdf) return;
+    const entry = prepared = { page:target.page, section:target.section };
+    try {
+      const pdfPage = await pdf.getPage(target.page);
+      if (entry !== prepared || closed) return;
+      const base = pdfPage.getViewport({ scale: 1 });
+      const w = viewport.clientWidth, h = viewport.clientHeight;
+      const scale = target.section ? sectionLayout(target.section, base.width, base.height, w, h).scale
+        : Math.max(.01, Math.min(w / base.width, h / base.height)) * zoom;
+      const {task, buffer} = pageBuffer(pdfPage, target.section, scale);
+      entry.task = task;
+      await task.promise;
+      Object.assign(entry, { task:null, pdfPage, buffer, scale, pixelRatio:window.devicePixelRatio });
+    } catch {
+      // A cancelled or failed preload falls back to the normal page renderer.
+      if (entry === prepared) prepared = null;
+    }
+  }
   async function renderPage(frame = captureFrame()) {
     if (!pdf || closed) return;
     const version = ++renderVersion;
     ready = false; paper.setAttribute('aria-busy', 'true'); controls();
     rendering?.cancel();
     try {
-      const pdfPage = await pdf.getPage(page);
+      const cached = prepared?.page === page && prepared.section === activeSection() && prepared.buffer ? prepared : null;
+      preparePage(null);
+      const pdfPage = cached?.pdfPage ?? await pdf.getPage(page);
       if (version !== renderVersion || closed) return;
       const base = pdfPage.getViewport({ scale: 1 }); pageWidth = base.width; pageHeight = base.height;
       applyFrame(frame); paint(); paintSections(); textEdit?.layout();
-      const section = activeSection(), scale = measure(), area = section ? section.w * section.h : 1;
-      const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(8000000 / (pageWidth * pageHeight * area * scale * scale)));
-      const full = pdfPage.getViewport({ scale: scale * ratio });
-      // Sections render only their crop so short excerpts stay sharp when enlarged.
-      const view = section ? pdfPage.getViewport({ scale: scale * ratio, offsetX: -section.x * full.width, offsetY: -section.y * full.height }) : full;
-      // A detached canvas prevents a cancelled render from corrupting a newer page.
-      const buffer = document.createElement('canvas');
-      buffer.width = Math.ceil(section ? section.w * full.width : view.width); buffer.height = Math.ceil(section ? section.h * full.height : view.height);
-      rendering = pdfPage.render({ canvasContext: buffer.getContext('2d'), viewport: view });
-      await rendering.promise;
+      const section = activeSection(), scale = measure();
+      let buffer = cached?.scale === scale && cached.pixelRatio === window.devicePixelRatio ? cached.buffer : null;
+      if (!buffer) {
+        const job = pageBuffer(pdfPage, section, scale);
+        rendering = job.task;
+        await rendering.promise;
+        buffer = job.buffer;
+      }
       if (version !== renderVersion || closed) return;
       canvas.width = buffer.width; canvas.height = buffer.height; canvas.getContext('2d').drawImage(buffer, 0, 0);
       ready = true; paper.setAttribute('aria-busy', 'false'); $('.pdf-page-count').textContent = `${page} / ${pdf.numPages}` + (section ? ` · ${sectionIndex + 1}/${pageSections(page).length}` : '');

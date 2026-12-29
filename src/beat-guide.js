@@ -61,7 +61,7 @@ export function createBeatGuide(parent, points, {className = ''} = {}) {
     stop();
     track.hidden = marker.hidden = true;
   }
-  function show(beat, periodMs, start = points[0]?.at) {
+  function show(beat, periodMs, start = points[0]?.at, sampledAt = performance.now()) {
     if (!points.length || beat >= points.at(-1).end) return clear();
     if (track.hidden) track.hidden = false;
     if (run && (run.periodMs !== periodMs || run.start !== start)) stop();
@@ -75,7 +75,9 @@ export function createBeatGuide(parent, points, {className = ''} = {}) {
           run = {motion, periodMs, start};
           current = null;
         }
-        syncBeatOrigin(run, performance.now() - (beat - start) * periodMs, periodMs);
+        // Layout and animation creation can take several frames on a WebView.
+        // Keep the time of the audio sample that supplied this beat.
+        syncBeatOrigin(run, sampledAt - (beat - start) * periodMs, periodMs);
         return;
       } catch {
         stop();

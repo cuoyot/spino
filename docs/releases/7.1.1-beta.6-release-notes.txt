@@ -1,0 +1,15 @@
+<es-ES>
+Pulso más estable al cambiar de tempo. En Técnica, lectura generada y calentamientos con tempo, quitamos el círculo azul y la luz que seguían las notas. En Opciones, desmarca Sonido para ver solo los pulsos o Metrónomo para practicar sin pulsos ni cuenta de entrada.
+</es-ES>
+<en-US>
+The beat stays steadier when you change tempo. In timed technique, generated reading and warm-ups, we removed the blue ring and moving light that followed each note. In Options, turn off Sound for visual beats only, or Metronome to hide the beats and skip the count-in.
+</en-US>
+<ca>
+El pols és més estable quan canvies el tempo. A tècnica, lectura generada i escalfaments amb tempo, hem tret el cercle blau i la llum que seguien les notes. A Opcions, desmarca So per veure només les pulsacions o Metrònom per practicar sense pulsacions ni compte d’entrada.
+</ca>
+<de-DE>
+Der Puls bleibt bei Tempowechseln gleichmäßiger. Bei Technik, generierten Leseübungen und Aufwärmübungen mit Tempo entfallen der blaue Kreis und die Lichtspur. Deaktiviere in den Optionen den Ton für rein visuelle Schläge oder das Metronom, um ohne Schlaganzeige und Einzählen zu üben.
+</de-DE>
+<hu-HU>
+Tempóváltáskor egyenletesebb a lüktetés. A tempóra végzett technikai, generált kottaolvasási és bemelegítő gyakorlatokban eltűnt a hangjegyeket követő kék kör és fény. A beállításokban kapcsold ki a hangot, ha csak látni szeretnéd az ütéseket, vagy a metronómot, ha jelzések és beszámolás nélkül gyakorolnál.
+</hu-HU>

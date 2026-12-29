@@ -331,9 +331,9 @@ function tracking(container,sheet,plan,{paged,onBar},study) {
     }
     return bar;
   }
-  function highlight(beat, quarterMs) {
+  function highlight(beat, quarterMs, sampledAt) {
     if (!follow(Math.max(0,beat))) return guide.clear();
-    guide.show(beat,quarterMs);
+    guide.show(beat,quarterMs,undefined,sampledAt);
   }
   return { highlight,clear:guide.clear,showBar,follow,rows,visits:bars,rowHeight:rowHeight*scale };
 }

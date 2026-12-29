@@ -9,14 +9,14 @@ export function createPdfPulseClock(context, onTick, onFrame = () => {}) {
   gain.connect(context.destination);
   const clicks = [pulse(rate, false), pulse(rate, true)];
   const sources = new Map();
-  let pattern, loop, countIn, subdivision, period, origin, next, first;
+  let pattern, loop, repeat, countIn, subdivision, period, origin, next, first;
   let raf, stopped = false, previous;
   const time = i => origin + i * period;
   const frame = i => Math.round(time(i) * rate);
 
   function schedule() {
     const now = context.currentTime;
-    const limit = loop ? Infinity : pattern.length;
+    const limit = loop || repeat ? Infinity : pattern.length;
     const size = Math.ceil(4 / period);
     // A resumed device can jump forward. Do not enqueue pages already missed.
     next = Math.max(next, Math.floor((now - origin) / period));
@@ -26,8 +26,14 @@ export function createPdfPulseClock(context, onTick, onFrame = () => {}) {
       const buffer = context.createBuffer(1, frame(end) - start, rate);
       const data = buffer.getChannelData(0);
       for (let i = next; i < end; i++) {
-        const parts = i < 0 ? 1 : subdivision;
-        const strong = i < 0 ? i === -countIn : pattern[i % pattern.length] === 0;
+        // A zero-rest Studio pass can start part-way through a block. Keep
+        // the next count and full pass on the same sample grid as this one.
+        const again = repeat && i >= pattern.length;
+        const beats = again ? repeat.pattern : pattern;
+        const count = again ? repeat.countIn : countIn;
+        const beat = again ? (i - pattern.length) % (count + beats.length) - count : i;
+        const parts = beat < 0 ? 1 : subdivision;
+        const strong = beat < 0 ? beat === -count : beats[beat % beats.length] === 0;
         for (let j = 0; j < parts; j++) {
           const sample = clicks[strong && j === 0 ? 1 : 0];
           const offset = frame(i + j / parts) - start;
@@ -51,25 +57,52 @@ export function createPdfPulseClock(context, onTick, onFrame = () => {}) {
     }
   }
 
+  function cut(at) {
+    // Repeated stop() calls replace pending stops in Web Audio. Never
+    // extend an old chunk into an already scheduled replacement.
+    for (const [source, end] of sources) {
+      if (at >= end) continue;
+      source.stop(at);
+      sources.set(source, at);
+    }
+  }
+
   function paint() {
     if (stopped) return;
-    if ((loop || next < pattern.length) && time(next) < context.currentTime + 4) schedule();
-    const now = audible() / 1000;
-    const index = Math.floor((now - origin) / period);
+    if ((loop || repeat || next < pattern.length) && time(next) < context.currentTime + 4) schedule();
+    const sampledAt = performance.now(), now = audible(sampledAt) / 1000;
+    let index = Math.floor((now - origin) / period);
+    const restart = repeat && index >= pattern.length;
+    if (restart) {
+      // Rebase at the new downbeat, skipping missed passes after a stall.
+      const length = repeat.countIn + repeat.pattern.length;
+      const skipped = Math.floor((index - pattern.length) / length);
+      const shift = pattern.length + repeat.countIn + skipped * length;
+      origin = time(shift);
+      index -= shift;
+      next -= shift;
+      first = -repeat.countIn;
+      previous = undefined;
+      ({ pattern, countIn } = repeat);
+    }
     if (index >= first) {
       if (!loop && index >= pattern.length) { onTick({ ended: true }); return; }
       if (index !== previous) {
         previous = index;
-        onTick(index < 0 ? { countIn: -index } : { index });
+        const tick = index < 0 ? { countIn: -index } : { index };
+        if (restart) tick.restart = true;
+        onTick(tick);
       }
-      if (!stopped && index >= 0) onFrame(index, period * 1000, (now - time(index)) * 1000, loop);
+      // Drawing a page or saving a tempo in onTick can take several frames.
+      if (!stopped && index >= 0) onFrame(index, period * 1000,
+        (now - time(index)) * 1000 + (performance.now() - sampledAt), loop);
     }
     if (!stopped) raf = requestAnimationFrame(paint);
   }
 
   return {
     configure(settings) {
-      ({ pattern, loop, countIn, subdivision } = settings);
+      ({ pattern, loop, repeat, countIn, subdivision } = settings);
       gain.gain.value = settings.volume;
       period = 60 / settings.bpm;
       first = next = -countIn;
@@ -81,6 +114,13 @@ export function createPdfPulseClock(context, onTick, onFrame = () => {}) {
       for (const beat of beats) pattern.push(beat);
       schedule();
     },
+    setRepeat(value) {
+      repeat = value;
+      if (!repeat && next > pattern.length) {
+        next = pattern.length;
+        cut(frame(next) / rate);
+      } else if (repeat) schedule();
+    },
     adjust(settings) {
       gain.gain.value = settings.volume;
       if (!settings.pattern && period === 60 / settings.bpm && subdivision === settings.subdivision) return;
@@ -88,13 +128,7 @@ export function createPdfPulseClock(context, onTick, onFrame = () => {}) {
       // the count-in, even if several tempo changes arrive before it sounds.
       const boundary = Math.max(first, Math.ceil((context.currentTime + .035 - origin) / period));
       const at = frame(boundary) / rate;
-      // Repeated stop() calls replace pending stops in Web Audio. Never
-      // extend an old chunk into an already scheduled replacement.
-      for (const [source, end] of sources) {
-        if (at >= end) continue;
-        source.stop(at);
-        sources.set(source, at);
-      }
+      cut(at);
       if (settings.pattern) {
         ({ pattern, loop } = settings);
         previous = undefined;

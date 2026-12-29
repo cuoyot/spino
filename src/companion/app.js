@@ -138,7 +138,6 @@ import { RENDERER_VERSION } from './analysis-versions.js';
 import { createDownloads, catalogChanges } from './downloads.js';
 import { downloadMarkup, updateDownloadProgress } from './download-view.js';
 import { networkStatus } from './platform.js';
-import { now as audioNow } from '../audio.js';
 import { createMetronome, preloadMetronome } from '../metronome.js';
 import { captureCalendarPosition, restoreCalendarPosition } from './calendar-position.js';
 import { practiceWithWarmup, preparationWarmup, resizePreparationWarmup } from './preparation-warmup.js';
@@ -248,6 +247,8 @@ export async function bootCompanion(reader) {
     stop: () => stopPracticeBlock().catch(error=>toast(error.message)),
     returnToSession: () => { hideReader(); pauseSession(); go('session'); },
     techniqueDisplay: () => reader.techniqueDisplay,
+    metronome: () => reader.metronome,
+    setMetronome: (enabled, sound) => reader.setMetronome(enabled, sound),
     settings: () => $('#q-clef').click(),
     guide: () => $('#practice-guide').click(),
     midi: () => root.querySelector('[data-action=midi-settings]')?.click(),
@@ -368,17 +369,39 @@ export async function bootCompanion(reader) {
     if (readerMounted) data.active.readerSnapshot = reader.snapshot;
     persist().catch(() => {});
   }
-  function stopMetro() { if (metro) { metro.stop(); metro = null; } }
+  let lastMetroBeat;
+  function stopMetro() {
+    metro?.stop();
+    metro = lastMetroBeat = null;
+  }
+  function metroOptions() {
+    const {bpm, beats, subdivision, mode, volume} = metronomeSettings(data.active);
+    return {bpm, beats, subdivision, volume:mode === 'visual' ? 0 : volume / 100};
+  }
+  function paintMetroBeat(event) {
+    lastMetroBeat = event;
+    if (!data.active || view !== 'free-practice') return;
+    const {mode, beats} = metronomeSettings(data.active);
+    if (mode === 'audio') return;
+    const {index, step, subdivision, accent} = event;
+    root.querySelectorAll('[data-metro-beat]').forEach((el,i) => el.classList.toggle('is-active', i === index % beats));
+    const dial = root.querySelector('.cp-tempo-dial');
+    if (dial) {
+      dial.classList.toggle('is-accent', accent);
+      dial.style.setProperty('--beat-angle', `${360 * (step % (beats * subdivision)) / (beats * subdivision)}deg`);
+    }
+  }
+  function adjustMetro(change) {
+    data.active.freeMetronome = { ...metronomeSettings(data.active), ...change };
+    metro?.adjust(metroOptions());
+    checkpoint();
+    render();
+  }
   function startMetro() {
     if (!data.active || currentBlock()?.type !== 'free') return;
-    const options = metronomeSettings(data.active);
     if (data.active.runningSince == null) data.active.runningSince = Date.now();
-    metro = createMetronome(({beat, accent, step}) => {
-      document.querySelectorAll('[data-metro-beat]').forEach((el,i) => el.classList.toggle('is-active', options.mode !== 'audio' && i === beat));
-      const dial = document.querySelector('.cp-tempo-dial');
-      if (dial) { dial.classList.toggle('is-accent', options.mode !== 'audio' && accent); dial.style.setProperty('--beat-angle', `${360 * (step % (options.beats * options.subdivision)) / (options.beats * options.subdivision)}deg`); }
-    }, error => { stopMetro(); toast(error.message); render(); });
-    metro.configure({startNow:true,bpm: options.bpm, beats: options.beats, subdivision: options.subdivision, volume: options.mode === 'visual' ? 0 : (options.volume ?? 100) / 100, origin: audioNow() + 0.05});
+    metro = createMetronome(paintMetroBeat, error => { stopMetro(); toast(error.message); render(); });
+    metro.configure({startNow:true, ...metroOptions()});
     checkpoint();
   }
   function pauseSession() {
@@ -1181,6 +1204,7 @@ export async function bootCompanion(reader) {
     if (syncPhase && nextSpin && syncPhase.time !== null) nextSpin.currentTime = syncPhase.time + performance.now() - syncPhase.capturedAt;
     if (view === 'free-practice') {
       root.querySelector('.cp-content').innerHTML = practiceTotalMarkup() + freePracticeMarkup(data.active, displayedBlockMs(), !!metro);
+      if (lastMetroBeat) paintMetroBeat(lastMetroBeat);
       root.querySelectorAll('.cp-nav [aria-current]').forEach(el=>el.removeAttribute('aria-current'));
       root.querySelector('.cp-nav [data-action=practice]')?.setAttribute('aria-current','page');
     }
@@ -1941,8 +1965,8 @@ export async function bootCompanion(reader) {
     'free-return':()=>{pauseSession();go('session');},
     'metro-favorite-add':()=>{const settings=metronomeSettings(data.active);data.active.freeMetronome={...settings,favorites:[...new Set([...settings.favorites,settings.bpm])].sort((a,b)=>a-b)};checkpoint();render();},
     'metro-favorite-remove':id=>{const settings=metronomeSettings(data.active);data.active.freeMetronome={...settings,favorites:settings.favorites.filter(bpm=>bpm!==Number(id))};checkpoint();render();},
-    'metro-favorite':id=>{const settings=metronomeSettings(data.active);if(!settings.favorites.includes(Number(id)))return;data.active.freeMetronome={...settings,bpm:Number(id)};const playing=!!metro;stopMetro();if(playing)startMetro();checkpoint();render();},
-    'tap-tempo':()=>{const at=performance.now();tempoTaps=tempoTaps.filter(t=>at-t<3000);tempoTaps.push(at);if(tempoTaps.length>6)tempoTaps.shift();if(tempoTaps.length>1){data.active.freeMetronome={...metronomeSettings(data.active),bpm:Math.max(30,Math.min(240,Math.round(60000*(tempoTaps.length-1)/(at-tempoTaps[0]))))};const playing=!!metro;stopMetro();if(playing)startMetro();checkpoint();render();}},
+    'metro-favorite':id=>{if(metronomeSettings(data.active).favorites.includes(Number(id)))adjustMetro({bpm:Number(id)});},
+    'tap-tempo':()=>{const at=performance.now();tempoTaps=tempoTaps.filter(t=>at-t<3000);tempoTaps.push(at);if(tempoTaps.length>6)tempoTaps.shift();if(tempoTaps.length>1)adjustMetro({bpm:Math.max(30,Math.min(240,Math.round(60000*(tempoTaps.length-1)/(at-tempoTaps[0]))))});},
     'quiz-answer':answer=>{if(!data.active||currentBlock()?.type!=='theory')return;if(!data.active.runningSince)data.active.runningSince=Date.now();quiz=quiz||data.active.currentMeasurement||{source:'quiz',correct:0,wrong:0};if(quiz.correct)return;const correct=answer===targetById(currentBlock().target).answer;quiz[correct?'correct':'wrong']++;$('#quiz-feedback').textContent=correct?ui("Correct. Now put the idea into practice.", "Correcto. Lleva ahora la idea a la práctica."):ui("Try again: count the degrees from the tonic.", "Prueba otra vez: cuenta los grados desde la tónica.");checkpoint();},
     'next-block':nextBlock,'session-end':endSession,
     'session-block-up':id=>changeSession({type:'move',blockId:id,toIndex:data.active.blocks.findIndex(b=>b.id===id)-1}),
@@ -2121,7 +2145,7 @@ export async function bootCompanion(reader) {
       return;
     }
     if(view==='progress-time'&&['type','workId'].includes(e.target.dataset.timeFilter)){const id=e.target.id;timeFilters[e.target.dataset.timeFilter]=e.target.value;render();root.querySelector('#'+id)?.focus({preventScroll:true});return;}if(e.target.id==='practice-duration')durationWeights=null;
-    if(e.target.dataset.metroSetting && data.active){const key=e.target.dataset.metroSetting,value=key==='mode'?e.target.value:Number(e.target.value);if((key==='bpm'&&(!Number.isFinite(value)||value<30||value>240))||(key==='volume'&&(!Number.isFinite(value)||value<0||value>100))){e.target.value=metronomeSettings(data.active)[key];return;}data.active.freeMetronome={...metronomeSettings(data.active),[key]:value};const playing=!!metro;stopMetro();if(playing)startMetro();checkpoint();render();return;}
+    if(e.target.dataset.metroSetting && data.active){const key=e.target.dataset.metroSetting,value=key==='mode'?e.target.value:Number(e.target.value);if((key==='bpm'&&(!Number.isFinite(value)||value<30||value>240))||(key==='volume'&&(!Number.isFinite(value)||value<0||value>100))){e.target.value=metronomeSettings(data.active)[key];return;}adjustMetro({[key]:value});return;}
     if (e.target.dataset.sessionMinutes || e.target.dataset.sessionDuration) {
       try { await changeSession({type:'minutes',blockId:e.target.dataset.sessionMinutes || e.target.dataset.sessionDuration,minutes:Number(e.target.value)}); }
       catch(error) { toast(error.message); }

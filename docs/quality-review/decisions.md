@@ -1,3 +1,5 @@
+2026-12-29 · PRACTICE-02–04 · Miguel reported that the note cue lagged behind the orange beat and requested removal of the extra guides and a way to turn off the metronome. The [local browser implementation](captures/generated-practice/2026-12-29-metronome-01/README.md) keeps the printed hints, graded results and self-paced guidance. The placement of the two checkboxes awaits device review.
+
 2026-12-28 · SCORE-01 / PRACTICE-05 · Miguel requested more contrast between the active passage and the rest of the page. The [browser preview](captures/session/2026-12-28-studio-contrast-01/README.md) increases the white overlay outside the passage from 40% to 55%. Miguel approved this level for the beta.
 
 2026-12-28 · PRACTICE-02–05 · Miguel requested [visible beat rectangles](captures/generated-practice/2026-12-28-beat-guide-01/README.md) across practice after seeing the red line jump in Technique. The browser build uses the PDF beat colors and keeps the current beat lit until the next click. Self-paced exercises advance on an accepted answer. Placement and physical-device timing await review.

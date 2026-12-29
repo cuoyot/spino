@@ -27,7 +27,7 @@ export function scheduleStudy(context, clock, enabled) {
   const buffer = context.createBuffer(1, loop ? frame(clock.perBar) : length, rate);
   const data = buffer.getChannelData(0);
   for (let i = 0; i < (loop ? clock.perBar : total); i++) {
-    const written = i - (i - clock.count >= clock.extraPulse ? 1 : 0);
+    const written = i - (clock.extraPulse != null && i - clock.count >= clock.extraPulse ? 1 : 0);
     data.set((written + clock.pickup) % clock.perBar === 0 ? strong : normal, frame(i));
   }
   const source = context.createBufferSource();
@@ -56,29 +56,94 @@ export function scheduleStudy(context, clock, enabled) {
   return {start:(origin + clock.count * period) / rate, stop};
 }
 
-// A technique block has no fixed duration. Repeat one measure of the same
+// A generated exercise has no fixed duration. Repeat one measure of the same
 // PCM clicks as reading. Correct fractional frame lengths with playbackRate
 // so tempo stays exact even when a measure does not fit whole sample frames.
-export function loopTechniquePulse(context, {origin, bpm, beats, enabled, countTo}) {
+export function loopTechniquePulse(context, {origin, bpm, beats, enabled, countTo, firstStep, onEnd}) {
   const period = 60 / bpm;
+  const first = firstStep ?? Math.max(Math.ceil(countTo)-beats,Math.ceil((context.currentTime-origin)/period));
+  if (!enabled && first>=countTo) return null;
   const rate = context.sampleRate;
   const frames = Math.round(rate * beats * period);
   const buffer = context.createBuffer(1,frames,rate);
   const data = buffer.getChannelData(0);
   const normal = pulse(rate,false);
   for (let i=0;i<beats;i++) data.set(i ? normal : pulse(rate,true),Math.round(i*frames/beats));
-  const first = Math.max(countTo-beats,Math.ceil((context.currentTime-origin)/period));
-  if (!enabled && first>=countTo) return null;
   const source = context.createBufferSource();
   source.buffer = buffer;
   source.loop = true;
   source.playbackRate.value = frames / (rate * beats * period);
   source.connect(context.destination);
   const phase = ((first%beats)+beats)%beats;
-  source.start(origin+first*period,Math.round(phase*frames/beats)/rate);
+  source.start(Math.max(0,origin+first*period),Math.round(phase*frames/beats)/rate);
   if (!enabled) source.stop(origin+countTo*period);
-  source.onended=()=>source.disconnect();
-  return {stop(){source.stop();source.disconnect();}};
+  const track = {
+    stop(at) {
+      if (at == null) { source.stop(); source.disconnect(); }
+      else if (enabled || at < origin+countTo*period) source.stop(at);
+    },
+  };
+  source.onended=()=>{ source.disconnect(); onEnd?.(track); };
+  return track;
+}
+
+// Generated reading, technique and warm-ups share one audible clock. Keep
+// queued changes on the audio thread even if a page turn blocks the UI.
+export function startPracticePulse(context, state, {bpm, beats, enabled, countInWhenMuted = true}, at = performance.now()) {
+  const read = outputClock(context);
+  state.audioOffset = context.currentTime - at/1000;
+  const offset = state.audioOffset * 1000;
+  state.period = 60000 / bpm;
+  state.now = (time) => Math.max(at, read(time) - offset);
+  const live = new Set();
+  const schedule = (origin, bpm, firstStep) => {
+    if (!enabled && !countInWhenMuted) return null;
+    const track = loopTechniquePulse(context, {
+      origin: (origin + offset)/1000, bpm, beats, enabled, firstStep,
+      countTo: state.countTo ?? 0, onEnd: ended => live.delete(ended),
+    });
+    if (track) live.add(track);
+    return track;
+  };
+  // Select the next attack from the same clock snapshot, before building PCM.
+  const first = Math.max(Math.ceil(state.countTo ?? 0) - beats, Math.ceil((at-state.t0)/state.period - 1e-8));
+  let current = schedule(state.t0, bpm, first);
+  const changes = [];
+  return {
+    tempo(bpm) {
+      // Only replace clicks at or beyond the next schedulable attack.
+      // Repeated taps before that attack all target the same boundary.
+      const last = changes.at(-1) ?? state;
+      const period = 60000 / bpm;
+      if (last.period === period) return;
+      const earliest = context.currentTime * 1000 - offset + 35;
+      const step = changes.length && earliest <= last.when
+        ? Math.round((last.when - last.t0) / last.period)
+        : Math.ceil((earliest - last.t0) / last.period);
+      const when = last.t0 + step * last.period;
+      const t0 = when - step * period;
+      current?.stop((when + offset)/1000);
+      current = schedule(t0, bpm, step);
+      if (changes.length && Math.abs(when-last.when) < .001) changes.pop();
+      changes.push({when, t0, period});
+    },
+    sync(now) {
+      while (changes.length && changes[0].when <= now) {
+        const change = changes.shift();
+        state.t0 = change.t0;
+        state.period = change.period;
+      }
+    },
+    countBar() {
+      // The repeated measure already supplies this count-in.
+      state.t0 += beats * state.period;
+      for (const change of changes) change.t0 += beats * change.period;
+    },
+    stop() {
+      for (const track of live) track.stop();
+      live.clear();
+    },
+  };
 }
 
 // Map event and animation times onto the audible audio timeline. Some

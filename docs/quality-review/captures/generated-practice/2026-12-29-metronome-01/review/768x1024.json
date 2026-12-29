@@ -1,0 +1,13 @@
+{
+  "width": 768,
+  "height": 1024,
+  "build": "baf37e7465e8c05a6b471578ad52db04a0e25ac1c3527b54ac05e934d5707f03",
+  "panel": {
+    "within": true,
+    "fits": true,
+    "soundVisible": true,
+    "labels": "Metrónomo\nSonido",
+    "title": "Segundas · 1/4 · Do mayor"
+  },
+  "errors": []
+}

@@ -1,0 +1,1368 @@
+TAP version 13
+# Subtest: repeated passages share their cells and fallback highlighting waits for each beat
+ok 1 - repeated passages share their cells and fallback highlighting waits for each beat
+  ---
+  duration_ms: 3.996584
+  type: 'test'
+  ...
+# Subtest: drawing a new system does not shift the beat by the time spent drawing
+ok 2 - drawing a new system does not shift the beat by the time spent drawing
+  ---
+  duration_ms: 1.290375
+  type: 'test'
+  ...
+# Subtest: a count-in after seeking starts on the selected cell and pausing retires its motion
+ok 3 - a count-in after seeking starts on the selected cell and pausing retires its motion
+  ---
+  duration_ms: 1.760125
+  type: 'test'
+  ...
+# Subtest: complete video guide preserves score seeking, slow playback, retry and decoder cleanup
+ok 4 - complete video guide preserves score seeking, slow playback, retry and decoder cleanup
+  ---
+  duration_ms: 8.351208
+  type: 'test'
+  ...
+# Subtest: free practice starts on the first rendered sample without a message round trip
+ok 5 - free practice starts on the first rendered sample without a message round trip
+  ---
+  duration_ms: 4.505041
+  type: 'test'
+  ...
+# Subtest: audio-thread pulse has no accumulated drift at 44100 Hz
+ok 6 - audio-thread pulse has no accumulated drift at 44100 Hz
+  ---
+  duration_ms: 818.999084
+  type: 'test'
+  ...
+# Subtest: audio-thread pulse has no accumulated drift at 48000 Hz
+ok 7 - audio-thread pulse has no accumulated drift at 48000 Hz
+  ---
+  duration_ms: 1004.537084
+  type: 'test'
+  ...
+# Subtest: visual and muted modes generate silence; count-in remains audible when exercise clicks are off
+ok 8 - visual and muted modes generate silence; count-in remains audible when exercise clicks are off
+  ---
+  duration_ms: 49.055667
+  type: 'test'
+  ...
+# Subtest: late audio startup anchors free clicks and skips stale generated count-in beats
+ok 9 - late audio startup anchors free clicks and skips stale generated count-in beats
+  ---
+  duration_ms: 36.748416
+  type: 'test'
+  ...
+# Subtest: PDF click follows changing meters, appends the next page, and stops after the last beat
+ok 10 - PDF click follows changing meters, appends the next page, and stops after the last beat
+  ---
+  duration_ms: 92.132625
+  type: 'test'
+  ...
+# Subtest: PDF bar loop retains accents and phase during tempo and subdivision changes
+ok 11 - PDF bar loop retains accents and phase during tempo and subdivision changes
+  ---
+  duration_ms: 62.737416
+  type: 'test'
+  ...
+# Subtest: a late start or resumed device keeps the click rounded to the current sample and skips older clicks
+ok 12 - a late start or resumed device keeps the click rounded to the current sample and skips older clicks
+  ---
+  duration_ms: 1.340375
+  type: 'test'
+  ...
+# Subtest: free tempo, meter and subdivision edits keep the next beat without repeating beat one
+ok 13 - free tempo, meter and subdivision edits keep the next beat without repeating beat one
+  ---
+  duration_ms: 23.48725
+  type: 'test'
+  ...
+# Subtest: free volume changes neither restart nor re-round a fractional tempo grid
+ok 14 - free volume changes neither restart nor re-round a fractional tempo grid
+  ---
+  duration_ms: 53.98175
+  type: 'test'
+  ...
+# Subtest: PDF count-in plays four whole clicks once before subdivided loops, or stays silent at zero volume
+ok 15 - PDF count-in plays four whole clicks once before subdivided loops, or stays silent at zero volume
+  ---
+  duration_ms: 139.166
+  type: 'test'
+  ...
+# Subtest: PDF count-in keeps the next beat on time when adjusting tempo and appending music
+ok 16 - PDF count-in keeps the next beat on time when adjusting tempo and appending music
+  ---
+  duration_ms: 39.967208
+  type: 'test'
+  ...
+# Subtest: choosing a new loop during the PDF count-in keeps the original four ticks
+ok 17 - choosing a new loop during the PDF count-in keeps the original four ticks
+  ---
+  duration_ms: 49.781541
+  type: 'test'
+  ...
+# Subtest: stopping a PDF count-in clears the active click and cancels playback
+ok 18 - stopping a PDF count-in clears the active click and cancels playback
+  ---
+  duration_ms: 2.232084
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 136 BPM keeps three beats per bar with one or two clicks per beat
+ok 19 - PDF 3/8 at 136 BPM keeps three beats per bar with one or two clicks per beat
+  ---
+  duration_ms: 71.140959
+  type: 'test'
+  ...
+# Subtest: standard MIDI round trip preserves chords, velocity, channel, pedal, silence and final releases
+ok 20 - standard MIDI round trip preserves chords, velocity, channel, pedal, silence and final releases
+  ---
+  duration_ms: 2.815542
+  type: 'test'
+  ...
+# Subtest: stopping with held keys releases them; malformed files fail without looping
+ok 21 - stopping with held keys releases them; malformed files fail without looping
+  ---
+  duration_ms: 0.551167
+  type: 'test'
+  ...
+# MIDI timestamp round-trip maximum error (ms): 0.49979999999959546
+# Subtest: dense events retain timestamp precision and are sorted without modifying input
+ok 22 - dense events retain timestamp precision and are sorted without modifying input
+  ---
+  duration_ms: 7.595792
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 30 BPM, subdivision 1 and 44100 Hz stays in phase across buffers
+ok 23 - PDF 3/8 at 30 BPM, subdivision 1 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 86.559625
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 30 BPM, subdivision 2 and 44100 Hz stays in phase across buffers
+ok 24 - PDF 3/8 at 30 BPM, subdivision 2 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 62.988166
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 30 BPM, subdivision 3 and 44100 Hz stays in phase across buffers
+ok 25 - PDF 3/8 at 30 BPM, subdivision 3 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 61.309208
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 30 BPM, subdivision 4 and 44100 Hz stays in phase across buffers
+ok 26 - PDF 3/8 at 30 BPM, subdivision 4 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 51.676209
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 30 BPM, subdivision 8 and 44100 Hz stays in phase across buffers
+ok 27 - PDF 3/8 at 30 BPM, subdivision 8 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 55.416333
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 60 BPM, subdivision 1 and 44100 Hz stays in phase across buffers
+ok 28 - PDF 3/8 at 60 BPM, subdivision 1 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 30.924291
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 60 BPM, subdivision 2 and 44100 Hz stays in phase across buffers
+ok 29 - PDF 3/8 at 60 BPM, subdivision 2 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 35.100958
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 60 BPM, subdivision 3 and 44100 Hz stays in phase across buffers
+ok 30 - PDF 3/8 at 60 BPM, subdivision 3 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 32.554792
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 60 BPM, subdivision 4 and 44100 Hz stays in phase across buffers
+ok 31 - PDF 3/8 at 60 BPM, subdivision 4 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 33.365541
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 60 BPM, subdivision 8 and 44100 Hz stays in phase across buffers
+ok 32 - PDF 3/8 at 60 BPM, subdivision 8 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 39.736625
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 73 BPM, subdivision 1 and 44100 Hz stays in phase across buffers
+ok 33 - PDF 3/8 at 73 BPM, subdivision 1 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 37.17625
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 73 BPM, subdivision 2 and 44100 Hz stays in phase across buffers
+ok 34 - PDF 3/8 at 73 BPM, subdivision 2 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 31.742875
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 73 BPM, subdivision 3 and 44100 Hz stays in phase across buffers
+ok 35 - PDF 3/8 at 73 BPM, subdivision 3 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 32.314167
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 73 BPM, subdivision 4 and 44100 Hz stays in phase across buffers
+ok 36 - PDF 3/8 at 73 BPM, subdivision 4 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 28.063208
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 73 BPM, subdivision 8 and 44100 Hz stays in phase across buffers
+ok 37 - PDF 3/8 at 73 BPM, subdivision 8 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 31.967458
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 90 BPM, subdivision 1 and 44100 Hz stays in phase across buffers
+ok 38 - PDF 3/8 at 90 BPM, subdivision 1 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 23.782083
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 90 BPM, subdivision 2 and 44100 Hz stays in phase across buffers
+ok 39 - PDF 3/8 at 90 BPM, subdivision 2 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 23.076333
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 90 BPM, subdivision 3 and 44100 Hz stays in phase across buffers
+ok 40 - PDF 3/8 at 90 BPM, subdivision 3 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 26.177666
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 90 BPM, subdivision 4 and 44100 Hz stays in phase across buffers
+ok 41 - PDF 3/8 at 90 BPM, subdivision 4 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 27.002917
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 90 BPM, subdivision 8 and 44100 Hz stays in phase across buffers
+ok 42 - PDF 3/8 at 90 BPM, subdivision 8 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 39.034667
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 120 BPM, subdivision 1 and 44100 Hz stays in phase across buffers
+ok 43 - PDF 3/8 at 120 BPM, subdivision 1 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 18.930708
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 120 BPM, subdivision 2 and 44100 Hz stays in phase across buffers
+ok 44 - PDF 3/8 at 120 BPM, subdivision 2 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 17.790583
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 120 BPM, subdivision 3 and 44100 Hz stays in phase across buffers
+ok 45 - PDF 3/8 at 120 BPM, subdivision 3 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 20.359084
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 120 BPM, subdivision 4 and 44100 Hz stays in phase across buffers
+ok 46 - PDF 3/8 at 120 BPM, subdivision 4 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 19.606
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 120 BPM, subdivision 8 and 44100 Hz stays in phase across buffers
+ok 47 - PDF 3/8 at 120 BPM, subdivision 8 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 37.923458
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 136 BPM, subdivision 1 and 44100 Hz stays in phase across buffers
+ok 48 - PDF 3/8 at 136 BPM, subdivision 1 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 15.194666
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 136 BPM, subdivision 2 and 44100 Hz stays in phase across buffers
+ok 49 - PDF 3/8 at 136 BPM, subdivision 2 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 15.586792
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 136 BPM, subdivision 3 and 44100 Hz stays in phase across buffers
+ok 50 - PDF 3/8 at 136 BPM, subdivision 3 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 14.827583
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 136 BPM, subdivision 4 and 44100 Hz stays in phase across buffers
+ok 51 - PDF 3/8 at 136 BPM, subdivision 4 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 15.579208
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 136 BPM, subdivision 8 and 44100 Hz stays in phase across buffers
+ok 52 - PDF 3/8 at 136 BPM, subdivision 8 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 17.525333
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 138 BPM, subdivision 1 and 44100 Hz stays in phase across buffers
+ok 53 - PDF 3/8 at 138 BPM, subdivision 1 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 16.188833
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 138 BPM, subdivision 2 and 44100 Hz stays in phase across buffers
+ok 54 - PDF 3/8 at 138 BPM, subdivision 2 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 15.265375
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 138 BPM, subdivision 3 and 44100 Hz stays in phase across buffers
+ok 55 - PDF 3/8 at 138 BPM, subdivision 3 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 15.024708
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 138 BPM, subdivision 4 and 44100 Hz stays in phase across buffers
+ok 56 - PDF 3/8 at 138 BPM, subdivision 4 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 15.260875
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 138 BPM, subdivision 8 and 44100 Hz stays in phase across buffers
+ok 57 - PDF 3/8 at 138 BPM, subdivision 8 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 21.769375
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 157 BPM, subdivision 1 and 44100 Hz stays in phase across buffers
+ok 58 - PDF 3/8 at 157 BPM, subdivision 1 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 19.239708
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 157 BPM, subdivision 2 and 44100 Hz stays in phase across buffers
+ok 59 - PDF 3/8 at 157 BPM, subdivision 2 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 15.167583
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 157 BPM, subdivision 3 and 44100 Hz stays in phase across buffers
+ok 60 - PDF 3/8 at 157 BPM, subdivision 3 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 20.409875
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 157 BPM, subdivision 4 and 44100 Hz stays in phase across buffers
+ok 61 - PDF 3/8 at 157 BPM, subdivision 4 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 18.844709
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 157 BPM, subdivision 8 and 44100 Hz stays in phase across buffers
+ok 62 - PDF 3/8 at 157 BPM, subdivision 8 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 18.506083
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 160 BPM, subdivision 1 and 44100 Hz stays in phase across buffers
+ok 63 - PDF 3/8 at 160 BPM, subdivision 1 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 26.424
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 160 BPM, subdivision 2 and 44100 Hz stays in phase across buffers
+ok 64 - PDF 3/8 at 160 BPM, subdivision 2 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 14.205833
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 160 BPM, subdivision 3 and 44100 Hz stays in phase across buffers
+ok 65 - PDF 3/8 at 160 BPM, subdivision 3 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 13.940917
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 160 BPM, subdivision 4 and 44100 Hz stays in phase across buffers
+ok 66 - PDF 3/8 at 160 BPM, subdivision 4 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 20.35025
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 160 BPM, subdivision 8 and 44100 Hz stays in phase across buffers
+ok 67 - PDF 3/8 at 160 BPM, subdivision 8 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 19.858542
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 240 BPM, subdivision 1 and 44100 Hz stays in phase across buffers
+ok 68 - PDF 3/8 at 240 BPM, subdivision 1 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 9.698208
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 240 BPM, subdivision 2 and 44100 Hz stays in phase across buffers
+ok 69 - PDF 3/8 at 240 BPM, subdivision 2 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 9.820708
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 240 BPM, subdivision 3 and 44100 Hz stays in phase across buffers
+ok 70 - PDF 3/8 at 240 BPM, subdivision 3 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 9.382708
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 240 BPM, subdivision 4 and 44100 Hz stays in phase across buffers
+ok 71 - PDF 3/8 at 240 BPM, subdivision 4 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 9.749792
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 240 BPM, subdivision 8 and 44100 Hz stays in phase across buffers
+ok 72 - PDF 3/8 at 240 BPM, subdivision 8 and 44100 Hz stays in phase across buffers
+  ---
+  duration_ms: 10.762459
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 30 BPM, subdivision 1 and 48000 Hz stays in phase across buffers
+ok 73 - PDF 3/8 at 30 BPM, subdivision 1 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 79.199583
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 30 BPM, subdivision 2 and 48000 Hz stays in phase across buffers
+ok 74 - PDF 3/8 at 30 BPM, subdivision 2 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 89.898584
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 30 BPM, subdivision 3 and 48000 Hz stays in phase across buffers
+ok 75 - PDF 3/8 at 30 BPM, subdivision 3 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 108.321041
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 30 BPM, subdivision 4 and 48000 Hz stays in phase across buffers
+ok 76 - PDF 3/8 at 30 BPM, subdivision 4 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 116.617792
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 30 BPM, subdivision 8 and 48000 Hz stays in phase across buffers
+ok 77 - PDF 3/8 at 30 BPM, subdivision 8 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 103.879542
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 60 BPM, subdivision 1 and 48000 Hz stays in phase across buffers
+ok 78 - PDF 3/8 at 60 BPM, subdivision 1 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 58.592042
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 60 BPM, subdivision 2 and 48000 Hz stays in phase across buffers
+ok 79 - PDF 3/8 at 60 BPM, subdivision 2 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 45.944959
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 60 BPM, subdivision 3 and 48000 Hz stays in phase across buffers
+ok 80 - PDF 3/8 at 60 BPM, subdivision 3 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 44.805208
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 60 BPM, subdivision 4 and 48000 Hz stays in phase across buffers
+ok 81 - PDF 3/8 at 60 BPM, subdivision 4 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 51.932
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 60 BPM, subdivision 8 and 48000 Hz stays in phase across buffers
+ok 82 - PDF 3/8 at 60 BPM, subdivision 8 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 41.597708
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 73 BPM, subdivision 1 and 48000 Hz stays in phase across buffers
+ok 83 - PDF 3/8 at 73 BPM, subdivision 1 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 32.824666
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 73 BPM, subdivision 2 and 48000 Hz stays in phase across buffers
+ok 84 - PDF 3/8 at 73 BPM, subdivision 2 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 36.32275
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 73 BPM, subdivision 3 and 48000 Hz stays in phase across buffers
+ok 85 - PDF 3/8 at 73 BPM, subdivision 3 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 31.906459
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 73 BPM, subdivision 4 and 48000 Hz stays in phase across buffers
+ok 86 - PDF 3/8 at 73 BPM, subdivision 4 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 31.957583
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 73 BPM, subdivision 8 and 48000 Hz stays in phase across buffers
+ok 87 - PDF 3/8 at 73 BPM, subdivision 8 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 30.787708
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 90 BPM, subdivision 1 and 48000 Hz stays in phase across buffers
+ok 88 - PDF 3/8 at 90 BPM, subdivision 1 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 26.099417
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 90 BPM, subdivision 2 and 48000 Hz stays in phase across buffers
+ok 89 - PDF 3/8 at 90 BPM, subdivision 2 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 30.8095
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 90 BPM, subdivision 3 and 48000 Hz stays in phase across buffers
+ok 90 - PDF 3/8 at 90 BPM, subdivision 3 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 31.93225
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 90 BPM, subdivision 4 and 48000 Hz stays in phase across buffers
+ok 91 - PDF 3/8 at 90 BPM, subdivision 4 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 33.308375
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 90 BPM, subdivision 8 and 48000 Hz stays in phase across buffers
+ok 92 - PDF 3/8 at 90 BPM, subdivision 8 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 31.4365
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 120 BPM, subdivision 1 and 48000 Hz stays in phase across buffers
+ok 93 - PDF 3/8 at 120 BPM, subdivision 1 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 18.737542
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 120 BPM, subdivision 2 and 48000 Hz stays in phase across buffers
+ok 94 - PDF 3/8 at 120 BPM, subdivision 2 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 20.38725
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 120 BPM, subdivision 3 and 48000 Hz stays in phase across buffers
+ok 95 - PDF 3/8 at 120 BPM, subdivision 3 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 17.982083
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 120 BPM, subdivision 4 and 48000 Hz stays in phase across buffers
+ok 96 - PDF 3/8 at 120 BPM, subdivision 4 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 21.437584
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 120 BPM, subdivision 8 and 48000 Hz stays in phase across buffers
+ok 97 - PDF 3/8 at 120 BPM, subdivision 8 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 19.136209
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 136 BPM, subdivision 1 and 48000 Hz stays in phase across buffers
+ok 98 - PDF 3/8 at 136 BPM, subdivision 1 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 16.27525
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 136 BPM, subdivision 2 and 48000 Hz stays in phase across buffers
+ok 99 - PDF 3/8 at 136 BPM, subdivision 2 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 17.490292
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 136 BPM, subdivision 3 and 48000 Hz stays in phase across buffers
+ok 100 - PDF 3/8 at 136 BPM, subdivision 3 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 28.853375
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 136 BPM, subdivision 4 and 48000 Hz stays in phase across buffers
+ok 101 - PDF 3/8 at 136 BPM, subdivision 4 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 18.759208
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 136 BPM, subdivision 8 and 48000 Hz stays in phase across buffers
+ok 102 - PDF 3/8 at 136 BPM, subdivision 8 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 18.287083
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 138 BPM, subdivision 1 and 48000 Hz stays in phase across buffers
+ok 103 - PDF 3/8 at 138 BPM, subdivision 1 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 16.100959
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 138 BPM, subdivision 2 and 48000 Hz stays in phase across buffers
+ok 104 - PDF 3/8 at 138 BPM, subdivision 2 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 16.718458
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 138 BPM, subdivision 3 and 48000 Hz stays in phase across buffers
+ok 105 - PDF 3/8 at 138 BPM, subdivision 3 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 21.838042
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 138 BPM, subdivision 4 and 48000 Hz stays in phase across buffers
+ok 106 - PDF 3/8 at 138 BPM, subdivision 4 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 21.811541
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 138 BPM, subdivision 8 and 48000 Hz stays in phase across buffers
+ok 107 - PDF 3/8 at 138 BPM, subdivision 8 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 17.198083
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 157 BPM, subdivision 1 and 48000 Hz stays in phase across buffers
+ok 108 - PDF 3/8 at 157 BPM, subdivision 1 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 13.448583
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 157 BPM, subdivision 2 and 48000 Hz stays in phase across buffers
+ok 109 - PDF 3/8 at 157 BPM, subdivision 2 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 17.372333
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 157 BPM, subdivision 3 and 48000 Hz stays in phase across buffers
+ok 110 - PDF 3/8 at 157 BPM, subdivision 3 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 13.743667
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 157 BPM, subdivision 4 and 48000 Hz stays in phase across buffers
+ok 111 - PDF 3/8 at 157 BPM, subdivision 4 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 14.399166
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 157 BPM, subdivision 8 and 48000 Hz stays in phase across buffers
+ok 112 - PDF 3/8 at 157 BPM, subdivision 8 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 14.43425
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 160 BPM, subdivision 1 and 48000 Hz stays in phase across buffers
+ok 113 - PDF 3/8 at 160 BPM, subdivision 1 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 18.823375
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 160 BPM, subdivision 2 and 48000 Hz stays in phase across buffers
+ok 114 - PDF 3/8 at 160 BPM, subdivision 2 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 17.7145
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 160 BPM, subdivision 3 and 48000 Hz stays in phase across buffers
+ok 115 - PDF 3/8 at 160 BPM, subdivision 3 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 15.846916
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 160 BPM, subdivision 4 and 48000 Hz stays in phase across buffers
+ok 116 - PDF 3/8 at 160 BPM, subdivision 4 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 17.530583
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 160 BPM, subdivision 8 and 48000 Hz stays in phase across buffers
+ok 117 - PDF 3/8 at 160 BPM, subdivision 8 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 21.952375
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 240 BPM, subdivision 1 and 48000 Hz stays in phase across buffers
+ok 118 - PDF 3/8 at 240 BPM, subdivision 1 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 25.382167
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 240 BPM, subdivision 2 and 48000 Hz stays in phase across buffers
+ok 119 - PDF 3/8 at 240 BPM, subdivision 2 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 17.861042
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 240 BPM, subdivision 3 and 48000 Hz stays in phase across buffers
+ok 120 - PDF 3/8 at 240 BPM, subdivision 3 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 11.031333
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 240 BPM, subdivision 4 and 48000 Hz stays in phase across buffers
+ok 121 - PDF 3/8 at 240 BPM, subdivision 4 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 10.226875
+  type: 'test'
+  ...
+# Subtest: PDF 3/8 at 240 BPM, subdivision 8 and 48000 Hz stays in phase across buffers
+ok 122 - PDF 3/8 at 240 BPM, subdivision 8 and 48000 Hz stays in phase across buffers
+  ---
+  duration_ms: 10.989042
+  type: 'test'
+  ...
+# Subtest: a stalled animation skips stale highlights and rejoins the audio grid without replaying missed clicks
+ok 123 - a stalled animation skips stale highlights and rejoins the audio grid without replaying missed clicks
+  ---
+  duration_ms: 15.518375
+  type: 'test'
+  ...
+# Subtest: muting preserves the visual count and unmuting uses the existing beat grid
+ok 124 - muting preserves the visual count and unmuting uses the existing beat grid
+  ---
+  duration_ms: 6.476791
+  type: 'test'
+  ...
+# Subtest: tempo and subdivision changes during the count preserve the next beat and appended page
+ok 125 - tempo and subdivision changes during the count preserve the next beat and appended page
+  ---
+  duration_ms: 14.229833
+  type: 'test'
+  ...
+# Subtest: a second tempo change just before a queued transition cannot extend a previous buffer
+ok 126 - a second tempo change just before a queued transition cannot extend a previous buffer
+  ---
+  duration_ms: 4.140959
+  type: 'test'
+  ...
+# Subtest: selecting another bar during the count changes the loop accent without repeating the count
+ok 127 - selecting another bar during the count changes the loop accent without repeating the count
+  ---
+  duration_ms: 5.180958
+  type: 'test'
+  ...
+# Subtest: a slow page draw does not move the beat origin forward
+ok 128 - a slow page draw does not move the beat origin forward
+  ---
+  duration_ms: 0.624458
+  type: 'test'
+  ...
+# Subtest: zero-rest Studio count-ins and full repeats follow the initial partial pass without a gap
+ok 129 - zero-rest Studio count-ins and full repeats follow the initial partial pass without a gap
+  ---
+  duration_ms: 21.463625
+  type: 'test'
+  ...
+# Subtest: enabling or removing Studio rest during playback cuts only future passes
+ok 130 - enabling or removing Studio rest during playback cuts only future passes
+  ---
+  duration_ms: 5.037666
+  type: 'test'
+  ...
+# Subtest: one stepping transform holds each unequal beat and stays locked after a long loop
+ok 131 - one stepping transform holds each unequal beat and stays locked after a long loop
+  ---
+  duration_ms: 3.078208
+  type: 'test'
+  ...
+# Subtest: a later page leaves current motion intact and resize, section or tempo rebuild it
+ok 132 - a later page leaves current motion intact and resize, section or tempo rebuild it
+  ---
+  duration_ms: 0.425917
+  type: 'test'
+  ...
+# Subtest: missing animations, a rejected animation and the end of the queue restore SVG highlighting
+ok 133 - missing animations, a rejected animation and the end of the queue restore SVG highlighting
+  ---
+  duration_ms: 0.145167
+  type: 'test'
+  ...
+# Subtest: tempo marks use the same pulse unit as the guide in every supported meter
+ok 134 - tempo marks use the same pulse unit as the guide in every supported meter
+  ---
+  duration_ms: 1.011292
+  type: 'test'
+  ...
+# Subtest: bar widths, silent spans and first events determine positions independently
+ok 135 - bar widths, silent spans and first events determine positions independently
+  ---
+  duration_ms: 0.547333
+  type: 'test'
+  ...
+# Subtest: one quarter for eight 32nd notes, including mixed densities and duplicate beam starts
+ok 136 - one quarter for eight 32nd notes, including mixed densities and duplicate beam starts
+  ---
+  duration_ms: 0.47625
+  type: 'test'
+  ...
+# Subtest: a continuous two-beat beam keeps its own internal pulses despite extra offbeats
+ok 137 - a continuous two-beat beam keeps its own internal pulses despite extra offbeats
+  ---
+  duration_ms: 0.187209
+  type: 'test'
+  ...
+# Subtest: meter carries across pages, honors a manual override and groups compound beats
+ok 138 - meter carries across pages, honors a manual override and groups compound beats
+  ---
+  duration_ms: 0.334667
+  type: 'test'
+  ...
+# Subtest: a blank scan has no markers or synthetic measures
+ok 139 - a blank scan has no markers or synthetic measures
+  ---
+  duration_ms: 4.01225
+  type: 'test'
+  ...
+# Subtest: a saved pickup and moved beats affect just one bar and cannot cross a barline or neighbour
+ok 140 - a saved pickup and moved beats affect just one bar and cannot cross a barline or neighbour
+  ---
+  duration_ms: 0.88175
+  type: 'test'
+  ...
+# Subtest: wide bars have connected strips with a small consistent gutter even across a 32nd-note run
+ok 141 - wide bars have connected strips with a small consistent gutter even across a 32nd-note run
+  ---
+  duration_ms: 0.092041
+  type: 'test'
+  ...
+# Subtest: recovering a written bar preserves the saved correction on the following bar
+ok 142 - recovering a written bar preserves the saved correction on the following bar
+  ---
+  duration_ms: 0.3355
+  type: 'test'
+  ...
+# Subtest: two implicit returns include a weak pickup, skip each first ending and keep printed numbers across pages
+ok 143 - two implicit returns include a weak pickup, skip each first ending and keep printed numbers across pages
+  ---
+  duration_ms: 3.268667
+  type: 'test'
+  ...
+# Subtest: returning from a selected beat in a later frame still reaches the opening sign
+ok 144 - returning from a selected beat in a later frame still reaches the opening sign
+  ---
+  duration_ms: 1.010209
+  type: 'test'
+  ...
+# Subtest: a change of page between endings preserves the logical number, local corrections and loop identity
+ok 145 - a change of page between endings preserves the logical number, local corrections and loop identity
+  ---
+  duration_ms: 0.857291
+  type: 'test'
+  ...
+# Subtest: a Studio loop keeps both endings across a page turn, never jumping outside the block
+ok 146 - a Studio loop keeps both endings across a page turn, never jumping outside the block
+  ---
+  duration_ms: 1.184417
+  type: 'test'
+  ...
+# Subtest: a Studio loop follows the mapped movement and refuses partial or ambiguous bar coverage
+ok 147 - a Studio loop follows the mapped movement and refuses partial or ambiguous bar coverage
+  ---
+  duration_ms: 0.269667
+  type: 'test'
+  ...
+# Subtest: a manual start anchors the whole first bar while preserving the number of bars to practise
+ok 148 - a manual start anchors the whole first bar while preserving the number of bars to practise
+  ---
+  duration_ms: 0.245541
+  type: 'test'
+  ...
+# Subtest: a narrow full bar or a repeat starting later does not establish a pickup
+ok 149 - a narrow full bar or a repeat starting later does not establish a pickup
+  ---
+  duration_ms: 0.193834
+  type: 'test'
+  ...
+# Subtest: a single beamed pickup can join a repeat on a later page without shortening its second ending
+ok 150 - a single beamed pickup can join a repeat on a later page without shortening its second ending
+  ---
+  duration_ms: 0.112667
+  type: 'test'
+  ...
+# Subtest: a historical arch needs a detached numeral and an ordinary beam is not a volta
+ok 151 - a historical arch needs a detached numeral and an ordinary beam is not a volta
+  ---
+  duration_ms: 3.50475
+  type: 'test'
+  ...
+# Subtest: one continuous loop supplies count-in, exercise and page turns at every practice tempo
+ok 152 - one continuous loop supplies count-in, exercise and page turns at every practice tempo
+  ---
+  duration_ms: 13.050958
+  type: 'test'
+  ...
+# Subtest: rapid tempo changes replace one pending boundary, including a large acceleration
+ok 153 - rapid tempo changes replace one pending boundary, including a large acceleration
+  ---
+  duration_ms: 4.046042
+  type: 'test'
+  ...
+# Subtest: after a delayed frame the playhead goes directly to the audible beat without queuing clicks
+ok 154 - after a delayed frame the playhead goes directly to the audible beat without queuing clicks
+  ---
+  duration_ms: 0.834459
+  type: 'test'
+  ...
+# Subtest: a change queued at a page boundary remains on the next count-in
+ok 155 - a change queued at a page boundary remains on the next count-in
+  ---
+  duration_ms: 0.500416
+  type: 'test'
+  ...
+# Subtest: a silent practice uses the same clock through count-in and tempo changes without creating a source
+ok 156 - a silent practice uses the same clock through count-in and tempo changes without creating a source
+  ---
+  duration_ms: 0.241375
+  type: 'test'
+  ...
+# Subtest: the standalone reader can keep only the count-in without restarting it after a seek or tempo change
+ok 157 - the standalone reader can keep only the count-in without restarting it after a seek or tempo change
+  ---
+  duration_ms: 0.708417
+  type: 'test'
+  ...
+# Subtest: self-paced timing survives routine, plan, active session and completed-session backups
+ok 158 - self-paced timing survives routine, plan, active session and completed-session backups
+  ---
+  duration_ms: 14.334583
+  type: 'test'
+  ...
+# Subtest: legacy blocks stay compatible and unknown timing values fail backup validation
+ok 159 - legacy blocks stay compatible and unknown timing values fail backup validation
+  ---
+  duration_ms: 1.299834
+  type: 'test'
+  ...
+# Subtest: quick games and technique retain self-paced mobile and timed piano controls
+ok 160 - quick games and technique retain self-paced mobile and timed piano controls
+  ---
+  duration_ms: 5.315125
+  type: 'test'
+  ...
+# Subtest: optional warm-ups materialize every configured type without rewriting the practice
+ok 161 - optional warm-ups materialize every configured type without rewriting the practice
+  ---
+  duration_ms: 8.642209
+  type: 'test'
+  ...
+# Subtest: repertoire has its type before its content and omits the tempo in preparation and overview
+ok 162 - repertoire has its type before its content and omits the tempo in preparation and overview
+  ---
+  duration_ms: 1.920959
+  type: 'test'
+  ...
+# Subtest: warm-up consumes the selected total and returns its minutes when disabled
+ok 163 - warm-up consumes the selected total and returns its minutes when disabled
+  ---
+  duration_ms: 0.44275
+  type: 'test'
+  ...
+# Subtest: static piano marks the real pitches, including enharmonic scale spellings
+ok 164 - static piano marks the real pitches, including enharmonic scale spellings
+  ---
+  duration_ms: 3.514292
+  type: 'test'
+  ...
+# Subtest: quick practice overrides piano/tempo/both-hand defaults without mutating preferences
+ok 165 - quick practice overrides piano/tempo/both-hand defaults without mutating preferences
+  ---
+  duration_ms: 5.242583
+  type: 'test'
+  ...
+# Subtest: quick score rewards speed, penalizes errors and never displays negative totals
+ok 166 - quick score rewards speed, penalizes errors and never displays negative totals
+  ---
+  duration_ms: 0.810708
+  type: 'test'
+  ...
+# Subtest: scores are backed up with saved sessions and records exclude ordinary practices
+ok 167 - scores are backed up with saved sessions and records exclude ordinary practices
+  ---
+  duration_ms: 5.976417
+  type: 'test'
+  ...
+# Subtest: Quick results keep the score and leave dismissal to the dialog header
+ok 168 - Quick results keep the score and leave dismissal to the dialog header
+  ---
+  duration_ms: 0.328667
+  type: 'test'
+  ...
+# Subtest: a new reading only fills the meter after an independent success in the actual active block
+ok 169 - a new reading only fills the meter after an independent success in the actual active block
+  ---
+  duration_ms: 19.7525
+  type: 'test'
+  ...
+# Subtest: previews are deterministic and the bounded picker reports exhaustion without false novelty
+ok 170 - previews are deterministic and the bounded picker reports exhaustion without false novelty
+  ---
+  duration_ms: 26.128042
+  type: 'test'
+  ...
+# Subtest: compound meter, pickup and triple meter count in and play with the written beat unit
+ok 171 - compound meter, pickup and triple meter count in and play with the written beat unit
+  ---
+  duration_ms: 1.33275
+  type: 'test'
+  ...
+# Subtest: each level supplies a task-specific guide and only single-hand stationary lines allow touch
+ok 172 - each level supplies a task-specific guide and only single-hand stationary lines allow touch
+  ---
+  duration_ms: 5.335959
+  type: 'test'
+  ...
+# Subtest: keyboard preparation spans each planned key and lands on complete white-key boundaries
+ok 173 - keyboard preparation spans each planned key and lands on complete white-key boundaries
+  ---
+  duration_ms: 16.892083
+  type: 'test'
+  ...
+# Subtest: stored scores retain exact zeros and omit raw keys, timing streams and device details
+ok 174 - stored scores retain exact zeros and omit raw keys, timing streams and device details
+  ---
+  duration_ms: 0.902833
+  type: 'test'
+  ...
+# Subtest: new checks cover sixteen notes without changing saved two-bar recipes
+ok 175 - new checks cover sixteen notes without changing saved two-bar recipes
+  ---
+  duration_ms: 6.957583
+  type: 'test'
+  ...
+# Subtest: a faster repeat is optional and available after a steady MIDI take or self-assessment
+ok 176 - a faster repeat is optional and available after a steady MIDI take or self-assessment
+  ---
+  duration_ms: 0.18125
+  type: 'test'
+  ...
+# Subtest: listen uses compound pulses, both hands, chords, rests and ties without accepting input
+ok 177 - listen uses compound pulses, both hands, chords, rests and ties without accepting input
+  ---
+  duration_ms: 6.156333
+  type: 'test'
+  ...
+# Subtest: preview cancellation and teardown release future notes, a delayed frame keeps playing
+ok 178 - preview cancellation and teardown release future notes, a delayed frame keeps playing
+  ---
+  duration_ms: 2.631708
+  type: 'test'
+  ...
+# Subtest: normal practice still records MIDI after interrupting a preview
+ok 179 - normal practice still records MIDI after interrupting a preview
+  ---
+  duration_ms: 4.532167
+  type: 'test'
+  ...
+# Subtest: all generated lesson variants play one attack per untied pitch
+ok 180 - all generated lesson variants play one attack per untied pitch
+  ---
+  duration_ms: 265.631959
+  type: 'test'
+  ...
+# Subtest: a late frame during MIDI practice preserves the clock and the take
+ok 181 - a late frame during MIDI practice preserves the clock and the take
+  ---
+  duration_ms: 2.493541
+  type: 'test'
+  ...
+# Subtest: a MIDI start counts a full bar and ignores all keys until the first performed chord
+ok 182 - a MIDI start counts a full bar and ignores all keys until the first performed chord
+  ---
+  duration_ms: 14.7385
+  type: 'test'
+  ...
+# Subtest: a pickup counts one whole bar in phase before entering on beat four
+ok 183 - a pickup counts one whole bar in phase before entering on beat four
+  ---
+  duration_ms: 0.881541
+  type: 'test'
+  ...
+# Subtest: notebook save and audio resume delays do not eat into the count-in
+ok 184 - notebook save and audio resume delays do not eat into the count-in
+  ---
+  duration_ms: 1.132708
+  type: 'test'
+  ...
+# Subtest: a cancelled count-in cannot leak a key or shorten a retry
+ok 185 - a cancelled count-in cannot leak a key or shorten a retry
+  ---
+  duration_ms: 1.10975
+  type: 'test'
+  ...
+# Subtest: Android timestamp deltas survive the count-in and fall back on reset or missing timestamps
+ok 186 - Android timestamp deltas survive the count-in and fall back on reset or missing timestamps
+  ---
+  duration_ms: 2.320958
+  type: 'test'
+  ...
+# Subtest: sign examples demonstrate expression, held notes, measured tremolo and actual return visits
+ok 187 - sign examples demonstrate expression, held notes, measured tremolo and actual return visits
+  ---
+  duration_ms: 108.615417
+  type: 'test'
+  ...
+# Subtest: diatonic movement uses spelling, octave, direction and inclusive distance
+ok 188 - diatonic movement uses spelling, octave, direction and inclusive distance
+  ---
+  duration_ms: 1.286833
+  type: 'test'
+  ...
+# Subtest: each variant keeps its printed size and all simultaneous onsets share a column
+ok 189 - each variant keeps its printed size and all simultaneous onsets share a column
+  ---
+  duration_ms: 39.34075
+  type: 'test'
+  ...
+# Subtest: note size and bar spacing are independent even with identical line breaks
+ok 190 - note size and bar spacing are independent even with identical line breaks
+  ---
+  duration_ms: 0.38575
+  type: 'test'
+  ...
+# Subtest: the approach and a planned landing share a system when both fit
+ok 191 - the approach and a planned landing share a system when both fit
+  ---
+  duration_ms: 1.721875
+  type: 'test'
+  ...
+# Subtest: counts preserve partial measures, subdivisions and compound pulse
+ok 192 - counts preserve partial measures, subdivisions and compound pulse
+  ---
+  duration_ms: 1.817875
+  type: 'test'
+  ...
+# Subtest: real engraving keeps the written score stable and retires movement hints
+ok 193 - real engraving keeps the written score stable and retires movement hints
+  ---
+  duration_ms: 49.428416
+  type: 'test'
+  ...
+# Subtest: phone engraving reduces both clefs and the metre and centres the first pulse on the score
+ok 194 - phone engraving reduces both clefs and the metre and centres the first pulse on the score
+  ---
+  duration_ms: 170.423791
+  type: 'test'
+  ...
+# Subtest: beat cells span subdivisions and stay clear of cues, barlines and neighbouring systems
+ok 195 - beat cells span subdivisions and stay clear of cues, barlines and neighbouring systems
+  ---
+  duration_ms: 1.080834
+  type: 'test'
+  ...
+# Subtest: a fermata keeps the third cell lit for the extra click
+ok 196 - a fermata keeps the third cell lit for the extra click
+  ---
+  duration_ms: 0.43275
+  type: 'test'
+  ...
+# Subtest: paged scores cover every bar exactly once at tablet and phone sizes
+ok 197 - paged scores cover every bar exactly once at tablet and phone sizes
+  ---
+  duration_ms: 75.636542
+  type: 'test'
+  ...
+# Subtest: manual page turns and playback share a bar anchor across tablet rotation
+ok 198 - manual page turns and playback share a bar anchor across tablet rotation
+  ---
+  duration_ms: 0.284416
+  type: 'test'
+  ...
+# Subtest: wide tablets fit more measures at the same staff scale without changing the existing non-paged layout
+ok 199 - wide tablets fit more measures at the same staff scale without changing the existing non-paged layout
+  ---
+  duration_ms: 0.352708
+  type: 'test'
+  ...
+# Subtest: score turns reach adjacent lessons only at a boundary and preview scaling preserves full systems
+ok 200 - score turns reach adjacent lessons only at a boundary and preview scaling preserves full systems
+  ---
+  duration_ms: 0.109833
+  type: 'test'
+  ...
+# Subtest: the three classical arrangements fit a portrait phone at the default staff size
+ok 201 - the three classical arrangements fit a portrait phone at the default staff size
+  ---
+  duration_ms: 2.862375
+  type: 'test'
+  ...
+# Subtest: timed page turns retain the active system, including returns and a single visible row
+ok 202 - timed page turns retain the active system, including returns and a single visible row
+  ---
+  duration_ms: 0.944625
+  type: 'test'
+  ...
+# Subtest: a returning motif, a melodic arch and an approach by step improve an otherwise equal line
+ok 203 - a returning motif, a melodic arch and an approach by step improve an otherwise equal line
+  ---
+  duration_ms: 1.209833
+  type: 'test'
+  ...
+# Subtest: the picker improves endings and downbeats across the same 52 tasks and seeds
+ok 204 - the picker improves endings and downbeats across the same 52 tasks and seeds
+  ---
+  duration_ms: 1240.271375
+  type: 'test'
+  ...
+# {"total":3328,"before":{"tonic":1303,"pairs":6336,"consonant":4134},"after":{"tonic":1828,"pairs":6336,"consonant":4903}}
+# Subtest: each choice is an unseen reproducible recipe, even as the shortlist runs out
+ok 205 - each choice is an unseen reproducible recipe, even as the shortlist runs out
+  ---
+  duration_ms: 13.556583
+  type: 'test'
+  ...
+# Subtest: the continuous track has every attack on the absolute grid, including fractional periods
+ok 206 - the continuous track has every attack on the absolute grid, including fractional periods
+  ---
+  duration_ms: 148.892833
+  type: 'test'
+  ...
+# Subtest: muting preserves exactly one audible count-in bar at the exercise tempo
+ok 207 - muting preserves exactly one audible count-in bar at the exercise tempo
+  ---
+  duration_ms: 0.979042
+  type: 'test'
+  ...
+# Subtest: a late audio start or allocation failure leaves no scheduled audio
+ok 208 - a late audio start or allocation failure leaves no scheduled audio
+  ---
+  duration_ms: 0.789417
+  type: 'test'
+  ...
+# Subtest: output timestamps interpolate delayed frames and never reverse the playhead
+ok 209 - output timestamps interpolate delayed frames and never reverse the playhead
+  ---
+  duration_ms: 0.215792
+  type: 'test'
+  ...
+# Subtest: briefly missing or noisy output samples do not jump or freeze the reading clock
+ok 210 - briefly missing or noisy output samples do not jump or freeze the reading clock
+  ---
+  duration_ms: 0.28975
+  type: 'test'
+  ...
+# Subtest: a stale output timestamp gives way to the render clock and recovers when output returns
+ok 211 - a stale output timestamp gives way to the render clock and recovers when output returns
+  ---
+  duration_ms: 0.389875
+  type: 'test'
+  ...
+# Subtest: printed pulses use the same duration and accents as the audible clock
+ok 212 - printed pulses use the same duration and accents as the audible clock
+  ---
+  duration_ms: 1.105709
+  type: 'test'
+  ...
+# Subtest: section snapping aligns edges and repeats dimensions with a screen-pixel tolerance
+ok 213 - section snapping aligns edges and repeats dimensions with a screen-pixel tolerance
+  ---
+  duration_ms: 1.210917
+  type: 'test'
+  ...
+# Subtest: score views keep valid page sections and reject malformed ones
+ok 214 - score views keep valid page sections and reject malformed ones
+  ---
+  duration_ms: 1.249834
+  type: 'test'
+  ...
+# Subtest: sections read top to bottom and left to right within a row
+ok 215 - sections read top to bottom and left to right within a row
+  ---
+  duration_ms: 0.887584
+  type: 'test'
+  ...
+# Subtest: a section fills the landscape frame and pads the rest
+ok 216 - a section fills the landscape frame and pads the rest
+  ---
+  duration_ms: 0.260584
+  type: 'test'
+  ...
+# Subtest: diatonic pairs ascend to the octave and return in reverse order
+ok 217 - diatonic pairs ascend to the octave and return in reverse order
+  ---
+  duration_ms: 1.938916
+  type: 'test'
+  ...
+# Subtest: each key and mode uses the displayed pitches on both hands across chunk boundaries
+ok 218 - each key and mode uses the displayed pitches on both hands across chunk boundaries
+  ---
+  duration_ms: 18.848666
+  type: 'test'
+  ...
+# Subtest: old sessions and new pattern selections round trip, invalid patterns fail validation
+ok 219 - old sessions and new pattern selections round trip, invalid patterns fail validation
+  ---
+  duration_ms: 10.488291
+  type: 'test'
+  ...
+# Subtest: Hanon No. 1 follows the published figure, fingering and turning point in both hands
+ok 220 - Hanon No. 1 follows the published figure, fingering and turning point in both hands
+  ---
+  duration_ms: 2.67075
+  type: 'test'
+  ...
+# Subtest: warm-up bars stream continuously through the reader chunk interface
+ok 221 - warm-up bars stream continuously through the reader chunk interface
+  ---
+  duration_ms: 1.572667
+  type: 'test'
+  ...
+# Subtest: warm-up blocks and preferences validate, rotate and stay out of phone sessions
+ok 222 - warm-up blocks and preferences validate, rotate and stay out of phone sessions
+  ---
+  duration_ms: 6.408416
+  type: 'test'
+  ...
+# Subtest: Hanon Nos. 6-10 follow the Mutopia edition
+ok 223 - Hanon Nos. 6-10 follow the Mutopia edition
+  ---
+  duration_ms: 2.68525
+  type: 'test'
+  ...
+# Subtest: warm-ups are sets of exercises that rotate by one and fit the minutes
+ok 224 - warm-ups are sets of exercises that rotate by one and fit the minutes
+  ---
+  duration_ms: 9.388083
+  type: 'test'
+  ...
+# Subtest: a warm-up set streams each exercise once, then starts again
+ok 225 - a warm-up set streams each exercise once, then starts again
+  ---
+  duration_ms: 0.719625
+  type: 'test'
+  ...
+# Subtest: the guide offers the approved animation and explains independent finger preparation
+ok 226 - the guide offers the approved animation and explains independent finger preparation
+  ---
+  duration_ms: 2.440334
+  type: 'test'
+  ...
+1..226
+# tests 226
+# suites 0
+# pass 226
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5476.893958

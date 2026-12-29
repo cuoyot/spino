@@ -1,5 +1,7 @@
 # Generated practice with a physical piano
 
+The [29 December 2026 browser review](captures/generated-practice/2026-12-29-metronome-01/README.md) supersedes the moving blue ring and light in timed exercises. The clock still advances at the chosen tempo when both clicks and rectangles are off.
+
 ## 28 December 2026 · [Rectangular beats](captures/generated-practice/2026-12-28-beat-guide-01/README.md)
 
 At 60 BPM the orange rectangle lasts a full second. With an acoustic piano, the blue ring stays on the current group until the next attack. MIDI grading retains its timing window. The physical tablet still needs a click and display comparison.

@@ -127,6 +127,63 @@ test('scrolling technique uses one continuous pulse and tracks audible time thro
   assert.deepEqual(errors,[]);
 });
 
+test('Technique can mute the count-in or hide the entire metronome without losing position',async t=>{
+  const {evaluate,errors,click}=await startTechnique(t,{hand:'right',bpm:90});
+  await click('[data-managed=options]');
+  const controls=()=>evaluate(`['metronome','sound'].map(id=>{
+    const el=find('[data-managed="'+id+'"]');
+    return [el.type,el.checked,el.disabled,el.checkVisibility()];
+  })`);
+  const enabled=['checkbox',true,false,true];
+  assert.deepEqual(await controls(),[enabled,enabled]);
+  const initial=await evaluate('tracks.length');
+  assert.ok(initial>0);
+  await evaluate(`window.visible=s=>!!find(s)?.checkVisibility({opacityProperty:true,visibilityProperty:true});
+    window.cues=()=>['#staff .beat-track .beat-cell','#staff .beat-highlight','#count-in'].map(visible);
+    setScale('aid','fingers')`);
+  await click('[data-managed=sound]');
+  await click('[data-managed=timer]');
+  await evaluate('until(()=>visible("#count-in"))');
+  assert.deepEqual(await evaluate('cues()'),[true,false,true]);
+  assert.equal(await evaluate('tracks.length'),initial,'Silent count-in creates no click track');
+
+  await click('[data-managed=options]');
+  await click('[data-managed=sound]');
+  const countPosition=await evaluate('[beat(),__sr.line.idx]');
+  assert.ok(countPosition[0]<0);
+  await click('[data-managed=metronome]');
+  assert.ok(await evaluate(`find('[data-managed=sound]').disabled`));
+  assert.deepEqual(await evaluate('[beat(),__sr.line.idx]'),countPosition);
+  await click('[data-managed=timer]');
+  assert.ok(await evaluate('beat()>=0 && __sr.line.idx===0'),'Resume skips the remaining count-in and starts on the first note');
+  assert.deepEqual(await evaluate('cues()'),[false,false,false]);
+  await evaluate('until(()=>beat()>1.2)');
+  assert.deepEqual(await evaluate('cues()'),[false,false,false]);
+  assert.equal(await evaluate('tracks.length'),initial);
+
+  await click('[data-managed=options]');
+  await click('[data-managed=return]');
+  await click('[data-action=open-reader]');
+  await evaluate("until(()=>__sr.timed && __sr.timed.suspendedAt==null)");
+  await click('[data-managed=options]');
+  assert.deepEqual(await controls(),[['checkbox',false,false,true],['checkbox',false,true,true]]);
+  assert.deepEqual(await evaluate('cues()'),[false,false,false]);
+  assert.equal(await evaluate('tracks.length'),initial);
+  const position=()=>evaluate('[beat(),__sr.line.idx,__sr.settings.bpm]');
+  const paused=await position();
+  assert.ok(paused[1]>0 && paused[2]===90);
+  await click('[data-managed=metronome]');
+  assert.deepEqual(await controls(),[enabled,enabled]);
+  assert.deepEqual(await position(),paused);
+  await click('[data-managed=timer]');
+  await evaluate('until(()=>visible("#staff .beat-highlight"))');
+  assert.deepEqual(await evaluate('cues()'),[true,true,false]);
+  assert.equal(await evaluate('tracks.length'),initial+1);
+  assert.ok(await evaluate(`visible('#staff .vf-annotation text') && !visible('#read-window') &&
+    (!visible('#staff .st-current .note-feedback') || getComputedStyle(find('#staff .st-current .note-feedback')).stroke==='none')`));
+  assert.deepEqual(errors,[]);
+});
+
 test('untimed technique plays the sampled piano and preserves the note during layout changes',async t=>{
   const {evaluate,click,errors}=await startTechnique(t,{mode:'mobile',wait:true});
   const result=await evaluate(`(async()=>{
@@ -150,6 +207,7 @@ test('untimed technique plays the sampled piano and preserves the note during la
   assert.equal(result.idx,6);
   assert.equal(result.samples,6);
   assert.ok(result.same && result.paused && result.delta<1 && result.tempo,JSON.stringify(result));
+  assert.equal(await evaluate(`[...document.querySelectorAll('[data-managed=metronome],[data-managed=sound]')].some(el=>el.checkVisibility())`),false);
   await click('[data-managed=timer]');
   assert.equal(await evaluate('__sr.waiting.paused'),false);
   assert.deepEqual(errors,[]);
@@ -258,13 +316,15 @@ test('MIDI grades both hands on the same beat and freezes while consulting the r
     const {line,midi}=__sr;
     await until(()=>beat()>=0);
     for(const n of line.notes.slice(0,2)) {midi.simulateNote(n.midi);midi.simulateNote(n.midi,false);}
+    const feedback=[...document.querySelectorAll('#staff .st-correct .note-feedback')].filter(el=>el.checkVisibility() && getComputedStyle(el).stroke!=='none').length;
     await click('#key-scale');
     const frozen=beat();
     await sleep(450);
-    return {status:line.states.slice(0,2),degrees:line.notes.slice(0,4).map(n=>n.degree),same:frozen===beat(),mode:document.body.dataset.context};
+    return {feedback,status:line.states.slice(0,2),degrees:line.notes.slice(0,4).map(n=>n.degree),same:frozen===beat(),mode:document.body.dataset.context};
   })()`);
   assert.equal(check.mode,'midi');
   assert.deepEqual(check.status,['correct','correct']);
+  assert.equal(check.feedback,2);
   assert.deepEqual(check.degrees,[0,0,1,1]);
   assert.ok(check.same);
   assert.deepEqual(errors,[]);

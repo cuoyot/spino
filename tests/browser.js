@@ -7,6 +7,17 @@ import { tmpdir } from 'node:os';
 import { join, resolve, extname } from 'node:path';
 import { once } from 'node:events';
 
+// Virtual-frame tests advance the speaker clock with their simulated timer.
+// Real-time tests use the browser's own Web Audio device.
+export async function useFrameAudio(send) {
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `
+    Object.defineProperty(AudioContext.prototype, 'currentTime', { get: () => performance.now()/1000 });
+    AudioContext.prototype.getOutputTimestamp = () => ({
+      contextTime: performance.now()/1000, performanceTime: performance.now()
+    });
+  ` });
+}
+
 function browserPath() {
   if (process.env.BROWSER_PATH) return process.env.BROWSER_PATH;
   const cache = join(process.env.LOCALAPPDATA || tmpdir(), 'ms-playwright');

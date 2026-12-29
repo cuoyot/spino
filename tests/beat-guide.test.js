@@ -39,6 +39,21 @@ test('repeated passages share their cells and fallback highlighting waits for ea
   assert.ok(track.hidden && marker.hidden);
 });
 
+test('drawing a new system does not shift the beat by the time spent drawing', t => {
+  const runs = [];
+  t.mock.method(performance, 'now', () => 1800);
+  const {guide} = setup(t, () => {
+    const motion = { cancel() {} };
+    runs.push(motion);
+    return motion;
+  });
+  guide.show(1.25, 400, 0, 1500);
+  assert.equal(runs[0].startTime, 1000);
+  guide.show(2, 400, 0, 1800);
+  assert.equal(runs.length, 1);
+  assert.equal(runs[0].startTime, 1000);
+});
+
 test('a count-in after seeking starts on the selected cell and pausing retires its motion', t => {
   const runs = [];
   const {guide,marker} = setup(t, (frames,options) => {

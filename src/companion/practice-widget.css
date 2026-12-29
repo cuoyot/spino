@@ -53,7 +53,13 @@
 .practice-widget.managed-practice-widget .rp-engraving button { display:grid; place-items:center; background:var(--theme-control); padding:0; }
 .practice-widget.managed-practice-widget .rp-engraving button[aria-pressed=true] { border-color:var(--theme-accent); background:var(--theme-tint); color:var(--theme-link); }
 .practice-widget.managed-practice-widget .rp-engraving button svg { width:auto; height:auto; }
-.managed-tempo { display:flex;align-items:center;justify-content:space-between;gap:8px; }
+.managed-tempo { display:flex;align-items:center;justify-content:space-between;gap:8px; border-top:1px solid var(--theme-border); padding-top:8px; }
+.practice-widget.managed-practice-widget .managed-tempo button { background:var(--theme-control); font-size:20px; padding:0; }
+.practice-widget.managed-practice-widget .managed-tempo button:active { background:var(--theme-tint); }
+.managed-metronome { display:flex; flex-wrap:wrap; gap:0 12px; padding:0 8px; border-bottom:1px solid var(--theme-border); }
+.managed-metronome label { display:flex; align-items:center; gap:8px; min-height:44px; flex:1 0 auto; cursor:pointer; }
+.managed-metronome label:has(:disabled) { opacity:.55; cursor:default; }
+.managed-metronome input { width:20px; height:20px; margin:0; accent-color:var(--theme-accent); }
 .managed-practice-widget [data-managed-free] { display:flex;gap:8px;align-items:center; }
 .managed-practice-floating:has(#reader-view:not([hidden])) { box-sizing:border-box;padding-bottom:112px; }
 .managed-practice-floating #reader-view > header { padding:8px 12px;min-height:40px;box-sizing:border-box; }

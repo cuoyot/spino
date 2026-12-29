@@ -1,0 +1,538 @@
+{
+  "baseline": "4249f0186eb86ec347fef6f323e8d28082941e38",
+  "local": true,
+  "physicalDevice": false,
+  "node": "v22.24.0",
+  "browser": "HeadlessChrome/145.0.7632.6",
+  "build": {
+    "entry": "assets/app-RKNcjROZ.js",
+    "sha256": "9c232f5c7510886cdd3e3f95bd458bde0306749da37358a02a4af8f8b4e9609d",
+    "index": "afed5026fbb65bc7aca98442c9db80e49aaf20ff5685ea67c70629923ec7aa04"
+  },
+  "tests": {
+    "unit-07": 222,
+    "animation-06": 5,
+    "browser07": 79
+  },
+  "audio": {
+    "offline": {
+      "free": {
+        "cases": 384,
+        "expected": 17280,
+        "attacks": 17280,
+        "missing": 0,
+        "duplicates": 0,
+        "excess": 0,
+        "maxIntervalFrames": 0.987261146497076,
+        "maxIntervalMs": 0.020567940552022417,
+        "maxPhaseFrames": 0.5,
+        "accentMismatches": 0,
+        "maxPeak": 0.292385995388031,
+        "countTransitionMaxMs": 0
+      },
+      "guided": {
+        "cases": 112,
+        "expected": 1330,
+        "attacks": 1330,
+        "missing": 0,
+        "duplicates": 0,
+        "excess": 0,
+        "maxIntervalFrames": 0.9490445859883039,
+        "maxIntervalMs": 0.019771762208089665,
+        "maxPhaseFrames": 0.5,
+        "accentMismatches": 0,
+        "maxPeak": 0.15000000596046448,
+        "countTransitionMaxMs": 0.013046314416152569
+      },
+      "generated": {
+        "cases": 84,
+        "expected": 756,
+        "attacks": 756,
+        "missing": 0,
+        "duplicates": 0,
+        "excess": 0,
+        "maxIntervalFrames": 1.5753424657523283,
+        "maxIntervalMs": 0.035722051377603814,
+        "maxPhaseFrames": 1.1232876712456346,
+        "accentMismatches": 0,
+        "maxPeak": 0.15000000596046448,
+        "countTransitionMaxMs": 0.019771762208089665
+      }
+    },
+    "live": {
+      "free": {
+        "cases": 2,
+        "expected": 112,
+        "attacks": 112,
+        "missing": 0,
+        "duplicates": 0,
+        "excess": 0,
+        "maxIntervalFrames": 0.75,
+        "maxIntervalMs": 0.017006802721088437,
+        "maxPhaseFrames": 0.5,
+        "attacksDuringStall": 58
+      },
+      "guided": {
+        "cases": 2,
+        "expected": 18,
+        "attacks": 18,
+        "missing": 0,
+        "duplicates": 0,
+        "excess": 0,
+        "maxIntervalFrames": 0.5031847133759584,
+        "maxIntervalMs": 0.011410084203536472,
+        "maxPhaseFrames": 0.4968152866240416,
+        "attacksDuringStall": 10
+      },
+      "generated": {
+        "cases": 2,
+        "expected": 18,
+        "attacks": 18,
+        "missing": 0,
+        "duplicates": 0,
+        "excess": 0,
+        "maxIntervalFrames": 0.5,
+        "maxIntervalMs": 0.011337868480725623,
+        "maxPhaseFrames": 0.5,
+        "attacksDuringStall": 10
+      }
+    },
+    "additionalRuns": [
+      {
+        "rate": 44100,
+        "bpm": 60,
+        "clicks": 49,
+        "minMs": 0,
+        "maxMs": 0,
+        "driftMs": 0
+      },
+      {
+        "rate": 44100,
+        "bpm": 73,
+        "clicks": 49,
+        "minMs": -0.013046314416152569,
+        "maxMs": 0.03230515950674993,
+        "driftMs": 0.008697542945311628
+      },
+      {
+        "rate": 44100,
+        "bpm": 100,
+        "clicks": 49,
+        "minMs": 0,
+        "maxMs": 0,
+        "driftMs": 0
+      },
+      {
+        "rate": 44100,
+        "bpm": 127,
+        "clicks": 49,
+        "minMs": -0.03731676397591794,
+        "maxMs": 0.008034709946984554,
+        "driftMs": 0.00017854911058740736
+      },
+      {
+        "rate": 44100,
+        "bpm": 157,
+        "clicks": 49,
+        "minMs": -0.011410084203536472,
+        "maxMs": 0.03394138971936602,
+        "driftMs": 0.01920938226653051
+      },
+      {
+        "rate": 44100,
+        "bpm": 160,
+        "clicks": 49,
+        "minMs": -0.011337868480725623,
+        "maxMs": 0.011337868480725623,
+        "driftMs": 0
+      },
+      {
+        "rate": 48000,
+        "bpm": 60,
+        "clicks": 49,
+        "minMs": 0,
+        "maxMs": 0,
+        "driftMs": 0
+      },
+      {
+        "rate": 48000,
+        "bpm": 73,
+        "clicks": 49,
+        "minMs": -0.0011415525113989133,
+        "maxMs": 0.01969178082193442,
+        "driftMs": 0.007705479452852156
+      },
+      {
+        "rate": 48000,
+        "bpm": 100,
+        "clicks": 49,
+        "minMs": 0,
+        "maxMs": 0,
+        "driftMs": 0
+      },
+      {
+        "rate": 48000,
+        "bpm": 127,
+        "clicks": 49,
+        "minMs": -0.024278215223072646,
+        "maxMs": 0.017388451443594022,
+        "driftMs": 0.0013123359591797027
+      },
+      {
+        "rate": 48000,
+        "bpm": 157,
+        "clicks": 49,
+        "minMs": -0.019771762208089665,
+        "maxMs": 0.0010615711252436693,
+        "driftMs": 0.009288747345029455
+      },
+      {
+        "rate": 48000,
+        "bpm": 160,
+        "clicks": 49,
+        "minMs": 0,
+        "maxMs": 0,
+        "driftMs": 0
+      }
+    ],
+    "uiEventsWithin10msOfRecovery": {
+      "before": 7,
+      "after": 1
+    }
+  },
+  "web": [
+    {
+      "name": "beta191-tablet60",
+      "build": "b484aed96f55a9332e4f0f63d0e7f837eb376775ba86c627e499aa0b91806b09",
+      "fixture": {
+        "id": "beta191-tablet60",
+        "bpm": 60,
+        "beats": 14,
+        "cpu": 1,
+        "width": 768,
+        "height": 1024,
+        "hand": "right",
+        "scale": "A-natural"
+      },
+      "target": 1000,
+      "intervalsMs": {
+        "n": 13,
+        "min": 993.1,
+        "median": 999.5,
+        "p95": 1007.8,
+        "max": 1007.8
+      },
+      "discontinuities": 0,
+      "blankTransitions": 0,
+      "errors": []
+    },
+    {
+      "name": "beta191-phone157-cpu6",
+      "build": "b484aed96f55a9332e4f0f63d0e7f837eb376775ba86c627e499aa0b91806b09",
+      "fixture": {
+        "id": "beta191-phone157-cpu6",
+        "bpm": 157,
+        "beats": 64,
+        "cpu": 6,
+        "width": 390,
+        "height": 844,
+        "hand": "right",
+        "scale": "A-natural"
+      },
+      "target": 382.1656050955414,
+      "intervalsMs": {
+        "n": 63,
+        "min": 366.4,
+        "median": 381.1,
+        "p95": 392.6,
+        "max": 421.4
+      },
+      "discontinuities": 0,
+      "blankTransitions": 0,
+      "errors": []
+    },
+    {
+      "name": "c07-tablet60",
+      "build": "afed5026fbb65bc7aca98442c9db80e49aaf20ff5685ea67c70629923ec7aa04",
+      "fixture": {
+        "id": "c07-tablet60",
+        "bpm": 60,
+        "beats": 14,
+        "cpu": 1,
+        "width": 768,
+        "height": 1024,
+        "hand": "right",
+        "scale": "A-natural"
+      },
+      "target": 1000,
+      "intervalsMs": {
+        "n": 13,
+        "min": 999.2,
+        "median": 1000,
+        "p95": 1000.9,
+        "max": 1000.9
+      },
+      "discontinuities": 0,
+      "blankTransitions": 0,
+      "errors": []
+    },
+    {
+      "name": "c07-tablet120",
+      "build": "afed5026fbb65bc7aca98442c9db80e49aaf20ff5685ea67c70629923ec7aa04",
+      "fixture": {
+        "id": "c07-tablet120",
+        "bpm": 120,
+        "beats": 18,
+        "cpu": 4,
+        "width": 1024,
+        "height": 768,
+        "hand": "both",
+        "scale": "A-natural"
+      },
+      "target": 500,
+      "intervalsMs": {
+        "n": 17,
+        "min": 497.7,
+        "median": 500.2,
+        "p95": 502,
+        "max": 502
+      },
+      "discontinuities": 0,
+      "blankTransitions": 0,
+      "errors": []
+    },
+    {
+      "name": "c07-phone157",
+      "build": "afed5026fbb65bc7aca98442c9db80e49aaf20ff5685ea67c70629923ec7aa04",
+      "fixture": {
+        "id": "c07-phone157",
+        "bpm": 157,
+        "beats": 45,
+        "cpu": 6,
+        "width": 390,
+        "height": 844,
+        "hand": "right",
+        "scale": "A-natural"
+      },
+      "target": 382.1656050955414,
+      "intervalsMs": {
+        "n": 44,
+        "min": 366.5,
+        "median": 382.9,
+        "p95": 388.5,
+        "max": 400.7
+      },
+      "discontinuities": 0,
+      "blankTransitions": 0,
+      "errors": []
+    },
+    {
+      "name": "c03-tablet160-cpu6",
+      "build": "b1ed96b56979ac86c6d7647819135752d8b1e288e8f8d9df413dd79a3bd2f5e0",
+      "fixture": {
+        "id": "c03-tablet160-cpu6",
+        "bpm": 160,
+        "beats": 60,
+        "cpu": 6,
+        "width": 768,
+        "height": 1024,
+        "hand": "right",
+        "scale": "A-natural"
+      },
+      "target": 375,
+      "intervalsMs": {
+        "n": 58,
+        "min": 371.6,
+        "median": 375.2,
+        "p95": 377.2,
+        "max": 378.1
+      },
+      "discontinuities": 0,
+      "blankTransitions": 1,
+      "errors": []
+    },
+    {
+      "name": "c04-generated",
+      "build": "104e2a10dd3df00c018c58bdfc295e0a3dfe9a93507b3c43d59a3b7163089499",
+      "fixture": {
+        "id": "c04-generated",
+        "bpm": 157,
+        "beats": 20,
+        "cpu": 6,
+        "width": 768,
+        "height": 1024,
+        "hand": "reading",
+        "scale": "G-major"
+      },
+      "target": 382.1656050955414,
+      "intervalsMs": {
+        "n": 19,
+        "min": 372.9,
+        "median": 383.3,
+        "p95": 386.7,
+        "max": 386.7
+      },
+      "discontinuities": 0,
+      "blankTransitions": 0,
+      "errors": []
+    },
+    {
+      "name": "beta191-studio",
+      "build": "b484aed96f55a9332e4f0f63d0e7f837eb376775ba86c627e499aa0b91806b09",
+      "fixture": {
+        "mode": "studio",
+        "bpm": 157,
+        "cpu": 6,
+        "width": 768,
+        "height": 1024
+      },
+      "target": 382.1656050955414,
+      "intervalsMs": {
+        "n": 12,
+        "min": 318.9,
+        "median": 376.4,
+        "p95": 387.9,
+        "max": 387.9
+      },
+      "scheduledMs": {
+        "n": 29,
+        "min": 382.1667,
+        "median": 382.1667,
+        "p95": 491.1667,
+        "max": 496.5
+      },
+      "errors": []
+    },
+    {
+      "name": "c05-studio",
+      "build": "227cd6af67aaed57b37de61f24d59b885a6a8bbf461e88c4968e153f9f669004",
+      "fixture": {
+        "mode": "studio",
+        "bpm": 157,
+        "cpu": 6,
+        "width": 768,
+        "height": 1024
+      },
+      "target": 382.1656050955414,
+      "intervalsMs": {
+        "n": 15,
+        "min": 360.5,
+        "median": 381.3,
+        "p95": 398.7,
+        "max": 398.7
+      },
+      "scheduledMs": {
+        "n": 43,
+        "min": 382.1458,
+        "median": 382.1667,
+        "p95": 382.1667,
+        "max": 382.1667
+      },
+      "errors": []
+    },
+    {
+      "name": "c05-pdf",
+      "build": "227cd6af67aaed57b37de61f24d59b885a6a8bbf461e88c4968e153f9f669004",
+      "fixture": {
+        "mode": "pdf",
+        "bpm": 157,
+        "cpu": 6,
+        "width": 768,
+        "height": 1024
+      },
+      "target": 382.1656050955414,
+      "intervalsMs": {
+        "n": 8,
+        "min": 369.6,
+        "median": 383.7,
+        "p95": 395.7,
+        "max": 395.7
+      },
+      "scheduledMs": {
+        "n": 30,
+        "min": 382.1458,
+        "median": 382.1667,
+        "p95": 382.1667,
+        "max": 382.1667
+      },
+      "errors": []
+    },
+    {
+      "name": "c05-loop",
+      "build": "227cd6af67aaed57b37de61f24d59b885a6a8bbf461e88c4968e153f9f669004",
+      "fixture": {
+        "mode": "loop",
+        "bpm": 157,
+        "cpu": 6,
+        "width": 768,
+        "height": 1024
+      },
+      "target": 382.1656050955414,
+      "intervalsMs": {
+        "n": 24,
+        "min": 375,
+        "median": 383.1,
+        "p95": 384.7,
+        "max": 384.8
+      },
+      "scheduledMs": {
+        "n": 43,
+        "min": 382.1458,
+        "median": 382.1667,
+        "p95": 382.1667,
+        "max": 382.1667
+      },
+      "errors": []
+    },
+    {
+      "name": "c05-guided",
+      "build": "227cd6af67aaed57b37de61f24d59b885a6a8bbf461e88c4968e153f9f669004",
+      "fixture": {
+        "mode": "guided",
+        "bpm": 60,
+        "cpu": 6,
+        "width": 768,
+        "height": 1024
+      },
+      "target": 1000,
+      "intervalsMs": {
+        "n": 7,
+        "min": 998.6,
+        "median": 999.9,
+        "p95": 1002.2,
+        "max": 1002.2
+      },
+      "scheduledMs": {
+        "n": 3,
+        "min": 1000,
+        "median": 1000,
+        "p95": 1000,
+        "max": 1000
+      },
+      "errors": []
+    },
+    {
+      "name": "c05-midi",
+      "build": "227cd6af67aaed57b37de61f24d59b885a6a8bbf461e88c4968e153f9f669004",
+      "fixture": {
+        "mode": "midi",
+        "bpm": 120,
+        "cpu": 6,
+        "width": 768,
+        "height": 1024
+      },
+      "target": 500,
+      "intervalsMs": {
+        "n": 0
+      },
+      "scheduledMs": {
+        "n": 9,
+        "min": 500,
+        "median": 500,
+        "p95": 500,
+        "max": 500
+      },
+      "errors": []
+    }
+  ]
+}

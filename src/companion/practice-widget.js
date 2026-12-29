@@ -40,20 +40,56 @@ export function standardizePracticeWidget(widget, { drag, timer, finish, options
   return secondary;
 }
 
-export function createManagedPracticeWidget({ toggle, pause, stop, returnToSession, settings, guide, midi, tempo, background, techniqueDisplay }) {
+export function createManagedPracticeWidget({ toggle, pause, stop, returnToSession, settings, guide, midi, tempo, background, techniqueDisplay, metronome, setMetronome }) {
   const widget = document.createElement('aside'); widget.className = 'managed-practice-widget';widget.hidden = true;
   widget.setAttribute('aria-label', ui('Practice controls', 'Controles de práctica'));
   const action = (id, label, icon) => `<button type="button" data-managed="${id}" aria-label="${label}" title="${label}">${scoreIcon(icon)}</button>`;
-  widget.innerHTML = `<div class="pdf-panel" hidden><button type="button" data-managed="return">${ui('Return to session','Volver a la sesión')}</button><div data-managed-generated><div class="managed-tempo"><button type="button" data-managed="slower" aria-label="${ui('Slower','Más lento')}">−</button><span><b data-managed-bpm>60</b> BPM</span><button type="button" data-managed="faster" aria-label="${ui('Faster','Más rápido')}">+</button></div><button type="button" data-managed="settings">${ui('Practice settings','Ajustes de práctica')}</button><button type="button" data-managed="guide">${ui('How to play','Cómo se toca')}</button><button type="button" data-managed="midi">${ui('MIDI instrument','Instrumento MIDI')}</button></div><label data-managed-free><input type="checkbox" data-managed-background>${ui('Keep timing in the background','Seguir contando en segundo plano')}</label></div><div class="pdf-widget-bar">${action('drag',ui('Move controls','Mover controles'),'drag')}${action('timer',ui('Continue practice','Continuar práctica'),'play')}${action('stop',ui('Stop practice','Parar práctica'),'finish')}${action('options',ui('Options','Opciones'),'tools')}</div>`;
+  widget.innerHTML = `<div class="pdf-panel" hidden>
+    <div data-managed-generated>
+      <div class="managed-tempo" hidden>
+        <button type="button" data-managed="slower" aria-label="${ui('Slower','Más lento')}">−</button>
+        <span><b data-managed-bpm>60</b> BPM</span>
+        <button type="button" data-managed="faster" aria-label="${ui('Faster','Más rápido')}">+</button>
+      </div>
+      <div class="managed-metronome" hidden>
+        <label><input type="checkbox" data-managed="metronome">${ui('Metronome','Metrónomo')}</label>
+        <label><input type="checkbox" data-managed="sound">${ui('Sound','Sonido')}</label>
+      </div>
+      <button type="button" data-managed="settings">${ui('Practice settings','Ajustes de práctica')}</button>
+      <button type="button" data-managed="guide">${ui('How to play','Cómo se toca')}</button>
+      <button type="button" data-managed="midi">${ui('MIDI instrument','Instrumento MIDI')}</button>
+    </div>
+    <button type="button" data-managed="return">${ui('Return to session','Volver a la sesión')}</button>
+    <label data-managed-free><input type="checkbox" data-managed-background>${ui('Keep timing in the background','Seguir contando en segundo plano')}</label>
+  </div>
+  <div class="pdf-widget-bar">
+    ${action('drag',ui('Move controls','Mover controles'),'drag')}
+    ${action('timer',ui('Continue practice','Continuar práctica'),'play')}
+    ${action('stop',ui('Stop practice','Parar práctica'),'finish')}
+    ${action('options',ui('Options','Opciones'),'tools')}
+  </div>`;
   const find = id => widget.querySelector(`[data-managed="${id}"]`);
   const panel = widget.querySelector('.pdf-panel');
   const engraving = document.createElement('div');
   engraving.hidden = true;
   panel.prepend(engraving);
+  const pulseControls = widget.querySelector('.managed-metronome');
+  function showMetronome() {
+    const state = metronome();
+    panel.querySelector('.managed-tempo').hidden = pulseControls.hidden = !state;
+    if (!state) return;
+    find('metronome').checked = state.enabled;
+    find('sound').disabled = !state.enabled;
+    find('sound').checked = state.enabled && state.sound;
+  }
+  pulseControls.addEventListener('change', ({target}) => {
+    const sound = target === find('sound') ? target.checked : metronome().sound;
+    setMetronome(find('metronome').checked, sound);
+    showMetronome();
+  });
   function showEngraving() {
     const display = techniqueDisplay?.();
     engraving.hidden = !display;
-    panel.querySelector('.managed-tempo').hidden = !!display?.selfPaced;
     if (!display) { engraving.replaceChildren(); return; }
     const t = readingCopy(getAppLanguage());
     const select = (name,label,values,labels=t) => `<label>${label}<select data-scale-setting="${name}">${values.map(value=>
@@ -83,12 +119,12 @@ export function createManagedPracticeWidget({ toggle, pause, stop, returnToSessi
   widget.addEventListener('click',event=>{
     const id=event.target.closest('[data-managed]')?.dataset.managed;
     if(id==='timer'){
-      if (!panel.hidden && techniqueDisplay?.()) { panel.hidden=true; find('options').setAttribute('aria-expanded','false'); }
+      if (!panel.hidden && (techniqueDisplay?.() || metronome())) { panel.hidden=true; find('options').setAttribute('aria-expanded','false'); }
       toggle();
     }
     else if(id==='stop')void stop();
     else if(id==='return')returnToSession();
-    else if(id==='options'){if(panel.hidden){pause();showEngraving();panel.scrollTop=0;}panel.hidden=!panel.hidden;find('options').setAttribute('aria-expanded',String(!panel.hidden));}
+    else if(id==='options'){if(panel.hidden){pause();showEngraving();showMetronome();panel.scrollTop=0;}panel.hidden=!panel.hidden;find('options').setAttribute('aria-expanded',String(!panel.hidden));}
     else if(id==='settings')settings();else if(id==='guide')guide();else if(id==='midi')midi();
     else if(id==='slower')tempo(-1);else if(id==='faster')tempo(1);
   });

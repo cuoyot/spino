@@ -4,12 +4,22 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
 const source = readFileSync(new URL('../src/metronome-processor.js', import.meta.url), 'utf8');
-function processor(sampleRate) {
+function processor(sampleRate, config) {
   const beats = [], scope = {sampleRate, currentFrame:0, AudioWorkletProcessor:class {constructor(){this.port={postMessage:value=>beats.push(value)}}}, registerProcessor(name, constructor){scope.Processor=constructor}};
   vm.createContext(scope); vm.runInContext(source, scope);
-  const node = new scope.Processor();
+  const node = new scope.Processor({processorOptions:{config}});
   return {node,scope,beats};
 }
+test('free practice starts on the first rendered sample without a message round trip', () => {
+  const {node, scope, beats} = processor(48000, {bpm:73, beats:4, startNow:true, subdivision:2});
+  scope.currentFrame = 1280;
+  const audio = new Float32Array(128);
+  node.process([], [[audio]]);
+  assert.ok(audio[1] > 0);
+  assert.equal(beats.length, 1);
+  assert.equal(beats[0].time, 1280 / 48000);
+  assert.equal(beats[0].step, 0);
+});
 for (const rate of [44100,48000]) test(`audio-thread pulse has no accumulated drift at ${rate} Hz`, () => {
   const {node,scope,beats} = processor(rate), bpm=137, subdivision=4, origin=.017;
   node.port.onmessage({data:{bpm,subdivision,beats:7,origin,volume:.7}});
@@ -90,6 +100,47 @@ function render({node, scope}, frames) {
   }
   return audio;
 }
+
+test('a late start or resumed device keeps the click rounded to the current sample and skips older clicks', () => {
+  for (const delayedStart of [true,false]) {
+    const player = processor(48000), { node, scope, beats } = player;
+    node.port.onmessage({data:{ origin:63.75 / 48000, bpm:120, beats:4 }});
+    if (!delayedStart) render(player,128);
+    scope.currentFrame = 48064;
+    const audio = render(player,128);
+    assert.ok(audio.some(v => v !== 0));
+    assert.deepEqual(beats.map(b => b.step),delayedStart ? [2] : [0,2]);
+    assert.equal(beats.at(-1).time,48064 / 48000);
+  }
+});
+
+test('free tempo, meter and subdivision edits keep the next beat without repeating beat one', () => {
+  const player = processor(48000), { node, beats } = player;
+  node.port.onmessage({data:{ startNow:true, bpm:120, beats:4, subdivision:2 }});
+  render(player,4800);
+  node.port.onmessage({data:{settings:{ bpm:80, subdivision:4 }}});
+  node.port.onmessage({data:{settings:{ bpm:60, subdivision:3, beats:3 }}});
+  const audio = render(player,120000);
+  const positions = [0,12000,24000,40000,56000,72000,88000,104000,120000];
+  assert.deepEqual(beats.map(b => Math.round(b.time * 48000)),positions);
+  assert.deepEqual(beats.map(b => b.beat),[0,0,1,1,1,2,2,2,0]);
+  assert.deepEqual(beats.filter(b => b.accent).map(b => b.time),[0,2.5]);
+  for (const position of positions.slice(1)) assert.ok(audio[position - 4800 + 1] > 0);
+});
+
+test('free volume changes neither restart nor re-round a fractional tempo grid', () => {
+  const rate = 44100, bpm = 137, period = rate * 60 / bpm;
+  const player = processor(rate), { node, beats } = player;
+  node.port.onmessage({data:{ startNow:true, bpm, beats:4 }});
+  render(player,128);
+  for (let i=1;i<=16;i++) {
+    const volume = i % 2;
+    node.port.onmessage({data:{settings:{ volume, bpm, beats:4, subdivision:1 }}});
+    const audio = render(player,Math.round(period));
+    assert.equal(audio.some(v => v !== 0),!!volume);
+    assert.equal(beats[i].time,Math.round(i*period) / rate);
+  }
+});
 
 test('PDF count-in plays four whole clicks once before subdivided loops, or stays silent at zero volume', () => {
   for (const volume of [0, 1]) {

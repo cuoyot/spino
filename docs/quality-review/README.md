@@ -1,3 +1,7 @@
+2026-12-29 · PRACTICE-02–04 · Check the physical tablet with [the new metronome controls](captures/generated-practice/2026-12-29-metronome-01/README.md). Confirm the silent visual count, hidden beats and retained fingering in a timed exercise.
+
+2026-12-29 · PRACTICE-02–05 / SCORE-01 · [Pulse timing results](captures/generated-practice/2026-12-29-pulse-01/README.md) cover the local changes after 191. Physical Android acceptance is pending. Compare the click and marker during a cold start, a page turn, a tempo change and a zero-rest Studio repeat.
+
 2026-12-28 · SCORE-01 / PRACTICE-05 · Compare the [Studio contrast captures](captures/session/2026-12-28-studio-contrast-01/README.md) on a tablet. Check whether the neighboring bars remain readable on a dense printed score.
 
 2026-12-28 · PRACTICE-02–05 · Review [rectangular beats](captures/generated-practice/2026-12-28-beat-guide-01/README.md) in Technique and guided reading. Compare the orange beat with the click on the physical tablet using A natural minor at 60 BPM, first with the right hand and then with both hands. Responsive browser checks passed.

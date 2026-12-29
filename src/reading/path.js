@@ -676,12 +676,12 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
     const text=[route,detail].filter(Boolean).join(' · ')||t.keepPlaying;
     if(node.textContent!==text)node.textContent=text;
   }
-  function onBeat(pos,count,c){
+  function onBeat(pos,count,c,sampledAt){
     if(!panel.open||view!=='play')return;
     pages?.follow?.(pos,c.quarterMs);
     const independent=stage==='independent'&&!assisted;
     if(pos<0){
-      if(!independent)scoreView.highlight(pos,c.quarterMs);
+      if(!independent)scoreView.highlight(pos,c.quarterMs,sampledAt);
       const counter=$('.rp-beat'), text=count?String(count):'…';
       if(counter.textContent===text)return;
       counter.textContent=text;
@@ -690,7 +690,7 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
       if($('.rp-cue span').textContent!==detail)$('.rp-cue span').textContent=detail;
       return;
     }
-    if(player.listening) { listenBeat=pos;scoreView.highlight(pos,c.quarterMs);return; }
+    if(player.listening) { listenBeat=pos;scoreView.highlight(pos,c.quarterMs,sampledAt);return; }
     if (!timing) {
       timing=true;
       $('.rp-cue b').textContent=t.keepPlaying;
@@ -706,7 +706,7 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
     beat=Math.min(pos,study.beats);
     if(current?.readingResume)current.readingResume.beat=beat;
     if(independent)scoreView.follow(beat);
-    else scoreView.highlight(beat,c.quarterMs);
+    else scoreView.highlight(beat,c.quarterMs,sampledAt);
   }
   async function run(trigger){
     if(player.playing)return interrupt('paused',true);

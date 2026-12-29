@@ -161,6 +161,18 @@ test('Studio rests between repeats across a page turn and remembers only the tem
 
   await tap(play);
   await countIn(8);
+  // The next page should already be drawn when the first beat changes.
+  await evaluate(`{
+    const paper = ${query('.pdf-paper')};
+    window.readyAtTurn = null;
+    const observer = new MutationObserver(() => {
+      if (${firstBeat(9)}) {
+        window.readyAtTurn = paper.getAttribute('aria-busy') === 'false';
+        observer.disconnect();
+      }
+    });
+    observer.observe(paper, {childList:true, attributes:true, subtree:true});
+  }`);
   await click('[data-pulse=toggle]');
   await evaluate(`{
     const field = ${tempo};
@@ -171,6 +183,7 @@ test('Studio rests between repeats across a page turn and remembers only the tem
     await wait(`${playing} && ${beat}?.dataset.bar === '${bar}' && ${beat}.dataset.beat === '${pulse}'`);
     assert.equal(await evaluate(tempo + '.valueAsNumber'), 120);
   }
+  assert.equal(await evaluate('window.readyAtTurn'), true);
   await checkRest(8);
   const restStart = performance.now();
   await Promise.all([capture('rest'), (async () => {

@@ -4,11 +4,11 @@ import { createPdfPulseClock } from '../src/companion/pdf-pulse-clock.js';
 
 // Mix only the audio already scheduled before each animation frame. A delayed
 // callback cannot retroactively fill a silence or cancel a click we heard.
-function player(t, rate, seconds = 20) {
+function player(t, rate, seconds = 20, drawMs = 0) {
   const audio = new Float32Array(seconds * rate), ticks = [], sources = [], frames = [];
   const callbacks = new Map(), origin = 7;
-  let id = 0, cursor = 0;
-  t.mock.method(performance, 'now', () => cursor * 1000 / rate);
+  let id = 0, cursor = 0, paintMs = 0;
+  t.mock.method(performance, 'now', () => cursor * 1000 / rate + paintMs);
   globalThis.requestAnimationFrame = fn => { callbacks.set(++id, fn); return id; };
   globalThis.cancelAnimationFrame = key => callbacks.delete(key);
   t.after(() => {
@@ -42,7 +42,10 @@ function player(t, rate, seconds = 20) {
       };
     },
   };
-  const clock = createPdfPulseClock(context, tick => ticks.push(tick), (...args) => frames.push(args));
+  const clock = createPdfPulseClock(context, tick => {
+    ticks.push(tick);
+    paintMs = drawMs;
+  }, (...args) => frames.push(args));
   function advance(to, interval = 1 / 30) {
     const target = Math.round(to * rate);
     while (cursor < target) {
@@ -61,6 +64,7 @@ function player(t, rate, seconds = 20) {
       const pending = [...callbacks.values()];
       callbacks.clear();
       for (const run of pending) run(cursor * 1000 / rate);
+      paintMs = 0;
     }
   }
   return { audio, ticks, frames, clock, advance, sources, callbacks };
@@ -79,21 +83,22 @@ function attacks(audio) {
 // Only the tail changes pitch on an accented beat.
 function isAccent(audio, start, rate) {
   let cycles = 0;
-  for (let i = start + Math.round(.025 * rate); i < start + .035 * rate; i++) {
+  // Even the shortest subdivision (240 BPM, eight per beat) lasts 31.25 ms.
+  for (let i = start + Math.round(.021 * rate); i < start + .030 * rate; i++) {
     if (audio[i] > 0 && audio[i + 1] <= 0) cycles++;
   }
-  return cycles > 13;
+  return cycles > 11;
 }
 
 const settings = { pattern: [0, 1, 2], loop: true, countIn: 4, bpm: 136, subdivision: 1, volume: 1 };
 const lead = .08;
-for (const rate of [44100, 48000]) for (const bpm of [136, 138]) for (const subdivision of [1, 2, 8]) {
+for (const rate of [44100, 48000]) for (const bpm of [30,60,73,90,120,136,138,157,160,240]) for (const subdivision of [1,2,3,4,8]) {
   test(`PDF 3/8 at ${bpm} BPM, subdivision ${subdivision} and ${rate} Hz stays in phase across buffers`, t => {
-    const { audio, ticks, clock, advance, sources } = player(t, rate);
+    const period = 60 / bpm, beats = 36;
+    const { audio, ticks, clock, advance, sources } = player(t, rate, Math.ceil(lead + (4 + beats) * period));
     clock.configure({ ...settings, bpm, subdivision });
     const queued = Math.max(...sources.map(s => s.end)) / rate - lead;
     assert.ok(queued >= 4 && queued <= 8, `queued ${queued} seconds`);
-    const period = 60 / bpm, beats = 36;
     advance(lead + (4 + beats) * period);
     clock.stop();
     assert.deepEqual(ticks.slice(0, 4).map(t => t.countIn), [4, 3, 2, 1]);
@@ -190,4 +195,57 @@ test('selecting another bar during the count changes the loop accent without rep
   assert.deepEqual(ticks.map(t => t.countIn ?? t.index), [4, 3, 2, 1, 0, 1, 2, 3, 4]);
   assert.deepEqual(attacks(audio).map(f => isAccent(audio, f, rate)),
     [true, false, false, false, false, true, false, false, true]);
+});
+
+test('a slow page draw does not move the beat origin forward', t => {
+  const { clock, advance, frames } = player(t, 48000, 2, 65);
+  clock.configure({ ...settings, bpm: 120, countIn: 0 });
+  advance(lead + .01, 1);
+  assert.ok(Math.abs(frames.at(-1)[2] - 75) < .001);
+  advance(lead + .1, 1);
+  assert.ok(Math.abs(frames.at(-1)[2] - 100) < .001);
+  clock.stop();
+});
+
+test('zero-rest Studio count-ins and full repeats follow the initial partial pass without a gap', t => {
+  const rate = 48000, period = 60 / 157;
+  const { audio, ticks, clock, advance } = player(t, rate);
+  const repeat = { pattern: [0, 1, 2, 0, 1, 2], countIn: 4 };
+  clock.configure({ ...settings, bpm: 157, pattern: [1, 2], loop: false, subdivision: 2, repeat });
+  advance(lead + 4.5 * period);
+  // A slow page turn straddles the restart. The next frame must show just
+  // the current count, while the audio still includes every intervening beat.
+  advance(lead + 7.5 * period, 2);
+  assert.deepEqual(ticks.at(-1), { restart: true, countIn: 3 });
+  advance(lead + 25.9 * period);
+  clock.stop();
+  const expected = [];
+  for (let i = 0; i < 26; i++) {
+    const count = i < 4 || (i >= 6 && (i - 6) % 10 < 4);
+    expected.push(i);
+    if (!count) expected.push(i + .5);
+  }
+  const frames = attacks(audio);
+  assert.equal(frames.length, expected.length);
+  for (const [i, beat] of expected.entries()) {
+    assert.ok(Math.abs(frames[i] - Math.round((lead + beat * period) * rate)) <= 1, 'beat ' + beat);
+    assert.equal(isAccent(audio, frames[i], rate), [0, 6, 10, 13, 16, 20, 23].includes(beat));
+  }
+  assert.deepEqual(ticks.slice(-10).map(t => t.countIn ?? t.index), [4, 3, 2, 1, 0, 1, 2, 3, 4, 5]);
+});
+
+test('enabling or removing Studio rest during playback cuts only future passes', t => {
+  const rate = 44100;
+  const { audio, ticks, clock, advance, callbacks } = player(t, rate, 8);
+  clock.configure({ ...settings, bpm: 120, loop: false, countIn: 0 });
+  advance(lead + .7);
+  const repeat = { pattern: settings.pattern, countIn: 4 };
+  clock.setRepeat(repeat);
+  advance(lead + 2.8);
+  clock.setRepeat(null);
+  advance(7);
+  assert.deepEqual(ticks.at(-1), { ended: true });
+  assert.equal(callbacks.size, 0);
+  assert.deepEqual(attacks(audio), Array.from({ length: 10 }, (_, i) => Math.round((lead + i / 2) * rate)));
+  clock.stop();
 });

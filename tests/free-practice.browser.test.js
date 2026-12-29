@@ -3,10 +3,27 @@ import assert from 'node:assert/strict';
 import { openBrowser } from './browser.js';
 import { sessionFixtures } from '../scripts/review/session-fixtures.mjs';
 
-test('dedicated free practice retains time and offers selectable visual metronome', {timeout:30000}, async t => {
+async function openFree(t) {
   const {send,evaluate,url,errors}=await openBrowser(t,{companion:true});
   const activate=expression=>send('Runtime.evaluate',{expression,awaitPromise:true,userGesture:true});
-  await send('Page.addScriptToEvaluateOnNewDocument',{source:`window.metroAudibleConfigurations=0;const Original=AudioWorkletNode;window.AudioWorkletNode=class extends Original{constructor(...args){super(...args);const post=this.port.postMessage.bind(this.port);this.port.postMessage=(data,...rest)=>{if(data?.volume>0)window.metroAudibleConfigurations++;return post(data,...rest);};}};`});
+  await send('Page.addScriptToEvaluateOnNewDocument',{source:`
+    window.metroAudibleConfigurations=0;
+    window.metroNodes=0;
+    window.metroTicks=[];
+    const Original=AudioWorkletNode;
+    window.AudioWorkletNode=class extends Original {
+      constructor(...args){
+        super(...args);
+        if(args[2]?.processorOptions?.config?.volume>0)window.metroAudibleConfigurations++;
+        window.metroNodes++;
+        this.port.addEventListener('message',({data})=>window.metroTicks.push(data));
+        const post=this.port.postMessage.bind(this.port);
+        this.port.postMessage=(data,...rest)=>{
+          if((data?.settings??data)?.volume>0)window.metroAudibleConfigurations++;
+          return post(data,...rest);
+        };
+      }
+    };`});
   const wait=condition=>evaluate(`new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{if(${condition}){clearInterval(timer);resolve();}else if(++n>500){clearInterval(timer);reject(Error('Free practice timeout'));}},20);})`);
   await send('Page.navigate',{url});await wait(`document.querySelector('.cp-today')`);
   const fixture=sessionFixtures().running;
@@ -14,6 +31,44 @@ test('dedicated free practice retains time and offers selectable visual metronom
   await send('Page.reload');await wait(`document.querySelector('[data-action=resume-session]')`);
   await evaluate(`document.querySelector('[data-action=resume-session]').click();document.querySelector('[data-action=open-free-practice]').click()`);
   await wait(`document.querySelector('.cp-free-practice')`);
+  return {send,evaluate,errors,activate,wait};
+}
+
+test('changing the free metronome in place preserves the beat and its visible indicator', {timeout:30000}, async t => {
+  const {evaluate,errors,activate,wait}=await openFree(t);
+  await activate(`
+    window.setting=(key,value)=>{
+      const field=document.querySelector('[data-metro-setting='+key+']');
+      field.value=value;
+      field.dispatchEvent(new Event('change',{bubbles:true}));
+    };
+    setting('bpm',120);
+    setting('mode','visual');
+    document.querySelector('[data-action=toggle-metronome]').click();
+  `);
+  await wait(`document.querySelector('[data-metro-beat].is-active')`);
+  await evaluate(`
+    setting('volume',0);
+    setting('bpm',90);
+    setting('beats',3);
+    setting('subdivision',2);
+    setting('mode','both');
+  `);
+  assert.equal(await evaluate(`document.querySelectorAll('[data-metro-beat].is-active').length`),1);
+  await wait('metroTicks.length>=5');
+  const {nodes,ticks}=await evaluate('({nodes:metroNodes,ticks:metroTicks})');
+  assert.equal(nodes,1);
+  assert.equal(ticks.filter(t=>t.index===0).length,1);
+  assert.ok(Math.abs(ticks[1].time-ticks[0].time-.5)<.00003);
+  const changed=ticks.findIndex(t=>t.subdivision===2);
+  assert.ok(changed>0 && changed+1<ticks.length);
+  assert.ok(Math.abs(ticks[changed+1].time-ticks[changed].time-1/3)<.00003);
+  await evaluate(`document.querySelector('[data-action=toggle-metronome]').click()`);
+  assert.deepEqual(errors,[]);
+});
+
+test('dedicated free practice retains time and offers selectable visual metronome', {timeout:30000}, async t => {
+  const {send,evaluate,errors,activate,wait}=await openFree(t);
   assert.equal(await evaluate(`document.querySelector('[data-block-clock]').textContent`),'8:00');
   assert.equal(await evaluate(`document.querySelectorAll('[data-action=session-end]').length`),0);
   await activate(`document.querySelector('[data-metro-setting=mode]').value='visual';document.querySelector('[data-metro-setting=mode]').dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('[data-metro-setting=beats]').value='3';document.querySelector('[data-metro-setting=beats]').dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('[data-action=toggle-metronome]').click()`);

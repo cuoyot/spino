@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { openBrowser } from './browser.js';
+import { openBrowser, useFrameAudio } from './browser.js';
 
 test('reading stays on tempo and visually stable', { timeout: 60000 }, async (t) => {
   const { send, evaluate, errors, url } = await openBrowser(t);
+  await useFrameAudio(send);
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, screenWidth: 390, screenHeight: 844, deviceScaleFactor: 1, mobile: true });
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `
     const nativeFrame = window.requestAnimationFrame.bind(window);
@@ -70,7 +71,7 @@ test('reading stays on tempo and visually stable', { timeout: 60000 }, async (t)
     assert.ok(result.sameLine && result.sameStrip && result.missed);
   });
 
-  await t.test('tempo changes preserve notes and the current beat', async () => {
+  await t.test('tempo changes finish the current beat, then use the new period', async () => {
     const result = await evaluate(`(() => {
       const before = position();
       const states = [...__sr.line.states];
@@ -78,15 +79,19 @@ test('reading stays on tempo and visually stable', { timeout: 60000 }, async (t)
       document.querySelector('#bpm-up').click();
       frameAt(performance.now());
       const after = position();
-      frameAt(performance.now() + 500);
-      return { before, after, next: position(), oldBpm, bpm: __sr.settings.bpm,
-        sameLine: originalLine === __sr.line, sameStates: JSON.stringify(states) === JSON.stringify(__sr.line.states),
-        expected: 500 / (60000 / __sr.settings.bpm) * (__sr.layout.xOf(1) - __sr.layout.xOf(0)) };
+      const sameStates = JSON.stringify(states) === JSON.stringify(__sr.line.states);
+      const width = __sr.layout.xOf(1) - __sr.layout.xOf(0);
+      frameAt(performance.now() + 60000 / oldBpm);
+      const boundary = position();
+      frameAt(performance.now() + 60000 / __sr.settings.bpm);
+      return { before, after, boundary, next: position(), oldBpm, bpm: __sr.settings.bpm,
+        sameLine: originalLine === __sr.line, sameStates, width };
     })()`);
     assert.deepEqual(result.before, result.after);
     assert.equal(result.bpm, result.oldBpm + 1);
     assert.ok(result.sameLine && result.sameStates);
-    assert.ok(Math.abs(result.after.x - result.next.x - result.expected) < 0.11);
+    assert.ok(Math.abs(result.after.x - result.boundary.x - result.width) < 0.11);
+    assert.ok(Math.abs(result.boundary.x - result.next.x - result.width) < 0.11);
   });
 
   await t.test('moving the keyboard keeps the current exercise running', async () => {

@@ -13,11 +13,10 @@ import { renderScore, renderPage, practiceGuide, pxPerBeatFor, setUserZoom } fro
 import { pageSystemCount, pageBarCount, systemHeight } from './page-layout.js';
 import { LANGUAGES, t, tError, setLanguage, languageForLocale, applyStatic } from './i18n.js';
 import { LEVELS, TEMPLATE_KEYS, levelIndex, isLevel, clone, exerciseOf, exportTemplate, importTemplate, DEFAULT_GOAL, prefersMidi } from './levels.js';
-import { loopTechniquePulse, outputClock } from './reading/transport.js';
+import { startPracticePulse } from './reading/transport.js';
 import { ac, playNote, holdNote, now as audioNow } from './audio.js';
 import { engravingScale, techniqueBars } from './reading/notation-layout.js';
 import { holdGrand, warmGrand } from './reading/grand-piano.js';
-import { createMetronome } from './metronome.js';
 import { sing, syllableFor } from './voice.js';
 import * as midi from './midi.js';
 import { bootCompanion } from './companion/app.js';
@@ -154,6 +153,8 @@ const fingersShown = () => technique() ? managed.aid === 'fingers' : managed?.bl
 const clef = () => managedBothHands() ? 'grand' : (settings.pianoMode ? (isPhone() ? (line && line.hand) || 'treble' : 'grand') : settings.clef === 'grand' ? 'treble' : settings.clef);
 // Managed practice supports fixed pages on phones as well as tablets.
 const selfPaced = () => managed?.context === 'mobile' && managed.block.timing === 'wait';
+const timedPractice = () => !!managed && !selfPaced();
+const showBeats = () => managed?.metronome?.enabled !== false;
 const mobileKeyboardPractice = () => managed?.context === 'mobile' && settings.input === 'piano';
 const pageMode = () => selfPaced() || settings.layoutMode === 'page' && (!isPhone() || !!managed);
 const technique = () => managed?.block.type === 'technique';
@@ -225,7 +226,7 @@ const lightsEl = $('#lights');
 // ---------- session state ----------
 const session = { correct: 0, wrong: 0, streak: 0, best: 0, times: [] };
 let line = null; // note stream: { notes, onsets, states, key, melody, beats, bars, idx, misses, shownAt }
-let timedMetronome = null, timedMetronomeKey = null;
+let timedMetronome = null;
 let timed = null; // tempo clock, independent of answers
 let waiting = null; // self-paced reading has no musical clock
 let layout = null;
@@ -399,7 +400,7 @@ function browsePage(direction) {
 function countInAt(beat) {
   const at = performance.now();
   timed.t0 = at - (beat - beatsPerBar()) * beatMs(); timed.suspendedAt = at;
-  timed.nextClick = Math.ceil(beat - beatsPerBar()); timed.countTo = beat; suspendedByCompanion = true;
+  timed.countTo = beat; suspendedByCompanion = true;
 }
 // Move the focus to a note while paused: later notes become playable again, skipped ones are not errors.
 function seekTo(i) {
@@ -466,6 +467,8 @@ function maybeTurnPage(beat) {
 // CSS owns panel dimensions; measurements never feed back into their own height.
 function layoutPanels() {
   const root = document.documentElement;
+  staffEl.toggleAttribute('data-timed-practice', timedPractice());
+  readWinEl.hidden = timedPractice();
   root.dataset.device = isPhone() ? 'phone' : 'tablet';
   root.dataset.orientation = window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
   root.dataset.input = settings.input;
@@ -567,7 +570,7 @@ function draw(animate = false) {
   if (animate && prev != null && !timed) {
     setScroll(prev, false);
     requestAnimationFrame(() => requestAnimationFrame(() => setScroll(target, true)));
-  } else setScroll(target, false);
+  } else setScroll(readingBeat(), false);
   showGuides();
 }
 
@@ -765,35 +768,36 @@ function startWaiting() {
 }
 
 // ---------- timed mode ----------
-const beatMs = () => 60000 / settings.bpm;
-
-// Keep grading, count-in and visual pulse on the audible timeline. Preserve the
-// performance-time origin used by paused snapshots and by the other modes.
-function startTechniqueClock() {
-  const context = ac();
-  const clock = outputClock(context);
-  const at = performance.now();
-  timed.audioOffset = context.currentTime - at/1000;
-  const offsetMs = timed.audioOffset*1000;
-  timed.now = () => Math.max(at,clock()-offsetMs);
-  timedMetronome = loopTechniquePulse(context,{
-    origin:timed.t0/1000+timed.audioOffset, bpm:settings.bpm,
-    beats:beatsPerBar(), enabled:settings.metronome, countTo:timed.countTo ?? 0,
-  });
-}
+const beatMs = () => timed?.period ?? 60000 / settings.bpm;
 const timedNow = () => timed?.now ? timed.now() : performance.now();
+
+function startClock(context, at) {
+  timed.warmStep = null;
+  timedMetronome = startPracticePulse(context, timed, {
+    bpm:settings.bpm, beats:beatsPerBar(),
+    enabled: managed ? showBeats() && managed.metronome.sound : settings.metronome,
+    countInWhenMuted: !managed,
+  }, at);
+  timed.raf = requestAnimationFrame(tick);
+}
+
+function resumeClock() {
+  const beat = showBeats() ? clockBeat() : timedBeat();
+  const context = ac();
+  const at = performance.now();
+  timed.t0 = at - beat * 60000 / settings.bpm;
+  timed.suspendedAt = null;
+  startClock(context, at);
+  if (beat < timed.countTo) feedback(t('countIn'), '');
+}
 
 function startTimed() {
   if (!readerVisible) return;
   if (selfPaced()) return startWaiting();
   if (managed?.context === 'midi' && !midiDevices.length) { readerEvent('midi-lost'); return; }
   if (timed?.suspendedAt != null && suspendedByCompanion) {
-    timed.t0 += performance.now() - timed.suspendedAt; timed.suspendedAt = null; suspendedByCompanion = false;
-    timed.audioOffset = audioNow() - performance.now() / 1000;
-    timed.nextClick = Math.ceil((performance.now() - timed.t0) / beatMs());
-    if (timed.countTo != null && (performance.now() - timed.t0) / beatMs() < timed.countTo) feedback(t('countIn'), '');
-    if (technique()) startTechniqueClock();
-    timed.raf = requestAnimationFrame(tick); syncStartButton(); readerEvent('play'); return;
+    suspendedByCompanion = false;
+    resumeClock(); syncStartButton(); readerEvent('play'); return;
   }
   stopTimed();
   // A focus moved before starting keeps its line and starts from that note.
@@ -802,20 +806,20 @@ function startTimed() {
   else if (!line || line.idx > 0 || line.states.some((st) => st !== 'pending' && st !== 'current')) newLine();
   line.states = line.states.map((st) => (st === 'current' ? 'pending' : st));
   const bm = beatMs();
+  // Creating the audio device can take longer than the entire start lead.
+  const context = ac();
+  const at = performance.now();
+  const lead = showBeats() ? 150 + beatsPerBar() * bm : 0;
   timed = {
-    t0: performance.now() + 150 + (beatsPerBar() - from) * bm, // after a one-bar count-in
-    audioOffset: audioNow() - performance.now() / 1000,
-    nextClick: Math.ceil(from) - beatsPerBar(),
+    t0: at + lead - from * bm,
     countTo: from,
     suspendedAt: null,
-    clicks: [],
     raf: 0,
   };
-  if (technique()) startTechniqueClock();
+  startClock(context, at);
   syncStartButton();
-  feedback(t('countIn'), '');
+  feedback(showBeats() ? t('countIn') : '', '');
   draw();
-  timed.raf = requestAnimationFrame(tick);
   readerEvent('play');
 }
 
@@ -843,12 +847,9 @@ function onTimeWindow() {
 }
 
 function cancelClicks() {
-  timedMetronome?.stop(); timedMetronome = null; timedMetronomeKey = null;
-  timed?.clicks.forEach((c) => c.stop());
-  if (timed) {
-    timed.clicks = [];
-    if (timed.suspendedAt != null) syncPulse(timedBeat());
-  }
+  timedMetronome?.stop();
+  timedMetronome = null;
+  if (timed?.suspendedAt != null) syncPulse(timedBeat());
 }
 
 // Keep the score still during the count-in and while suspended.
@@ -860,7 +861,7 @@ function clockBeat() {
   return ((timed.suspendedAt ?? timedNow()) - timed.t0) / beatMs();
 }
 function syncPulse(beat) {
-  if (!layout) return;
+  if (!layout || !showBeats()) return;
   if (!timed || timed.suspendedAt != null) return layout.guide.show(beat);
   const start = Math.max(layout.startBeat ?? Math.floor(line.onsets[layout.from]), timed.countTo ?? 0);
   // Only the marker needs the unclamped count-in to schedule the downbeat.
@@ -889,11 +890,7 @@ document.addEventListener('visibilitychange', () => {
     cancelAnimationFrame(timed.raf);
     cancelClicks();
   } else if (!document.hidden && timed.suspendedAt != null && !managed) {
-    timed.t0 += performance.now() - timed.suspendedAt;
-    timed.suspendedAt = null;
-    timed.audioOffset = audioNow() - performance.now() / 1000;
-    timed.nextClick = Math.ceil((performance.now() - timed.t0) / beatMs());
-    timed.raf = requestAnimationFrame(tick);
+    resumeClock();
   }
 });
 
@@ -914,23 +911,25 @@ function lightAt(x, width, top, height) {
   });
 }
 
-// The reading light changes with the beat, never between cells.
+// In timed practice the audio-driven rectangle is the only moving score cue.
+// The note ring and reading light follow input in self-paced exercises.
 function showGuides(repaint = true) {
   if (!layout) return;
-  const bars = 1.5 * beatsPerBar();
   if (layout.page) {
     const beat = Math.max(layout.startBeat, readingBeat());
     syncPulse(beat);
     const at = selfPaced() ? beat : Math.floor(beat);
     if (layout.litBeat !== at) {
       layout.litBeat = at;
-      const row = layout.rows[layout.systemOf(at)];
-      const width = Math.max(220, (row.beatWidth * bars + LIGHT_BEHIND) / .62);
-      lightAt(row.xAt(at), width, row.top + row.staffTop, row.staffH);
+      if (!readWinEl.hidden) {
+        const row = layout.rows[layout.systemOf(at)];
+        const width = Math.max(220, (row.beatWidth * 1.5 * beatsPerBar() + LIGHT_BEHIND) / .62);
+        lightAt(row.xAt(at), width, row.top + row.staffTop, row.staffH);
+      }
     }
-  } else {
+  } else if (!readWinEl.hidden) {
     const ahead = staffEl.clientWidth - layout.readX;
-    const width = Math.max(220, ahead * .7, (layout.beatWidth * bars + LIGHT_BEHIND) / .62);
+    const width = Math.max(220, ahead * .7, (layout.beatWidth * 1.5 * beatsPerBar() + LIGHT_BEHIND) / .62);
     lightAt(layout.readX, width, layout.top, layout.height);
   }
   if (repaint) paintStates();
@@ -945,8 +944,7 @@ function managedLabel() {
   return `${warmupLabel(set[index])} · ${index + 1}/${set.length}`;
 }
 // Each exercise of a warm-up set starts 4 BPM faster than the previous one (from rhythm level 2); the set restarts at the first tempo.
-function followWarmupSet() {
-  const index = line.notes[line.idx]?.exercise;
+function followWarmupSet(index = line.notes[line.idx]?.exercise) {
   if (managed?.block.type !== 'warmup' || index == null || index === line.warmIndex) return;
   const previous = line.warmIndex;
   line.warmIndex = index;
@@ -954,32 +952,46 @@ function followWarmupSet() {
   $('#key-name').textContent = `${managedLabel()} · ${settings.timeSig}`;
 }
 
+// A held final note can be graded several beats before the next exercise.
+// Follow the written beats and queue the new tempo during the last beat,
+// so every input mode starts the next exercise (or its count) at the same speed.
+function timeWarmupSet(beat) {
+  if (managed?.block.type !== 'warmup') return;
+  const step = Math.floor(Math.max(beat, timed.countTo ?? 0));
+  if (timed.warmStep === step && timed.warmBpm === settings.bpm) return;
+  const i = line.onsets.findLastIndex(at => at <= step);
+  const index = line.notes[i]?.exercise;
+  if (index == null) return;
+  followWarmupSet(index);
+  if (beat < step) return;
+  const next = line.notes[i+1]?.exercise;
+  if (next != null && next !== index && line.onsets[i+1] === step+1 && rhythmLevel(managed.block.figures) > 1) {
+    timedMetronome.tempo(adjustedBpm(4 * (next - index)));
+  }
+  timed.warmStep = step;
+  timed.warmBpm = settings.bpm;
+}
+
 // move line.idx past notes that have been judged, and mark the next one as current
 function advance() {
   if (line.states[line.idx] === 'current') line.states[line.idx] = 'pending';
   while (line.idx < line.notes.length && !['pending', 'current'].includes(line.states[line.idx])) line.idx++;
-  if (line.idx < line.notes.length) { setCurrentGroup(); followWarmupSet(); }
+  if (line.idx < line.notes.length) {
+    setCurrentGroup();
+    if (!timedMetronome) followWarmupSet();
+  }
 }
 
 function tick() {
   if (!timed || timed.suspendedAt != null) return;
   timed.raf = requestAnimationFrame(tick);
+  const sampled = timedNow();
+  timedMetronome.sync(sampled);
   const bm = beatMs();
-  const now = timedNow() - timed.t0;
+  const now = sampled - timed.t0;
   showCount(now / bm);
   updateTechniqueHeading(now / bm);
-
-  if (!technique()) {
-    // The audio rendering thread owns the beat grid. Frames only update controls
-    // when tempo, count-in origin or sound settings change.
-    const origin = timed.t0 / 1000 + timed.audioOffset;
-    const metroKey = JSON.stringify([origin, settings.bpm, beatsPerBar(), settings.metronome]);
-    if (metroKey !== timedMetronomeKey) {
-      timedMetronome ||= createMetronome(() => {}, error => { feedback(error.message, 'bad'); stopTimed(); });
-      timedMetronome.configure({origin, bpm: settings.bpm, beats: beatsPerBar(), firstStep: Math.ceil((audioNow() - origin) * 1000 / bm), enabled: settings.metronome});
-      timedMetronomeKey = metroKey;
-    }
-  }
+  timeWarmupSet(now / bm);
 
   let changed = false;
   while (line.idx < line.notes.length) {
@@ -997,7 +1009,6 @@ function tick() {
     noteResult(false);
     session.wrong++;
     session.streak = 0;
-    updateHud();
     line.states[i] = 'missed';
     feedback(t('missed', { n: noteLabel(line.notes[i]) }), 'bad');
     advance();
@@ -1009,25 +1020,24 @@ function tick() {
   }
   // The fixed sheet already prepared its next page. Avoid layout reads and
   // repainting every note on frames where only the guide has moved.
-  const fixedTechnique = technique() && layout?.page;
-  if (!fixedTechnique && ensureAhead(now / bm)) changed = true;
-  // fixed sheet: at the end of the page, turn it and give a bar of count-in before the next one
+  const beat = now / bm;
+  if (!layout?.page && ensureAhead(beat)) changed = true;
+  // With the metronome off, turn immediately without an invisible bar of rest.
   if (pageMode() && now / bm >= (layout?.endBeat ?? pageEnd())) {
-    timed.t0 += beatsPerBar() * bm;
+    if (showBeats()) timedMetronome.countBar();
     timed.countTo = layout?.endBeat ?? pageEnd();
     maybeTurnPage(timed.countTo);
-    feedback(t('countIn'), '');
+    feedback(showBeats() ? t('countIn') : '', '');
     return;
   }
   if (changed) {
     refresh();
     updateHud();
   } else if (layout && layout.page) {
-    showGuides(!fixedTechnique);
+    showGuides(false);
   } else {
     setScroll(timedBeat(), false);
-    if (!technique()) paintStates();
-    else if (settings.guide === 'lights') drawLights();
+    if (settings.guide === 'lights') drawLights();
   }
   if (now >= 0 && feedbackEl.textContent === t('countIn')) feedback('', '');
 }
@@ -1781,6 +1791,7 @@ function syncForm() {
   $('#bpm-val').textContent = settings.bpm;
   $('#maxacc-val').textContent = settings.maxAcc;
   dialog.querySelector('[name=zoom]').closest('label').hidden = technique();
+  dialog.querySelector('[name=light]').closest('label').hidden = timedPractice();
   $('#zoom-val').textContent = `${Math.round((settings.zoom || 1) * 100)}%`;
   $('#kb-zoom-val').textContent = `${Math.round(settings.kbZoom * 100)}%`;
   dialog.querySelectorAll('[data-show]').forEach((el) => {
@@ -2016,17 +2027,17 @@ window.addEventListener('resize', () => {
     syncQuick();
   }
 });
+const adjustedBpm = delta => Math.max(30, Math.min(160, settings.bpm + delta));
 function nudgeBpm(delta) {
-  const at = timed && (timed.suspendedAt ?? timedNow());
-  const beat = timed && (at - timed.t0) / beatMs();
+  const bpm = adjustedBpm(delta);
+  if (bpm === settings.bpm) return;
   forkIfLevel();
-  settings.bpm = Math.max(30, Math.min(160, settings.bpm + delta));
-  if (timed) {
-    cancelClicks();
-    timed.t0 = at - beat * beatMs();
-    timed.nextClick = Math.floor(beat) + 1;
-    if (technique() && timed.suspendedAt == null) startTechniqueClock();
-  }
+  if (timed?.suspendedAt != null) {
+    const beat = clockBeat();
+    timed.period = 60000 / bpm;
+    timed.t0 = timed.suspendedAt - beat * timed.period;
+  } else timedMetronome?.tempo(bpm);
+  settings.bpm = bpm;
   syncTemplateFromSettings();
   save('sr.settings', settings);
   syncQuick();
@@ -2148,7 +2159,7 @@ $('#reset-stats').onclick = () => {
 $('#play-line').onclick = () => {
   if (!line) return;
   // play the next 8 notes from where the player is
-  const bm = 60 / Math.max(settings.bpm, 72);
+  const bm = beatMs() / 1000;
   const start = audioNow() + 0.1;
   const first = line.idx;
   line.notes.slice(first, first + 8).forEach((n, j) => {
@@ -2208,6 +2219,15 @@ const reader = {
     $('#practice-return').textContent = '←';
     $('#practice-advance').textContent = '→';
   },
+  get metronome() { return managed?.metronome; },
+  setMetronome(enabled, sound) {
+    if (!managed?.metronome) return;
+    if (timed && timed.suspendedAt == null) companionPause();
+    managed.metronome = {enabled, sound};
+    save('spino.practice.metronome', managed.metronome);
+    if (enabled) syncPulse(readingBeat());
+    else layout?.guide.clear();
+  },
   get techniqueDisplay() {
     if (!technique() || !readerVisible) return null;
     return {...techniqueOptions(), selfPaced:selfPaced(), presentation:managed.block.presentation || 'auto', aid:managed.aid, change(action) {
@@ -2236,6 +2256,7 @@ const reader = {
   get snapshot() { return line ? { line: {...clone(line),responseElapsed:(line.responseElapsed||0)+(waiting&&!waiting.paused?Math.max(0,performance.now()-line.shownAt):0)}, beat: readingBeat(), settings: clone(settings) } : null; },
   configure(block, context, snapshot = null) {
     stopTimed(); setMidiContext(context); managed = { block, context }; readerVisible = true; suspendedByCompanion = false;
+    if (timedPractice()) managed.metronome = load('spino.practice.metronome', {enabled:true, sound:settings.metronome});
     if (technique()) {
       const {aid} = load('spino.technique.aid',{});
       managed.aid = SCALE_AIDS.includes(aid) ? aid : settings.fingering ? 'fingers' : 'none';
@@ -2261,7 +2282,7 @@ const reader = {
       scrollTo = snapshot.beat; layoutPanels(); buildPiano(true); draw();
       practiceKeyboardRange = mobileKeyboardPractice() ? { ...pianoVis } : null;
       if (selfPaced()) waiting = { paused: true };
-      else timed = { t0: performance.now() - snapshot.beat * beatMs(), audioOffset: 0, nextClick: Math.ceil(snapshot.beat), suspendedAt: performance.now(), clicks: [], raf: 0 };
+      else timed = { t0: performance.now() - snapshot.beat * beatMs(), suspendedAt: performance.now(), raf: 0 };
       suspendedByCompanion = true;
     } else {
       if(Number.isInteger(block.keyboardStart))settings.kbLo=block.keyboardStart;
