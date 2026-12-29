@@ -1,3 +1,5 @@
+2026-12-29 · PRACTICE-02/04 · Check [Dos flautas on the stand](captures/reading/2026-12-29-steady-score-01/README.md) with the tablet and pedal. Confirm the first staff stays in place through count-in, pause, results and repeat.
+
 2026-12-29 · PRACTICE-02–04 · Check the physical tablet with [the new metronome controls](captures/generated-practice/2026-12-29-metronome-01/README.md). Confirm the silent visual count, hidden beats and retained fingering in a timed exercise.
 
 2026-12-29 · PRACTICE-02–05 / SCORE-01 · [Pulse timing results](captures/generated-practice/2026-12-29-pulse-01/README.md) cover the local changes after 191. Physical Android acceptance is pending. Compare the click and marker during a cold start, a page turn, a tempo change and a zero-rest Studio repeat.

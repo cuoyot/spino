@@ -1,3 +1,5 @@
+2026-12-29 · PRACTICE-02/04 · Rechecked [guided reading](captures/reading/2026-12-29-steady-score-01/README.md) with synthetic MIDI on portrait and landscape phones and tablets. The notebook keeps its score position across cue changes. Physical acceptance remains open.
+
 2026-12-29 · PRACTICE-02–04 · Checked [timed generated practice](captures/generated-practice/2026-12-29-metronome-01/README.md) with the metronome silent and off at four responsive sizes. The settings are shared by Technique, generated reading and warm-ups. Physical Android acceptance is pending.
 
 2026-12-28 · SCORE-01 / PRACTICE-05 · Rechecked [Studio focus on the PDF](captures/session/2026-12-28-studio-contrast-01/README.md) on phones and tablets in both orientations. Browser checks cover sections, phrases, page turns and hiding Studio. Native review remains open.

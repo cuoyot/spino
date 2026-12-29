@@ -218,6 +218,8 @@ Review the recorded time and activities, then select a face if you wish and tap 
 
 Choose **Practice → Sight-reading** and play at your piano. The header shows your level, **Levels**, **Settings**, the reading block timer and **Finish**. The row below shows the current book page. Playable scores also show the number of bars and the tempo.
 
+Read the instructions below the playback controls before you start. They disappear during the count-in and return when you pause. The music stays under the page title.
+
 Open **Levels** to choose a chapter and level. The page menu lists examples, pieces and exercises for each sign. A count such as **2×** shows how many times you have played a page. For a fresh guided exercise, choose a pattern under **New score** at the bottom of the same menu. Large landscape tablets can keep the index beside the score. **Find my level** is available before starting a session.
 
 Tap the gear in the header to open the compact **Settings** panel above the score.

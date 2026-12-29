@@ -255,7 +255,6 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
   function fitPages(node,anchor){
     // Budget the whole page, including its heading, instruction and actions.
     // The score is the only element whose height depends on the number of systems.
-    cell.style.removeProperty('--paper-pad');
     const height=book.clientHeight-(cell.offsetHeight-node.offsetHeight)-output.offsetHeight-2;
     const preview=(editing||view==='result') && book.clientHeight>=600;
     const pager=$('.rp-pager');
@@ -268,10 +267,6 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
       after:!!after,
     });
     node.parentElement.classList.toggle('has-overflow',node.scrollWidth>node.clientWidth+1);
-    if(view==='play'&&!editing&&book.clientHeight>=580){
-      const pad=Math.max(0,Math.min((height-node.offsetHeight)/2,book.clientHeight*.09));
-      cell.style.setProperty('--paper-pad',Math.floor(pad)+'px');
-    }
   }
   function focusFrame(){
     const frame=$('.rp-frame');
@@ -309,7 +304,6 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
     panel.dataset.screen=screen;
     acceptAfter=performance.now()+400;
     scoreView.clear();
-    $('[data-rp=prepare]').hidden=true;
     $('.rp-controls').hidden=true;
     $('.rp-strip').hidden=true;
     book.classList.remove('is-running');
@@ -493,7 +487,6 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
   }
   function prepareButton(){
     const gear=$('[data-rp=prepare]');
-    gear.hidden=false;
     gear.disabled=false;
     gear.setAttribute('aria-expanded',String(editing));
     book.classList.toggle('is-editing',editing);
@@ -561,7 +554,7 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
     const bars=study.route?Math.max(...study.route):study.bars.length;
     const meta=`<span class="rp-exercise-info">${bars} ${esc((bars===1?t.bar:t.bars).toLowerCase())} · <span data-speed>${bpm} bpm</span></span>`;
     cell.innerHTML=`${pageHeading(name,meta)}
-      ${editing?setup():`<div class="rp-intro"><div><p>${esc(instruction)}</p>${prompt?`<p class="rp-prompt">${esc(prompt)}</p>`:""}</div>${keyDiagram()}</div>`}
+      ${editing?setup():''}
       <div class="rp-frame">
         <div class="rp-score">
           <div data-turn class="rp-paper"><div data-paper class="rp-sheet"></div></div>
@@ -578,7 +571,8 @@ export function openPath({lang, data, block, begin, pause, resume, elapsed, save
           ${turnHint&&page?`<small class="rp-hint">${esc(t.turnHint)}</small>`:''}
           ${pagerMarkup()}
         </div>
-      </div>`;
+      </div>
+      ${editing?'':`<div class="rp-intro"><div><p>${esc(instruction)}</p>${prompt?`<p class="rp-prompt">${esc(prompt)}</p>`:""}</div>${keyDiagram()}</div>`}`;
     updateMidi(connectedDevices());
     updateButtons();
     paint();

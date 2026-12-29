@@ -1,0 +1,8 @@
+83c5aa594d578ba89f1e384ff9003f3704ab0b9ae0c2e6edff6a06a4c0ccc708  src/reading/path.js
+a4f472f983e5473ecdb1bcb3ecd8f1495c1da59dc5f9ec8f5cf78d675180af54  src/reading/path.css
+594400e1ae32455376860b2de1eb1ebb604c2db19ed1f8646272b282af97045d  tests/reading-guide.browser.test.js
+b6e58053fe0726c40e18e82991d03b51943e4e8fa5d8a9b7a4a8bf42a784ab0d  tests/reading-turns.browser.test.js
+b00385eaab3a085847ff189f077df6e5ec002d51e503741e5915b8f2a35dd5fa  docs/manual/en/session-overview.md
+aa1793d4454983a979fd9767bc84fd66ea20896fb60ab0d83f18ed748acfed26  docs/manual/index.json
+5575b745bbbb3aafdc85bd7eabf8e35460e11832939dd8f6fae3089e2df2de03  docs/quality-review/captures/reading/2026-12-29-steady-score-01/capture.mjs
+d2a546cee116eb25bc6c1e3d4330b5f007b5c1f791875e9e3cf3ae9e6cbfe3ef  docs/quality-review/captures/reading/2026-12-29-steady-score-01/preview.mjs

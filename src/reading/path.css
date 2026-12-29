@@ -104,7 +104,7 @@ dialog.rp[open]{display:flex;flex-direction:column;overflow:hidden}
 .rp .rp-page-head h2{font-size:clamp(20px,2.6cqw,28px);font-weight:680;letter-spacing:-.03em;overflow-wrap:anywhere}
 .rp .rp-exercise-info,.rp .rp-folio{font-size:14px;font-weight:550;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
 .rp .rp-folio{color:var(--theme-link)}
-.rp .rp-intro{padding:clamp(16px,3.8vh,44px) var(--pad) clamp(14px,2.7vh,32px);text-align:left}
+.rp .rp-intro{padding:0 var(--pad) 16px;text-align:left}
 .rp .rp-intro p{max-width:76ch;color:var(--theme-text);font-size:clamp(16px,2cqw,20px);line-height:1.5;text-wrap:pretty}
 .rp .rp-intro .rp-prompt{margin-top:8px;color:var(--theme-link);font-size:clamp(15px,2cqw,18px)}
 .rp .rp-frame,.rp .rp-output{margin-inline:var(--pad)}
@@ -114,7 +114,10 @@ dialog.rp[open]{display:flex;flex-direction:column;overflow:hidden}
 .rp .rp-notebook.is-running .rp-intro,.rp .rp-notebook.is-running .rp-hint,.rp .is-running .rp-pager button,.rp .rp-notebook.is-editing .rp-footer,
 .rp .rp-notebook.is-editing .rp-strip,.rp:is([data-screen=questions],[data-screen=more]) .rp-frame,
 .rp:not([data-screen=play]) :is(.rp-intro,.rp-hint,.rp-footer>small){display:none}
-.rp[data-screen=result] .rp-frame{margin-top:12px;gap:0}
+/* Keep the first staff anchored to the title as cues and results change below. */
+.rp .rp-page-head + .rp-frame{margin-top:clamp(4px,1.2vh,16px)}
+.rp:not([data-screen=play]) [data-rp=prepare]{visibility:hidden}
+.rp[data-screen=result] .rp-frame{gap:0}
 .rp[data-screen=result] .rp-footer{justify-content:center;padding:0}
 .rp[data-screen=result] .rp-footer:is(:has(.rp-pager[hidden]),:has(output[hidden])){display:none}
 .rp [data-rp=prepare][aria-expanded=true]{background:var(--theme-tint);color:var(--theme-link)}
@@ -124,7 +127,7 @@ dialog.rp[open]{display:flex;flex-direction:column;overflow:hidden}
 .rp .rp-log details details{padding:0 12px 10px}
 .rp .rp-log details details summary{color:var(--muted)}
 .rp .rp-tip span{color:var(--theme-text);font-size:16px;line-height:1.42}
-.rp .rp-intro:has(.rp-key-map){display:flex;align-items:center;gap:clamp(12px,4cqw,48px);padding-block:clamp(16px,3.8vh,44px)}
+.rp .rp-intro:has(.rp-key-map){display:flex;align-items:center;gap:clamp(12px,4cqw,48px)}
 .rp .rp-key-map{flex:none;display:flex;justify-content:center;isolation:isolate;border-radius:6px;overflow:hidden;border:1px solid #8794ab}
 .rp .rp-key-map span{position:relative;display:grid;align-content:end;justify-items:center;line-height:1.1;background:white;width:clamp(36px,4.6cqw,48px);height:clamp(96px,12cqw,136px);padding-bottom:6px;font-size:clamp(13px,1.6cqw,14px);font-weight:650}
 .rp .rp-key-map b{font-weight:650}
@@ -133,7 +136,7 @@ dialog.rp[open]{display:flex;flex-direction:column;overflow:hidden}
 .rp .rp-key-map .hand-L{background:#d3f4ed;color:#085851}
 .rp .rp-key-map .sharp::after{content:'';position:absolute;top:0;left:71%;width:58%;height:58%;z-index:1;background:#181e29;border-radius:0 0 3px 3px}
 .rp .rp-paper.has-overflow{touch-action:auto}
-.rp .rp-paper{padding-block:var(--paper-pad,0);background:#fff;cursor:pointer}
+.rp .rp-paper{background:#fff;cursor:pointer}
 .rp .rp-strip{background:var(--theme-panel)}
 .rp .is-running .rp-paper,.rp .is-editing .rp-paper{cursor:default}
 .rp .rp-page-result{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding:6px 0}
@@ -231,7 +234,7 @@ dialog.rp[open]{display:flex;flex-direction:column;overflow:hidden}
  .rp.has-nav .rp-shade{position:absolute;inset:0;background:#030d2066;z-index:2}
 }
 @container(max-width:659px){
- .rp .rp-intro:has(.rp-key-map){flex-direction:column;padding-block:16px}
+ .rp .rp-intro:has(.rp-key-map){flex-direction:column}
  .rp .rp-page-head{align-items:flex-start;padding-block:12px}
  .rp .rp-page-head>div{flex-direction:column}
  .rp .rp-folio{padding-top:5px}
@@ -271,7 +274,6 @@ dialog.rp[open]{display:flex;flex-direction:column;overflow:hidden}
 @media(max-width:599px),(max-height:599px){
  .rp .rp-frame{margin-inline:6px}
  .rp .rp-score{border-radius:8px}
- .rp .rp-intro{padding-block:12px}
  .rp .rp-page-head{padding-block:8px}
  .rp .rp-page-head h2{font-size:18px}
 }
@@ -306,6 +308,8 @@ dialog.rp[open]{display:flex;flex-direction:column;overflow:hidden}
 }
 @media(max-height:500px) and (orientation:landscape){
  .rp .rp-notebook{--pad:10px}
+ .rp .rp-page-head>div{flex-direction:row}
+ .rp .rp-trail span,.rp .rp-trail b{display:inline}
  .rp .rp-footer .rp-hint{max-width:none;font-size:12px}
  :root[data-device=phone] dialog.rp .rp-header{padding:1px 9px;gap:10px}
  .rp .rp-header button{padding:5px 9px;font-size:14px}
@@ -321,9 +325,8 @@ dialog.rp[open]{display:flex;flex-direction:column;overflow:hidden}
  .rp .rp-frame{gap:4px}
  .rp .rp-controls button{padding:4px 7px;font-size:14px}
  .rp .rp-controls [data-rp=play]{min-width:120px}
- .rp .rp-strip{min-height:44px}
- .rp .rp-notebook:not(.is-running) .rp-strip{min-height:26px}
- .rp .rp-cue .rp-tip span{font-size:13px}
+ .rp .rp-strip{min-height:26px}
+ .rp .rp-cue .rp-tip span{font-size:13px;padding-block:2px}
  .rp .rp-output{gap:6px}
  .rp article{padding:9px;gap:7px}
 }
@@ -347,7 +350,6 @@ dialog.rp[open]{display:flex;flex-direction:column;overflow:hidden}
  .rp[data-screen=result] .rp-footer:has(.rp-pager[hidden]){height:0}
 }
 @media(min-width:700px) and (min-height:600px) and (max-height:850px){
- .rp .rp-intro{padding-block:16px}
  .rp .rp-page-head{padding-block:10px}
  .rp .rp-footer{padding-block:6px 12px}
  .rp .rp-detail h2{display:none}
@@ -367,14 +369,32 @@ dialog.rp[open]{display:flex;flex-direction:column;overflow:hidden}
  .rp .rp-frame{gap:2px}
 }
 
+/* On short phones, a separate row for the count would push the music up. */
+@media(min-width:540px) and (max-height:375px){
+ .rp .rp-notebook:not(.is-editing) .rp-frame:has(.rp-strip:not([hidden])){
+   grid-template-columns:minmax(0,1fr) fit-content(56%);gap:3px 8px;
+ }
+ .rp .rp-notebook:not(.is-editing) .rp-score:has(.rp-strip:not([hidden])){display:contents}
+ .rp .rp-paper{grid-column:1/-1;border-radius:8px;overflow:hidden}
+ .rp .rp-strip{border-radius:8px}
+ .rp .rp-cue .rp-tip span{font-size:12px;line-height:1.2;padding:0}
+ .rp .rp-footer{min-width:0;flex-wrap:wrap}
+ .rp .rp-footer .rp-hint{order:3;flex-basis:100%;margin-top:0}
+ .rp .rp-controls{flex:1}
+ .rp[data-screen=result] .rp-output{padding-top:5px}
+ .rp .rp-page-result{gap:4px 8px;padding:0}
+ .rp .rp-metrics{flex:1 1 145px;gap:0 8px;font-size:12px}
+ .rp .rp-metrics b{font-size:13px}
+ .rp .rp-page-result .rp-result-actions{gap:5px}
+ .rp .rp-result-actions button{font-size:13px;padding:4px 7px}
+ .rp .rp-page-result .rp-primary{flex-direction:column;gap:1px}
+}
+
 /* Use the wide header and controls when a short landscape phone has
    room for them beside the two-hand instructions. */
-@media(min-width:620px) and (max-width:659px) and (max-height:500px) {
- .rp .rp-cell:has(.rp-key-map) .rp-page-head>div{flex-direction:row}
+@media(min-width:620px) and (max-width:659px) and (min-height:376px) and (max-height:500px) {
  .rp .rp-cell:has(.rp-key-map) .rp-footer{flex-wrap:nowrap}
  .rp .rp-cell:has(.rp-key-map) .rp-hint{order:0;width:38%;margin-top:0}
  .rp .rp-cell:has(.rp-key-map) .rp-controls{flex:none}
- .rp .rp-cell:has(.rp-key-map) .rp-cue .rp-tip span{padding-block:2px}
  .rp .rp-intro:has(.rp-key-map) p{letter-spacing:-.03em}
- .rp:has(.rp-key-map) .rp-trail span,.rp:has(.rp-key-map) .rp-trail b{display:inline}
 }

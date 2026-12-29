@@ -13,6 +13,7 @@ async function observeTurn() {
   await next();
   await next();
   const paper = $('[data-paper]');
+  const readyTop = paper.getBoundingClientRect().top;
   const guide = paper.querySelector('.reading-guide');
   const labels = [...paper.querySelectorAll('svg text[fill="#000"]')].filter(el => /^[1-8]$/.test(el.textContent));
   const bar = n => labels.find(el => Number(el.textContent) === n).getBoundingClientRect();
@@ -34,7 +35,7 @@ async function observeTurn() {
       return Math.abs(r.left-marker.left)<1 && Math.abs(r.right-marker.right)<1 &&
         r.top>=marker.top && r.bottom<=marker.bottom;
     });
-    return { visible, beatVisible, current };
+    return { visible, beatVisible, current, top:clip.top };
   }
 
   const start = performance.now();
@@ -61,7 +62,7 @@ async function observeTurn() {
     const downbeat = await at(16.1);
     const secondBeat = await at(17.25);
     await at(18.6);
-    return { initial, before, downbeat, secondBeat };
+    return { readyTop, initial, before, downbeat, secondBeat };
   } finally {
     window.requestAnimationFrame = original;
   }
@@ -103,7 +104,8 @@ test('delayed frames preserve the first beat of bar 5 · ' + width + '×' + heig
     tempo.dispatchEvent(new Event('change', { bubbles: true }));
   })()`);
   await click('[data-rp=done]');
-  const { initial, before, downbeat, secondBeat } = await evaluate(`(${observeTurn})()`);
+  const { readyTop, initial, before, downbeat, secondBeat } = await evaluate(`(${observeTurn})()`);
+  assert.equal(initial.top, readyTop);
   assert.deepEqual(initial.visible, [1, 2, 3, 4]);
   assert.ok(before.beatVisible && before.visible.includes(4) && (single || before.visible.includes(5)), JSON.stringify(before));
   assert.deepEqual([before.current,downbeat.current,secondBeat.current],[15,16,17]);
@@ -113,6 +115,7 @@ test('delayed frames preserve the first beat of bar 5 · ' + width + '×' + heig
   assert.ok(secondBeat.visible.includes(7), JSON.stringify(secondBeat));
 
   await click('[data-rp=play].is-playing');
+  assert.equal(await evaluate("document.querySelector('[data-paper]').getBoundingClientRect().top"),readyTop);
   const page = () => evaluate(`(() => {
     const sheet = document.querySelector('[data-paper] .reading-staves');
     return {

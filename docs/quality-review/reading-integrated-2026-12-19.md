@@ -1,5 +1,9 @@
 # Integrated sight-reading · 19 December 2026
 
+## 29 December 2026 · [Score position](captures/reading/2026-12-29-steady-score-01/README.md)
+
+The practice instructions now follow the controls. In the 800 × 1280 browser check, the first staff held its position through the count-in, pause, performance, result and repeat. Automatic page turns still follow the music.
+
 ## 28 December 2026 · [Rectangular beats](captures/generated-practice/2026-12-28-beat-guide-01/README.md)
 
 Guided playing and listening now use rectangular beats. Both passes of a repeat use the same printed rectangles. Independent checks continue to follow the page without a visible guide. Earlier observations about the moving line apply to the December 19 build.

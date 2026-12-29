@@ -42,6 +42,8 @@ test('a MIDI key starts a full count-in before the score and the guide survives 
   await select('page','2');
   await wait('.reading-guide:not([hidden])');
   assert.equal(await evaluate("document.querySelector('.rp-page-head h2').textContent"),'El gato en la escalera');
+  const staffTop=()=>evaluate("document.querySelector('[data-paper] .vf-stave').getBoundingClientRect().top");
+  const readyTop=await staffTop();
   const result=await evaluate(`(async()=>{
     const guide=document.querySelector('[data-paper] .reading-guide');
     const score=document.querySelector('[data-paper] svg');
@@ -57,6 +59,7 @@ test('a MIDI key starts a full count-in before the score and the guide survives 
     while(!guide.getAnimations().length && performance.now()-trigger<2000)await next();
     const motion=guide.getAnimations()[0];
     if(!motion)throw Error('The initiating note did not start the count-in');
+    const countTop=score.querySelector('.vf-stave').getBoundingClientRect().top;
     const track=motion.effect.getKeyframes().map(k=>({x:new DOMMatrix(k.transform).m41,t:k.computedOffset*motion.effect.getTiming().duration}));
     const count=[];
     while(performance.now()<motion.startTime){
@@ -88,9 +91,11 @@ test('a MIDI key starts a full count-in before the score and the guide survives 
       while(performance.now()<stopAt-20);
     } finally {window.requestAnimationFrame=frame;}
     await next();
-    return {count,duration:start-trigger,positions,accents,track,samples,sameScore:score.isConnected,sameGuide:guide.isConnected};
+    return {count,countTop,duration:start-trigger,positions,accents,track,samples,sameScore:score.isConnected,sameGuide:guide.isConnected};
   })()`);
   assert.ok(result.sameScore && result.sameGuide);
+  assert.equal(result.countTop,readyTop);
+  assert.equal(await staffTop(),readyTop);
   assert.deepEqual(result.count,['1','2','3','4']);
   assert.ok(result.duration>3900 && result.duration<5500);
   assert.equal(result.positions.length,8);
@@ -106,6 +111,7 @@ test('a MIDI key starts a full count-in before the score and the guide survives 
     assert.ok(Math.abs(sample.x-result.positions[i])<1,JSON.stringify(sample));
   }
   await wait('.rp-metrics');
+  assert.equal(await staffTop(),readyTop);
   const summary=await evaluate("document.querySelector('.rp-page-result').innerText");
   assert.match(summary,/8\/8/);
   assert.match(summary,/6\/8/);

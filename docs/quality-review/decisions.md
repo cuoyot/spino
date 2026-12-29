@@ -1,3 +1,5 @@
+2026-12-29 · PRACTICE-02/04 · Miguel wants the music to stay still as instructions appear and disappear. The [browser review](captures/reading/2026-12-29-steady-score-01/README.md) places the directions below the controls. Placement awaits his review.
+
 2026-12-29 · PRACTICE-02–04 · Miguel reported that the note cue lagged behind the orange beat and requested removal of the extra guides and a way to turn off the metronome. The [local browser implementation](captures/generated-practice/2026-12-29-metronome-01/README.md) keeps the printed hints, graded results and self-paced guidance. The placement of the two checkboxes awaits device review.
 
 2026-12-28 · SCORE-01 / PRACTICE-05 · Miguel requested more contrast between the active passage and the rest of the page. The [browser preview](captures/session/2026-12-28-studio-contrast-01/README.md) increases the white overlay outside the passage from 40% to 55%. Miguel approved this level for the beta.

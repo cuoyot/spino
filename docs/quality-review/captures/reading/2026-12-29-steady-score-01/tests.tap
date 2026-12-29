@@ -1,0 +1,978 @@
+TAP version 13
+# Subtest: a repeated E across a beat boundary is a timing issue in an otherwise exact melody
+ok 1 - a repeated E across a beat boundary is a timing issue in an otherwise exact melody
+  ---
+  duration_ms: 3.364292
+  type: 'test'
+  ...
+# Subtest: an octave error, correction, omitted or additional E cannot count as a perfect sequence
+ok 2 - an octave error, correction, omitted or additional E cannot count as a perfect sequence
+  ---
+  duration_ms: 0.434625
+  type: 'test'
+  ...
+# Subtest: measured reading separates first pitches, timing groups and changes of bass
+ok 3 - measured reading separates first pitches, timing groups and changes of bass
+  ---
+  duration_ms: 0.357084
+  type: 'test'
+  ...
+# Subtest: wrong first notes stay wrong after correction, including octave errors and missing bass
+ok 4 - wrong first notes stay wrong after correction, including octave errors and missing bass
+  ---
+  duration_ms: 0.595
+  type: 'test'
+  ...
+# Subtest: a late first change cannot be hidden behind the right hand, even with perfect pitch
+ok 5 - a late first change cannot be hidden behind the right hand, even with perfect pitch
+  ---
+  duration_ms: 0.203833
+  type: 'test'
+  ...
+# Subtest: both the ratio and the rounded extra limit apply to the check as a whole
+ok 6 - both the ratio and the rounded extra limit apply to the check as a whole
+  ---
+  duration_ms: 0.175375
+  type: 'test'
+  ...
+# Subtest: a missed entry remains in the denominator and a long stop or interruption is inconclusive
+ok 7 - a missed entry remains in the denominator and a long stop or interruption is inconclusive
+  ---
+  duration_ms: 0.5935
+  type: 'test'
+  ...
+# Subtest: timing follows bounded local drift and explicit device calibration
+ok 8 - timing follows bounded local drift and explicit device calibration
+  ---
+  duration_ms: 0.385167
+  type: 'test'
+  ...
+# Subtest: short studies pool across fresh readings, retaining the index of the first problem
+ok 9 - short studies pool across fresh readings, retaining the index of the first problem
+  ---
+  duration_ms: 1.264792
+  type: 'test'
+  ...
+# Subtest: rests, ties and holds do not count as missed entries and never earn extra attacks
+ok 10 - rests, ties and holds do not count as missed entries and never earn extra attacks
+  ---
+  duration_ms: 1.511416
+  type: 'test'
+  ...
+# Subtest: planned moves check preparation, landing and the next two attacks of that voice
+ok 11 - planned moves check preparation, landing and the next two attacks of that voice
+  ---
+  duration_ms: 0.737541
+  type: 'test'
+  ...
+# Subtest: all generated lesson variants admit an accurate performance at a non-integral beat duration
+ok 12 - all generated lesson variants admit an accurate performance at a non-integral beat duration
+  ---
+  duration_ms: 101.454083
+  type: 'test'
+  ...
+# Subtest: manual assessment requires three explicit answers
+ok 13 - manual assessment requires three explicit answers
+  ---
+  duration_ms: 0.228666
+  type: 'test'
+  ...
+# Subtest: progress separates inputs, excludes repeats and honors prior exposure across sources
+ok 14 - progress separates inputs, excludes repeats and honors prior exposure across sources
+  ---
+  duration_ms: 0.75525
+  type: 'test'
+  ...
+# Subtest: two independent successes suggest advancement and confirmation takes another day
+ok 15 - two independent successes suggest advancement and confirmation takes another day
+  ---
+  duration_ms: 0.166875
+  type: 'test'
+  ...
+# Subtest: the last four eligible readings and all core variants matter
+ok 16 - the last four eligible readings and all core variants matter
+  ---
+  duration_ms: 0.1255
+  type: 'test'
+  ...
+# Subtest: chord order is free within a small spread, but a broken vertical attack misses its target
+ok 17 - chord order is free within a small spread, but a broken vertical attack misses its target
+  ---
+  duration_ms: 0.396083
+  type: 'test'
+  ...
+# Subtest: subdivisions narrow the timing tolerance without consuming the next attack
+ok 18 - subdivisions narrow the timing tolerance without consuming the next attack
+  ---
+  duration_ms: 0.202459
+  type: 'test'
+  ...
+# Subtest: missing release data is never silently treated as a measured hold
+ok 19 - missing release data is never silently treated as a measured hold
+  ---
+  duration_ms: 0.690041
+  type: 'test'
+  ...
+# Subtest: assisted work and replays do not displace independent readings from the last four
+ok 20 - assisted work and replays do not displace independent readings from the last four
+  ---
+  duration_ms: 0.114708
+  type: 'test'
+  ...
+# Subtest: the progress meter keeps independent milestones at their earned speed without adding tempos
+ok 21 - the progress meter keeps independent milestones at their earned speed without adding tempos
+  ---
+  duration_ms: 0.38
+  type: 'test'
+  ...
+# Subtest: confirmation beats a full same-day meter and the display never exceeds three
+ok 22 - confirmation beats a full same-day meter and the display never exceeds three
+  ---
+  duration_ms: 0.236584
+  type: 'test'
+  ...
+# Subtest: a change of tempo uses the same evidence for the meter and recommended variant
+ok 23 - a change of tempo uses the same evidence for the meter and recommended variant
+  ---
+  duration_ms: 0.069375
+  type: 'test'
+  ...
+# Subtest: the next-day reminder uses only recent successful checks for the same tempo and source
+ok 24 - the next-day reminder uses only recent successful checks for the same tempo and source
+  ---
+  duration_ms: 0.250583
+  type: 'test'
+  ...
+# Subtest: a missing middle note or a rolled triad does not earn the simultaneous target
+ok 25 - a missing middle note or a rolled triad does not earn the simultaneous target
+  ---
+  duration_ms: 0.262666
+  type: 'test'
+  ...
+# Subtest: a practice cue locates the written note in the highlighted piece without changing saved evidence
+ok 26 - a practice cue locates the written note in the highlighted piece without changing saved evidence
+  ---
+  duration_ms: 0.616083
+  type: 'test'
+  ...
+# Subtest: practice cues distinguish pitch, omission, extra notes, holds and chords in every language
+ok 27 - practice cues distinguish pitch, omission, extra notes, holds and chords in every language
+  ---
+  duration_ms: 0.783208
+  type: 'test'
+  ...
+# Subtest: the book visits every concept and every piece in both directions without wrapping
+ok 28 - the book visits every concept and every piece in both directions without wrapping
+  ---
+  duration_ms: 72.349167
+  type: 'test'
+  ...
+# Subtest: each introduction is a reproducible guided performance with a valid notebook recipe
+ok 29 - each introduction is a reproducible guided performance with a valid notebook recipe
+  ---
+  duration_ms: 19.40175
+  type: 'test'
+  ...
+# Subtest: sheet edges include gutters and reject control taps, pinches, drift and vertical scrolling
+ok 30 - sheet edges include gutters and reject control taps, pinches, drift and vertical scrolling
+  ---
+  duration_ms: 31.273625
+  type: 'test'
+  ...
+# Subtest: ordinary results follow the book and checks return to the bookmarked system
+ok 31 - ordinary results follow the book and checks return to the bookmarked system
+  ---
+  duration_ms: 6.836833
+  type: 'test'
+  ...
+# Subtest: all playable examples teach from the actual written music in every locale
+ok 32 - all playable examples teach from the actual written music in every locale
+  ---
+  duration_ms: 50.380583
+  type: 'test'
+  ...
+# Subtest: dance phrases return where the annotations say and use a playable left hand
+ok 33 - dance phrases return where the annotations say and use a playable left hand
+  ---
+  duration_ms: 2.088125
+  type: 'test'
+  ...
+# Subtest: every sign leads straight to new playable music using that sign, with distinct notebook IDs
+ok 34 - every sign leads straight to new playable music using that sign, with distinct notebook IDs
+  ---
+  duration_ms: 14.093417
+  type: 'test'
+  ...
+# Subtest: a review isolates an ordinary bar and preserves original score ownership
+ok 35 - a review isolates an ordinary bar and preserves original score ownership
+  ---
+  duration_ms: 2.426208
+  type: 'test'
+  ...
+# Subtest: each changed bass is heard in context with only that transition marked
+ok 36 - each changed bass is heard in context with only that transition marked
+  ---
+  duration_ms: 1.303
+  type: 'test'
+  ...
+# Subtest: a review keeps the move, landing, and the correct starting hand position after a move
+ok 37 - a review keeps the move, landing, and the correct starting hand position after a move
+  ---
+  duration_ms: 1.302625
+  type: 'test'
+  ...
+# Subtest: pickups, shortened endings and ties keep their original pulse
+ok 38 - pickups, shortened endings and ties keep their original pulse
+  ---
+  duration_ms: 1.22275
+  type: 'test'
+  ...
+# Subtest: every bar in all level variants has correct playback, layout and scoring coordinates
+ok 39 - every bar in all level variants has correct playback, layout and scoring coordinates
+  ---
+  duration_ms: 24.272792
+  type: 'test'
+  ...
+# Subtest: a fresh melody respects the hand positions and key shown before practice
+ok 40 - a fresh melody respects the hand positions and key shown before practice
+  ---
+  duration_ms: 209.249416
+  type: 'test'
+  ...
+# Subtest: Finish respects the timer, the next block and the last block of a mixed session
+ok 41 - Finish respects the timer, the next block and the last block of a mixed session
+  ---
+  duration_ms: 5805.294583
+  type: 'test'
+  ...
+# Subtest: Finish pauses an individual reading, lets the learner stay, saves for later or opens the practice summary
+ok 42 - Finish pauses an individual reading, lets the learner stay, saves for later or opens the practice summary
+  ---
+  duration_ms: 1601.045917
+  type: 'test'
+  ...
+# Subtest: a new reading only fills the meter after an independent success in the actual active block
+ok 43 - a new reading only fills the meter after an independent success in the actual active block
+  ---
+  duration_ms: 12.408167
+  type: 'test'
+  ...
+# Subtest: previews are deterministic and the bounded picker reports exhaustion without false novelty
+ok 44 - previews are deterministic and the bounded picker reports exhaustion without false novelty
+  ---
+  duration_ms: 14.514166
+  type: 'test'
+  ...
+# Subtest: compound meter, pickup and triple meter count in and play with the written beat unit
+ok 45 - compound meter, pickup and triple meter count in and play with the written beat unit
+  ---
+  duration_ms: 0.746333
+  type: 'test'
+  ...
+# Subtest: each level supplies a task-specific guide and only single-hand stationary lines allow touch
+ok 46 - each level supplies a task-specific guide and only single-hand stationary lines allow touch
+  ---
+  duration_ms: 2.717167
+  type: 'test'
+  ...
+# Subtest: keyboard preparation spans each planned key and lands on complete white-key boundaries
+ok 47 - keyboard preparation spans each planned key and lands on complete white-key boundaries
+  ---
+  duration_ms: 12.564917
+  type: 'test'
+  ...
+# Subtest: stored scores retain exact zeros and omit raw keys, timing streams and device details
+ok 48 - stored scores retain exact zeros and omit raw keys, timing streams and device details
+  ---
+  duration_ms: 0.186292
+  type: 'test'
+  ...
+# Subtest: new checks cover sixteen notes without changing saved two-bar recipes
+ok 49 - new checks cover sixteen notes without changing saved two-bar recipes
+  ---
+  duration_ms: 4.304792
+  type: 'test'
+  ...
+# Subtest: a faster repeat is optional and available after a steady MIDI take or self-assessment
+ok 50 - a faster repeat is optional and available after a steady MIDI take or self-assessment
+  ---
+  duration_ms: 0.133459
+  type: 'test'
+  ...
+# Subtest: a MIDI key starts a full count-in before the score and the guide survives delayed frames
+ok 51 - a MIDI key starts a full count-in before the score and the guide survives delayed frames
+  ---
+  duration_ms: 13398.789916
+  type: 'test'
+  ...
+# Subtest: the sustain pedal gives a count-in and the guide meets the first note on the downbeat
+ok 52 - the sustain pedal gives a count-in and the guide meets the first note on the downbeat
+  ---
+  duration_ms: 4996.401125
+  type: 'test'
+  ...
+# Subtest: the chosen visual aid survives page turns and reload without assisting a level check
+ok 53 - the chosen visual aid survives page turns and reload without assisting a level check
+  ---
+  duration_ms: 4214.305625
+  type: 'test'
+  ...
+# Subtest: the first hand positions distinguish the bass clef, the hand relay and the two Cs
+ok 54 - the first hand positions distinguish the bass clef, the hand relay and the two Cs
+  ---
+  duration_ms: 10.375208
+  type: 'test'
+  ...
+# Subtest: both preparations restore the same study and use translated instructions in every language
+ok 55 - both preparations restore the same study and use translated instructions in every language
+  ---
+  duration_ms: 17.797084
+  type: 'test'
+  ...
+# Subtest: the player can practise a left-only bar before the handoff or sustained accompaniment
+ok 56 - the player can practise a left-only bar before the handoff or sustained accompaniment
+  ---
+  duration_ms: 1.925
+  type: 'test'
+  ...
+# Subtest: preparation follows the notebook instead of offering a second reader
+ok 57 - preparation follows the notebook instead of offering a second reader
+  ---
+  duration_ms: 9.214584
+  type: 'test'
+  ...
+# Subtest: one reusable reading block advances only the student and input with evidence
+ok 58 - one reusable reading block advances only the student and input with evidence
+  ---
+  duration_ms: 10.350542
+  type: 'test'
+  ...
+# Subtest: named practice never becomes assessment credit and skipped scores are excluded
+ok 59 - named practice never becomes assessment credit and skipped scores are excluded
+  ---
+  duration_ms: 31.534167
+  type: 'test'
+  ...
+# Subtest: capacity uses elapsed score time across voices, compound metre and pickups
+ok 60 - capacity uses elapsed score time across voices, compound metre and pickups
+  ---
+  duration_ms: 24.434292
+  type: 'test'
+  ...
+# Subtest: saved cards and progress agree on a short reading, including compact summaries
+ok 61 - saved cards and progress agree on a short reading, including compact summaries
+  ---
+  duration_ms: 70.357542
+  type: 'test'
+  ...
+# Subtest: all guided scores can resume from a notebook backup including the minor key and alternate hands
+ok 62 - all guided scores can resume from a notebook backup including the minor key and alternate hands
+  ---
+  duration_ms: 18.818208
+  type: 'test'
+  ...
+# Subtest: Practice offers one reading activity in every language and no separate free generator
+ok 63 - Practice offers one reading activity in every language and no separate free generator
+  ---
+  duration_ms: 102.699125
+  type: 'test'
+  ...
+# Subtest: Every exercise and sign has a complete translation and the same stable identity
+ok 64 - Every exercise and sign has a complete translation and the same stable identity
+  ---
+  duration_ms: 5.861625
+  type: 'test'
+  ...
+# Subtest: Original score samples fill each staff, preserve ties and isolate the position change
+ok 65 - Original score samples fill each staff, preserve ties and isolate the position change
+  ---
+  duration_ms: 2.921
+  type: 'test'
+  ...
+# Subtest: Removing cues keeps all printed score symbols, geometry and written directions
+ok 66 - Removing cues keeps all printed score symbols, geometry and written directions
+  ---
+  duration_ms: 278.776042
+  type: 'test'
+  ...
+# Subtest: The notebook opens directly on the score and every level is playable from the sidebar
+ok 67 - The notebook opens directly on the score and every level is playable from the sidebar
+  ---
+  duration_ms: 2847.72225
+  type: 'test'
+  ...
+# Subtest: listen uses compound pulses, both hands, chords, rests and ties without accepting input
+ok 68 - listen uses compound pulses, both hands, chords, rests and ties without accepting input
+  ---
+  duration_ms: 3.377166
+  type: 'test'
+  ...
+# Subtest: preview cancellation and teardown release future notes, a delayed frame keeps playing
+ok 69 - preview cancellation and teardown release future notes, a delayed frame keeps playing
+  ---
+  duration_ms: 1.997208
+  type: 'test'
+  ...
+# Subtest: normal practice still records MIDI after interrupting a preview
+ok 70 - normal practice still records MIDI after interrupting a preview
+  ---
+  duration_ms: 2.65175
+  type: 'test'
+  ...
+# Subtest: all generated lesson variants play one attack per untied pitch
+ok 71 - all generated lesson variants play one attack per untied pitch
+  ---
+  duration_ms: 185.409333
+  type: 'test'
+  ...
+# Subtest: a late frame during MIDI practice preserves the clock and the take
+ok 72 - a late frame during MIDI practice preserves the clock and the take
+  ---
+  duration_ms: 1.703833
+  type: 'test'
+  ...
+# Subtest: a MIDI start counts a full bar and ignores all keys until the first performed chord
+ok 73 - a MIDI start counts a full bar and ignores all keys until the first performed chord
+  ---
+  duration_ms: 3.16775
+  type: 'test'
+  ...
+# Subtest: a pickup counts one whole bar in phase before entering on beat four
+ok 74 - a pickup counts one whole bar in phase before entering on beat four
+  ---
+  duration_ms: 0.882875
+  type: 'test'
+  ...
+# Subtest: notebook save and audio resume delays do not eat into the count-in
+ok 75 - notebook save and audio resume delays do not eat into the count-in
+  ---
+  duration_ms: 1.010583
+  type: 'test'
+  ...
+# Subtest: a cancelled count-in cannot leak a key or shorten a retry
+ok 76 - a cancelled count-in cannot leak a key or shorten a retry
+  ---
+  duration_ms: 1.086083
+  type: 'test'
+  ...
+# Subtest: Android timestamp deltas survive the count-in and fall back on reset or missing timestamps
+ok 77 - Android timestamp deltas survive the count-in and fall back on reset or missing timestamps
+  ---
+  duration_ms: 1.109
+  type: 'test'
+  ...
+# Subtest: sign examples demonstrate expression, held notes, measured tremolo and actual return visits
+ok 78 - sign examples demonstrate expression, held notes, measured tremolo and actual return visits
+  ---
+  duration_ms: 44.427292
+  type: 'test'
+  ...
+# Subtest: diatonic movement uses spelling, octave, direction and inclusive distance
+ok 79 - diatonic movement uses spelling, octave, direction and inclusive distance
+  ---
+  duration_ms: 0.608084
+  type: 'test'
+  ...
+# Subtest: each variant keeps its printed size and all simultaneous onsets share a column
+ok 80 - each variant keeps its printed size and all simultaneous onsets share a column
+  ---
+  duration_ms: 34.092375
+  type: 'test'
+  ...
+# Subtest: note size and bar spacing are independent even with identical line breaks
+ok 81 - note size and bar spacing are independent even with identical line breaks
+  ---
+  duration_ms: 0.729041
+  type: 'test'
+  ...
+# Subtest: the approach and a planned landing share a system when both fit
+ok 82 - the approach and a planned landing share a system when both fit
+  ---
+  duration_ms: 0.861042
+  type: 'test'
+  ...
+# Subtest: counts preserve partial measures, subdivisions and compound pulse
+ok 83 - counts preserve partial measures, subdivisions and compound pulse
+  ---
+  duration_ms: 1.362416
+  type: 'test'
+  ...
+# Subtest: real engraving keeps the written score stable and retires movement hints
+ok 84 - real engraving keeps the written score stable and retires movement hints
+  ---
+  duration_ms: 43.63475
+  type: 'test'
+  ...
+# Subtest: phone engraving reduces both clefs and the metre and centres the first pulse on the score
+ok 85 - phone engraving reduces both clefs and the metre and centres the first pulse on the score
+  ---
+  duration_ms: 102.02625
+  type: 'test'
+  ...
+# Subtest: beat cells span subdivisions and stay clear of cues, barlines and neighbouring systems
+ok 86 - beat cells span subdivisions and stay clear of cues, barlines and neighbouring systems
+  ---
+  duration_ms: 1.171625
+  type: 'test'
+  ...
+# Subtest: a fermata keeps the third cell lit for the extra click
+ok 87 - a fermata keeps the third cell lit for the extra click
+  ---
+  duration_ms: 0.317083
+  type: 'test'
+  ...
+# Subtest: paged scores cover every bar exactly once at tablet and phone sizes
+ok 88 - paged scores cover every bar exactly once at tablet and phone sizes
+  ---
+  duration_ms: 74.697208
+  type: 'test'
+  ...
+# Subtest: manual page turns and playback share a bar anchor across tablet rotation
+ok 89 - manual page turns and playback share a bar anchor across tablet rotation
+  ---
+  duration_ms: 0.289375
+  type: 'test'
+  ...
+# Subtest: wide tablets fit more measures at the same staff scale without changing the existing non-paged layout
+ok 90 - wide tablets fit more measures at the same staff scale without changing the existing non-paged layout
+  ---
+  duration_ms: 0.361708
+  type: 'test'
+  ...
+# Subtest: score turns reach adjacent lessons only at a boundary and preview scaling preserves full systems
+ok 91 - score turns reach adjacent lessons only at a boundary and preview scaling preserves full systems
+  ---
+  duration_ms: 0.114208
+  type: 'test'
+  ...
+# Subtest: the three classical arrangements fit a portrait phone at the default staff size
+ok 92 - the three classical arrangements fit a portrait phone at the default staff size
+  ---
+  duration_ms: 1.50175
+  type: 'test'
+  ...
+# Subtest: timed page turns retain the active system, including returns and a single visible row
+ok 93 - timed page turns retain the active system, including returns and a single visible row
+  ---
+  duration_ms: 0.919084
+  type: 'test'
+  ...
+# Subtest: a returning motif, a melodic arch and an approach by step improve an otherwise equal line
+ok 94 - a returning motif, a melodic arch and an approach by step improve an otherwise equal line
+  ---
+  duration_ms: 0.951042
+  type: 'test'
+  ...
+# Subtest: the picker improves endings and downbeats across the same 52 tasks and seeds
+ok 95 - the picker improves endings and downbeats across the same 52 tasks and seeds
+  ---
+  duration_ms: 964.153792
+  type: 'test'
+  ...
+# {"total":3328,"before":{"tonic":1303,"pairs":6336,"consonant":4134},"after":{"tonic":1828,"pairs":6336,"consonant":4903}}
+# Subtest: each choice is an unseen reproducible recipe, even as the shortlist runs out
+ok 96 - each choice is an unseen reproducible recipe, even as the shortlist runs out
+  ---
+  duration_ms: 10.793958
+  type: 'test'
+  ...
+# Subtest: a late MIDI connection enables automatic grading and the count-in survives blocked UI
+ok 97 - a late MIDI connection enables automatic grading and the count-in survives blocked UI
+  ---
+  duration_ms: 21028.134125
+  type: 'test'
+  ...
+# Subtest: piano input follows MIDI devices between takes and elapsed time ignores wall clock changes
+ok 98 - piano input follows MIDI devices between takes and elapsed time ignores wall clock changes
+  ---
+  duration_ms: 1907.630041
+  type: 'test'
+  ...
+# Subtest: practice and first readings retain level, tempo and input, with newest settings first
+ok 99 - practice and first readings retain level, tempo and input, with newest settings first
+  ---
+  duration_ms: 1.467333
+  type: 'test'
+  ...
+# Subtest: discarded and repeated fragments stay out of first-reading totals across devices
+ok 100 - discarded and repeated fragments stay out of first-reading totals across devices
+  ---
+  duration_ms: 0.224208
+  type: 'test'
+  ...
+# Subtest: recent rows are bounded and confirmed levels outlast the visible history
+ok 101 - recent rows are bounded and confirmed levels outlast the visible history
+  ---
+  duration_ms: 0.132458
+  type: 'test'
+  ...
+# Subtest: Activity uses saved results only and excludes abandoned, active, deleted and future readings
+ok 102 - Activity uses saved results only and excludes abandoned, active, deleted and future readings
+  ---
+  duration_ms: 14.163916
+  type: 'test'
+  ...
+# Subtest: all locales keep the current mode and show the assessment breakdown separately
+ok 103 - all locales keep the current mode and show the assessment breakdown separately
+  ---
+  duration_ms: 9.858792
+  type: 'test'
+  ...
+# Subtest: the card distinguishes a full meter from a confirmed level, then advances the recommendation
+ok 104 - the card distinguishes a full meter from a confirmed level, then advances the recommendation
+  ---
+  duration_ms: 0.717334
+  type: 'test'
+  ...
+# Subtest: a graded reading counts once on the live block, after reload, in the preview and in saved history
+ok 105 - a graded reading counts once on the live block, after reload, in the preview and in saved history
+  ---
+  duration_ms: 25.45925
+  type: 'test'
+  ...
+# Subtest: a reader reopened from Progress keeps its live block when Drive offers a change during assessment
+ok 106 - a reader reopened from Progress keeps its live block when Drive offers a change during assessment
+  ---
+  duration_ms: 0.323292
+  type: 'test'
+  ...
+# Subtest: the session screen follows the input of the current reading without changing a mixed routine
+ok 107 - the session screen follows the input of the current reading without changing a mixed routine
+  ---
+  duration_ms: 19.4875
+  type: 'test'
+  ...
+# Subtest: round trip the exact pin, study and resume state, and do not replay evidence from a repeated session
+ok 108 - round trip the exact pin, study and resume state, and do not replay evidence from a repeated session
+  ---
+  duration_ms: 2.205084
+  type: 'test'
+  ...
+# Subtest: reject malformed path data and raw performance arrays, leave old exercises and IDs unchanged
+ok 109 - reject malformed path data and raw performance arrays, leave old exercises and IDs unchanged
+  ---
+  duration_ms: 2.313167
+  type: 'test'
+  ...
+# Subtest: preserve a partial attempt while switching, changing or deleting active path blocks
+ok 110 - preserve a partial attempt while switching, changing or deleting active path blocks
+  ---
+  duration_ms: 2.96875
+  type: 'test'
+  ...
+# Subtest: suspended reading is credited just once; independent cloud additions merge chronologically
+ok 111 - suspended reading is credited just once; independent cloud additions merge chronologically
+  ---
+  duration_ms: 2.98875
+  type: 'test'
+  ...
+# Subtest: active and routine editors offer the path alongside custom reading and keep a pin on unchanged settings
+ok 112 - active and routine editors offer the path alongside custom reading and keep a pin on unchanged settings
+  ---
+  duration_ms: 1.494416
+  type: 'test'
+  ...
+# Subtest: shared card shows measured evidence or self-assessment in all five languages, without inventing a manual score
+ok 113 - shared card shows measured evidence or self-assessment in all five languages, without inventing a manual score
+  ---
+  duration_ms: 4.543916
+  type: 'test'
+  ...
+# Subtest: interleaved path blocks keep the actual order of same-day attempts across suspended and final results
+ok 114 - interleaved path blocks keep the actual order of same-day attempts across suspended and final results
+  ---
+  duration_ms: 1.985625
+  type: 'test'
+  ...
+# Subtest: all level variants restore the same score and compact evaluation without persisting input events
+ok 115 - all level variants restore the same score and compact evaluation without persisting input events
+  ---
+  duration_ms: 24.995125
+  type: 'test'
+  ...
+# Subtest: Reading settings fit the available score area · es
+ok 116 - Reading settings fit the available score area · es
+  ---
+  duration_ms: 2176.167875
+  type: 'test'
+  ...
+# Subtest: Reading settings fit the available score area · ca
+ok 117 - Reading settings fit the available score area · ca
+  ---
+  duration_ms: 2208.820125
+  type: 'test'
+  ...
+# Subtest: Reading settings fit the available score area · en
+ok 118 - Reading settings fit the available score area · en
+  ---
+  duration_ms: 2238.334125
+  type: 'test'
+  ...
+# Subtest: Reading settings fit the available score area · de
+ok 119 - Reading settings fit the available score area · de
+  ---
+  duration_ms: 2179.52825
+  type: 'test'
+  ...
+# Subtest: Reading settings fit the available score area · hu
+ok 120 - Reading settings fit the available score area · hu
+  ---
+  duration_ms: 2212.396625
+  type: 'test'
+  ...
+# Subtest: Score settings follow page changes and keep note size, spacing and visual aids after reload
+ok 121 - Score settings follow page changes and keep note size, spacing and visual aids after reload
+  ---
+  duration_ms: 936.270917
+  type: 'test'
+  ...
+# Subtest: Session opens a real paused block and Continue restores the same piece and tempo
+ok 122 - Session opens a real paused block and Continue restores the same piece and tempo
+  ---
+  duration_ms: 2293.294958
+  type: 'test'
+  ...
+# Subtest: the repeat lesson plays both passes and reviews a missed note in the written bar
+ok 123 - the repeat lesson plays both passes and reviews a missed note in the written bar
+  ---
+  duration_ms: 16959.055834
+  type: 'test'
+  ...
+# Subtest: all reading variants meet written limits over 1,000 seeds per variant
+ok 124 - all reading variants meet written limits over 1,000 seeds per variant
+  ---
+  duration_ms: 2172.844417
+  type: 'test'
+  ...
+# Subtest: same music has the same fingerprint even with new hints, display or tempo
+ok 125 - same music has the same fingerprint even with new hints, display or tempo
+  ---
+  duration_ms: 0.51375
+  type: 'test'
+  ...
+# Subtest: a third, a fourth and a fifth are distinct steps, never implicit moves
+ok 126 - a third, a fourth and a fifth are distinct steps, never implicit moves
+  ---
+  duration_ms: 0.464708
+  type: 'test'
+  ...
+# Subtest: holds, rests, relay and sustained bass are separate skills
+ok 127 - holds, rests, relay and sustained bass are separate skills
+  ---
+  duration_ms: 0.85475
+  type: 'test'
+  ...
+# Subtest: subdivision and triple metre keep their own beats and bass attacks
+ok 128 - subdivision and triple metre keep their own beats and bass attacks
+  ---
+  duration_ms: 0.337333
+  type: 'test'
+  ...
+# Subtest: explicit movement covers release, landing, opposite hand and return
+ok 129 - explicit movement covers release, landing, opposite hand and return
+  ---
+  duration_ms: 0.649666
+  type: 'test'
+  ...
+# Subtest: written spelling, bass voicings and dyads agree with the harmony
+ok 130 - written spelling, bass voicings and dyads agree with the harmony
+  ---
+  duration_ms: 1.062667
+  type: 'test'
+  ...
+# Subtest: ties, compound beats, partial measures and complete phrases
+ok 131 - ties, compound beats, partial measures and complete phrases
+  ---
+  duration_ms: 0.800375
+  type: 'test'
+  ...
+# Subtest: invalid recipes and damaged scores are rejected rather than expanded silently
+ok 132 - invalid recipes and damaged scores are rejected rather than expanded silently
+  ---
+  duration_ms: 1.936292
+  type: 'test'
+  ...
+# Subtest: the continuous track has every attack on the absolute grid, including fractional periods
+ok 133 - the continuous track has every attack on the absolute grid, including fractional periods
+  ---
+  duration_ms: 150.6205
+  type: 'test'
+  ...
+# Subtest: muting preserves exactly one audible count-in bar at the exercise tempo
+ok 134 - muting preserves exactly one audible count-in bar at the exercise tempo
+  ---
+  duration_ms: 0.889958
+  type: 'test'
+  ...
+# Subtest: a late audio start or allocation failure leaves no scheduled audio
+ok 135 - a late audio start or allocation failure leaves no scheduled audio
+  ---
+  duration_ms: 0.630375
+  type: 'test'
+  ...
+# Subtest: output timestamps interpolate delayed frames and never reverse the playhead
+ok 136 - output timestamps interpolate delayed frames and never reverse the playhead
+  ---
+  duration_ms: 0.160333
+  type: 'test'
+  ...
+# Subtest: briefly missing or noisy output samples do not jump or freeze the reading clock
+ok 137 - briefly missing or noisy output samples do not jump or freeze the reading clock
+  ---
+  duration_ms: 0.230584
+  type: 'test'
+  ...
+# Subtest: a stale output timestamp gives way to the render clock and recovers when output returns
+ok 138 - a stale output timestamp gives way to the render clock and recovers when output returns
+  ---
+  duration_ms: 0.22
+  type: 'test'
+  ...
+# Subtest: printed pulses use the same duration and accents as the audible clock
+ok 139 - printed pulses use the same duration and accents as the audible clock
+  ---
+  duration_ms: 1.377083
+  type: 'test'
+  ...
+# Subtest: the reading library has stable, distinct, playable scores in every level and language
+ok 140 - the reading library has stable, distinct, playable scores in every level and language
+  ---
+  duration_ms: 31.370125
+  type: 'test'
+  ...
+# Subtest: different arrangements of the same melody do not inflate the catalogue
+ok 141 - different arrangements of the same melody do not inflate the catalogue
+  ---
+  duration_ms: 11.49025
+  type: 'test'
+  ...
+# Subtest: the two familiar hand relays keep their tune and never require a position change
+ok 142 - the two familiar hand relays keep their tune and never require a position change
+  ---
+  duration_ms: 0.315084
+  type: 'test'
+  ...
+# Subtest: restoring a guided tune rebuilds fresh events and hand positions from its seed
+ok 143 - restoring a guided tune rebuilds fresh events and hand positions from its seed
+  ---
+  duration_ms: 0.263791
+  type: 'test'
+  ...
+# Subtest: the tarantellas each group six eighths into two pulses per bar
+ok 144 - the tarantellas each group six eighths into two pulses per bar
+  ---
+  duration_ms: 0.467459
+  type: 'test'
+  ...
+# Subtest: playing the written notes matches all targets, including pickups, ties, shifts and bass notes
+ok 145 - playing the written notes matches all targets, including pickups, ties, shifts and bass notes
+  ---
+  duration_ms: 20.872584
+  type: 'test'
+  ...
+# Subtest: beginner position series use three ranges, a steady clock and distinct eight-bar phrases
+ok 146 - beginner position series use three ranges, a steady clock and distinct eight-bar phrases
+  ---
+  duration_ms: 2.485834
+  type: 'test'
+  ...
+# Subtest: Bach preserves the two eight-note cells per source bar with no reattack on a tie
+ok 147 - Bach preserves the two eight-note cells per source bar with no reattack on a tie
+  ---
+  duration_ms: 0.748084
+  type: 'test'
+  ...
+# Subtest: Chopin preserves the chromatic descent while holding repeated harmonies
+ok 148 - Chopin preserves the chromatic descent while holding repeated harmonies
+  ---
+  duration_ms: 3.616
+  type: 'test'
+  ...
+# Subtest: both strains of the Petzold minuet are played once in the written register
+ok 149 - both strains of the Petzold minuet are played once in the written register
+  ---
+  duration_ms: 1.572208
+  type: 'test'
+  ...
+# Subtest: delayed frames preserve the first beat of bar 5 · 820×1024
+ok 150 - delayed frames preserve the first beat of bar 5 · 820×1024
+  ---
+  duration_ms: 9473.151875
+  type: 'test'
+  ...
+# Subtest: delayed frames preserve the first beat of bar 5 · 844×390
+ok 151 - delayed frames preserve the first beat of bar 5 · 844×390
+  ---
+  duration_ms: 9581.790459
+  type: 'test'
+  ...
+# Subtest: reading stays on tempo and visually stable
+    # Subtest: correct, wrong and missed notes never reposition the staff
+    ok 1 - correct, wrong and missed notes never reposition the staff
+      ---
+      duration_ms: 407.65675
+      type: 'test'
+      ...
+    # Subtest: tempo changes finish the current beat, then use the new period
+    ok 2 - tempo changes finish the current beat, then use the new period
+      ---
+      duration_ms: 4.227583
+      type: 'test'
+      ...
+    # Subtest: moving the keyboard keeps the current exercise running
+    ok 3 - moving the keyboard keeps the current exercise running
+      ---
+      duration_ms: 1.914167
+      type: 'test'
+      ...
+    # Subtest: backgrounding does not skip or penalize notes on return
+    ok 4 - backgrounding does not skip or penalize notes on return
+      ---
+      duration_ms: 1.683791
+      type: 'test'
+      ...
+    # Subtest: long practice redraws retain complete bars and clock alignment
+    ok 5 - long practice redraws retain complete bars and clock alignment
+      ---
+      duration_ms: 69.636875
+      type: 'test'
+      ...
+    # Subtest: unchanged notes do not get rewritten every frame
+    ok 6 - unchanged notes do not get rewritten every frame
+      ---
+      duration_ms: 1.242292
+      type: 'test'
+      ...
+    # Subtest: redrawing after stop preserves the frozen beat
+    ok 7 - redrawing after stop preserves the frozen beat
+      ---
+      duration_ms: 10.751917
+      type: 'test'
+      ...
+    # Subtest: rotating a stopped phone keeps the same notes and musical position
+    ok 8 - rotating a stopped phone keeps the same notes and musical position
+      ---
+      duration_ms: 106.883083
+      type: 'test'
+      ...
+    # Subtest: whole notes sustain their duration even after being answered
+    ok 9 - whole notes sustain their duration even after being answered
+      ---
+      duration_ms: 9.369125
+      type: 'test'
+      ...
+    1..9
+ok 152 - reading stays on tempo and visually stable
+  ---
+  duration_ms: 1078.621417
+  type: 'test'
+  ...
+1..152
+# tests 161
+# suites 0
+# pass 161
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55254.986458

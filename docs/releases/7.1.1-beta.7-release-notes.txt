@@ -1,0 +1,15 @@
+<es-ES>
+En lectura guiada, las instrucciones aparecen debajo de los controles. La partitura se mantiene en su sitio al empezar, pausar, ver el resultado y repetir.
+</es-ES>
+<en-US>
+In guided reading, instructions now appear below the controls. The score stays in place when you start, pause, view your results or repeat the exercise.
+</en-US>
+<ca>
+En la lectura guiada, les instruccions apareixen a sota dels controls. La partitura es manté al seu lloc quan comences, fas una pausa, consultes el resultat o repeteixes l’exercici.
+</ca>
+<de-DE>
+Beim geführten Notenlesen stehen die Hinweise jetzt unter den Bedienelementen. Die Noten bleiben beim Starten, Pausieren, Anzeigen des Ergebnisses und Wiederholen an derselben Stelle.
+</de-DE>
+<hu-HU>
+Az irányított kottaolvasásnál az útmutató most a vezérlőgombok alatt jelenik meg. A kotta a helyén marad, amikor elkezded, szünetelteted vagy megismétled a gyakorlatot, illetve megnézed az eredményt.
+</hu-HU>
