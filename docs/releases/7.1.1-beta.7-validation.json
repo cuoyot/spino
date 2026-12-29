@@ -1,0 +1,80 @@
+{
+  "version": "7.1.1-beta.7",
+  "build": 193,
+  "date": "2026-12-29",
+  "appCommit": "67c084d91759dc63a1bcd88dd2d52d629954e032",
+  "androidBuildCommit": "67c084d91759dc63a1bcd88dd2d52d629954e032",
+  "distribution": "website-beta and Google Play open testing",
+  "nativeEvidence": {
+    "package": "com.miguecoll.spino.beta",
+    "versionCode": 193,
+    "physicalDeviceAcceptance": false,
+    "apkSHA256": "e3a52391a157c5a7a73561e8ef7d2eaa731276be7745a1d9d668b1c7d9323020",
+    "targetSdk": 36,
+    "playPackage": "com.miguecoll.spino",
+    "bundleSHA256": "9c82b0228c5cc8fde733491baaf06d4dd1c7c2a89509e51e6c42d1fad6135875",
+    "emulator": {
+      "version": "7.1.1-beta.7",
+      "build": 193,
+      "upgradeFrom": 192,
+      "retainedFiles": 25,
+      "replacementInstall": true,
+      "foreground": true,
+      "launchMode": "storage-check",
+      "applicationStorageCleared": false,
+      "allOriginalIndexedDBFilesUnchangedBeforeLaunch": true
+    }
+  },
+  "tests": {
+    "mappingIncluded": true,
+    "packagedFilesVerified": 900,
+    "guidedReading": {
+      "introAfterControls": true,
+      "fixedScoreMargin": true,
+      "assets": {
+        "path-BeTvmAZ1.css": "91f42156a1207000793f650ca804b4f137c9abbb130466e072a565cf535da40e",
+        "path-9u7Kqkj4.js": "9c72231fbe52d7b64c87ae81a52a789c8b96626406e22c0eff3ed6a77fce1897"
+      }
+    },
+    "debugUnit": {
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "releaseUnit": {
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "locales": {
+      "es-ES": 155,
+      "en-US": 152,
+      "ca": 181,
+      "de-DE": 183,
+      "hu-HU": 199
+    },
+    "units": {
+      "tests": 166,
+      "pass": 166,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "browser": {
+      "tests": 21,
+      "pass": 21,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "settings-and-notice": {
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    }
+  }
+}

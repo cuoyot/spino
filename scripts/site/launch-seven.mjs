@@ -7,7 +7,7 @@ const copy = {
     reading: 'Read at your own pace', levels: 'Explore 28 levels and check notes and rhythm separately with MIDI.',
     technique: 'See the scale before you play', scales: 'Follow the notes on the staff and the 3D keyboard, then try them in thirds.',
     detail: 'Look back at your session', time: 'See how much time you spent on each piece and exercise.',
-    beta: 'SPino Beta has its own notebook. In Technique, the beat stays steadier as you change tempo. Turn off Sound to follow the rectangles in silence, or turn off Metronome to practise without a count-in.'
+    beta: 'SPino Beta has its own notebook. In guided reading, the instructions appear below the controls. The score stays in place as you start, pause or repeat the exercise.'
   },
   es: {
     more: 'Descubre la 7', label: 'Novedades de SPino 7', title: 'Tu semana al piano, hecha póster.',
@@ -17,7 +17,7 @@ const copy = {
     reading: 'Lee a tu ritmo', levels: 'Explora 28 niveles y revisa por separado las notas y el ritmo con MIDI.',
     technique: 'Visualiza la escala antes de tocar', scales: 'Sigue las notas en el pentagrama y el teclado 3D. Después, prueba a tocar en terceras.',
     detail: 'Repasa tu sesión', time: 'Descubre cuánto tiempo has dedicado a cada obra y ejercicio.',
-    beta: 'SPino Beta tiene su propio cuaderno. En Técnica, el pulso es más estable al cambiar de tempo. Desmarca Sonido para seguir los rectángulos en silencio o Metrónomo para practicar sin cuenta de entrada.'
+    beta: 'SPino Beta tiene su propio cuaderno. En lectura guiada, las instrucciones aparecen debajo de los controles. La partitura se mantiene en su sitio al empezar, pausar o repetir el ejercicio.'
   },
   ca: {
     more: 'Descobreix la 7', label: 'Novetats de SPino 7', title: 'La teva setmana al piano, feta pòster.',
@@ -27,7 +27,7 @@ const copy = {
     reading: 'Llegeix al teu ritme', levels: 'Explora 28 nivells i revisa per separat les notes i el ritme amb MIDI.',
     technique: 'Visualitza l’escala abans de tocar', scales: 'Segueix les notes al pentagrama i al teclat 3D. Després, prova de tocar en terceres.',
     detail: 'Repassa la sessió', time: 'Descobreix quant de temps has dedicat a cada obra i exercici.',
-    beta: 'SPino Beta té un quadern propi. A Tècnica, el pols és més estable quan canvies el tempo. Desmarca So per seguir els rectangles en silenci o Metrònom per practicar sense compte d’entrada.'
+    beta: 'SPino Beta té un quadern propi. En la lectura guiada, les instruccions apareixen a sota dels controls. La partitura es manté al seu lloc quan comences, fas una pausa o repeteixes l’exercici.'
   },
   de: {
     more: 'SPino 7 entdecken', label: 'Neu in SPino 7', title: 'Deine Woche am Klavier als Poster.',
@@ -37,7 +37,7 @@ const copy = {
     reading: 'Lies in deinem Tempo', levels: 'Entdecke 28 Stufen und überprüfe mit MIDI Töne und Rhythmus getrennt.',
     technique: 'Schau dir die Tonleiter vor dem Spielen an', scales: 'Folge den Noten im Notenbild und auf der 3D-Klaviatur. Probiere dann Terzen aus.',
     detail: 'Blicke auf deine Übungszeit zurück', time: 'Sieh nach, wie viel Zeit du jedem Stück und jeder Übung gewidmet hast.',
-    beta: 'SPino Beta hat ein eigenes Notizbuch. Bei Technikübungen bleibt der Puls bei Tempowechseln gleichmäßiger. Schalte den Ton aus, um nur die Schläge zu sehen, oder das Metronom, um ohne Einzählen zu üben.'
+    beta: 'SPino Beta hat ein eigenes Notizbuch. Beim geführten Notenlesen stehen die Hinweise unter den Bedienelementen. Die Noten bleiben an derselben Stelle, wenn du die Übung beginnst, pausierst oder wiederholst.'
   },
   hu: {
     more: 'Fedezd fel a SPino 7-et', label: 'A SPino 7 újdonságai', title: 'Egy hét a zongoránál, egy plakáton.',
@@ -47,7 +47,7 @@ const copy = {
     reading: 'Olvass kottát a saját tempódban', levels: 'Fedezz fel 28 szintet, és MIDI-vel ellenőrizd külön a hangokat és a ritmust.',
     technique: 'Nézd meg a skálát játék előtt', scales: 'Kövesd a hangokat a kottában és a 3D-s billentyűzeten, majd próbálj meg tercekben játszani.',
     detail: 'Tekints vissza a gyakorlásodra', time: 'Nézd meg, mennyi időt szántál egy-egy darabra és gyakorlatra.',
-    beta: 'A SPino Beta saját füzetet használ. A technikai gyakorlatokban tempóváltáskor egyenletesebb a lüktetés. Kapcsold ki a hangot, ha csak látni szeretnéd az ütéseket, vagy a metronómot, ha beszámolás nélkül gyakorolnál.'
+    beta: 'A SPino Beta saját füzetet használ. Az irányított kottaolvasásnál az útmutató a vezérlőgombok alatt látható. A kotta a helyén marad, amikor elkezded, szünetelteted vagy megismétled a gyakorlatot.'
   }
 };
 
